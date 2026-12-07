@@ -24,7 +24,7 @@ public struct TextConfig {
 
 public sealed class SimpleText : Sprite {
 
-    private enum RenderType : int {
+    private enum RenderType : int { // todo: move to shader? cuz display list scale does matter
         Normal = 0,
         Small = 1
     }
@@ -55,6 +55,11 @@ public sealed class SimpleText : Sprite {
         TextureId = TextureType.Text;
         
         Rebuild();
+
+
+        //TODO: come up with a rich text setup
+        //var input = "eeeeeeeeeeee";
+        //var test = $"test string %[color=0xFF00FF, size=16]idk%[stop]{input}";
     }
 
     private void FillData() {

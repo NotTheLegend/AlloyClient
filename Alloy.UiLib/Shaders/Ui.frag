@@ -55,18 +55,22 @@ float map(float value, float originalMin, float originalMax, float newMin, float
 }
 
 float scale(float val, vec2 rect, float border, float borderTex) {
-    if (val <= border)
-    return map(val, 0, border, rect.x, rect.x + borderTex);
-    if (val >= 1.0 - border)
-    return map(val, 1.0 - border, 1, rect.y - borderTex, rect.y);
+    if (val <= border){
+        return map(val, 0, border, rect.x, rect.x + borderTex);
+    }
+        
+    if (val >= 1.0 - border) {
+        return map(val, 1.0 - border, 1, rect.y - borderTex, rect.y);
+    }
+    
     return map(val, border, 1.0 - border, rect.x + borderTex, rect.y - borderTex);
 }
 
-vec4 slice() {
+vec4 nineSlice(sampler2D tex) {
     vec2 uv;
     uv.x = scale(inp.UVCoords.x, inp.Extra1.xy, inp.Extra2.z, inp.Extra2.x);
     uv.y = scale(inp.UVCoords.y, inp.Extra1.zw, inp.Extra2.w, inp.Extra2.y);
-    return texture(UiAtlasTexture, uv);
+    return texture(tex, uv);
 }
 
 float median(float a, float b, float c) {
@@ -266,7 +270,7 @@ void main() {
     } else if (type == IdUiAtlasLinear) {
         pixel = RenderNoOutline(UiAtlasTextureLinear);// todo: msdfa sampling
     } else if (type == IdUiSlice) {
-        pixel = slice();
+        pixel = nineSlice(UiAtlasTexture);
     } else if (type == IdText) {
         pixel = RenderText();
     } else if (type == IdTitleBackground) {
