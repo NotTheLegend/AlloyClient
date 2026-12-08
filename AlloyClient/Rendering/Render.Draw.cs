@@ -115,18 +115,88 @@ public static partial class Render {
         _entityDataBuffer.BindToIndex(0);
     }
 
+    private static ulong[] _depthKeys = [];
+    private static ulong[] _depthKeysTemp = [];
+
+    /// <summary>
+    /// Sorts far to near (same order as VertexObject.CompareTo) with an LSD radix sort, O(n) instead of O(n log n).
+    /// Keys are packed <c>ulong</c>s: high 32 bits the depth, low 32 bits the index. Only the depth bytes are sorted on,
+    /// the index just rides along (depth jitter already separates equal depths).
+    /// </summary>
+    private static ReadOnlySpan<ulong> SortDepthKeys(ReadOnlySpan<VertexObject> targets) {
+        var n = targets.Length;
+        if (_depthKeys.Length < n) {
+            var size = Math.Max(n, _depthKeys.Length * 2);
+            _depthKeys = new ulong[size];
+            _depthKeysTemp = new ulong[size];
+        }
+
+        var keys = _depthKeys.AsSpan(0, n);
+        var temp = _depthKeysTemp.AsSpan(0, n);
+
+        Span<int> counts = stackalloc int[4 * 256]; // one histogram per depth byte
+        counts.Clear();
+
+        for (var i = 0; i < n; i++) {
+            // + 0f turns -0 into +0 so both zeros compare equal
+            var bits = BitConverter.SingleToUInt32Bits(targets[i].Extra.Y + 0f);
+            // flip so unsigned order matches float order, then invert for descending
+            var depth = ~((bits & 0x8000_0000u) != 0 ? ~bits : bits | 0x8000_0000u);
+            keys[i] = ((ulong)depth << 32) | (uint)i;
+
+            counts[(int)(depth & 0xFF)]++;
+            counts[256 + (int)((depth >> 8) & 0xFF)]++;
+            counts[512 + (int)((depth >> 16) & 0xFF)]++;
+            counts[768 + (int)(depth >> 24)]++;
+        }
+
+        for (var pass = 0; pass < 4; pass++) {
+            var count = counts.Slice(pass * 256, 256);
+            var shift = 32 + pass * 8;
+
+            // every key has the same byte here, nothing to reorder
+            if (count[(int)((keys[0] >> shift) & 0xFF)] == n) {
+                continue;
+            }
+
+            var offset = 0;
+            for (var b = 0; b < 256; b++) {
+                var c = count[b];
+                count[b] = offset;
+                offset += c;
+            }
+
+            foreach (var key in keys) {
+                temp[count[(int)((key >> shift) & 0xFF)]++] = key;
+            }
+
+            var swap = keys;
+            keys = temp;
+            temp = swap;
+        }
+
+        return keys;
+    }
+
     public static void FlushBufferEntity(List<VertexObject> targets) {
         if (targets.Count < 1) return;
 
-        var chunks = 1 + targets.Count / _entityData.Length;
         var span = CollectionsMarshal.AsSpan(targets);
-        span.Sort();
-        
+        var keys = SortDepthKeys(span);
+        var chunkSize = _entityData.Length;
+        var chunks = (span.Length + chunkSize - 1) / chunkSize;
+
         for (var i = 0; i < chunks; i++) {
+            var start = i * chunkSize;
+            var len = Math.Min(chunkSize, span.Length - start);
+
+            // Gather this chunk in depth order, one copy per object instead of moving them during the sort
+            for (var j = 0; j < len; j++) {
+                _entityData[j] = span[(int)(uint)keys[start + j]]; // low 32 bits are the index
+            }
+            _entityDataBuffer.SetData(_entityData.AsSpan(0, len));
+
             // Pass 1: opaque pixels only — depth writes ON, no blend
-            var start = i * _entityData.Length;
-            var len = Math.Min(_entityData.Length, span.Length - start);
-            _entityDataBuffer.SetData(span.Slice(start, len));
 
             GL.DepthMask(true);
             GL.DepthFunc(DepthFunction.Less);
