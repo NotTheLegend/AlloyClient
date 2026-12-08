@@ -22,7 +22,7 @@ public struct TextConfig {
     public TextConfig() { }
 }
 
-public sealed class SimpleText : Sprite {
+public sealed class SimpleText : Shape {
 
     private enum RenderType : int { // todo: move to shader? cuz display list scale does matter
         Normal = 0,
@@ -158,6 +158,8 @@ public sealed class SimpleText : Sprite {
     }
 
     public void SetColor(Color color) => SetColorChannel1(_color = color);
+    
+    public void SetOutlineColor(Color color) => SetColorChannel2(_outlineColor = color);
 
     public void SetFontSize(float size) {
         if (size == _fontScale) {

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Alloy.Common;
 using Alloy.UiLib.Extra;
+using Alloy.UiLib.Rendering;
 using Alloy.UiLib.Utils;
 using Microsoft.Extensions.Logging;
 using OpenTK.Mathematics;
@@ -134,7 +135,20 @@ public abstract class DisplayObject : EventManager {
 
     private protected virtual Bounds GetSelfBounds() => Bounds.Zero;
 
-    private protected virtual void DoBoundsUpdate() => ContentBounds = Bounds.Zero;
+    private protected virtual void DoBoundsUpdate() {
+        var bounds = GetSelfBounds();
+        if (bounds == ContentBounds) {
+            return;
+        }
+
+        ContentBounds = bounds;
+        Parent?.DoBoundsUpdate();
+    }
+
+    private protected SpriteInstanceData CreateInstanceData(TextureType textureId, in Vector4 extra1, in Vector4 extra2) {
+        var vertexMatrix = new SpriteVertexMatrix(State.Scale, State.Rotation, State.Position, -AnchorOffset);
+        return new SpriteInstanceData(vertexMatrix, new Vector2((float)textureId, State.Alpha), State.Scissor, extra1, extra2, ColorTransformation);
+    }
     
     private static int GetDimension(in int size, in float scale) => (int)(size * scale);
 

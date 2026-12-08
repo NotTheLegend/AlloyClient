@@ -9,59 +9,40 @@ namespace Alloy.UiLib.Core;
 
 public abstract class Sprite : DisplayContainer {
     
-    private bool _noRenderData = true;
-    private Bounds _selfContentBounds = Bounds.Zero;
+    private readonly RenderData _renderData = new();
 
     protected TextureType TextureId;
-    private VertexUi[] _vertexData = [];
-    private int _vertexCount;
-    
-    protected Vector2 Radii;
+    protected Vector4 Extra1;
+    protected Vector4 Extra2;
+    // also rotation
 
-    private protected sealed override Bounds GetSelfBounds() => _selfContentBounds;
+    protected Vector2 Radii {
+        get;
+        set {
+            if (TextureId != TextureType.Ellipse) {
+                throw new Exception("Sprite is not defined as Ellipse!");
+            }
 
-    protected void EnsureBufferLength(int length) {
-        if (length % 3 != 0 || length < 0) {
-            throw new Exception($"Length needs to be a multiple of 3 and greater than 0, actual: {length}, remainder: {length % 3}");
-        }
-        
-        _vertexCount = length;
-        _noRenderData = length == 0;
-
-        if (_vertexData.Length < length) {
-            Array.Resize(ref _vertexData, length);
+            field = value;
         }
     }
-    
+
+    private protected sealed override Bounds GetSelfBounds() => _renderData.SelfBounds;
+
+    protected void EnsureBufferLength(int length) => _renderData.EnsureLength(length);
+
     protected Span<VertexUi> GetGraphicsBuffer(int length) {
-        EnsureBufferLength(length);
-        return _vertexData.AsSpan(0, _vertexCount);
+        _renderData.EnsureLength(length);
+        return _renderData.Buffer;
     }
 
-    protected Span<VertexUi> GetGraphicsBuffer() => _vertexData.AsSpan(0, _vertexCount);
+    protected Span<VertexUi> GetGraphicsBuffer() => _renderData.Buffer;
 
     /// <summary>
     /// Only needs to be called if vertex positions change
     /// </summary>
     protected void SetGraphicsBuffer() {
-        if (!_noRenderData) {
-            var x = 0f;
-            var y = 0f;
-            var x1 = 0f;
-            var y1 = 0f;
-            
-            foreach (ref var vertex in GetGraphicsBuffer()) {
-                x = Math.Min(x, vertex.Position.X);
-                y = Math.Min(y, vertex.Position.Y);
-                x1 = Math.Max(x1, vertex.Position.X);
-                y1 = Math.Max(y1, vertex.Position.Y);
-            }
-            
-            _selfContentBounds = new Bounds((int)x, (int)y, (int)x1, (int)y1);
-        } else {
-            _selfContentBounds = Bounds.Zero;
-        }
-        
+        _renderData.UpdateBounds();
         DoBoundsUpdate();
     }
 
@@ -70,46 +51,22 @@ public abstract class Sprite : DisplayContainer {
             return;
         }
 
-        if (_noRenderData) {
-            base.Draw();
-            return;
+        if (_renderData.HasData) {
+            _renderData.Draw(CreateInstanceData(TextureId, Extra1, Extra2));
         }
-        
-        /*if (DirtyInstance) {
-            //render.ssbo.subdata(State)
-        }*/
-        
-        var vertexMatrix = new SpriteVertexMatrix(State.Scale, State.Rotation, State.Position, -AnchorOffset);
-        var instance = new SpriteInstanceData(vertexMatrix, new Vector2((float) TextureId, State.Alpha), State.Scissor, Extra1, Extra2, ColorTransformation);
-        
-        SpriteRender.Draw(instance, GetGraphicsBuffer());
-        
-        UiRender.LastRenderCount++;
-        
+
         base.Draw();
     }
 
     /// <summary>
-    /// Sets color channel 1 in all vertices in current active buffer 
+    /// Sets color channel 1 in all vertices in current active buffer
     /// </summary>
-    public void SetColorChannel1(Color color) {
-        foreach (ref var data in GetGraphicsBuffer()) {
-            data.ColorChannel1 = color;
-        }
-    }
-    
+    protected void SetColorChannel1(Color color) => _renderData.SetColorChannel1(color);
+
     /// <summary>
-    /// Sets color channel 2 in all vertices in current active buffer 
+    /// Sets color channel 2 in all vertices in current active buffer
     /// </summary>
-    public void SetColorChannel2(Color color) {
-        foreach (ref var data in GetGraphicsBuffer()) {
-            data.ColorChannel2 = color;
-        }
-    }
-    
-    protected Vector4 Extra1;
-    protected Vector4 Extra2;
-    // also rotation
+    protected void SetColorChannel2(Color color) => _renderData.SetColorChannel2(color);
     
     // =========================================
 
@@ -163,35 +120,11 @@ public abstract class Sprite : DisplayContainer {
 
     #region Hitboxes
     
-    private protected sealed override bool HitboxSquare(Vector2i position) => _selfContentBounds.Contains(position);
-    
-    private protected sealed override bool HitboxEllipse(Vector2i position) {
-        var (rx, ry) = Radii;
-        var (x, y) = position; // Mouse
-        return (x - rx) * (x - rx) / (rx * rx) + (y - ry) * (y - ry) / (ry * ry) <= 1;
-    }
-    
-    private protected sealed override bool HitboxComplex(Vector2i position) {
-        if (_noRenderData || _vertexCount == 0) {
-            return false;
-        }
-        
-        for (var i = 0; i < _vertexCount; i += 3) {
-            var t1 = _vertexData[i + 0].Position;
-            var t2 = _vertexData[i + 1].Position;
-            var t3 = _vertexData[i + 2].Position;
+    private protected sealed override bool HitboxSquare(Vector2i position) => _renderData.HitboxSquare(position);
 
-            var d1 = (position.X - t2.X) * (t1.Y - t2.Y) - (t1.X - t2.X) * (position.Y - t2.Y);
-            var d2 = (position.X - t3.X) * (t2.Y - t3.Y) - (t2.X - t3.X) * (position.Y - t3.Y);
-            var d3 = (position.X - t1.X) * (t3.Y - t1.Y) - (t3.X - t1.X) * (position.Y - t1.Y);
-            
-            if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) {
-                return true;
-            }
-        }
-        
-        return false;
-    }
+    private protected sealed override bool HitboxEllipse(Vector2i position) => RenderData.HitboxEllipse(Radii, position);
+
+    private protected sealed override bool HitboxComplex(Vector2i position) => _renderData.HitboxComplex(position);
     
     #endregion
 
