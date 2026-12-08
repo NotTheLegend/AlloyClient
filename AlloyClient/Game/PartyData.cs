@@ -45,6 +45,10 @@ public static class PartyData {
         var i = 0;
         
         foreach (var player in Map.Players.Values) {
+            if (player == Map.LocalPlayer) {
+                continue;
+            }
+            
             Vector2.DistanceSquared(localPosition, player.Position, out var dist);
             if (dist < MaxDistance) {
                 Members[i] = new PartyInfo(player, player.Locked, dist, player.ObjectId);

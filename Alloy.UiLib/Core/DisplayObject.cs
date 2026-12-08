@@ -342,6 +342,8 @@ public abstract class DisplayObject : EventManager {
         DispatchWithCapture(@event);
     }
 
+    internal void DispatchInternal(Event @event) => base.DispatchEventInternal(@event);
+
     internal void DispatchWithCapture(Event @event) {
         if (@event.Target is null) {
             @event.SetTarget(this);
@@ -362,7 +364,7 @@ public abstract class DisplayObject : EventManager {
                     AncestorPool.Push(chain);
                     return;
                 }
-                base.DispatchEventInternal(@event);
+                chain[i].DispatchInternal(@event);
             }
             
             AncestorPool.Push(chain);
@@ -376,7 +378,7 @@ public abstract class DisplayObject : EventManager {
         DispatchEventInternal(@event);
     }
 
-    private protected sealed override void DispatchEventInternal(Event @event) {
+    internal sealed override void DispatchEventInternal(Event @event) {
         var parent = @event.Bubbles ? Parent : null;
         base.DispatchEventInternal(@event);
         

@@ -46,7 +46,7 @@ public abstract class DisplayContainer : DisplayObject {
         if (addedToStage) {
             var evnt = new Event(Event.AddedToStage);
             child.DispatchWithCapture(evnt);
-            DispatchChildren(evnt);
+            child.DispatchChildren(evnt);
         }
 
         return child;
@@ -78,7 +78,7 @@ public abstract class DisplayContainer : DisplayObject {
         if (Stage != null) {
             var evnt = new Event(Event.RemovedFromStage);
             child.DispatchWithCapture(evnt);
-            DispatchChildren(evnt);
+            child.DispatchChildren(evnt);
             child.SetStageReference(null);
         }
 

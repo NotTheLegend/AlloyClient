@@ -33,6 +33,10 @@ public sealed class Timer {
     }
 
     public void Start() {
+        if (_isRunning) {
+            throw new Exception("Timer is already running!");
+        }
+        
         _isRunning = true;
         _startTime = Stopwatch.GetTimestamp();
         Queue.Enqueue(this);

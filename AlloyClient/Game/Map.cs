@@ -204,7 +204,8 @@ public static class Map {
 
         foreach (var (objectId, entity) in Entities) {
             if (!entity.Update(time, dt)) {
-                Entities.Remove(objectId);
+                RemoveEntity(objectId);
+                //Entities.Remove(objectId);
             }
 
             entity.UpdateVisibility(ref fullMatrix);
@@ -398,8 +399,7 @@ public static class Map {
         EntityStorage.Add(en);
 
         if (en is Player p) {
-            if(p.ObjectId != LocalPlayerId)
-                Players.TryAdd(p.ObjectId, p);
+            Players.TryAdd(p.ObjectId, p);
             p.Ignored = PartyData.IgnoredPlayers.Contains(p.AccountId);
             p.Locked = PartyData.LockedPlayers.Contains(p.AccountId);
         }

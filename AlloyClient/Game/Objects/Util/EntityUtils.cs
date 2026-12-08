@@ -64,14 +64,11 @@ public static class EntityUtils {
     }
     
     public static Entity GetClosestPlayer(Vector2 position, float radius) {
-        var entities = Map.Entities.Values;
+        radius *= radius;
         Entity en = null;
         var enDist = float.MaxValue;
 
-        foreach (var entity in entities) {
-            if (entity is not Player)
-                continue;
-            
+        foreach (var (id, entity) in Map.Players) {
             Vector2.DistanceSquared(position, entity.Position, out var dist);
             
             if (dist > radius || dist >= enDist)
@@ -84,6 +81,7 @@ public static class EntityUtils {
     }
     
     public static Entity GetClosestEnemy(Vector2 position, float radius) {
+        radius *= radius;
         var entities = Map.Entities.Values;
         Entity en = null;
         var enDist = float.MaxValue;

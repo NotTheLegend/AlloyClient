@@ -205,13 +205,16 @@ public sealed class Projectile : IResettable { // TODO: make struct
             
             Map.AddParticleEffect(new HitEffect(target, 0xFF0000));
             NotificationLayer.AddStatusText(target, $"-{_damage}", 0xFF0000, 1000, 0);
-            
-            var hit = PlayerHit.CreatePacket();
-            hit.BulletId = (ushort)_key.Id;
-            hit.ObjectId = _key.EntityId;
-            
-            Client.QueuePacket(hit);
 
+
+            if (target == Map.LocalPlayer) {
+                var hit = PlayerHit.CreatePacket();
+                hit.BulletId = (ushort)_key.Id;
+                hit.ObjectId = _key.EntityId;
+            
+                Client.QueuePacket(hit);
+            }
+            
             if (!_multiHit) {
                 return true;
             }

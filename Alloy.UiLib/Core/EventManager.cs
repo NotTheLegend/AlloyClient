@@ -43,7 +43,7 @@ public class EventManager {
         DispatchEventInternal(@event);
     }
 
-    private protected virtual void DispatchEventInternal(Event @event) {
+    internal virtual void DispatchEventInternal(Event @event) {
         if (!_eventMap.TryGetValue(@event.Type, out var listeners)) {
             return;
         }

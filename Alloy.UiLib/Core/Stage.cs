@@ -213,9 +213,12 @@ public sealed class Stage : DisplayContainer {
     private static void BroadcastEvent(Event @event) {
         if (!BroadcastMap.TryGetValue(@event.Type, out var sprites))
             return;
+        @event.Phase = EventPhase.Target;
         
         foreach (var sprite in sprites) {
-            sprite.DispatchEvent(@event);
+            @event.SetTarget(sprite);
+            sprite.DispatchInternal(@event);
+            
         }
     }
 }
