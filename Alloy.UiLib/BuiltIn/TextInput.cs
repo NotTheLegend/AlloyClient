@@ -33,7 +33,7 @@ public struct InputConfig {
     public InputConfig() { }
 }
 
-public sealed class TextInput : Sprite {
+public sealed class TextInput : CompositeShape {
 
     public const string BoxLookup = "textBox";
 

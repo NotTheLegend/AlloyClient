@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text;
 using AlloyClient.Ui;
+using AlloyClient.Ui.Chat;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 
@@ -50,11 +51,7 @@ public class ChatBoxLine : Container {
     private const uint TellColor = 0x00F0FF;
 
     private const int LineHeight = 18;
-    
-    private static readonly HashSet<string> ChatSymbols = [
-        ..FameUtils.StarSymbolNames,
-        // emote names go here
-    ];
+
     private const int TextY = 2;
 
     public ChatBoxLine(ChatBoxLineData data) {
@@ -149,6 +146,6 @@ public class ChatBoxLine : Container {
             color = TellColor;
         }
 
-        AppendColor(sb, color).Append(RichText.Escape(data.Text, ChatSymbols));
+        AppendColor(sb, color).Append(RichText.Escape(data.Text, ChatSymbols.Allowed));
     }
 }
