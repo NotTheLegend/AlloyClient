@@ -1,20 +1,24 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using OpenTK.Mathematics;
 
 namespace Alloy.UiLib.Core;
 
+/// <summary>
+/// Child storage and tree traversal (update, draw, bounds, hit testing, events).
+/// The child API is protected here, <see cref="Sprite"/>, <see cref="BuiltIn.Container"/> and <see cref="Stage"/> make it public.
+/// </summary>
 public abstract class DisplayContainer : DisplayObject {
 
-    public int NumChildren => _children.Count;
-
-    public bool MouseChildren = true;
-    
     private readonly List<DisplayObject> _children = [];
 
-    public T AddChild<T>(T child) where T : DisplayObject => AddChildAt(child, _children.Count);
+    protected bool MouseChildren { get; set; } = true;
 
-    public T AddChildAt<T>(T child, int index) where T : DisplayObject {
+    protected int NumChildren => _children.Count;
+
+    protected T AddChild<T>(T child) where T : DisplayObject => AddChildAt(child, _children.Count);
+
+    protected T AddChildAt<T>(T child, int index) where T : DisplayObject {
         ValidateChild(child);
         BoundsCheck(index);
 
@@ -36,7 +40,7 @@ public abstract class DisplayContainer : DisplayObject {
         if (addedToStage) {
             child.SetStageReference(Stage);
         }
-        
+
         child.DispatchEvent(new Event(Event.Added));
 
         if (addedToStage) {
@@ -44,11 +48,11 @@ public abstract class DisplayContainer : DisplayObject {
             child.DispatchWithCapture(evnt);
             DispatchChildren(evnt);
         }
-        
+
         return child;
     }
 
-    public bool Contains(DisplayObject child) {
+    protected bool Contains(DisplayObject child) {
         while (child != null && child != this) {
             child = child.Parent;
 
@@ -60,15 +64,15 @@ public abstract class DisplayContainer : DisplayObject {
         return false;
     }
 
-    public DisplayObject GetChildAt(int index) => index >= 0 && index < _children.Count ? _children[index] : null;
+    protected DisplayObject GetChildAt(int index) => index >= 0 && index < _children.Count ? _children[index] : null;
 
-    public int GetChildIndex(DisplayObject child) => _children.IndexOf(child);
+    protected int GetChildIndex(DisplayObject child) => _children.IndexOf(child);
 
-    public T RemoveChild<T>(T child) where T : DisplayObject {
+    protected T RemoveChild<T>(T child) where T : DisplayObject {
         if (child == null || child.Parent != this) {
             return child;
         }
-        
+
         DispatchEvent(new Event(Event.Removed));
 
         if (Stage != null) {
@@ -80,19 +84,19 @@ public abstract class DisplayContainer : DisplayObject {
 
         child.Parent = null;
         _children.Remove(child);
-        
+
         DoBoundsUpdate();
 
         return child;
     }
 
-    public DisplayObject RemoveChildAt(int index) {
+    protected DisplayObject RemoveChildAt(int index) {
         if (index >= 0 && index < _children.Count)
             return RemoveChild(_children[index]);
         return null;
     }
 
-    public void RemoveChildren(int start = 0, int end = int.MaxValue) {
+    protected void RemoveChildren(int start = 0, int end = int.MaxValue) {
         if (end == int.MaxValue) end = _children.Count;
         if (start < 0 || end > _children.Count || end < start) throw new Exception("The supplied index is out of bounds");
 
@@ -104,16 +108,16 @@ public abstract class DisplayContainer : DisplayObject {
         }
     }
 
-    public void SetChildIndex(DisplayObject child, int index) {
+    protected void SetChildIndex(DisplayObject child, int index) {
         BoundsCheck(index);
-        if (child.Parent != this) 
+        if (child.Parent != this)
             return;
 
         _children.Remove(child);
         _children.Insert(index, child);
     }
 
-    public void SwapChildren(DisplayObject child1, DisplayObject child2) {
+    protected void SwapChildren(DisplayObject child1, DisplayObject child2) {
         if (child1.Parent != this || child2.Parent != this)
             return;
 
@@ -124,10 +128,10 @@ public abstract class DisplayContainer : DisplayObject {
         _children[idx2] = child1;
     }
 
-    public void SwapChildrenAt(int index1, int index2) {
+    protected void SwapChildrenAt(int index1, int index2) {
         BoundsCheck(index1);
         BoundsCheck(index2);
-        
+
         (_children[index1], _children[index2]) = (_children[index2], _children[index1]);
     }
 
@@ -165,7 +169,7 @@ public abstract class DisplayContainer : DisplayObject {
         if (child == null) throw new Exception("Tried to add null as child");
         if (child == this) throw new Exception("Tried to add self as child");
         if (child is Stage) throw new Exception("Tried to add stage as child");
-        
+
         var obj = Parent;
         while (obj != null) {
             if (obj == child) throw new Exception("Tried to add parent as child");
@@ -204,7 +208,7 @@ public abstract class DisplayContainer : DisplayObject {
 
     internal sealed override void HitTest(Vector2i position, ref DisplayObject dObject) {
         base.HitTest(position, ref dObject);
-        
+
         foreach (var child in _children) {
             child.HitTest(position, ref dObject);
         }
@@ -220,7 +224,7 @@ public abstract class DisplayContainer : DisplayObject {
                 return true;
             }
         }
-        
+
         return false;
     }
 

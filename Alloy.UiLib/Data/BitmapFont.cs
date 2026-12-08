@@ -59,6 +59,8 @@ public class BitmapFont {
         return 2 * Math.Max(Math.Min(size, PixelRange / 2f), 0f);
     }
     
+    public float GetEmHeight(float scale) => (MathF.Abs(Ascender) + MathF.Abs(Descender)) * scale;
+    
     public float GetCharWidth(float scale, char c, char next = '\0') {
         if (c is '\n' or '\r' || !Glyphs.TryGetValue(c, out var glyph)) {
             return 0f;

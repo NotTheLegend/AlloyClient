@@ -1,12 +1,15 @@
 ﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Extra;
 using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.Components.Elements;
 
 public class FameStar : Sprite {
 
-    public FameStar(int size, int numStars) {
+    public FameStar(int size, int numStars) : this(size, FameUtils.StarsToColor(numStars)) { }
+
+    public FameStar(int size, ColorTransform color) {
         var starSize = size - 6;
         
         var background = new Ellipse(new EllipseConfig {
@@ -25,7 +28,7 @@ public class FameStar : Sprite {
             Anchor = UiAnchor.Middle
         });
         
-        star.ColorTransformation = FameUtils.StarsToColor(numStars);
+        star.ColorTransformation = color;
         AddChild(star);
     }
 }

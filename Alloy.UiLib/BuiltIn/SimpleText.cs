@@ -59,7 +59,7 @@ public sealed class SimpleText : Shape {
 
         //TODO: come up with a rich text setup
         //var input = "eeeeeeeeeeee";
-        //var test = $"test string %[color=0xFF00FF, size=16]idk%[stop]{input}";
+        //var test = $"%[symbol=0]test string %[color=0xFF00FF, size=16]idk%[stop]{input}";
     }
 
     private void FillData() {

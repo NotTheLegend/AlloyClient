@@ -1,4 +1,5 @@
-﻿using Alloy.UiLib.Core;
+﻿using Alloy.UiLib.BuiltIn;
+using Alloy.UiLib.Core;
 
 namespace AlloyClient.Ui.Components;
 
@@ -25,7 +26,7 @@ public abstract class UiElement : Sprite {
     protected virtual void OnResize(ResizeEvent args) {}
 }
 
-public abstract class UiContainer : DisplayContainer {
+public abstract class UiContainer : Container {
     
     protected UiContainer() {
         AddEventListener(Event.AddedToStage, InternalOnAddedToStage);

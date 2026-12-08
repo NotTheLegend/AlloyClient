@@ -1,12 +1,24 @@
 ﻿using System.Linq;
+using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Extra;
 using AlloyClient.Assets.Libraries;
+using AlloyClient.Logging;
+using AlloyClient.Ui.Components.Elements;
+using Microsoft.Extensions.Logging;
 
 namespace AlloyClient.Ui;
 
 public static class FameUtils {
 
+    private const int DefaultStarSize = 16;
+
+    private static readonly ILogger Logger = ILogger.CreateLogger(nameof(FameUtils));
+
     public static readonly int[] StarFameRequirements = [20, 150, 400, 800, 2000];
+    
+    public static readonly ColorTransform[] StarTierColors = [Transforms.LightBlue, Transforms.DarkBlue, Transforms.Red, Transforms.Orange, Transforms.Yellow, Transforms.Default];
+    
+    public static readonly string[] StarSymbolNames;
     
     public static readonly int ClassCount;
 
@@ -15,8 +27,21 @@ public static class FameUtils {
     static FameUtils() {
         ClassCount = ObjectLibrary.TypeToClassProps.Count;
         MaxStars = ClassCount * StarFameRequirements.Length;
+        
+        if (StarTierColors.Length != StarFameRequirements.Length + 1) {
+            Logger.LogWarning("StarTierColors has {Colors} entries, expected {Expected} (StarFameRequirements + 1)", StarTierColors.Length, StarFameRequirements.Length + 1);
+        }
+
+        StarSymbolNames = new string[StarTierColors.Length];
+        for (var tier = 0; tier < StarSymbolNames.Length; tier++) {
+            StarSymbolNames[tier] = $"fame_star{tier}";
+        }
+        
+        for (var tier = 0; tier < StarTierColors.Length; tier++) {
+            var color = StarTierColors[tier];
+            RichText.RegisterSymbol(StarSymbolNames[tier], () => new FameStar(DefaultStarSize, color));
+        }
     }
-    
 
     public static int FameToStar(int fame) {
         var star = 0;
@@ -31,22 +56,18 @@ public static class FameUtils {
         return StarFameRequirements.FirstOrDefault(s => s > fame, -1);
     }
 
-    public static ColorTransform StarsToColor(int numStars) {
-        if (numStars < ClassCount)
-            return Transforms.LightBlue;
-        if (numStars < ClassCount * 2)
-            return Transforms.DarkBlue;
-        if (numStars < ClassCount * 3)
-            return Transforms.Red;
-        if (numStars < ClassCount * 4)
-            return Transforms.Orange;
-        if (numStars < ClassCount * 5)
-            return Transforms.Yellow;
-        return Transforms.Default;
+    public static int StarsToTier(int numStars) {
+        for (var tier = 0; tier < StarTierColors.Length - 1; tier++) {
+            if (numStars < ClassCount * (tier + 1)) {
+                return tier;
+            }
+        }
+
+        return StarTierColors.Length - 1;
     }
+
+    public static ColorTransform StarsToColor(int numStars) => StarTierColors[StarsToTier(numStars)];
     
-    
-    
-    
+    public static string StarsToSymbol(int numStars) => StarSymbolNames[StarsToTier(numStars)];
     
 }

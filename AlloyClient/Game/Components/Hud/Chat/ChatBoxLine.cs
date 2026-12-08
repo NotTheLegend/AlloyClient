@@ -1,7 +1,8 @@
-﻿using AlloyClient.Ui.Components.Elements;
+﻿using System.Collections.Generic;
+using System.Text;
+using AlloyClient.Ui;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
-using Alloy.UiLib.Utils;
 
 namespace AlloyClient.Game.Components.Hud.Chat;
 
@@ -28,7 +29,7 @@ public class ChatBoxLineData {
 }
 
 public class ChatBoxLine : Container {
-    
+
     private const string ServerChatName = "";
     private const string ClientChatName = "*Client*";
     private const string ErrorChatName = "*Error*";
@@ -49,61 +50,51 @@ public class ChatBoxLine : Container {
     private const uint TellColor = 0x00F0FF;
 
     private const int LineHeight = 18;
+    
+    private static readonly HashSet<string> ChatSymbols = [
+        ..FameUtils.StarSymbolNames,
+        // emote names go here
+    ];
+    private const int TextY = 2;
 
     public ChatBoxLine(ChatBoxLineData data) {
-        Scissor = new ScissorRect(0, 0, ChatBox.MaxWidth, LineHeight);
-        
-        var x = 0;
+        var markup = new StringBuilder();
+        AppendStar(markup, data);
+        AppendPm(markup, data);
+        AppendName(markup, data);
+        AppendText(markup, data);
 
-        if (TryGetStar(LineHeight, data, out var fameStar)) {
-            AddChild(fameStar);
-
-            x += fameStar.Width + 2;
-        }
-
-        if (TryGetPm(data, out var pm)) {
-            pm.X = x;
-            pm.Y = 2;
-            AddChild(pm);
-            x += pm.Width;
-        }
-
-        if (TryGetName(data, out var name)) {
-            name.X = x;
-            name.Y = 2;
-            AddChild(name);
-            x += name.Width;
-        }
-
-        GetText(data, ChatBox.MaxWidth - x, out var text);
-
-        text.X = x;
-        text.Y = 2;
-        text.OffsetLineWrapBy(-(x - 2));
+        var text = new RichText(new TextConfig {
+            FontSize = LineHeight,
+            FontType = FontType.Bold,
+            Color = Color.RGB(DefaultColor),
+            OutlineThickness = 3,
+            MaxWidth = ChatBox.MaxWidth,
+            Y = TextY
+        });
+        text.SetText(markup.ToString());
         AddChild(text);
     }
 
-    private static bool TryGetStar(int size, ChatBoxLineData data, out FameStar star) {
+    private static void AppendStar(StringBuilder sb, ChatBoxLineData data) {
         if (data.NumStars < 0 || data.Recipient != string.Empty && !data.ToMe) {
-            star = null;
-            return false;
+            return;
         }
 
-        star = new FameStar(size, data.NumStars);
-        return true;
+        sb.Append("%[symbol=").Append(FameUtils.StarsToSymbol(data.NumStars)).Append("] ");
     }
 
-    private static bool TryGetPm(ChatBoxLineData data, out SimpleText text) {
+    private static StringBuilder AppendColor(StringBuilder sb, uint color) => sb.Append("%[color=0x").Append(color.ToString("X6")).Append(']');
+
+    private static void AppendPm(StringBuilder sb, ChatBoxLineData data) {
         if (data.ToMe || data.Recipient == GuildChatName || data.Recipient == string.Empty) {
-            text = null;
-            return false;
+            return;
         }
 
-        text = CreateText("To: ", DefaultColor);
-        return true;
+        AppendColor(sb, DefaultColor).Append("To: ");
     }
 
-    private static bool TryGetName(ChatBoxLineData data, out SimpleText text) {
+    private static void AppendName(StringBuilder sb, ChatBoxLineData data) {
         var color = PlayerColor;
 
         var name = data.Name;
@@ -113,15 +104,14 @@ public class ChatBoxLine : Container {
             case ClientChatName:
             case ErrorChatName:
             case HelpChatName:
-                text = null;
-                return false;
+                return;
         }
 
         if (name.StartsWith(EnemyNameChar)) {
             color = EnemyColor;
             name = name.Substring(1);
         }
-        
+
         if (name.StartsWith(AdminNameChar)) {
             color = AdminColor;
             name = name.Substring(1);
@@ -135,23 +125,20 @@ public class ChatBoxLine : Container {
             }
         }
 
-        text = CreateText($"<{name}>  ", color);
-        return true;
+        AppendColor(sb, color).Append('<').Append(RichText.Escape(name)).Append(">  ");
     }
-    
-    private static void GetText(ChatBoxLineData data, int maxWidth, out SimpleText text) {
-        var color = DefaultColor;
 
+    private static void AppendText(StringBuilder sb, ChatBoxLineData data) {
         var name = data.Name;
 
-        color = name switch {
+        var color = name switch {
             ServerChatName => ServerColor,
             ClientChatName => ClientColor,
             ErrorChatName => ErrorColor,
             HelpChatName => HelpColor,
-            _ => color
+            _ => DefaultColor
         };
-        
+
         if (name.StartsWith(AdminNameChar)) {
             color = AdminColor;
         }
@@ -162,18 +149,6 @@ public class ChatBoxLine : Container {
             color = TellColor;
         }
 
-        text = CreateText(data.Text, color, maxWidth);
+        AppendColor(sb, color).Append(RichText.Escape(data.Text, ChatSymbols));
     }
-
-    private static SimpleText CreateText(string text, uint color, int maxWidth = -1) {
-        return new SimpleText(new TextConfig {
-            Text = text,
-            FontSize = LineHeight,
-            FontType = FontType.Bold,
-            Color = Color.RGB(color),
-            OutlineThickness = 3,
-            MaxWidth = maxWidth
-        });
-    }
-    
 }
