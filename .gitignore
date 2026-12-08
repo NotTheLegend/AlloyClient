@@ -376,6 +376,8 @@ MigrationBackup/
 
 # yeet
 .idea/
+*.nettrace
+*.speedscope*
 
 # Windows Shortcuts
 *.lnk
