@@ -178,12 +178,22 @@ public abstract class DisplayContainer : DisplayObject {
         if (index > _children.Count) throw new Exception("Index can not be greater than number of children");
     }
 
-    internal sealed override void Update(bool dirty, ObjectState state, DisplayState displayState) {
-        base.Update(dirty, state, displayState);
+    internal sealed override bool Update(bool dirty, ObjectState state, DisplayState displayState) {
+        UpdateState(dirty, state, displayState);
+
+        var claimedBefore = Stage.CurrentHighestSprite;
+        var inBounds = IsSelfInBounds(Stage.Mouse.GetMousePosition());
 
         foreach (var child in _children) {
-            child.Update(DirtyInstance, State, DisplayState);
+            inBounds |= child.Update(DirtyInstance, State, DisplayState);
         }
+
+        // Container claims if no child does
+        if (inBounds && CanInteract && Stage.CurrentHighestSprite == claimedBefore) {
+            Stage.CurrentHighestSprite = this;
+        }
+
+        return inBounds;
     }
 
     internal override void Draw() {
@@ -200,13 +210,13 @@ public abstract class DisplayContainer : DisplayObject {
         }
     }
 
-    internal sealed override bool IsInBounds(Vector2i position) {
-        if (base.IsInBounds(position)) {
+    internal sealed override bool IsInBoundsRecursive(Vector2i position) {
+        if (base.IsInBoundsRecursive(position)) {
             return true;
         }
 
         foreach (var child in _children) {
-            if (child.IsInBounds(position)) {
+            if (child.IsInBoundsRecursive(position)) {
                 return true;
             }
         }

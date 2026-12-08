@@ -67,6 +67,9 @@ public sealed class Stage : DisplayContainer {
         base.MouseChildren = true;
         base.HitboxType = CollisionType.Custom;
         SetStageReference(this);
+
+        _lastHighestSprite = this;
+        CurrentHighestSprite = this;
     }
 
     internal void SetSize(Vector2i dim, Vector2 scale) {
@@ -81,12 +84,12 @@ public sealed class Stage : DisplayContainer {
         Timer.Update(gameTime);
 
         if (CurrentHighestSprite != _lastHighestSprite) {
-            CurrentHighestSprite?.DispatchEvent(new MouseEvent(MouseEvent.MouseOver, _mouse.GetMousePosition(), _mouse.GetScrollDelta(), _keyboard.IsShiftDown(), _keyboard.IsCtrlDown(), _keyboard.IsAltDown()));
-            _lastHighestSprite?.DispatchEvent(new MouseEvent(MouseEvent.MouseOut, _mouse.GetMousePosition(), _mouse.GetScrollDelta(), _keyboard.IsShiftDown(), _keyboard.IsCtrlDown(), _keyboard.IsAltDown()));
+            CurrentHighestSprite.DispatchEvent(new MouseEvent(MouseEvent.MouseOver, _mouse.GetMousePosition(), _mouse.GetScrollDelta(), _keyboard.IsShiftDown(), _keyboard.IsCtrlDown(), _keyboard.IsAltDown()));
+            _lastHighestSprite.DispatchEvent(new MouseEvent(MouseEvent.MouseOut, _mouse.GetMousePosition(), _mouse.GetScrollDelta(), _keyboard.IsShiftDown(), _keyboard.IsCtrlDown(), _keyboard.IsAltDown()));
             _lastHighestSprite = CurrentHighestSprite;
         }
 
-        CurrentHighestSprite = null;
+        CurrentHighestSprite = this;
         
         BroadcastEvent(_cachedEnterFrame);
         HandleFinishedTasks();

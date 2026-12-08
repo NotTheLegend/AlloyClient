@@ -163,8 +163,19 @@ public abstract class DisplayObject : EventManager {
     internal virtual void SetStageReference(Stage stage) => Stage = stage;
     
     private protected virtual DisplayState GetDisplayState() => new(Visible, false);
+    
+    internal virtual bool Update(bool dirty, ObjectState state, DisplayState displayState) {
+        UpdateState(dirty, state, displayState);
 
-    internal virtual void Update(bool dirty, ObjectState state, DisplayState displayState) {
+        var inBounds = IsSelfInBounds(Stage.Mouse.GetMousePosition());
+        if (inBounds && CanInteract) {
+            Stage.CurrentHighestSprite = this;
+        }
+
+        return inBounds;
+    }
+
+    private protected void UpdateState(bool dirty, ObjectState state, DisplayState displayState) {
         DirtyInstance = dirty || DirtyInstance;
         State = state + new ObjectState(GetSelfPosition(), Scale, Alpha, Rotation, Scissor);
         DisplayState = displayState + GetDisplayState();
@@ -176,10 +187,6 @@ public abstract class DisplayObject : EventManager {
 
         if (_isDragging) { // override position if dragging
             State.Position = Stage.Mouse.GetMousePosition() - (_dragOffset * Scale).AsInt();
-        }
-        
-        if (CanInteract && FullBoundsCheck(Stage.Mouse.GetMousePosition())) {
-            Stage.CurrentHighestSprite = this;
         }
     }
 
@@ -206,22 +213,17 @@ public abstract class DisplayObject : EventManager {
         if (!State.Scissor.Contains(position)) {
             return false;
         }
-        
-        var hasBounds = ContentBounds.HasArea; // guard for the one pixel hole in empty bounds
-        var firstCheck = IsInBounds(GetLocalPosition(position), CollisionType.SimpleSquare);
 
-        if (!firstCheck) { // Break early if rough bounds fails
+        if (!ContentBounds.Contains(GetLocalPosition(position))) { // Break early if rough bounds fails
             return false;
         }
-
-        if (hasBounds && HitboxType == CollisionType.SimpleSquare) { // SimpleSquare doesn't recursive check children
-            return true;
-        }
         
-        return IsInBounds(position);
+        return IsInBoundsRecursive(position);
     }
-
-    internal virtual bool IsInBounds(Vector2i position) {
+    
+    internal virtual bool IsInBoundsRecursive(Vector2i position) => IsSelfInBounds(position);
+    
+    private protected bool IsSelfInBounds(Vector2i position) {
         if (!State.Scissor.Contains(position)) {
             return false;
         }
@@ -234,7 +236,6 @@ public abstract class DisplayObject : EventManager {
     }
 
     private bool IsInBounds(Vector2i position, CollisionType type) => type switch {
-        CollisionType.SimpleSquare => ContentBounds.Contains(position),
         CollisionType.Square => HitboxSquare(position),
         CollisionType.Ellipse => HitboxEllipse(position),
         CollisionType.Vertices => HitboxComplex(position),

@@ -62,7 +62,6 @@ public sealed class TextInput : Sprite {
     private bool _isCaretActive = false;
     private double _lastCaretUpdateTime;
     private int _startIndex;
-    private bool _unFocusOnClick = false;
 
     private Vector2i _mousePosition;
 
@@ -205,21 +204,11 @@ public sealed class TextInput : Sprite {
     }
 
     protected override bool CustomHitbox(Vector2i pos) {
-        var hit = pos.X > 0 && pos.X < _textBox.Width && pos.Y > 0 && pos.Y < _textBox.Height;
-
-        _unFocusOnClick = !hit && ActiveInput == this;
-        
         _mousePosition = pos;
-        return hit;
+        return pos.X > 0 && pos.X < _textBox.Width && pos.Y > 0 && pos.Y < _textBox.Height;
     }
 
     private void OnMouseClick(MouseEvent args) {
-        if (_unFocusOnClick) {
-            UnFocus();
-            return;
-        }
-        
-        
         if (ActiveInput != this && _clickActivate) {
             ActiveInput?.UnFocus();
             Focus();

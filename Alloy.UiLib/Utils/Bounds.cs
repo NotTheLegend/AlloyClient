@@ -75,6 +75,6 @@ internal record struct Bounds {
 
     public static Bounds Translate(Bounds bounds, Vector2i offset) => bounds.Translate(offset);
     
-    public bool Contains(Vector2i position) => position.X >= MinX && position.X <= MaxX && position.Y >= MinY && position.Y <= MaxY;
+    public bool Contains(Vector2i position) => HasArea && position.X >= MinX && position.X <= MaxX && position.Y >= MinY && position.Y <= MaxY;
 
 }
