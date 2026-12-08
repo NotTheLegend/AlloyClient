@@ -58,100 +58,18 @@ public class BitmapFont {
     public float ValidateOutlineSize(float size) {
         return 2 * Math.Max(Math.Min(size, PixelRange / 2f), 0f);
     }
-
-    public (int, int) GetStartIndex(StringBuilder text, int caretIndex, int maxWidth, float outlineSize, float scale) {
-        if (text.Length < 1 || maxWidth < 1)
-            return (0, 0);
-
-        var index = text.Length - 1;
-        var startIndex = 0;
-        var endIndex = text.Length;
-        var width = 0f;
-
-        while (index >= 0) {
-            switch (text[index]) {
-                case '\n':
-                case '\r':
-                    break;
-                default:
-                    if (!Glyphs.TryGetValue(text[index], out var glyph))
-                        break;
-
-                    if (index > 0) {
-                        Kernings.TryGetValue((text[index - 1], text[index]), out var kern);
-                        width += kern * scale;
-                    }
-
-                    width += glyph.Advance * scale;
-                    break;
-            }
-
-            if (width > maxWidth) {
-                startIndex = index + 1;
-                break;
-            }
-
-            index--;
-        }
-        
-        return (startIndex, endIndex);
-    }
     
-    public int GetStartIndex(string text, int maxWidth, float outlineSize, float scale) {
-        if (string.IsNullOrWhiteSpace(text) || maxWidth < 1)
-            return 0;
-
-        var index = text.Length - 1;
-        var startIndex = 0;
-        var width = 0f;
-
-        while (index >= 0) {
-            switch (text[index]) {
-                case '\n':
-                case '\r':
-                    break;
-                default:
-                    if (!Glyphs.TryGetValue(text[index], out var glyph))
-                        break;
-
-                    if (index > 0) {
-                        Kernings.TryGetValue((text[index - 1], text[index]), out var kern);
-                        width += kern * scale;
-                    }
-
-                    width += glyph.Advance * scale;
-                    break;
-            }
-
-            if (width >= maxWidth) {
-                startIndex = index + 1;
-                break;
-            }
-
-            index--;
+    public float GetCharWidth(float scale, char c, char next = '\0') {
+        if (c is '\n' or '\r' || !Glyphs.TryGetValue(c, out var glyph)) {
+            return 0f;
         }
 
-        return startIndex;
-    }
-    
-    public int GetCharCount(StringBuilder text) {
-        var count = 0;
-
-        for (var i = 0; i < text.Length; i++) {
-            var c = text[i];
-            switch (c) {
-                case '\n':
-                case '\r':
-                    continue;
-                default:
-                    if (!Glyphs.TryGetValue(c, out _))
-                        break;
-                    count++;
-                    continue;
-            }
+        var width = glyph.Advance;
+        if (next != '\0' && Kernings.TryGetValue((c, next), out var kern)) {
+            width += kern;
         }
 
-        return count;
+        return width * scale;
     }
 
     public int GetCharCount(string text) {

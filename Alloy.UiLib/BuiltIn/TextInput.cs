@@ -5,6 +5,7 @@ using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
 using Alloy.UiLib.Input;
 using Alloy.UiLib.Rendering;
+using Microsoft.Extensions.Logging;
 using OpenTK.Mathematics;
 using OpenTK.Platform;
 
@@ -62,6 +63,8 @@ public sealed class TextInput : Sprite {
     private bool _isCaretActive = false;
     private double _lastCaretUpdateTime;
     private int _startIndex;
+    private readonly float[] _caretStops;
+    private int _caretStopCount;
 
     private Vector2i _mousePosition;
 
@@ -69,6 +72,10 @@ public sealed class TextInput : Sprite {
     private int _vertexCount;
 
     public TextInput(InputConfig config) {
+        if (config.DefaultText.Length > config.MaxCharacters) {
+            throw new ArgumentException($"DefaultText is {config.DefaultText.Length} characters but MaxCharacters is {config.MaxCharacters}", nameof(config));
+        }
+
         X = config.X;
         Y = config.Y;
         _fontScale = config.FontSize;
@@ -94,6 +101,7 @@ public sealed class TextInput : Sprite {
         var caretConfig = new TextConfig { Text = "|", FontSize = config.FontSize, FontType = config.FontType, Color = config.Color, OutlineColor = config.OutlineColor, OutlineThickness = (int)_outlineThickness };
         _caret = new SimpleText(caretConfig);
         _caret.Visible = false;
+        _caret.ScaleX = 0.6f;
         AddChild(_caret);
         
         var rectConfig = new NineSliceConfig { Width = _width, Height = (int)(_font.LineHeight * _fontScale) + CutY * 3, SliceData = BoxLookup, CutX = CutX, CutY = CutY};
@@ -105,6 +113,7 @@ public sealed class TextInput : Sprite {
         AddEventListener(MouseEvent.LeftClick, OnMouseClick);
 
         _maxVertexCount = (_maxCharacters + 1) * 6;
+        _caretStops = new float[_maxCharacters + 1]; // one per character plus the end of text
         
         EnsureBufferLength(_maxVertexCount);
         SetColorChannel1(config.Color);
@@ -134,35 +143,36 @@ public sealed class TextInput : Sprite {
         _caret.Visible = !_caret.Visible;
     }
 
+    private void ResetCaretBlink() {
+        _caret.Visible = true;
+        _lastCaretUpdateTime = Stage.GameTime.TotalMs;
+    }
+
     private void FillData() {
         var data = GetGraphicsBuffer(_maxVertexCount);
         var startX = CutX * 3;
         var startY = _font.Ascender * _fontScale + CutY * 3;
         var zero = new Vector2(startX, startY);
 
-        var (start, end) = _font.GetStartIndex(_inputText, _caretIndex, _width - startX * 2 - _caret.Width, _outlineThickness, _fontScale);
+        var (start, end) = GetVisibleRange(_width - startX * 2 - _caret.Width);
         _startIndex = start;
+        _caretStopCount = end - start + 1;
+
         var charCount = 1;
         
         var idx = 1;
         var len = _inputText.Length;
-        var caret = false;
+        var caretX = -1f;
 
         var password = _password && !_isDefaultText;
-        
-        for (var i = start; i < end; i++) {
 
-            if (!caret && i == _caretIndex) {
-                caret = true;
-                i--;
-                
-                _caret.X = (int)zero.X;
-                _caret.Y = CutY * 3;
-                zero.X += _caret.Width;
-                
-                continue;
+        for (var i = start; i < end; i++) {
+            _caretStops[i - start] = zero.X;
+
+            if (i == _caretIndex) {
+                caretX = zero.X + 1;
             }
-            
+
             var c = password ? '*' : _inputText[i];
             switch (c) {
                 case '\n':
@@ -194,13 +204,74 @@ public sealed class TextInput : Sprite {
             }
         }
 
-        if (!caret) {
-            _caret.X = (int)zero.X;
-            _caret.Y = CutY * 3;
+        _caretStops[end - start] = zero.X;
+
+        if (caretX < 0) {
+            caretX = zero.X;
         }
         
+        _caret.X = (int)(caretX - _caret.Width * 0.5f);
+        _caret.Y = CutY * 3;
+
         EnsureBufferLength(_vertexCount = charCount * 6);
         SetGraphicsBuffer();
+        
+        if (_isCaretActive) {
+            ResetCaretBlink();
+        }
+    }
+    
+    private (int start, int end) GetVisibleRange(float maxWidth) {
+        var len = _inputText.Length;
+        if (len == 0 || maxWidth <= 0) {
+            return (0, 0);
+        }
+
+        var caret = _caretIndex == -1 ? len : _caretIndex;
+        var start = Math.Clamp(_startIndex, 0, len);
+
+        // Caret moved left of the window
+        if (caret < start) {
+            start = caret;
+        }
+
+        // Caret moved right of the window: drop characters off the left until it fits
+        var width = 0f;
+        for (var i = start; i < caret; i++) {
+            width += GetCharWidth(i);
+        }
+
+        while (start < caret && width > maxWidth) {
+            width -= GetCharWidth(start);
+            start++;
+        }
+
+        // Text got shorter (or scrolled back to the end): pull earlier characters in while the tail still fits
+        for (var i = caret; i < len; i++) {
+            width += GetCharWidth(i);
+        }
+
+        while (start > 0 && width + GetCharWidth(start - 1) <= maxWidth) {
+            start--;
+            width += GetCharWidth(start);
+        }
+
+        // Everything from start that fits
+        var end = start;
+        width = 0f;
+        while (end < len && width + GetCharWidth(end) <= maxWidth) {
+            width += GetCharWidth(end);
+            end++;
+        }
+
+        return (start, Math.Max(end, caret));
+    }
+    
+    private float GetCharWidth(int index) {
+        var password = _password && !_isDefaultText;
+        var c = password ? '*' : _inputText[index];
+        var next = index < _inputText.Length - 1 ? (password ? '*' : _inputText[index + 1]) : '\0';
+        return _font.GetCharWidth(_fontScale, c, next);
     }
 
     protected override bool CustomHitbox(Vector2i pos) {
@@ -218,26 +289,19 @@ public sealed class TextInput : Sprite {
     }
 
     private void SetCaretIndex() {
-        var data = GetGraphicsBuffer();
-        var i = 1;// Offset by 1 for rect
-        for (var j = _startIndex; j < _inputText.Length; j++) {
-            var p1 = data[i * 4 + 1].Position.X;
-            var p2 = data[i * 4 + 3].Position.X;
-            var half = (p2 - p1) / 2f;
-
-            if (j == _startIndex && _mousePosition.X <= p1) {
-                _caretIndex = 0;
-            } else if (_mousePosition.X >= p1 && _mousePosition.X < p1 + half) {
-                _caretIndex = _startIndex + i - 1;
-            } else if (_mousePosition.X <= p2 && _mousePosition.X >= p2 - half) {
-                _caretIndex = _startIndex + i;
-            } else if (j + 1 == _inputText.Length && _mousePosition.X >= p2) {
-                _caretIndex = -1;
-            }
-
-            i++;
+        if (_caretStopCount == 0) {
+            return;
         }
         
+        var mouseX = _mousePosition.X;
+        var stop = 0;
+        while (stop + 1 < _caretStopCount && mouseX > (_caretStops[stop] + _caretStops[stop + 1]) * 0.5f) {
+            stop++;
+        }
+
+        var index = _startIndex + stop;
+        _caretIndex = index >= _inputText.Length ? -1 : index; // -1 means end of text
+
         FillData();
     }
     
@@ -344,10 +408,8 @@ public sealed class TextInput : Sprite {
         }
         
         _isCaretActive = true;
-        _caret.Visible = true;
         _caretIndex = -1;
-        _lastCaretUpdateTime = 0d;
-        _onFocus?.Invoke();
+        _onFocus?.Invoke(); // caret is shown and its blink reset by FillData below
 
         ClearIfDefault();
         
@@ -378,13 +440,15 @@ public sealed class TextInput : Sprite {
     public void InsertText(string text) {
         ClearIfDefault();
         
+        var count = Math.Clamp(text.Length, 0, _maxCharacters - _inputText.Length);
+
         if (_caretIndex == -1) {
-            _inputText.Append(text);
+            _inputText.Append(text, 0, count);
         } else {
-            _inputText.Insert(_caretIndex, text);
-            _caretIndex += text.Length;
+            _inputText.Insert(_caretIndex, text.AsSpan(0, count));
+            _caretIndex += count;
         }
-        
+
         FillData();
     }
 
@@ -393,9 +457,11 @@ public sealed class TextInput : Sprite {
             SetDefault();
             return;
         }
-
-        ClearIfDefault();
-        _inputText.Append(text);
+        
+        _inputText.Clear();
+        _isDefaultText = false;
+        _caretIndex = -1;
+        _inputText.Append(text, 0, Math.Min(text.Length, _maxCharacters));
         FillData();
     }
 
@@ -409,6 +475,7 @@ public sealed class TextInput : Sprite {
     }
 
     private void SetDefault() {
+        _caretIndex = -1;
         _inputText.Clear();
         _inputText.Append(_defaultText);
         _isDefaultText = true;
