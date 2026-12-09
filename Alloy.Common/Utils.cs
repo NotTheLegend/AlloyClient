@@ -1,7 +1,6 @@
 ﻿using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using System.Xml.Serialization;
@@ -34,11 +33,6 @@ public static class Utils {
             W = reader.ReadSingle(),
             H = reader.ReadSingle()
         };
-    }
-
-    extension(JsonElement element) {
-        public float GetValueFloat(string name) => element.GetProperty(name).GetSingle();
-        public int GetValueInt(string name) => element.GetProperty(name).GetInt32();
     }
 
     private static readonly Regex _letterRegex = new("[a-zA-Z]");

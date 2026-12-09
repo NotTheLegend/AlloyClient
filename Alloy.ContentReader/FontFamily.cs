@@ -1,6 +1,4 @@
 ﻿using System.Buffers;
-using System.Text.Json;
-using Alloy.Common;
 using Alloy.Common.Structs;
 using Alloy.Engine.Graphics;
 
@@ -26,71 +24,52 @@ public class FontFamily {
     internal static FontFamily Read(BinaryReader reader) {
         var length = reader.ReadInt32();
         var png = ArrayPool<byte>.Shared.Rent(length);
-        reader.Read(png, 0, length);
+        reader.BaseStream.ReadExactly(png, 0, length);
         var texture = new Texture(png);
         ArrayPool<byte>.Shared.Return(png);
-        
-        var fontFamily = new Dictionary<string, FontData>();
-        var fontOrder = new string[reader.ReadInt32()];
-        for (var i = 0; i < fontOrder.Length; i++) {
-            fontOrder[i] = reader.ReadString();
-        }
-        
-        var jdoc = JsonDocument.Parse(reader.ReadString());
-        
-        var jAtlas = jdoc.RootElement.GetProperty("atlas");
-        var pixelRange = jAtlas.GetValueFloat("distanceRange");
-        var emSize = jAtlas.GetValueFloat("size");
-        var width = jAtlas.GetValueFloat("width");
-        var height = jAtlas.GetValueFloat("height");
 
-        var variants = jdoc.RootElement.GetProperty("variants");
+        var pixelRange = reader.ReadSingle();
+        var emSize = reader.ReadSingle();
 
-        var idx = 0;
-        foreach (var fontData in variants.EnumerateArray()) {
-            var metrics = fontData.GetProperty("metrics");
-            var lineHeight = metrics.GetValueFloat("lineHeight");
-            var ascender = metrics.GetValueFloat("ascender") * -1;
-            var descender = metrics.GetValueFloat("descender") * -1;
-            
-            var glyphData = fontData.GetProperty("glyphs");
-            var glyphs = new Dictionary<char, FontGlyph>(glyphData.GetArrayLength());
+        var variantCount = reader.ReadInt32();
+        var fontFamily = new Dictionary<string, FontData>(variantCount);
 
-            foreach (var glyphElement in glyphData.EnumerateArray()) {
-                var c = (char)glyphElement.GetValueInt("unicode");
-                var adv = glyphElement.GetValueFloat("advance");
+        for (var v = 0; v < variantCount; v++) {
+            var name = reader.ReadString();
+            var lineHeight = reader.ReadSingle();
+            var ascender = reader.ReadSingle();
+            var descender = reader.ReadSingle();
 
-                var pos = new GlyphData();
-
-                if (glyphElement.TryGetProperty("planeBounds", out var planeBounds)) {
-                    pos = GlyphData.FromJson(planeBounds);
-                }
-
-                var uv = new GlyphData();
-
-                if (glyphElement.TryGetProperty("atlasBounds", out var atlasBounds)) {
-                    uv = GlyphData.FromJson(atlasBounds, width, height);
-                }
-
-                glyphs.Add(c, new FontGlyph(c, adv, pos, uv));
+            var glyphCount = reader.ReadInt32();
+            var glyphs = new Dictionary<char, FontGlyph>(glyphCount);
+            for (var i = 0; i < glyphCount; i++) {
+                var c = (char)reader.ReadUInt16();
+                var advance = reader.ReadSingle();
+                var pos = ReadGlyphData(reader);
+                var uv = ReadGlyphData(reader);
+                glyphs.Add(c, new FontGlyph(c, advance, pos, uv));
             }
 
-            var kerningData = fontData.GetProperty("kerning");
-            var kernings = new Dictionary<(char, char), float>(kerningData.GetArrayLength());
-
-            foreach (var kernElement in kerningData.EnumerateArray()) {
-                var c1 = (char)kernElement.GetValueInt("unicode1");
-                var c2 = (char)kernElement.GetValueInt("unicode2");
-                var kernAdv = kernElement.GetValueFloat("advance");
-                kernings.Add((c1, c2), kernAdv);
+            var kernCount = reader.ReadInt32();
+            var kernings = new Dictionary<(char, char), float>(kernCount);
+            for (var i = 0; i < kernCount; i++) {
+                var c1 = (char)reader.ReadUInt16();
+                var c2 = (char)reader.ReadUInt16();
+                kernings.Add((c1, c2), reader.ReadSingle());
             }
-            
-            fontFamily[fontOrder[idx]] = new FontData(lineHeight, ascender, descender, glyphs, kernings);
-            idx++;
+
+            fontFamily[name] = new FontData(lineHeight, ascender, descender, glyphs, kernings);
         }
 
         return new FontFamily(texture, fontFamily, pixelRange, emSize);
     }
+
+    private static GlyphData ReadGlyphData(BinaryReader reader) => new() {
+        X0 = reader.ReadSingle(),
+        X1 = reader.ReadSingle(),
+        Y0 = reader.ReadSingle(),
+        Y1 = reader.ReadSingle()
+    };
 }
 
 public sealed class FontData {

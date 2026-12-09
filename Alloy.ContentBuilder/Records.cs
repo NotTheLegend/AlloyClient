@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Text.Json;
 using System.Xml.Linq;
 using Alloy.Common;
 using Alloy.Common.Structs;
@@ -41,16 +42,78 @@ public record ModelData(List<int> Indices, List<Vector3> Vertices, List<Vector3>
 public record FontData(byte[] Atlas, List<string> Types, string Json) {
 
     public void Write(BinaryWriter writer) {
+        using var jdoc = JsonDocument.Parse(Json);
+        var root = jdoc.RootElement;
+
+        var atlas = root.GetProperty("atlas");
+        var width = GetFloat(atlas, "width");
+        var height = GetFloat(atlas, "height");
+
+        var variants = root.GetProperty("variants");
+        if (variants.GetArrayLength() != Types.Count) {
+            throw new Exception($"Font atlas has {variants.GetArrayLength()} variants but {Types.Count} font types were given");
+        }
+
         writer.Write(Atlas.Length);
         writer.Write(Atlas);
-        
+
+        writer.Write(GetFloat(atlas, "distanceRange"));
+        writer.Write(GetFloat(atlas, "size"));
+
         writer.Write(Types.Count);
-        foreach (var type in Types) {
-            writer.Write(type);
+        var idx = 0;
+        foreach (var variant in variants.EnumerateArray()) {
+            writer.Write(Types[idx++]);
+
+            var metrics = variant.GetProperty("metrics");
+            writer.Write(GetFloat(metrics, "lineHeight"));
+            writer.Write(GetFloat(metrics, "ascender") * -1);
+            writer.Write(GetFloat(metrics, "descender") * -1);
+
+            var glyphs = variant.GetProperty("glyphs");
+            writer.Write(glyphs.GetArrayLength());
+            foreach (var glyph in glyphs.EnumerateArray()) {
+                writer.Write((ushort)glyph.GetProperty("unicode").GetInt32());
+                writer.Write(GetFloat(glyph, "advance"));
+
+                // Plane bounds (em units, y flipped), zero for glyphs without geometry such as space
+                if (glyph.TryGetProperty("planeBounds", out var plane)) {
+                    writer.Write(GetFloat(plane, "left"));
+                    writer.Write(GetFloat(plane, "right"));
+                    writer.Write(GetFloat(plane, "top") * -1);
+                    writer.Write(GetFloat(plane, "bottom") * -1);
+                } else {
+                    WriteZeroBounds(writer);
+                }
+
+                // Atlas bounds normalized to uv
+                if (glyph.TryGetProperty("atlasBounds", out var bounds)) {
+                    writer.Write(GetFloat(bounds, "left") / width);
+                    writer.Write(GetFloat(bounds, "right") / width);
+                    writer.Write(GetFloat(bounds, "top") / height);
+                    writer.Write(GetFloat(bounds, "bottom") / height);
+                } else {
+                    WriteZeroBounds(writer);
+                }
+            }
+
+            var kernings = variant.GetProperty("kerning");
+            writer.Write(kernings.GetArrayLength());
+            foreach (var kern in kernings.EnumerateArray()) {
+                writer.Write((ushort)kern.GetProperty("unicode1").GetInt32());
+                writer.Write((ushort)kern.GetProperty("unicode2").GetInt32());
+                writer.Write(GetFloat(kern, "advance"));
+            }
         }
-        
-        //TODO move the jdoc parsing stuff to content builder
-        writer.Write(Json);
+    }
+
+    private static float GetFloat(JsonElement element, string name) => element.GetProperty(name).GetSingle();
+
+    private static void WriteZeroBounds(BinaryWriter writer) {
+        writer.Write(0f);
+        writer.Write(0f);
+        writer.Write(0f);
+        writer.Write(0f);
     }
 }
 
