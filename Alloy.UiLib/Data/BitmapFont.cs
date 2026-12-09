@@ -18,6 +18,8 @@ public class BitmapFamily {
 
     public readonly float PixelRange;
 
+    public readonly float EmSize;
+
     public BitmapFamily(FontFamily data) {
         Atlas = data.Texture;
         Sampler = new Sampler(Atlas, TextureFilter.Linear);
@@ -31,6 +33,7 @@ public class BitmapFamily {
         }
 
         PixelRange = data.PixelRange;
+        EmSize = data.EmSize;
     }
 
 }

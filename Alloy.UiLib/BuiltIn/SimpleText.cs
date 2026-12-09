@@ -24,11 +24,6 @@ public struct TextConfig {
 
 public sealed class SimpleText : Shape {
 
-    private enum RenderType : int { // todo: move to shader? cuz display list scale does matter
-        Normal = 0,
-        Small = 1
-    }
-    
     public string Text { get; private set; }
     
     private float _fontScale;
@@ -139,7 +134,6 @@ public sealed class SimpleText : Shape {
         SetGraphicsBuffer();
         
         Extra1.X = _outlineThickness;
-        Extra1.Y = (int) (_fontScale < 16 ? RenderType.Small : RenderType.Normal);
     }
 
     private void Rebuild() {

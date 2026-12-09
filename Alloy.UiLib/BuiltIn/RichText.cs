@@ -21,11 +21,6 @@ namespace Alloy.UiLib.BuiltIn;
 /// </summary>
 public sealed class RichText : CompositeShape {
 
-    private enum RenderType : int {
-        Normal = 0,
-        Small = 1
-    }
-
     #region Symbols
 
     private static readonly Dictionary<string, Func<DisplayObject>> SymbolFactories = new(StringComparer.Ordinal);
@@ -246,6 +241,5 @@ public sealed class RichText : CompositeShape {
         SetGraphicsBuffer();
 
         Extra1.X = _outlineThickness;
-        Extra1.Y = (int)(_fontScale < 16 ? RenderType.Small : RenderType.Normal);
     }
 }

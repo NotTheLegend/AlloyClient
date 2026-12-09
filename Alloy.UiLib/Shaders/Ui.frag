@@ -21,14 +21,16 @@ uniform sampler2D MinimapTexture;
 
 uniform float PixelRange;
 uniform vec2 TextTextureSize;
+uniform float TextAtlasEmSize;
 uniform sampler2D TextTexture;
 
 uniform sampler2D TitleBackgroundTexture;
 uniform sampler2D TitleGraphicTexture;
 
 
-const float TextTypeNormal = 0.0;
-const float TextTypeSmall = 1.0;
+// On-screen font size (px) where text switches from the small text AA to the regular one, blended across the range
+const float SmallTextSizeLo = 14.0;
+const float SmallTextSizeHi = 18.0;
 
 // Matches TextureType
 const int IdSolidColor = 0;
@@ -69,10 +71,9 @@ float median(float a, float b, float c) {
     return max(min(a, b), min(max(a, b), c));
 }
 
-float screenPxRange(vec2 uv) {
-    vec2 unitRange = vec2(PixelRange, PixelRange) / TextTextureSize;
-    vec2 screenSize = vec2(1.0, 1.0) / fwidth(uv);
-    return max(0.5 * dot(unitRange, screenSize), 1.0);
+float screenTexelScale(vec2 uv) {
+    vec2 screenSize = vec2(1.0) / fwidth(uv);
+    return 0.5 * dot(vec2(1.0) / TextTextureSize, screenSize);
 }
 
 vec2 SafeNormalize(vec2 v) {
@@ -98,27 +99,27 @@ float GetOpacityFromDistance(float signedDistance, vec2 Jdx, vec2 Jdy) {
 vec4 RenderText() {
     vec4 mtsdf = texture(TextTexture, inp.UVCoords);
     float dist = median(mtsdf.r, mtsdf.g, mtsdf.b) - 0.5;
-    float pxRange = screenPxRange(inp.UVCoords);
+    float texelScale = screenTexelScale(inp.UVCoords);
+    float pxRange = max(PixelRange * texelScale, 1.0);
 
     float bodyDist = dist * pxRange;
     float glowDist = mtsdf.a;
     float glowSize = inp.Extra1.x / PixelRange;
-    float bodyAlpha;
-    float glowAlpha;
+    
+    vec2 pixelCoord = inp.UVCoords * TextTextureSize;
+    vec2 Jdx = dFdx(pixelCoord);
+    vec2 Jdy = dFdy(pixelCoord);
+    float smallBody = GetOpacityFromDistance(bodyDist, Jdx, Jdy);
+    float smallGlow = GetOpacityFromDistance(glowDist, Jdx, Jdy) * glowSize;
+    float normalBody = clamp(bodyDist + 0.5, 0.0, 1.0);
+    float normalGlow = glowDist * glowSize;
 
-    if (inp.Extra1.y == TextTypeSmall) {
-        vec2 pixelCoord = inp.UVCoords * TextTextureSize;
-        vec2 Jdx = dFdx(pixelCoord);
-        vec2 Jdy = dFdy(pixelCoord);
-        bodyAlpha = GetOpacityFromDistance(bodyDist, Jdx, Jdy);
-        glowAlpha = GetOpacityFromDistance(glowDist, Jdx, Jdy) * glowSize;
-    } else {
-        bodyAlpha = clamp(bodyDist + 0.5f, 0.0f, 1.0f);
-        glowAlpha = glowDist * glowSize;
-    }
+    float t = smoothstep(SmallTextSizeLo, SmallTextSizeHi, texelScale * TextAtlasEmSize);
+    float bodyAlpha = mix(smallBody, normalBody, t);
+    float glowAlpha = mix(smallGlow, normalGlow, t);
 
     vec4 color = mix(inp.ColorChannel2, inp.ColorChannel1, bodyAlpha);
-    float alpha = bodyAlpha + glowAlpha;
+    float alpha = min(bodyAlpha + glowAlpha, 1.0); // body + glow can overlap past 1
     return vec4(color.rgb, color.a * alpha);
 }
 
@@ -259,10 +260,10 @@ void main() {
         case IdText:
         case IdEllipse:
             break;
-        default:    pixel *= inp.ColorChannel1;break;
+        default: pixel *= inp.ColorChannel1; break;
     }
 
-    pixel = clamp(pixel, vec4(0.0), vec4(1.0)) * inp.ColorMult + inp.ColorAdd;
+    pixel = pixel * inp.ColorMult + inp.ColorAdd;
     pixel.a *= inp.Alpha;
 
     if (pixel.a <= 0.0) { // fully transparent texels don't need blending

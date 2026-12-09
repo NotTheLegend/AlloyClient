@@ -13,11 +13,14 @@ public class FontFamily {
     public readonly Dictionary<string, FontData> FontData;
 
     public float PixelRange;
+    
+    public float EmSize;
 
-    private FontFamily(Texture texture, Dictionary<string, FontData> fontData, float pixelRange) {
+    private FontFamily(Texture texture, Dictionary<string, FontData> fontData, float pixelRange, float emSize) {
         Texture = texture;
         FontData = fontData;
         PixelRange = pixelRange;
+        EmSize = emSize;
     }
 
     internal static FontFamily Read(BinaryReader reader) {
@@ -37,6 +40,7 @@ public class FontFamily {
         
         var jAtlas = jdoc.RootElement.GetProperty("atlas");
         var pixelRange = jAtlas.GetValueFloat("distanceRange");
+        var emSize = jAtlas.GetValueFloat("size");
         var width = jAtlas.GetValueFloat("width");
         var height = jAtlas.GetValueFloat("height");
 
@@ -85,7 +89,7 @@ public class FontFamily {
             idx++;
         }
 
-        return new FontFamily(texture, fontFamily, pixelRange);
+        return new FontFamily(texture, fontFamily, pixelRange, emSize);
     }
 }
 

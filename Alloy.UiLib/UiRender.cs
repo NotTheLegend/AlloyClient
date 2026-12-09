@@ -95,6 +95,7 @@ public static class UiRender {
         
         UiShader.SetValue("PixelRange", MyriadPro.PixelRange);
         UiShader.SetValue("TextTextureSize", new Vector2(MyriadPro.Atlas.Width, MyriadPro.Atlas.Height));
+        UiShader.SetValue("TextAtlasEmSize", MyriadPro.EmSize);
         UiShader.SetValue("TextTexture", MyriadPro.Sampler);
     }
 
