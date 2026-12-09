@@ -4,8 +4,8 @@ in VS_OUT {
     vec2 UVCoords;
     flat int Type;
     flat float Alpha;
-    flat vec4 C1Color;
-    flat vec4 C2Color;
+    flat vec4 ColorChannel1;
+    flat vec4 ColorChannel2;
     flat vec4 Extra1;
     flat vec4 Extra2;
     flat vec4 ColorMult;
@@ -117,7 +117,7 @@ vec4 RenderText() {
         glowAlpha = glowDist * glowSize;
     }
 
-    vec4 color = mix(inp.C2Color, inp.C1Color, bodyAlpha);
+    vec4 color = mix(inp.ColorChannel2, inp.ColorChannel1, bodyAlpha);
     float alpha = bodyAlpha + glowAlpha;
     return vec4(color.rgb, color.a * alpha);
 }
@@ -144,7 +144,7 @@ vec4 RenderOutline() {
         discard;
     }
 
-    vec4 outlineColor = inp.C2Color;
+    vec4 outlineColor = inp.ColorChannel2;
     float scale = min(4, inp.Extra2.y / 60.0); // Extra2.y is the texture height 
     
     vec2 texSize = vec2(textureSize(GameAtlasTexture, 0));
@@ -232,7 +232,7 @@ vec4 RenderEllipse() {
     }
 
     vec2 n = p / inner;
-    return dot(n, n) > 1.0 ? inp.C2Color : inp.C1Color;
+    return dot(n, n) > 1.0 ? inp.ColorChannel2 : inp.ColorChannel1;
 }
 
 void main() {
@@ -240,7 +240,7 @@ void main() {
     int type = inp.Type;
 
     switch (type) {
-        case IdSolidColor:      pixel = inp.C1Color; break;
+        case IdSolidColor:      pixel = inp.ColorChannel1; break;
         case IdGameAtlas:       pixel = RenderOutline(); break;
         case IdUiAtlas:         pixel = RenderNoOutline(UiAtlasTexture); break;
         case IdUiAtlasLinear:   pixel = RenderNoOutline(UiAtlasTextureLinear); break; // todo: msdfa sampling
@@ -253,9 +253,13 @@ void main() {
         default:                pixel = vec4(0); break;
     }
 
-    // C1 tints textured sprites, solid/text/ellipse already use it as their color
-    if (inp.C1Color.a > 0 && type != IdSolidColor && type != IdText && type != IdEllipse) {
-        pixel *= inp.C1Color;
+    // C1 tints textured sprites (white by default), solid/text/ellipse already use it as their color
+    switch (type) {
+        case IdSolidColor:
+        case IdText:
+        case IdEllipse:
+            break;
+        default:    pixel *= inp.ColorChannel1;break;
     }
 
     pixel = clamp(pixel, vec4(0.0), vec4(1.0)) * inp.ColorMult + inp.ColorAdd;

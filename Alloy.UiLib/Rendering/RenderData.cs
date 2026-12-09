@@ -28,7 +28,11 @@ internal sealed class RenderData {
         _vertexCount = length;
 
         if (_vertexData.Length < length) {
+            var oldLength = _vertexData.Length;
             Array.Resize(ref _vertexData, length);
+
+            // Array.Resize zeroes new slots, run the constructor so they get VertexUi's defaults (white C1)
+            _vertexData.AsSpan(oldLength).Fill(new VertexUi());
         }
     }
 

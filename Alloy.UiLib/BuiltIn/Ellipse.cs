@@ -56,37 +56,37 @@ public sealed class Ellipse : Sprite {
         
         var data = GetGraphicsBuffer(24);
         
-        data[0] = new VertexUi(new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
-        data[1] = new VertexUi(new Vector2(0 - _oSize, ry), new Vector2(u, 0f)); // Middle Left
-        data[2] = new VertexUi(new Vector2(0 - _oSize, 0 - _oSize), new Vector2(u, v)); // Top Left
+        data[0].PositionUv = (new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
+        data[1].PositionUv = (new Vector2(0 - _oSize, ry), new Vector2(u, 0f)); // Middle Left
+        data[2].PositionUv = (new Vector2(0 - _oSize, 0 - _oSize), new Vector2(u, v)); // Top Left
         
-        data[3] = new VertexUi(new Vector2(0 - _oSize, 0 - _oSize), new Vector2(u, v)); // Top Left
-        data[4] = new VertexUi(new Vector2(rx, 0 - _oSize), new Vector2(0f, v)); // Top Center
-        data[5] = new VertexUi(new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
+        data[3].PositionUv = (new Vector2(0 - _oSize, 0 - _oSize), new Vector2(u, v)); // Top Left
+        data[4].PositionUv = (new Vector2(rx, 0 - _oSize), new Vector2(0f, v)); // Top Center
+        data[5].PositionUv = (new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
         
-        data[6] = new VertexUi(new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
-        data[7] = new VertexUi(new Vector2(rx, 0 - _oSize), new Vector2(0f, v)); // Top Center
-        data[8] = new VertexUi(new Vector2(rx * 2 + _oSize, 0 - _oSize), new Vector2(u, v)); // Top Right
+        data[6].PositionUv = (new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
+        data[7].PositionUv = (new Vector2(rx, 0 - _oSize), new Vector2(0f, v)); // Top Center
+        data[8].PositionUv = (new Vector2(rx * 2 + _oSize, 0 - _oSize), new Vector2(u, v)); // Top Right
         
-        data[9] = new VertexUi(new Vector2(rx * 2 + _oSize, 0 - _oSize), new Vector2(u, v)); // Top Right
-        data[10] = new VertexUi(new Vector2(rx * 2 + _oSize, ry), new Vector2(u, 0f)); // Middle Right
-        data[11] = new VertexUi(new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
+        data[9].PositionUv = (new Vector2(rx * 2 + _oSize, 0 - _oSize), new Vector2(u, v)); // Top Right
+        data[10].PositionUv = (new Vector2(rx * 2 + _oSize, ry), new Vector2(u, 0f)); // Middle Right
+        data[11].PositionUv = (new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
         
-        data[12] = new VertexUi(new Vector2(0 - _oSize, ry * 2 + _oSize), new Vector2(u, v)); // Bottom Left
-        data[13] = new VertexUi(new Vector2(0 - _oSize, ry), new Vector2(u, 0f)); // Middle Left
-        data[14] = new VertexUi(new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
+        data[12].PositionUv = (new Vector2(0 - _oSize, ry * 2 + _oSize), new Vector2(u, v)); // Bottom Left
+        data[13].PositionUv = (new Vector2(0 - _oSize, ry), new Vector2(u, 0f)); // Middle Left
+        data[14].PositionUv = (new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
         
-        data[15] = new VertexUi(new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
-        data[16] = new VertexUi(new Vector2(rx, ry * 2 + _oSize), new Vector2(0f, v)); // Bottom Center
-        data[17] = new VertexUi(new Vector2(0 - _oSize, ry * 2 + _oSize), new Vector2(u, v)); // Bottom Left
+        data[15].PositionUv = (new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
+        data[16].PositionUv = (new Vector2(rx, ry * 2 + _oSize), new Vector2(0f, v)); // Bottom Center
+        data[17].PositionUv = (new Vector2(0 - _oSize, ry * 2 + _oSize), new Vector2(u, v)); // Bottom Left
         
-        data[18] = new VertexUi(new Vector2(rx, ry * 2 + _oSize), new Vector2(0f, v)); // Bottom Center
-        data[19] = new VertexUi(new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
-        data[20] = new VertexUi(new Vector2(rx * 2 + _oSize, ry * 2 + _oSize), new Vector2(u, v)); // Bottom Right
+        data[18].PositionUv = (new Vector2(rx, ry * 2 + _oSize), new Vector2(0f, v)); // Bottom Center
+        data[19].PositionUv = (new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
+        data[20].PositionUv = (new Vector2(rx * 2 + _oSize, ry * 2 + _oSize), new Vector2(u, v)); // Bottom Right
         
-        data[21] = new VertexUi(new Vector2(rx * 2 + _oSize, ry * 2 + _oSize), new Vector2(u, v)); // Bottom Right
-        data[22] = new VertexUi(new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
-        data[23] = new VertexUi(new Vector2(rx * 2 + _oSize, ry), new Vector2(u, 0f)); // Middle Right
+        data[21].PositionUv = (new Vector2(rx * 2 + _oSize, ry * 2 + _oSize), new Vector2(u, v)); // Bottom Right
+        data[22].PositionUv = (new Vector2(rx, ry), new Vector2(0f, 0f)); // Center
+        data[23].PositionUv = (new Vector2(rx * 2 + _oSize, ry), new Vector2(u, 0f)); // Middle Right
         
         SetGraphicsBuffer();
     }

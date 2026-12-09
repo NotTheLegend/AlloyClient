@@ -26,16 +26,16 @@ layout(std140, binding = 0) readonly buffer InstanceBuffer {
 
 layout (location = 0) in vec2 Position;
 layout (location = 1) in vec2 UVCoords;
-layout (location = 2) in uint C1Color;
-layout (location = 3) in uint C2Color;
+layout (location = 2) in uint ColorChannel1;
+layout (location = 3) in uint ColorChannel2;
 layout (location = 4) in uint InstanceId;
 
 out VS_OUT {
     vec2 UVCoords;
     flat int Type;
     flat float Alpha;
-    flat vec4 C1Color;
-    flat vec4 C2Color;
+    flat vec4 ColorChannel1;
+    flat vec4 ColorChannel2;
     flat vec4 Extra1;
     flat vec4 Extra2;
     flat vec4 ColorMult;
@@ -60,8 +60,8 @@ void main() {
     vsOutput.UVCoords = UVCoords;
     vsOutput.Type = int(data.Info.x);
     vsOutput.Alpha = data.Info.y;
-    vsOutput.C1Color = unpackUnorm4x8(C1Color);
-    vsOutput.C2Color = unpackUnorm4x8(C2Color);
+    vsOutput.ColorChannel1 = unpackUnorm4x8(ColorChannel1);
+    vsOutput.ColorChannel2 = unpackUnorm4x8(ColorChannel2);
     vsOutput.Extra1 = data.Extra1;
     vsOutput.Extra2 = data.Extra2;
     vsOutput.ColorMult = data.ColorMult;
