@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using OpenTK.Mathematics;
 
@@ -184,6 +184,10 @@ public abstract class DisplayContainer : DisplayObject {
 
     internal sealed override bool Update(bool dirty, ObjectState state, DisplayState displayState) {
         UpdateState(dirty, state, displayState);
+        
+        if (!DisplayState.Visible) {
+            return false;
+        }
 
         var claimedBefore = Stage.CurrentHighestSprite;
         var inBounds = IsSelfInBounds(Stage.Mouse.GetMousePosition());
@@ -201,6 +205,10 @@ public abstract class DisplayContainer : DisplayObject {
     }
 
     internal override void Draw() {
+        if (!Visible) {
+            return;
+        }
+
         foreach (var child in _children) {
             child.Draw();
         }

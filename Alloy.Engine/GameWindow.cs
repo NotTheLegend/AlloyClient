@@ -165,7 +165,7 @@ public abstract partial class GameWindow {
     
     [SupportedOSPlatform("windows")]
     private void SetWindowsJank() {
-        SetThreadAffinityMask(GetCurrentThread(), new IntPtr(1));
+        //SetThreadAffinityMask(GetCurrentThread(), new IntPtr(1));
         TimeBeginPeriod(1);
     }
 

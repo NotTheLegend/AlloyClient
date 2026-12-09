@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Alloy.Common;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Utils;
@@ -67,7 +67,6 @@ internal sealed class RenderData {
 
     public void Draw(in SpriteInstanceData instance) {
         SpriteRender.Draw(instance, Buffer);
-        UiRender.LastRenderCount++;
     }
 
     #region Hitboxes

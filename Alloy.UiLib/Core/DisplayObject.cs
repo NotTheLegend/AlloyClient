@@ -181,6 +181,10 @@ public abstract class DisplayObject : EventManager {
     internal virtual bool Update(bool dirty, ObjectState state, DisplayState displayState) {
         UpdateState(dirty, state, displayState);
 
+        if (!DisplayState.Visible) {
+            return false;
+        }
+
         var inBounds = IsSelfInBounds(Stage.Mouse.GetMousePosition());
         if (inBounds && CanInteract) {
             Stage.CurrentHighestSprite = this;

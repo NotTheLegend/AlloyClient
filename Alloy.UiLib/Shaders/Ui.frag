@@ -1,15 +1,15 @@
-﻿#version 330
+﻿#version 450 core
 
 in VS_OUT {
-    vec4 Position1;
-    flat uint C1Color;
-    flat uint C2Color;
-    vec2 Info;
     vec2 UVCoords;
-    vec4 Scissor;
-    vec4 Extra1;
-    vec4 Extra2;
-    vec4 ColorTransform;
+    flat int Type;
+    flat float Alpha;
+    flat vec4 C1Color;
+    flat vec4 C2Color;
+    flat vec4 Extra1;
+    flat vec4 Extra2;
+    flat vec4 ColorMult;
+    flat vec4 ColorAdd;
 } inp;
 
 out vec4 FragColor;
@@ -30,25 +30,17 @@ uniform sampler2D TitleGraphicTexture;
 const float TextTypeNormal = 0.0;
 const float TextTypeSmall = 1.0;
 
-const float IdSolidColor = 0.0;
-const float IdGameAtlas = 1.0;
-const float IdUiAtlas = 2.0;
-const float IdUiAtlasLinear = 3.0;
-const float IdUiSlice = 4.0;
-const float IdText = 5.0;
-const float IdTitleBackground =6.0;
-const float IdTitleGraphic = 7.0;
-const float IdMinimap = 8.0;
-const float IdEllipse = 9.0;
-
-vec4 unpackColor(uint color) {
-    return vec4(
-        float(color & 0x000000FFu) / 255.0,
-        float((color & 0x0000FF00u) >> 8u) / 255.0,
-        float((color & 0x00FF0000u) >> 16u) / 255.0,
-        float((color & 0xFF000000u) >> 24u) / 255.0
-    );
-}
+// Matches TextureType
+const int IdSolidColor = 0;
+const int IdGameAtlas = 1;
+const int IdUiAtlas = 2;
+const int IdUiAtlasLinear = 3;
+const int IdUiSlice = 4;
+const int IdText = 5;
+const int IdTitleBackground = 6;
+const int IdTitleGraphic = 7;
+const int IdMinimap = 8;
+const int IdEllipse = 9;
 
 float map(float value, float originalMin, float originalMax, float newMin, float newMax) {
     return (value - originalMin) / (originalMax - originalMin) * (newMax - newMin) + newMin;
@@ -125,7 +117,7 @@ vec4 RenderText() {
         glowAlpha = glowDist * glowSize;
     }
 
-    vec4 color = mix(unpackColor(inp.C2Color), unpackColor(inp.C1Color), bodyAlpha);
+    vec4 color = mix(inp.C2Color, inp.C1Color, bodyAlpha);
     float alpha = bodyAlpha + glowAlpha;
     return vec4(color.rgb, color.a * alpha);
 }
@@ -152,7 +144,7 @@ vec4 RenderOutline() {
         discard;
     }
 
-    vec4 outlineColor = unpackColor(inp.C2Color);
+    vec4 outlineColor = inp.C2Color;
     float scale = min(4, inp.Extra2.y / 60.0); // Extra2.y is the texture height 
     
     vec2 texSize = vec2(textureSize(GameAtlasTexture, 0));
@@ -230,70 +222,48 @@ vec4 RenderMinimap() {
 }
 
 vec4 RenderEllipse() {
-    float rx = inp.Extra1.x - inp.Extra1.z, ry = inp.Extra1.y - inp.Extra1.z;
-    float x = inp.UVCoords.x, y = inp.UVCoords.y;
+    vec2 p = inp.UVCoords;
+    vec2 outer = inp.Extra1.xy;
+    vec2 inner = inp.Extra1.xy - inp.Extra1.z; // Extra1.z is the outline thickness
 
-    float inner = x * x / (rx * rx) + y * y / (ry * ry);
-    rx = inp.Extra1.x; ry = inp.Extra1.y;
-    float outline = x * x / (rx * rx) + y * y / (ry * ry);
-    if (x * x / (rx * rx) + y * y / (ry * ry) > 1)
-    return vec4(0, 0, 0, 0);
-    float color_val;
-
-    if (inner > 1) {
-        color_val = 1;
-    } else {
-        color_val = 0;
-    }
-
-    return mix(unpackColor(inp.C1Color), unpackColor(inp.C2Color), color_val);
-}
-
-void main() {
-    vec4 pixel = vec4(0);
-    
-    //TODO: replace pos1 with gl_FragCoord and send screen coords in scissor instead
-    if (inp.Position1.x < inp.Scissor.x || inp.Position1.x > inp.Scissor.z || inp.Position1.y < inp.Scissor.w || inp.Position1.y > inp.Scissor.y) {
+    vec2 o = p / outer;
+    if (dot(o, o) > 1.0) {
         discard;
     }
 
-    vec4 c1Color = unpackColor(inp.C1Color);
+    vec2 n = p / inner;
+    return dot(n, n) > 1.0 ? inp.C2Color : inp.C1Color;
+}
 
-    float type = inp.Info.x;
+void main() {
+    vec4 pixel;
+    int type = inp.Type;
 
-    if (type == IdSolidColor) {
-        pixel = c1Color;
-    } else if (type == IdGameAtlas) {
-        pixel = RenderOutline();
-    } else if (type == IdUiAtlas) {
-        pixel = RenderNoOutline(UiAtlasTexture);
-    } else if (type == IdUiAtlasLinear) {
-        pixel = RenderNoOutline(UiAtlasTextureLinear);// todo: msdfa sampling
-    } else if (type == IdUiSlice) {
-        pixel = nineSlice(UiAtlasTexture);
-    } else if (type == IdText) {
-        pixel = RenderText();
-    } else if (type == IdTitleBackground) {
-        pixel = RenderNoOutline(TitleBackgroundTexture);
-    } else if (type == IdTitleGraphic) {
-        pixel = RenderNoOutline(TitleGraphicTexture);
-    } else if (type == IdMinimap) {
-        pixel = RenderMinimap();
-    } else if (type == IdEllipse) {
-        pixel = RenderEllipse();
+    switch (type) {
+        case IdSolidColor:      pixel = inp.C1Color; break;
+        case IdGameAtlas:       pixel = RenderOutline(); break;
+        case IdUiAtlas:         pixel = RenderNoOutline(UiAtlasTexture); break;
+        case IdUiAtlasLinear:   pixel = RenderNoOutline(UiAtlasTextureLinear); break; // todo: msdfa sampling
+        case IdUiSlice:         pixel = nineSlice(UiAtlasTexture); break;
+        case IdText:            pixel = RenderText(); break;
+        case IdTitleBackground: pixel = RenderNoOutline(TitleBackgroundTexture); break;
+        case IdTitleGraphic:    pixel = RenderNoOutline(TitleGraphicTexture); break;
+        case IdMinimap:         pixel = RenderMinimap(); break;
+        case IdEllipse:         pixel = RenderEllipse(); break;
+        default:                pixel = vec4(0); break;
     }
 
-    if (c1Color.a > 0 && type != IdSolidColor && type != IdText && type != IdEllipse)
-    pixel *= c1Color;
+    // C1 tints textured sprites, solid/text/ellipse already use it as their color
+    if (inp.C1Color.a > 0 && type != IdSolidColor && type != IdText && type != IdEllipse) {
+        pixel *= inp.C1Color;
+    }
 
-    vec4 add = floor(inp.ColorTransform / 1000.0);
-    vec4 mult = inp.ColorTransform - add * 1000.0;
+    pixel = clamp(pixel, vec4(0.0), vec4(1.0)) * inp.ColorMult + inp.ColorAdd;
+    pixel.a *= inp.Alpha;
 
-    pixel = clamp(pixel, vec4(0.0), vec4(1.0));
+    if (pixel.a <= 0.0) { // fully transparent texels don't need blending
+        discard;
+    }
 
-    pixel = mult * pixel;
-    pixel += add / 255.0;
-
-    pixel.a *= inp.Info.y;
     FragColor = pixel;
 }

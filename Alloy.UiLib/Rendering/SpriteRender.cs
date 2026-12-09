@@ -43,11 +43,17 @@ public static class SpriteRender {
         GL.Disable(EnableCap.DepthTest);
         GL.Disable(EnableCap.StencilTest);
 
+        // Ui.vert writes the scissor rect into 4 clip distances
+        GL.Enable(EnableCap.ClipDistance0);
+        GL.Enable(EnableCap.ClipDistance1);
+        GL.Enable(EnableCap.ClipDistance2);
+        GL.Enable(EnableCap.ClipDistance3);
+
         _instanceCount = 0;
         _vertexCount = 0;
     }
 
-    internal static void Draw(SpriteInstanceData data, Span<VertexUi> vertices) {
+    internal static void Draw(in SpriteInstanceData data, ReadOnlySpan<VertexUi> vertices) {
         if (_instanceCount + 1 > InstanceBufferSize ||  _vertexCount + vertices.Length > VertexBufferSize) {
             Flush();
         }
@@ -55,11 +61,12 @@ public static class SpriteRender {
         _instanceData[_instanceCount] = data;
         var instanceId = _instanceCount++;
 
-        for (var i = 0; i < vertices.Length; i++) {
-            vertices[i].InstanceId = instanceId;
+        // Copy first, then stamp the id into the batch copy (keeps the object's own buffer untouched)
+        var dest = _vertices.AsSpan(_vertexCount, vertices.Length);
+        vertices.CopyTo(dest);
+        for (var i = 0; i < dest.Length; i++) {
+            dest[i].InstanceId = instanceId;
         }
-        
-        vertices.CopyTo(_vertices.AsSpan(_vertexCount));
         
         _vertexCount += vertices.Length;
         
@@ -68,10 +75,20 @@ public static class SpriteRender {
 
     internal static void EndDraw() {
         Flush();
+
+        GL.Disable(EnableCap.ClipDistance0);
+        GL.Disable(EnableCap.ClipDistance1);
+        GL.Disable(EnableCap.ClipDistance2);
+        GL.Disable(EnableCap.ClipDistance3);
+
         GL.BindVertexArray(0);
     }
 
     private static void Flush() {
+        if (_vertexCount == 0) {
+            return;
+        }
+
         _instanceBuffer.SetData(_instanceData.AsSpan());
         _vertexBuffer.SetData(_vertices.AsSpan());
         

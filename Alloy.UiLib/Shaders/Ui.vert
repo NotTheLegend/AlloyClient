@@ -5,18 +5,19 @@ uniform mat4 ViewMatrix;
 struct InstanceData {
     // Vertex Changes
     vec2 VertexScale;
-    vec2 VertexRotation;
+    vec2 VertexRotation; // (cos, sin)
     vec2 VertexOffset;
     vec2 VertexAnchor;
 
     // Sprite Data
     uint Padding;
     uint Padding1;
-    vec2 Info;
-    vec4 Scissor;
+    vec2 Info; // x = texture type, y = alpha
+    vec4 Scissor; // pixel space (left, top, right, bottom)
     vec4 Extra1;
     vec4 Extra2;
-    vec4 ColorTransform;
+    vec4 ColorMult;
+    ivec4 ColorAdd;
 };
 
 layout(std140, binding = 0) readonly buffer InstanceBuffer {
@@ -30,34 +31,39 @@ layout (location = 3) in uint C2Color;
 layout (location = 4) in uint InstanceId;
 
 out VS_OUT {
-    vec4 Position1;
-    flat uint C1Color;
-    flat uint C2Color;
-    vec2 Info;
     vec2 UVCoords;
-    vec4 Scissor;
-    vec4 Extra1;
-    vec4 Extra2;
-    vec4 ColorTransform;
+    flat int Type;
+    flat float Alpha;
+    flat vec4 C1Color;
+    flat vec4 C2Color;
+    flat vec4 Extra1;
+    flat vec4 Extra2;
+    flat vec4 ColorMult;
+    flat vec4 ColorAdd;
 } vsOutput;
 
 void main() {
     InstanceData data = instanceBuffer.data[InstanceId];
-    float rotation = data.VertexRotation.x;
+
+    vec2 cs = data.VertexRotation;
     vec2 pos = Position + data.VertexAnchor;
-    float x = (pos.x * cos(rotation) - pos.y * sin(rotation) - data.VertexAnchor.x) * data.VertexScale.x + data.VertexOffset.x;
-    float y = (pos.x * sin(rotation) + pos.y * cos(rotation) - data.VertexAnchor.y) * data.VertexScale.y + data.VertexOffset.y;
-    pos = vec2(x, y);
-    
+    pos = vec2(pos.x * cs.x - pos.y * cs.y, pos.x * cs.y + pos.y * cs.x);
+    pos = (pos - data.VertexAnchor) * data.VertexScale + data.VertexOffset;
+
     gl_Position = vec4(pos, 0, 1) * ViewMatrix;
-    vsOutput.Position1 = gl_Position;
-    vsOutput.C1Color = C1Color;
-    vsOutput.C2Color = C2Color;
-    vsOutput.Info = data.Info;
+    
+    gl_ClipDistance[0] = pos.x - data.Scissor.x;
+    gl_ClipDistance[1] = data.Scissor.z - pos.x;
+    gl_ClipDistance[2] = pos.y - data.Scissor.y;
+    gl_ClipDistance[3] = data.Scissor.w - pos.y;
+
     vsOutput.UVCoords = UVCoords;
-    vsOutput.Scissor.xy = (vec4(data.Scissor.x, data.Scissor.y, 0, 1) * ViewMatrix).xy;
-    vsOutput.Scissor.zw = (vec4(data.Scissor.z, data.Scissor.w, 0, 1) * ViewMatrix).xy;
+    vsOutput.Type = int(data.Info.x);
+    vsOutput.Alpha = data.Info.y;
+    vsOutput.C1Color = unpackUnorm4x8(C1Color);
+    vsOutput.C2Color = unpackUnorm4x8(C2Color);
     vsOutput.Extra1 = data.Extra1;
     vsOutput.Extra2 = data.Extra2;
-    vsOutput.ColorTransform = data.ColorTransform;
+    vsOutput.ColorMult = data.ColorMult;
+    vsOutput.ColorAdd = vec4(data.ColorAdd) / 255.0;
 }

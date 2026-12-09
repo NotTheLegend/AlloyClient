@@ -6,21 +6,21 @@ public struct KeyboardState {
     
     private InternalState _internalState;
     
-    public bool IsKeyDown(Key key) => _internalState.IsDown(key);
+    public readonly bool IsKeyDown(Key key) => _internalState.IsDown(key);
 
-    public bool IsKeyUp(Key key) => _internalState.IsUp(key);
+    public readonly bool IsKeyUp(Key key) => _internalState.IsUp(key);
 
-    public bool IsShiftDown() => IsKeyDown(Key.LeftShift) || IsKeyDown(Key.RightShift);
+    public readonly bool IsShiftDown() => IsKeyDown(Key.LeftShift) || IsKeyDown(Key.RightShift);
     
-    public bool IsAltDown() => IsKeyDown(Key.LeftAlt) || IsKeyDown(Key.RightAlt);
+    public readonly bool IsAltDown() => IsKeyDown(Key.LeftAlt) || IsKeyDown(Key.RightAlt);
     
-    public bool IsCtrlDown() => IsKeyDown(Key.LeftControl) || IsKeyDown(Key.RightControl);
+    public readonly bool IsCtrlDown() => IsKeyDown(Key.LeftControl) || IsKeyDown(Key.RightControl);
 
-    public bool IsOnlyCtrlDown() => IsCtrlDown() && !IsShiftDown() && !IsAltDown();
+    public readonly bool IsOnlyCtrlDown() => IsCtrlDown() && !IsShiftDown() && !IsAltDown();
     
-    public bool IsOnlyShiftDown() => !IsCtrlDown() && IsShiftDown() && !IsAltDown();
+    public readonly bool IsOnlyShiftDown() => !IsCtrlDown() && IsShiftDown() && !IsAltDown();
     
-    public bool IsOnlyAltDown() => !IsCtrlDown() && !IsShiftDown() && IsAltDown();
+    public readonly bool IsOnlyAltDown() => !IsCtrlDown() && !IsShiftDown() && IsAltDown();
 
     internal bool SetKeyDown(Key key) {
         if (!_internalState.IsUp(key)) {

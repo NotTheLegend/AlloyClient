@@ -13,7 +13,7 @@ internal struct SpriteInstanceData(SpriteVertexMatrix data, Vector2 info, Vector
 
     // Vertex Changes
     public Vector2 VertexScale = data.Scale;
-    public Vector2 VertexRotation = new(data.Rotation, 0f);
+    public Vector2 VertexRotation = new(MathF.Cos(data.Rotation), MathF.Sin(data.Rotation));
     public Vector2 VertexOffset = data.Offset;
     public Vector2 VertexAnchor = data.Anchor;
     
@@ -24,14 +24,16 @@ internal struct SpriteInstanceData(SpriteVertexMatrix data, Vector2 info, Vector
     public Vector4 Scissor = scissor;
     public Vector4 Extra1 = extra1;
     public Vector4 Extra2 = extra2;
-    public Vector4 ColorTransform = colorTransform;
+    public Vector4 ColorMult = colorTransform.Mult;
+    public Vector4i ColorAdd = colorTransform.Add; // 0-255 per channel
 
     public bool Equals(SpriteInstanceData other) {
         return Info.Equals(other.Info) && 
                Scissor.Equals(other.Scissor) && 
                Extra1.Equals(other.Extra1) && 
                Extra2.Equals(other.Extra2) && 
-               ColorTransform.Equals(other.ColorTransform);
+               ColorMult.Equals(other.ColorMult) &&
+               ColorAdd.Equals(other.ColorAdd);
     }
 
     public override bool Equals(object obj) {
@@ -39,7 +41,7 @@ internal struct SpriteInstanceData(SpriteVertexMatrix data, Vector2 info, Vector
     }
 
     public override int GetHashCode() {
-        return HashCode.Combine(Info, Scissor, Extra1, Extra2, ColorTransform);
+        return HashCode.Combine(Info, Scissor, Extra1, Extra2, ColorMult, ColorAdd);
     }
 }
 
@@ -94,22 +96,11 @@ public struct VertexUi : IVertexData<VertexUi> {
                InstanceId == other.InstanceId;
     }
 
-    public override bool Equals(object obj) {
-        return obj is VertexUi other && Equals(other);
-    }
-    
-    
-    public override int GetHashCode() {
-        return HashCode.Combine(Position, Uv, ColorChannel1, ColorChannel2, InstanceId);
-    }
+    public override bool Equals(object obj) => obj is VertexUi other && Equals(other);
 
-    public static bool operator ==(VertexUi left, VertexUi right)
-    {
-        return left.Equals(right);
-    }
+    public override int GetHashCode() => HashCode.Combine(Position, Uv, ColorChannel1, ColorChannel2, InstanceId);
 
-    public static bool operator !=(VertexUi left, VertexUi right)
-    {
-        return !(left == right);
-    }
+    public static bool operator ==(VertexUi left, VertexUi right) => left.Equals(right);
+
+    public static bool operator !=(VertexUi left, VertexUi right) => !(left == right);
 }

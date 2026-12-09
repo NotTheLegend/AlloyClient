@@ -65,7 +65,6 @@ public sealed class Stage : DisplayContainer {
     public new void SwapChildrenAt(int index1, int index2) => base.SwapChildrenAt(index1, index2);
 
     #endregion
-
     
     public Vector2 ScreenScale { get; private set; }
 
@@ -77,11 +76,15 @@ public sealed class Stage : DisplayContainer {
     
     public static GameTime GameTime { get; private set; } // todo: make not static
     
-    public KeyboardState Keyboard => _keyboard;
+    
+    public KeyboardState GetKeyboardState() => _keyboard;
+    public ref readonly KeyboardState Keyboard => ref _keyboard;
     private KeyboardState _keyboard;
     private ManualTextInput _manualTextInput;
     
-    public MouseState Mouse => _mouse;
+    
+    public MouseState GetMouseState() => _mouse;
+    public ref readonly MouseState Mouse => ref _mouse;
     private MouseState _mouse;
 
     internal DisplayObject CurrentHighestSprite;
@@ -119,7 +122,7 @@ public sealed class Stage : DisplayContainer {
         }
 
         CurrentHighestSprite = this;
-        
+
         BroadcastEvent(_cachedEnterFrame);
         HandleFinishedTasks();
         Update(false, ObjectState.Default, DisplayState.Default);
