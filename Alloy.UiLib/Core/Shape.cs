@@ -7,7 +7,7 @@ using OpenTK.Mathematics;
 
 namespace Alloy.UiLib.Core;
 
-public abstract class Shape : DisplayObject {
+public class Shape : DisplayObject {
 
     private readonly RenderData _renderData = new();
 

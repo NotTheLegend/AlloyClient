@@ -242,6 +242,10 @@ vec4 RenderEllipse() {
 
 const float CurveNone = 0.0;
 
+vec4 Premultiply(vec4 color) {
+    return vec4(color.rgb * color.a, color.a);
+}
+
 // Graphics fill, everything is driven by d = signed local px from the shape's edge (<0 = glow area outside it).
 // Vertex Extra = (edge distance, mode): mode 0 = straight edge (or plain fill), d is interpolated exactly from Extra.x.
 // Graphics splits shapes so each triangle's own edge is the nearest one to its pixels.
@@ -266,17 +270,19 @@ vec4 RenderVector() {
     float aa = max(fwidth(d), 1e-4) * 0.5; // ~1px transition at each band edge
 
     // Inside: outline band [0, outlineWidth], fill beyond it
+    // Mixed premultiplied, so blending towards a transparent colour fades alpha instead of darkening (no dark fringes)
     float fillMask = outlineWidth > 0.0 ? smoothstep(outlineWidth - aa, outlineWidth + aa, d) : 1.0;
-    vec4 inside = mix(inp.ColorChannel2, inp.ColorChannel1, fillMask);
+    vec4 inside = mix(Premultiply(inp.ColorChannel2), Premultiply(inp.ColorChannel1), fillMask);
 
     // Outside: glow fading from the edge out to glowWidth
     vec4 glow = vec4(0.0);
     if (glowWidth > 0.0) {
         float falloff = clamp(1.0 + d / glowWidth, 0.0, 1.0);
-        glow = vec4(inp.ColorChannel3.rgb, inp.ColorChannel3.a * falloff * falloff);
+        glow = Premultiply(vec4(inp.ColorChannel3.rgb, inp.ColorChannel3.a * falloff * falloff));
     }
 
-    return mix(glow, inside, smoothstep(-aa, aa, d));
+    vec4 pixel = mix(glow, inside, smoothstep(-aa, aa, d));
+    return vec4(pixel.rgb / max(pixel.a, 1e-5), pixel.a); // back to straight alpha for the rest of the pipeline
 }
 
 void main() {

@@ -8,7 +8,7 @@ using OpenTK.Mathematics;
 
 namespace Alloy.UiLib.Core;
 
-public abstract class Sprite : DisplayContainer {
+public class Sprite : DisplayContainer {
     
     private readonly RenderData _renderData = new();
 

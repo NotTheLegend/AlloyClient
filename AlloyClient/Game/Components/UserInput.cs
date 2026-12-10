@@ -1,4 +1,5 @@
 ﻿using AlloyClient.Game.Components.Hud;
+using AlloyClient.Game.Components.Testing;
 using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Game.Components.Hud.Panels;
 using AlloyClient.Game.Components.Options;
@@ -188,6 +189,11 @@ public sealed class UserInput : DisplayObject {
                 ClearMovement();
                 SetManualFocus(false);
                 OverlayManager.Set(new OptionsView());
+                break;
+            case true when Settings.GraphicsTest.Equals(key):
+                ClearMovement();
+                SetManualFocus(false);
+                OverlayManager.Set(new GraphicsTestView());
                 break;
             // Inventory //
             case true when Settings.InvOne.Equals(key):

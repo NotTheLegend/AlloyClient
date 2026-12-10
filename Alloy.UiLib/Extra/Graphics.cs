@@ -13,13 +13,14 @@ namespace Alloy.UiLib.Extra;
 /// Fills render with <see cref="Core.TextureType.Vector"/>: anti-aliased edges plus an optional outline and glow,
 /// all from the per pixel distance to the shape's edge. Compared to Flash, everything is single pass triangles:
 /// <list type="bullet">
-/// <item>Each fill sub path is fanned from a centre point, so it must be star shaped (some point sees all of it, any convex shape does), no holes or self intersections</item>
-/// <item>Curves are exact per pixel (quadratic, Loop-Blinn) without outline/glow, a curve dipping in needs its control point visible from the centre too.
-/// With an outline or glow set, curves are built as short straight edges so the bands follow them exactly</item>
-/// <item>Outline/glow bands are exact (mitered at corners), except in features thinner than about twice the outline width</item>
+/// <item>Each fill sub path is fanned from a centre point, so it must be star shaped (some point sees all of it, any convex shape does), no holes or self intersections.
+/// A curve dipping in needs its control point visible from the centre too</item>
+/// <item>Curves are quadratic and exact per pixel (Loop-Blinn), circles/ellipses are 8 of them</item>
+/// <item>Outline/glow bands are exact on straight edges (mitered at corners). Along curves the distance is a first order estimate,
+/// good while the band width is well under the curve's radius. Features thinner than about twice the outline width can't render cleanly</item>
 /// <item>Outline width and glow are per object (like a Flash filter), set them before or after drawing. Outline colour can be set per fill, outline and glow colours per edge</item>
-/// <item>Lines are one quad per segment with butt ends and no anti-aliasing, translucent lines double blend where segments meet</item>
-/// <item>No gradients yet, circles/ellipses are 8 quadratic curves</item>
+/// <item>Lines are one quad per segment with butt ends and no anti-aliasing, translucent lines double blend where segments meet. Curved lines are short segments</item>
+/// <item>No gradients yet</item>
 /// </list>
 /// </summary>
 public sealed class Graphics {
@@ -29,7 +30,7 @@ public sealed class Graphics {
     private const float InsideDistance = 1e5f; // renders as solid fill, far "inside" any outline band
     private const float MiterLimit = 4f; // max corner offset in glow widths, stops sharp corners spiking
     private const float BandMargin = 1.5f; // px past the outline the edge bands reach, room for its inner anti-aliasing
-    private const float MaxInwardSpeed = 8f; // band corner speed limit (1 = edge speed), sharp corners move fast along their bisector
+    private const float MaxMiter = 8f; // max corner miter length (1 = straight on), sharp corners' bands reach far along the bisector
     private const float CurveSegmentLength = 6f; // px per segment when a curve is drawn as lines
     private const float SamePointEpsilonSq = 1e-6f; // points closer than this are one point, float paths rarely land exactly
 
@@ -49,10 +50,13 @@ public sealed class Graphics {
     /// </summary>
     private readonly record struct Edge(bool Curved, Vector2 Control, Color? Outline, Color? Glow);
 
+    private enum BandShape : byte { Straight, Convex, Concave }
+
     /// <summary>
-    /// Part of an edge's band: the quad its wavefront swept between two events, A/B on the edge side, D/C deeper in
+    /// An edge's band polygon: outer and inner ends on the corner bisectors, plus a middle point for curves
+    /// (offset control point, on the outer side for bulges, the inner side for dips)
     /// </summary>
-    private readonly record struct BandQuad(int Edge, Vector2 A, Vector2 B, Vector2 C, Vector2 D);
+    private readonly record struct Band(int Edge, BandShape Shape, Vector2 OuterA, Vector2 OuterB, Vector2 InnerA, Vector2 InnerB, Vector2 Mid);
 
     private readonly RenderData _renderData;
     private readonly Action _onChanged;
@@ -66,14 +70,12 @@ public sealed class Graphics {
 
     private readonly List<Vector2> _path = [];
     private readonly List<Edge> _pathEdges = [];
-    private readonly List<Vector2> _offsets = [];
     private readonly List<Vector2> _normals = [];
-    private readonly List<int> _waveEdges = [];
-    private readonly List<Vector2> _wavePoints = [];
-    private readonly List<Vector2> _waveVelocities = [];
-    private readonly List<BandQuad> _bandQuads = [];
-    private readonly List<Vector2> _flatPoints = [];
-    private readonly List<Edge> _flatEdges = [];
+    private readonly List<Vector2> _startNormals = [];
+    private readonly List<Vector2> _endNormals = [];
+    private readonly List<Vector2> _miters = [];
+    private readonly List<Band> _bands = [];
+    private readonly List<Vector2> _inner = [];
     private readonly List<Vector2> _kernel = [];
     private readonly List<Vector2> _clipScratch = [];
     private float _clipSign = 1f; // outward normal sign of the fill being built
@@ -371,12 +373,20 @@ public sealed class Graphics {
     private void Commit() {
         _vertices.Clear();
 
-        foreach (var item in _items) {
-            if (item.Kind == ItemKind.Fill) {
-                BuildFill(item);
-            } else {
-                BuildLine(item);
+        var items = CollectionsMarshal.AsSpan(_items);
+        for (var i = 0; i < items.Length; i++) {
+            if (items[i].Kind == ItemKind.Fill) {
+                BuildFill(items[i]);
+                continue;
             }
+
+            // Consecutive segments that carry on from each other (same style) are one polyline, so they get joined corners
+            var run = 1;
+            while (i + run < items.Length && ContinuesLine(items[i + run - 1], items[i + run])) {
+                run++;
+            }
+            BuildPolyline(items.Slice(i, run));
+            i += run - 1;
         }
 
         _renderData.EnsureLength(_vertices.Count);
@@ -385,31 +395,23 @@ public sealed class Graphics {
     }
 
     /// <summary>
-    /// Builds one fill. Vertex Extra.x is the signed distance to the triangle's edge line, which interpolates exactly per pixel.
-    /// Straight only fills (curves were flattened for outline/glow) get edge bands, see <see cref="BuildBandedFill"/>.
-    /// Fills that keep exact curves (no outline/glow) fan from the centre: straight edges as one triangle, curved edges as plain
-    /// fan triangle(s) up to the chord (or control point) plus a Loop-Blinn triangle start/control/end that cuts the exact curve
+    /// Builds one fill. Every pixel near the edge needs its distance to the nearest edge, so each edge (a straight segment or a
+    /// whole curve) gets one band polygon from its glow side to its inner band depth (outline width + AA margin), with sides on
+    /// the corner bisectors, where the nearest edge changes. Straight bands carry the distance to their line (Extra.x), curve
+    /// bands the curve's Loop-Blinn (u, v) extended over the polygon, the shader turns u^2 - v into a distance. On the side a
+    /// curve bulges to, the band follows the curve's control legs (offset), which always enclose it, on the other a straight
+    /// line does. What the bands leave in the middle is fanned as plain fill, sharing their edges so nothing draws twice
     /// </summary>
     private void BuildFill(DrawItem item) {
         var points = CollectionsMarshal.AsSpan(_fillPoints).Slice(item.Start, item.Count);
         var edges = CollectionsMarshal.AsSpan(_fillEdges).Slice(item.Start, item.Count);
-
-        // Outline/glow bands need exact distances and outward growth, which curve triangles can't give: with either set,
-        // curves become short straight edges. Without them curves stay exact per pixel at any scale
-        if ((_glowWidth > 0f || _outlineWidth > 0f) && Flatten(points, edges)) {
-            points = CollectionsMarshal.AsSpan(_flatPoints);
-            edges = CollectionsMarshal.AsSpan(_flatEdges);
-        }
-
         var count = points.Length;
 
         // Winding from the signed area with control points included (their sign matches the curved shape's)
         var area = 0f;
-        var hasCurve = false;
         for (var i = 0; i < count; i++) {
             var b = points[(i + 1) % count];
             if (edges[i].Curved) {
-                hasCurve = true;
                 area += Cross(points[i], edges[i].Control) + Cross(edges[i].Control, b);
             } else {
                 area += Cross(points[i], b);
@@ -418,194 +420,204 @@ public sealed class Graphics {
         var outwardSign = area >= 0f ? 1f : -1f;
         _clipSign = outwardSign;
 
-        // Outward unit normal of each edge's chord
+        // Outward normals: of each edge's chord, and of its tangent at both ends (same as the chord's for straight edges)
         _normals.Clear();
+        _startNormals.Clear();
+        _endNormals.Clear();
         for (var i = 0; i < count; i++) {
-            var dir = points[(i + 1) % count] - points[i];
-            _normals.Add(dir.LengthSquared > 0f ? new Vector2(dir.Y, -dir.X).Normalized() * outwardSign : Vector2.Zero);
+            var a = points[i];
+            var b = points[(i + 1) % count];
+            var edge = edges[i];
+            var chord = Direction(b - a, Vector2.Zero);
+            _normals.Add(OutwardNormal(chord, outwardSign));
+            _startNormals.Add(OutwardNormal(edge.Curved ? Direction(edge.Control - a, chord) : chord, outwardSign));
+            _endNormals.Add(OutwardNormal(edge.Curved ? Direction(b - edge.Control, chord) : chord, outwardSign));
         }
 
         var center = FindFanCenter(points, edges);
-
-        var valid = hasCurve ? BuildCurvedFill(item, points, edges, center) : BuildBandedFill(item, points, edges, center);
-        if (!valid) {
+        if (!CheckFan(points, edges, center)) {
             Logger.LogWarning("Fill path is not star shaped around its centre, its triangles will overlap");
         }
-    }
 
-    /// <summary>
-    /// Every pixel needs the distance to its nearest edge, so the inside is split where the nearest edge changes (the straight
-    /// skeleton): the edges are moved inwards together up to the band depth (outline width + AA margin), each one sweeping its
-    /// own band, whose sides follow the corners' bisectors. When an edge shrinks to nothing it drops out and its neighbours meet
-    /// at a new corner. Inside its band an edge is the nearest one, so its line distance is exact. What's left in the middle is
-    /// fanned from the centre as plain fill, drawn first so the bands draw over it. Glow quads outside follow the outward
-    /// bisectors the same way. Returns false if the fan folds (path not star shaped)
-    /// </summary>
-    private bool BuildBandedFill(DrawItem item, ReadOnlySpan<Vector2> points, ReadOnlySpan<Edge> edges, Vector2 center) {
-        var count = points.Length;
-
-        // Glow offsets: outward miters (distance 1 from both neighbouring edge lines) times the glow, limited so sharp corners don't spike
-        _offsets.Clear();
+        // Corner i sits between edge i - 1's end and edge i's start
+        _miters.Clear();
         for (var i = 0; i < count; i++) {
-            var n0 = _normals[(i + count - 1) % count];
-            var n1 = _normals[i];
-            var denom = 1f + Vector2.Dot(n0, n1);
-            var offset = denom > 1e-4f ? (n0 + n1) * (_glowWidth / denom) : n1 * _glowWidth;
-            if (offset.Length > _glowWidth * MiterLimit) {
-                offset = offset.Normalized() * (_glowWidth * MiterLimit);
-            }
-            _offsets.Add(points[i] + offset);
+            _miters.Add(Miter(_endNormals[(i + count - 1) % count], _startNormals[i]));
         }
 
-        SweepBands(points, _outlineWidth + BandMargin);
+        var depth = _outlineWidth + BandMargin;
+        _bands.Clear();
+        _inner.Clear();
 
-        var winding = 0;
-        var valid = true;
-        var inside = new Vector2(InsideDistance, CurveNone);
+        for (var i = 0; i < count; i++) {
+            var next = (i + 1) % count;
+            var a = points[i];
+            var b = points[next];
+            var edge = edges[i];
+            var length = (b - a).Length;
+            if (length <= 0f) {
+                continue;
+            }
 
-        // Plain fill first, what the bands didn't reach
-        _buildOutlineColor = item.OutlineColor ?? _outlineColor;
-        _buildGlowColor = _glowColor;
-        if (_waveEdges.Count >= 3) {
-            for (var k = 0; k < _wavePoints.Count; k++) {
-                var a = _wavePoints[k];
-                var b = _wavePoints[(k + 1) % _wavePoints.Count];
-                if (Cross(a - center, b - center) == 0f) {
+            // Inner ends on the bisectors. If they'd meet before the full depth (short edge, sharp corners) the band stops there
+            var rate = Vector2.Dot(_miters[next] - _miters[i], (b - a) / length);
+            var t = rate > 0f ? MathF.Min(depth, length / rate) : depth;
+            var innerA = a - _miters[i] * t;
+            var innerB = b - _miters[next] * t;
+            var outerA = a + GlowOffset(_miters[i]);
+            var outerB = b + GlowOffset(_miters[next]);
+
+            var shape = BandShape.Straight;
+            var mid = Vector2.Zero;
+            if (edge.Curved && MathF.Abs(Cross(edge.Control - a, b - a)) > 1e-4f * length * length) {
+                var controlMiter = Miter(_startNormals[i], _endNormals[i]);
+                if (Vector2.Dot(edge.Control - a, _normals[i]) > 0f) {
+                    shape = BandShape.Convex;
+                    mid = edge.Control + GlowOffset(controlMiter); // bulges out: the outer side follows the control legs
+                } else {
+                    shape = BandShape.Concave;
+                    mid = edge.Control - controlMiter * t; // dips in: the inner side does
+                }
+            }
+
+            _bands.Add(new Band(i, shape, outerA, outerB, innerA, innerB, mid));
+            _inner.Add(innerA);
+            if (shape == BandShape.Concave) {
+                _inner.Add(mid);
+            }
+            _inner.Add(innerB);
+        }
+
+        // Plain fill in the middle, from a point inside what's left (skipped if the bands met in the middle)
+        if (TryInnerCenter(out var innerCenter)) {
+            var inside = new Vector2(InsideDistance, CurveNone);
+            _buildOutlineColor = item.OutlineColor ?? _outlineColor;
+            _buildGlowColor = _glowColor;
+            for (var k = 0; k < _inner.Count; k++) {
+                var a = _inner[k];
+                var b = _inner[(k + 1) % _inner.Count];
+                if (Cross(a - innerCenter, b - innerCenter) == 0f) {
                     continue;
                 }
 
-                AddVertex(center, Vector2.Zero, inside, item.Color);
+                AddVertex(innerCenter, Vector2.Zero, inside, item.Color);
                 AddVertex(a, Vector2.Zero, inside, item.Color);
                 AddVertex(b, Vector2.Zero, inside, item.Color);
             }
         }
 
-        // Edge bands
-        foreach (var quad in _bandQuads) {
-            var edge = edges[quad.Edge];
+        // Bands, triangulated outer chain against inner chain so their bisector sides stay edges
+        foreach (var band in _bands) {
+            var edge = edges[band.Edge];
             _buildOutlineColor = edge.Outline ?? item.OutlineColor ?? _outlineColor;
             _buildGlowColor = edge.Glow ?? _glowColor;
-            AddEdgeQuad(quad.A, quad.B, quad.C, quad.D, points[quad.Edge], _normals[quad.Edge], item.Color);
-        }
 
-        // Glow quads, and the winding check
-        for (var i = 0; i < count; i++) {
-            var next = (i + 1) % count;
+            var a = points[band.Edge];
+            var b = points[(band.Edge + 1) % count];
+            var (oa, ob, ia, ib, m) = (band.OuterA, band.OuterB, band.InnerA, band.InnerB, band.Mid);
+
+            switch (band.Shape) {
+                case BandShape.Straight:
+                    AddEdgeQuad(oa, ob, ib, ia, a, _normals[band.Edge], item.Color);
+                    break;
+                case BandShape.Convex:
+                    AddCurveTriangle(oa, m, ia, a, edge.Control, b, CurveConvex, item.Color);
+                    AddCurveTriangle(m, ib, ia, a, edge.Control, b, CurveConvex, item.Color);
+                    AddCurveTriangle(m, ob, ib, a, edge.Control, b, CurveConvex, item.Color);
+                    break;
+                case BandShape.Concave:
+                    AddCurveTriangle(oa, ob, m, a, edge.Control, b, CurveConcave, item.Color);
+                    AddCurveTriangle(oa, m, ia, a, edge.Control, b, CurveConcave, item.Color);
+                    AddCurveTriangle(ob, ib, m, a, edge.Control, b, CurveConcave, item.Color);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Every fan triangle (straight edges and bulging curves to their chord, dipping curves to their control point) must wind
+    /// the same way around the centre, false means the path isn't star shaped around it
+    /// </summary>
+    private bool CheckFan(ReadOnlySpan<Vector2> points, ReadOnlySpan<Edge> edges, Vector2 center) {
+        var winding = 0;
+        var valid = true;
+        for (var i = 0; i < points.Length; i++) {
             var a = points[i];
-            var b = points[next];
-            if (!CheckWinding(Cross(a - center, b - center), ref winding)) {
-                valid = false;
-            }
-
-            if (_glowWidth <= 0f || a == b) {
-                continue;
-            }
-
+            var b = points[(i + 1) % points.Length];
             var edge = edges[i];
-            _buildOutlineColor = edge.Outline ?? item.OutlineColor ?? _outlineColor;
-            _buildGlowColor = edge.Glow ?? _glowColor;
-            AddEdgeQuad(a, b, _offsets[next], _offsets[i], a, _normals[i], item.Color);
+            if (edge.Curved && Vector2.Dot(edge.Control - a, _normals[i]) <= 0f) {
+                valid &= CheckWinding(Cross(a - center, edge.Control - center), ref winding);
+                valid &= CheckWinding(Cross(edge.Control - center, b - center), ref winding);
+            } else {
+                valid &= CheckWinding(Cross(a - center, b - center), ref winding);
+            }
         }
-
         return valid;
     }
 
     /// <summary>
-    /// Moves all edges inwards by <paramref name="depth"/> (each wavefront corner travels along its bisector), recording the
-    /// quad each edge sweeps between events into <see cref="_bandQuads"/>. An edge that shrinks to nothing is removed and its
-    /// neighbours continue from the point it collapsed to. The final wavefront is left in <see cref="_wavePoints"/>.
-    /// Split events (a corner running into a far edge) aren't handled, they only happen in features thinner than ~2 depths
+    /// Centre for the plain fill fan: middle of the inner polygon's kernel. False if the polygon has no area left
     /// </summary>
-    private void SweepBands(ReadOnlySpan<Vector2> points, float depth) {
-        var count = points.Length;
-        _waveEdges.Clear();
-        _wavePoints.Clear();
-        _waveVelocities.Clear();
-        _bandQuads.Clear();
-
-        // Wavefront corner k sits between edges _waveEdges[k - 1] and _waveEdges[k], starting at point k
-        for (var i = 0; i < count; i++) {
-            _waveEdges.Add(i);
-            _wavePoints.Add(points[i]);
-            _waveVelocities.Add(InwardVelocity((i + count - 1) % count, i));
+    private bool TryInnerCenter(out Vector2 center) {
+        var area = 0f;
+        var average = Vector2.Zero;
+        var min = new Vector2(float.MaxValue);
+        var max = new Vector2(float.MinValue);
+        for (var k = 0; k < _inner.Count; k++) {
+            var point = _inner[k];
+            area += Cross(point, _inner[(k + 1) % _inner.Count]);
+            average += point;
+            min = Vector2.ComponentMin(min, point);
+            max = Vector2.ComponentMax(max, point);
         }
 
-        var time = 0f;
-        for (var guard = 0; guard <= count && _waveEdges.Count >= 3; guard++) {
-            var active = _waveEdges.Count;
-
-            // Next edge to shrink to nothing
-            var collapseTime = float.MaxValue;
-            var collapse = -1;
-            for (var k = 0; k < active; k++) {
-                var e = _waveEdges[k];
-                var k2 = (k + 1) % active;
-                var dir = points[(e + 1) % count] - points[e];
-                if (dir.LengthSquared <= 0f) {
-                    continue;
-                }
-                dir.Normalize();
-
-                var length = Vector2.Dot(_wavePoints[k2] - _wavePoints[k], dir);
-                var rate = Vector2.Dot(_waveVelocities[k2] - _waveVelocities[k], dir);
-                if (rate < -1e-6f) {
-                    var t = MathF.Max(-length / rate, 0f);
-                    if (t < collapseTime) {
-                        collapseTime = t;
-                        collapse = k;
-                    }
-                }
-            }
-
-            var finished = collapse < 0 || time + collapseTime >= depth;
-            var step = finished ? depth - time : collapseTime;
-
-            if (step > 1e-6f) {
-                for (var k = 0; k < active; k++) {
-                    var k2 = (k + 1) % active;
-                    _bandQuads.Add(new BandQuad(_waveEdges[k], _wavePoints[k], _wavePoints[k2],
-                        _wavePoints[k2] + _waveVelocities[k2] * step, _wavePoints[k] + _waveVelocities[k] * step));
-                }
-
-                for (var k = 0; k < active; k++) {
-                    _wavePoints[k] += _waveVelocities[k] * step;
-                }
-                time += step;
-            }
-
-            if (finished) {
-                break;
-            }
-
-            // Remove the collapsed edge, its end corner becomes the corner between its neighbours
-            var merged = _wavePoints[(collapse + 1) % active];
-            _waveEdges.RemoveAt(collapse);
-            _wavePoints.RemoveAt(collapse);
-            _waveVelocities.RemoveAt(collapse);
-
-            var remaining = _waveEdges.Count;
-            if (remaining < 3) {
-                break;
-            }
-
-            var corner = collapse < remaining ? collapse : 0;
-            _wavePoints[corner] = merged;
-            _waveVelocities[corner] = InwardVelocity(_waveEdges[(corner + remaining - 1) % remaining], _waveEdges[corner]);
+        center = _inner.Count > 0 ? average / _inner.Count : Vector2.Zero;
+        if (_inner.Count < 3 || MathF.Abs(area) < 1e-3f) {
+            return false;
         }
+
+        _kernel.Clear();
+        _kernel.Add(min);
+        _kernel.Add(new Vector2(max.X, min.Y));
+        _kernel.Add(max);
+        _kernel.Add(new Vector2(min.X, max.Y));
+        for (var k = 0; k < _inner.Count && _kernel.Count >= 3; k++) {
+            ClipKernel(_inner[k], _inner[(k + 1) % _inner.Count]);
+        }
+
+        if (_kernel.Count >= 3) {
+            var sum = Vector2.Zero;
+            foreach (var point in _kernel) {
+                sum += point;
+            }
+            center = sum / _kernel.Count;
+        }
+        return true; // no kernel: the average, it overlaps but only on shapes that warn
     }
 
     /// <summary>
-    /// Velocity of a wavefront corner between two edges moving inwards at speed 1: along the bisector, faster at sharp corners
-    /// (capped, a ~180 degree turn back has no real bisector)
+    /// Outward vector reaching distance 1 from both edge lines with these outward normals (the miter), capped for sharp corners
     /// </summary>
-    private Vector2 InwardVelocity(int edgeBefore, int edgeAfter) {
-        var n0 = _normals[edgeBefore];
-        var n1 = _normals[edgeAfter];
+    private static Vector2 Miter(Vector2 n0, Vector2 n1) {
         var denom = 1f + Vector2.Dot(n0, n1);
-        var velocity = denom > 1e-4f ? -(n0 + n1) / denom : -n1 * MaxInwardSpeed;
-        var speed = velocity.Length;
-        return speed > MaxInwardSpeed ? velocity * (MaxInwardSpeed / speed) : velocity;
+        var miter = denom > 1e-4f ? (n0 + n1) / denom : n1 * MaxMiter; // ~180 degree turn back, no real bisector
+        var length = miter.Length;
+        return length > MaxMiter ? miter * (MaxMiter / length) : miter;
     }
+
+    /// <summary>
+    /// Corner offset for the glow, limited so sharp corners don't spike
+    /// </summary>
+    private Vector2 GlowOffset(Vector2 miter) {
+        var offset = miter * _glowWidth;
+        var limit = _glowWidth * MiterLimit;
+        return offset.LengthSquared > limit * limit ? offset.Normalized() * limit : offset;
+    }
+
+    private static Vector2 Direction(Vector2 vector, Vector2 fallback) =>
+        vector.LengthSquared > 0f ? vector.Normalized() : fallback;
+
+    private static Vector2 OutwardNormal(Vector2 direction, float outwardSign) => new Vector2(direction.Y, -direction.X) * outwardSign;
 
     /// <summary>
     /// Quad a, b, c, d as two triangles, with distances to the edge line through <paramref name="edgeStart"/>
@@ -620,72 +632,24 @@ public sealed class Graphics {
     }
 
     /// <summary>
-    /// Fan from the centre for fills that keep exact curves (no outline/glow, so only the anti-aliased edge needs a distance,
-    /// which the edge's own line gives exactly there). Returns false if the fan folds
+    /// Triangle of a curve's band. Uv is the curve's Loop-Blinn mapping (start (0,0), control (0.5,0), end (1,1)) extended
+    /// linearly to the vertex, so the shader's u^2 - v is the same curve anywhere in the band
     /// </summary>
-    private bool BuildCurvedFill(DrawItem item, ReadOnlySpan<Vector2> points, ReadOnlySpan<Edge> edges, Vector2 center) {
-        var count = points.Length;
-        var winding = 0;
-        var valid = true;
-        var inside = new Vector2(InsideDistance, CurveNone);
+    private void AddCurveTriangle(Vector2 p0, Vector2 p1, Vector2 p2, Vector2 start, Vector2 control, Vector2 end, float mode, Color fill) {
+        var e1 = control - start;
+        var e2 = end - start;
+        var det = Cross(e1, e2);
 
-        for (var i = 0; i < count; i++) {
-            var next = (i + 1) % count;
-            var a = points[i];
-            var b = points[next];
-            var edge = edges[i];
-            _buildOutlineColor = edge.Outline ?? item.OutlineColor ?? _outlineColor;
-            _buildGlowColor = edge.Glow ?? _glowColor;
-
-            if (!edge.Curved) {
-                var cross = Cross(a - center, b - center);
-                if (!CheckWinding(cross, ref winding)) {
-                    valid = false;
-                }
-
-                if (cross != 0f) {
-                    AddEdgeVertex(center, a, _normals[i], item.Color);
-                    AddEdgeVertex(a, a, _normals[i], item.Color);
-                    AddEdgeVertex(b, a, _normals[i], item.Color);
-                }
-                continue;
-            }
-
-            var q = edge.Control;
-            var convex = Vector2.Dot(q - a, _normals[i]) > 0f; // control outside the chord
-
-            if (convex) {
-                var cross = Cross(a - center, b - center);
-                if (!CheckWinding(cross, ref winding)) {
-                    valid = false;
-                }
-
-                if (cross != 0f) {
-                    AddVertex(center, Vector2.Zero, inside, item.Color);
-                    AddVertex(a, Vector2.Zero, inside, item.Color);
-                    AddVertex(b, Vector2.Zero, inside, item.Color);
-                }
-            } else {
-                // Fan reaches the control point, the curve triangle adds the strip between it and the curve back
-                if (!CheckWinding(Cross(a - center, q - center), ref winding) || !CheckWinding(Cross(q - center, b - center), ref winding)) {
-                    valid = false;
-                }
-
-                AddVertex(center, Vector2.Zero, inside, item.Color);
-                AddVertex(a, Vector2.Zero, inside, item.Color);
-                AddVertex(q, Vector2.Zero, inside, item.Color);
-                AddVertex(center, Vector2.Zero, inside, item.Color);
-                AddVertex(q, Vector2.Zero, inside, item.Color);
-                AddVertex(b, Vector2.Zero, inside, item.Color);
-            }
-
-            var mode = convex ? CurveConvex : CurveConcave;
-            AddVertex(a, new Vector2(0f, 0f), new Vector2(0f, mode), item.Color);
-            AddVertex(q, new Vector2(0.5f, 0f), new Vector2(0f, mode), item.Color);
-            AddVertex(b, new Vector2(1f, 1f), new Vector2(0f, mode), item.Color);
+        void Add(Vector2 position) {
+            var rel = position - start;
+            var s = Cross(rel, e2) / det; // position = start + s * e1 + t * e2
+            var t = Cross(e1, rel) / det;
+            AddVertex(position, new Vector2(0.5f * s + t, t), new Vector2(0f, mode), fill);
         }
 
-        return valid;
+        Add(p0);
+        Add(p1);
+        Add(p2);
     }
 
     /// <summary>
@@ -768,49 +732,6 @@ public sealed class Graphics {
     }
 
     /// <summary>
-    /// Copies the path into the flat lists with every curve split into ~<see cref="CurveSegmentLength"/> px straight edges.
-    /// False (and nothing copied) if it has no curves
-    /// </summary>
-    private bool Flatten(ReadOnlySpan<Vector2> points, ReadOnlySpan<Edge> edges) {
-        var hasCurve = false;
-        foreach (var edge in edges) {
-            hasCurve |= edge.Curved;
-        }
-
-        if (!hasCurve) {
-            return false;
-        }
-
-        _flatPoints.Clear();
-        _flatEdges.Clear();
-
-        for (var i = 0; i < points.Length; i++) {
-            var from = points[i];
-            var edge = edges[i];
-            var straight = edge with { Curved = false }; // pieces keep the curve's colours
-            _flatPoints.Add(from);
-            _flatEdges.Add(straight);
-
-            if (!edge.Curved) {
-                continue;
-            }
-
-            var to = points[(i + 1) % points.Length];
-            var control = edge.Control;
-            var length = (control - from).Length + (to - control).Length;
-            var segments = Math.Clamp((int)MathF.Ceiling(length / CurveSegmentLength), 2, 64);
-            for (var s = 1; s < segments; s++) { // the end point is the next path point
-                var t = (float)s / segments;
-                var u = 1f - t;
-                _flatPoints.Add(u * u * from + 2f * u * t * control + t * t * to);
-                _flatEdges.Add(straight);
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>
     /// Every fan triangle must wind the same way, a flip means the path folds back over the centre
     /// </summary>
     private static bool CheckWinding(float cross, ref int winding) {
@@ -842,17 +763,63 @@ public sealed class Graphics {
         _vertices.Add(new VertexUi(position, uv, fill, _buildOutlineColor) { Extra = extra, ColorChannel3 = _buildGlowColor });
     }
 
-    private void BuildLine(DrawItem item) {
-        var dir = item.To - item.From;
-        var normal = new Vector2(-dir.Y, dir.X) / dir.Length * (item.Thickness / 2f);
-        var extra = new Vector2(InsideDistance, CurveNone);
+    private static bool ContinuesLine(in DrawItem previous, in DrawItem next) =>
+        next.Kind == ItemKind.Line && next.From == previous.To && next.Thickness == previous.Thickness && next.Color == previous.Color;
 
-        AddVertex(item.From + normal, Vector2.Zero, extra, item.Color);
-        AddVertex(item.To + normal, Vector2.Zero, extra, item.Color);
-        AddVertex(item.To - normal, Vector2.Zero, extra, item.Color);
-        AddVertex(item.From + normal, Vector2.Zero, extra, item.Color);
-        AddVertex(item.To - normal, Vector2.Zero, extra, item.Color);
-        AddVertex(item.From - normal, Vector2.Zero, extra, item.Color);
+    /// <summary>
+    /// Joined line segments: mitered corners (capped like the glow, so very sharp turns get shortened), butt ends, and closed
+    /// if it ends where it started. Each segment is two halves, centre line to each side, with the distance to that side so
+    /// the shader anti-aliases the edges. Outline colour = line colour and no glow colour, so outline/glow never show on lines
+    /// </summary>
+    private void BuildPolyline(ReadOnlySpan<DrawItem> segments) {
+        var count = segments.Length;
+        var half = segments[0].Thickness / 2f;
+        var color = segments[0].Color;
+        var closed = count > 2 && (segments[^1].To - segments[0].From).LengthSquared <= SamePointEpsilonSq; // float paths rarely land exactly
+        _buildOutlineColor = color;
+        _buildGlowColor = Color.Transparent;
+
+        // Left normal of each segment, and the miter (distance 1 from both sides' lines) at each joint
+        _normals.Clear();
+        foreach (var segment in segments) {
+            var dir = Direction(segment.To - segment.From, Vector2.UnitX);
+            _normals.Add(new Vector2(-dir.Y, dir.X));
+        }
+
+        _miters.Clear();
+        for (var k = 0; k <= count; k++) {
+            Vector2 miter;
+            if (k == 0 || k == count) {
+                miter = closed ? JoinMiter(_normals[count - 1], _normals[0]) : _normals[k == 0 ? 0 : count - 1];
+            } else {
+                miter = JoinMiter(_normals[k - 1], _normals[k]);
+            }
+            _miters.Add(miter * half);
+        }
+
+        for (var k = 0; k < count; k++) {
+            var a = segments[k].From;
+            var b = segments[k].To;
+            var normal = _normals[k];
+            var leftA = a + _miters[k];
+            var leftB = b + _miters[k + 1];
+            var rightA = a - _miters[k];
+            var rightB = b - _miters[k + 1];
+
+            // Left half: distance to the left side line, right half: to the right side line
+            AddEdgeQuad(a, b, leftB, leftA, a + normal * half, normal, color);
+            AddEdgeQuad(b, a, rightA, rightB, a - normal * half, -normal, color);
+        }
+    }
+
+    /// <summary>
+    /// Miter for a line joint between segments with left normals n0 and n1, limited so sharp turns don't spike
+    /// </summary>
+    private static Vector2 JoinMiter(Vector2 n0, Vector2 n1) {
+        var denom = 1f + Vector2.Dot(n0, n1);
+        var miter = denom > 1e-4f ? (n0 + n1) / denom : n1;
+        var length = miter.Length;
+        return length > MiterLimit ? miter * (MiterLimit / length) : miter;
     }
 
     private static float Cross(Vector2 a, Vector2 b) => a.X * b.Y - a.Y * b.X;
