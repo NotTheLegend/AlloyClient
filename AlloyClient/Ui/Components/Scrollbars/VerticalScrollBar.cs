@@ -31,7 +31,10 @@ public class VerticalScrollBar : Sprite {
     private readonly int _heightDifference;
     private int _lastScrollY;
 
-    public VerticalScrollBar(Container clipRect, VerticalScrollBarConfig config) {
+    // Scroll input comes from whatever the bar is added to, so scrolling anywhere over the parent moves it
+    private DisplayContainer _scrollSource;
+
+    public VerticalScrollBar(VerticalScrollBarConfig config) {
         X = config.X;
         Y = config.Y;
         _onValueChanged = config.OnValueChanged;
@@ -55,15 +58,32 @@ public class VerticalScrollBar : Sprite {
         _scrollBarHandleTexture.AddEventListener(MouseEvent.LeftDown, OnHandleDown);
         //todo mousemove?
         //_scrollBarHandleTexture.AddEventListener(MouseEvent.MouseMove, OnMouseMove);
-        clipRect.AddEventListener(MouseEvent.ScrollVertical, Scroll);
+        AddEventListener(Event.Added, OnAdded);
+        AddEventListener(Event.Removed, OnRemoved);
 
         MouseEnabled = true;
     }
 
+    private const int MinHandleHeight = 20;
+
     private static int CalculateHandleHeight(int scrollBarHeight, int totalContentHeight, int visibleAreaHeight) {
+        if (totalContentHeight <= visibleAreaHeight || totalContentHeight <= 0) {
+            return scrollBarHeight; // nothing to scroll, handle fills the bar
+        }
+
         var handleHeight = (int) (scrollBarHeight * (visibleAreaHeight / (float) totalContentHeight));
-        handleHeight = Math.Clamp(handleHeight, 20, scrollBarHeight);
-        return handleHeight;
+        // Math.Clamp throws when min > max, so a bar shorter than the min handle just uses its own height
+        return Math.Min(Math.Max(handleHeight, MinHandleHeight), scrollBarHeight);
+    }
+
+    private void OnAdded() {
+        _scrollSource = Parent;
+        _scrollSource.AddEventListener(MouseEvent.ScrollVertical, Scroll);
+    }
+
+    private void OnRemoved() {
+        _scrollSource?.RemoveEventListener(MouseEvent.ScrollVertical, Scroll);
+        _scrollSource = null;
     }
 
     private void OnHandleDown(MouseEvent args) {
@@ -79,6 +99,10 @@ public class VerticalScrollBar : Sprite {
     }
 
     private void UpdateScrollHandlePosition(float newY) {
+        if (_scrollHeight <= 0 || _heightDifference <= 0) { // handle fills the bar, nothing to scroll
+            return;
+        }
+
         newY = Math.Clamp(newY, 0, _scrollHeight);
         _scrollBarHandleTexture.Y = (int) newY;
         var scrollY = (int) (newY / _scrollHeight * _heightDifference);
@@ -95,7 +119,7 @@ public class VerticalScrollBar : Sprite {
     }
 
     private void Scroll(MouseEvent args) {
-        if (_heightDifference < 0) return;
+        if (_heightDifference <= 0 || !Visible) return; // several bars can share a parent, only the shown one scrolls
         
         var newScrollY = _lastScrollY - args.VerticalDelta * _scrollStep;
         newScrollY = Math.Clamp(newScrollY, 0, _heightDifference);

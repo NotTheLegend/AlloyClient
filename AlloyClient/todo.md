@@ -15,3 +15,6 @@
 # Rendering
 * connected objects/cave walls
 * add partial tile upload support
+
+# UI
+* tweaks to overlay layer

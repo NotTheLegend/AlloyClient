@@ -73,7 +73,7 @@ public abstract class DisplayContainer : DisplayObject {
             return child;
         }
 
-        DispatchEvent(new Event(Event.Removed));
+        child.DispatchEvent(new Event(Event.Removed));
 
         if (Stage != null) {
             var evnt = new Event(Event.RemovedFromStage);

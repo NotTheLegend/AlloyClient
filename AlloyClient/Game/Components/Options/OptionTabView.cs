@@ -8,6 +8,10 @@ using OpenTK.Platform;
 namespace AlloyClient.Game.Components.Options;
 
 public class OptionTabView : Container {
+    // Visible area, Height/Width are the content size so the view size has to be kept separately
+    private const int ViewWidth = 1280;
+    private const int ViewHeight = 507;
+
     private static readonly string[] OnOffLabels = ["On", "Off"];
     private static readonly object[] OnOffValues = [true, false];
     private static readonly string[] WindowLabels = ["Windowed", "Maximized", "Borderless", "Fullscreen"];
@@ -17,10 +21,14 @@ public class OptionTabView : Container {
 
     private readonly Container _container;
     private readonly List<Option> _options = [];
-    private readonly VerticalScrollBar _scrollbar;
+    /// <summary>
+    /// Null when the content fits. Added to OptionsView (not this view) so scrolling anywhere on the screen moves it,
+    /// OptionsView shows/hides it with the tab
+    /// </summary>
+    public readonly VerticalScrollBar ScrollBar;
     
     public OptionTabView(string name) {
-        Scissor = new ScissorRect(0, 0, 1280, 507);
+        Scissor = new ScissorRect(0, 0, ViewWidth, ViewHeight);
         _container = new Container();
         AddChild(_container);
 
@@ -47,16 +55,15 @@ public class OptionTabView : Container {
 
         PositionChildren();
 
-        if (_container.Height >= Height) {
-            _scrollbar = new VerticalScrollBar(this, new VerticalScrollBarConfig {
+        if (_container.Height > ViewHeight) {
+            ScrollBar = new VerticalScrollBar(new VerticalScrollBarConfig {
                 X = Settings.DefaultScreenWidth - 15,
                 Width = 15,
-                Height = Height,
+                Height = ViewHeight,
                 TotalContentHeight = _container.Height,
-                VisibleContentHeight = Height,
+                VisibleContentHeight = ViewHeight,
                 OnValueChanged = val => _container.Y = -val
             });
-            AddChild(_scrollbar);
         }
     }
 

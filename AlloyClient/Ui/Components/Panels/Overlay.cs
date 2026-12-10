@@ -3,7 +3,7 @@ using Alloy.UiLib.Core;
 
 namespace AlloyClient.Ui.Components.Panels;
 
-public class Overlay : Sprite {
+public class Overlay : UiContainer {
 
     public virtual bool InputBlocker => true;
 

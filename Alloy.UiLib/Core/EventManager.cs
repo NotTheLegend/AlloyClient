@@ -49,6 +49,7 @@ public class EventManager {
         }
 
         var isCapture = @event.Phase == EventPhase.Capture;
+        @event.SetCurrentTarget(this); // the object whose listeners are running, changes as the event captures/bubbles
 
         foreach (var listener in listeners) {
             if (isCapture != listener.UseCapture)

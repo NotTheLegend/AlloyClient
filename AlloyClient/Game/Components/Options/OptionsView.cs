@@ -29,6 +29,9 @@ public sealed class OptionsView : Overlay {
     public OptionsView() {
         RefreshOptions.Set(Refresh);
 
+        // Invisible hit area so mouse input over empty space lands on this view (scroll bars listen here)
+        AddChild(new ColorRect(new ColorRectConfig { Width = Settings.DefaultScreenWidth, Height = Settings.DefaultScreenHeight, Alpha = 0f }));
+
         var titleText = new SimpleText(new TextConfig {
             Text = "Options",
             FontSize = 57,
@@ -77,6 +80,10 @@ public sealed class OptionsView : Overlay {
         AddTabs();
     }
 
+    protected override void OnResize(ResizeEvent args) {
+        Scale = Stage.ScreenScale;
+    }
+
     private void AddTabs() {
         var first = true;
         var xOffset = 22;
@@ -102,10 +109,14 @@ public sealed class OptionsView : Overlay {
             _tabViews[tabName] = view;
             AddChild(view);
 
+            if (view.ScrollBar != null) {
+                view.ScrollBar.Visible = false;
+                view.ScrollBar.Y += view.Y;
+                AddChild(view.ScrollBar);
+            }
+
             if (first) {
                 first = false;
-
-                view.Visible = true;
                 SelectTab(tab);
             }
 
@@ -120,12 +131,19 @@ public sealed class OptionsView : Overlay {
     private void SelectTab(TextButton tab) {
         if (_selectedTab != null) {
             _selectedTab.Activate();
-            _tabViews[_selectedTab.Name].Visible = false;
+            SetTabVisible(_tabViews[_selectedTab.Name], false);
         }
 
         _selectedTab = tab;
         _selectedTab!.Deactivate();
-        _tabViews[_selectedTab.Name].Visible = true;
+        SetTabVisible(_tabViews[_selectedTab.Name], true);
+    }
+
+    private static void SetTabVisible(OptionTabView view, bool visible) {
+        view.Visible = visible;
+        if (view.ScrollBar != null) {
+            view.ScrollBar.Visible = visible;
+        }
     }
     
     public void Refresh() {

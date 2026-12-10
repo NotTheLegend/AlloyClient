@@ -282,10 +282,10 @@ public class CharacterListScreen : TitleScreenBase {
         
         var totalContentHeight = _newCharacterRect.Y + 210;
         var visibleContentHeight = Settings.DefaultScreenHeight - 180;
-        _scrollBar = new VerticalScrollBar(_scrollContainer, new VerticalScrollBarConfig {
+        _scrollBar = new VerticalScrollBar(new VerticalScrollBarConfig {
             X = Settings.DefaultScreenWidth - 10,
             Width = 10,
-            Height = _scrollContainer.Height,
+            Height = visibleContentHeight, // _scrollContainer.Height is its content height, not the visible area
             TotalContentHeight = totalContentHeight,
             VisibleContentHeight = visibleContentHeight,
             OnValueChanged = value => {

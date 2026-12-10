@@ -12,7 +12,7 @@ public sealed class OverlayManager : UiContainer {
 
     private static OverlayManager Instance;
 
-    private Sprite _current;
+    private Overlay _current;
 
     public OverlayManager() {
         Instance = this;
