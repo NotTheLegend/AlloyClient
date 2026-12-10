@@ -38,6 +38,7 @@ public enum TextureType : byte {
     TitleGraphic = 7,
     Minimap = 8,
     Ellipse = 9,
+    Vector = 10, // Graphics fills: fill/outline/glow bands from the distance to the edge in Uv.x
 }
 
 public enum CollisionType : byte {

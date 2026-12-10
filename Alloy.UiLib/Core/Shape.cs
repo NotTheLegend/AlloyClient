@@ -1,5 +1,6 @@
 ﻿using System;
 using Alloy.Common;
+using Alloy.UiLib.Extra;
 using Alloy.UiLib.Rendering;
 using Alloy.UiLib.Utils;
 using OpenTK.Mathematics;
@@ -9,6 +10,14 @@ namespace Alloy.UiLib.Core;
 public abstract class Shape : DisplayObject {
 
     private readonly RenderData _renderData = new();
+
+    /// <summary>
+    /// Flash style vector drawing into this object's buffer. Once used the object renders as <see cref="TextureType.Vector"/>,
+    /// ignoring TextureId/Extra1/Extra2.
+    /// Protected like the other render internals, subclasses can make it public (see <see cref="Extra.Polygon"/>)
+    /// </summary>
+    protected Graphics Graphics => _graphics ??= new Graphics(_renderData, SetGraphicsBuffer);
+    private Graphics _graphics;
 
     protected TextureType TextureId;
     protected Vector4 Extra1;
@@ -59,7 +68,9 @@ public abstract class Shape : DisplayObject {
             return;
         }
 
-        _renderData.Draw(CreateInstanceData(TextureId, Extra1, Extra2));
+        _renderData.Draw(_graphics is null
+            ? CreateInstanceData(TextureId, Extra1, Extra2)
+            : CreateInstanceData(TextureType.Vector, default, _graphics.InstanceExtra2)); // drawing with Graphics renders as vector
     }
 
     #region Hitboxes

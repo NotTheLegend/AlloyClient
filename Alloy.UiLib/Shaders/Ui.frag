@@ -2,10 +2,13 @@
 
 in VS_OUT {
     vec2 UVCoords;
+    vec2 Extra;
     flat int Type;
+    flat float PixelScale;
     flat float Alpha;
     flat vec4 ColorChannel1;
     flat vec4 ColorChannel2;
+    flat vec4 ColorChannel3;
     flat vec4 Extra1;
     flat vec4 Extra2;
     flat vec4 ColorMult;
@@ -43,6 +46,7 @@ const int IdTitleBackground = 6;
 const int IdTitleGraphic = 7;
 const int IdMinimap = 8;
 const int IdEllipse = 9;
+const int IdVector = 10;
 
 float map(float value, float originalMin, float originalMax, float newMin, float newMax) {
     return (value - originalMin) / (originalMax - originalMin) * (newMax - newMin) + newMin;
@@ -236,6 +240,45 @@ vec4 RenderEllipse() {
     return dot(n, n) > 1.0 ? inp.ColorChannel2 : inp.ColorChannel1;
 }
 
+const float CurveNone = 0.0;
+
+// Graphics fill, everything is driven by d = signed local px from the shape's edge (<0 = glow area outside it).
+// Vertex Extra = (edge distance, mode): mode 0 = straight edge (or plain fill), d is interpolated exactly from Extra.x.
+// Graphics splits shapes so each triangle's own edge is the nearest one to its pixels.
+// Mode +-1 = quadratic curve triangle (Loop-Blinn): uv (0,0) start, (0.5,0) control, (1,1) end, the curve is u^2 - v = 0,
+// +1 keeps the chord side (curve bulging out), -1 keeps the control side (curve dipping in).
+// C1 = fill, C2 = outline, C3 = glow colour (all per vertex), Extra2 = (outline width, glow width)
+vec4 RenderVector() {
+    float d;
+    float mode = inp.Extra.y;
+    if (abs(mode) < 0.5) {
+        d = inp.Extra.x;
+    } else {
+        vec2 uv = inp.UVCoords;
+        float f = uv.x * uv.x - uv.y;
+        vec2 grad = vec2(dFdx(f), dFdy(f));
+        float screenDist = f / max(length(grad), 1e-6); // first order distance to the curve, accurate near it
+        d = -inp.Extra.y * screenDist / inp.PixelScale;
+    }
+
+    float outlineWidth = inp.Extra2.x;
+    float glowWidth = inp.Extra2.y;
+    float aa = max(fwidth(d), 1e-4) * 0.5; // ~1px transition at each band edge
+
+    // Inside: outline band [0, outlineWidth], fill beyond it
+    float fillMask = outlineWidth > 0.0 ? smoothstep(outlineWidth - aa, outlineWidth + aa, d) : 1.0;
+    vec4 inside = mix(inp.ColorChannel2, inp.ColorChannel1, fillMask);
+
+    // Outside: glow fading from the edge out to glowWidth
+    vec4 glow = vec4(0.0);
+    if (glowWidth > 0.0) {
+        float falloff = clamp(1.0 + d / glowWidth, 0.0, 1.0);
+        glow = vec4(inp.ColorChannel3.rgb, inp.ColorChannel3.a * falloff * falloff);
+    }
+
+    return mix(glow, inside, smoothstep(-aa, aa, d));
+}
+
 void main() {
     vec4 pixel;
     int type = inp.Type;
@@ -251,6 +294,7 @@ void main() {
         case IdTitleGraphic:    pixel = RenderNoOutline(TitleGraphicTexture); break;
         case IdMinimap:         pixel = RenderMinimap(); break;
         case IdEllipse:         pixel = RenderEllipse(); break;
+        case IdVector:          pixel = RenderVector(); break;
         default:                pixel = vec4(0); break;
     }
 
@@ -259,6 +303,7 @@ void main() {
         case IdSolidColor:
         case IdText:
         case IdEllipse:
+        case IdVector:
             break;
         default: pixel *= inp.ColorChannel1; break;
     }

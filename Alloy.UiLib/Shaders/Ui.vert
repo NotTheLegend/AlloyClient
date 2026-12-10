@@ -28,14 +28,19 @@ layout (location = 0) in vec2 Position;
 layout (location = 1) in vec2 UVCoords;
 layout (location = 2) in uint ColorChannel1;
 layout (location = 3) in uint ColorChannel2;
+layout (location = 6) in uint ColorChannel3;
 layout (location = 4) in uint InstanceId;
+layout (location = 5) in vec2 Extra;
 
 out VS_OUT {
     vec2 UVCoords;
+    vec2 Extra;
     flat int Type;
+    flat float PixelScale; // screen px per local px, for converting screen space derivatives back
     flat float Alpha;
     flat vec4 ColorChannel1;
     flat vec4 ColorChannel2;
+    flat vec4 ColorChannel3;
     flat vec4 Extra1;
     flat vec4 Extra2;
     flat vec4 ColorMult;
@@ -58,10 +63,13 @@ void main() {
     gl_ClipDistance[3] = data.Scissor.w - pos.y;
 
     vsOutput.UVCoords = UVCoords;
+    vsOutput.Extra = Extra;
+    vsOutput.PixelScale = max(0.5 * (abs(data.VertexScale.x) + abs(data.VertexScale.y)), 1e-4);
     vsOutput.Type = int(data.Info.x);
     vsOutput.Alpha = data.Info.y;
     vsOutput.ColorChannel1 = unpackUnorm4x8(ColorChannel1);
     vsOutput.ColorChannel2 = unpackUnorm4x8(ColorChannel2);
+    vsOutput.ColorChannel3 = unpackUnorm4x8(ColorChannel3);
     vsOutput.Extra1 = data.Extra1;
     vsOutput.Extra2 = data.Extra2;
     vsOutput.ColorMult = data.ColorMult;
