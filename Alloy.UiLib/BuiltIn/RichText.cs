@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Alloy.Common;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
 using Alloy.UiLib.Rendering;
@@ -12,12 +13,16 @@ namespace Alloy.UiLib.BuiltIn;
 /// <summary>
 /// Text with inline markup:
 /// <list type="bullet">
-/// <item><c>%[color=0xFF00FF]</c> glyph color, <c>%[outline=0x000000]</c> outline color</item>
+/// <item><c>%[color=0xFF00FF]</c> glyph color, <c>%[outline=0x000000]</c> outline color, <c>%[glow=0xFFFF00]</c> glow color</item>
+/// <item><c>%[outlineSize=2, outlineAlign=inner]</c> outline px and inner/center/outer, <c>%[glowSize=6]</c> glow px</item>
 /// <item><c>%[symbol=name]</c> inline <see cref="DisplayObject"/> from <see cref="RegisterSymbol"/></item>
-/// <item><c>%[reset]</c> back to the config colors, <c>%[stop]</c> everything after is plain text</item>
+/// <item><c>%[reset]</c> back to the config style, <c>%[stop]</c> everything after is plain text</item>
+/// <item><c>%[size=24]</c> font size in px, lines grow to fit their largest character</item>
+/// <item><c>%[style=italic]</c> font variant (normal, bold, bolder, italic, bolditalic, bolderitalic), italics are slanted when the font has none</item>
 /// <item><c>%%</c> literal %, tags can be combined: <c>%[reset, color=0xFF0000]</c></item>
 /// </list>
-/// Font size and outline thickness apply to the whole text. Pass user input through <see cref="Escape"/>.
+/// The config font size is the default. <see cref="OutlineStyle"/> and <see cref="GlowStyle"/> set the outline/glow defaults,
+/// tags change them per character (an outline or glow only shows with both a size and a visible colour). Pass user input through <see cref="Escape"/>.
 /// </summary>
 public sealed class RichText : CompositeShape {
 
@@ -54,18 +59,22 @@ public sealed class RichText : CompositeShape {
     private readonly List<RichChar> _chars = [];
     private readonly List<string> _symbolNames = [];
     private readonly List<DisplayObject> _symbols = [];
-    private readonly RichStyle _defaultStyle;
+    private readonly List<float> _lineScales = []; // font size of each laid out line
+    private readonly List<float> _lineWidths = []; // width of each laid out line up to its last visible character
+    private TextLayout _layout;
+    private RichStyle _defaultStyle;
     private readonly BitmapFont _font;
     private readonly int _maxWidth;
     private float _fontScale;
-    private float _outlineThickness;
+    private TextEffects _effects;
 
     public RichText(TextConfig config) {
         _font = UiRender.GetFont(config.FontType);
         _fontScale = config.FontSize;
         _maxWidth = config.MaxWidth;
-        _outlineThickness = _font.ValidateOutlineSize(config.OutlineThickness);
-        _defaultStyle = new RichStyle(config.Color, config.OutlineColor);
+        _layout = config.Layout;
+        _effects = new TextEffects(config.OutlineStyle, config.GlowStyle);
+        _defaultStyle = new RichStyle(config.Color, _effects);
         X = config.X;
         Y = config.Y;
         Alpha = config.Alpha;
@@ -85,6 +94,19 @@ public sealed class RichText : CompositeShape {
         SetMarkup(markup);
     }
 
+    /// <summary>Line alignment and word wrap, see <see cref="TextLayout"/></summary>
+    public void LayoutStyle(TextLayout layout) {
+        if (layout == _layout) {
+            return;
+        }
+
+        _layout = layout;
+        Layout();
+    }
+
+    /// <summary>Same as <see cref="LayoutStyle(TextLayout)"/></summary>
+    public void LayoutStyle(TextAlign align, bool wordWrap = true) => LayoutStyle(new TextLayout(align, wordWrap));
+
     public void SetFontSize(float size) {
         if (size == _fontScale) {
             return;
@@ -95,9 +117,34 @@ public sealed class RichText : CompositeShape {
         Layout();
     }
 
-    public void SetOutlineSize(float size) {
-        _outlineThickness = _font.ValidateOutlineSize(size);
-        Extra1.X = _outlineThickness;
+    /// <summary>
+    /// Outline <paramref name="size"/> local px wide around the glyphs, <see cref="OutlineAlign.Outer"/> grows the text,
+    /// <see cref="OutlineAlign.Inner"/> eats into it. <paramref name="color"/> is the default, <c>%[outline=..., outlineSize=..., outlineAlign=...]</c> overrides it
+    /// </summary>
+    public void OutlineStyle(Color color, float size, OutlineAlign align = OutlineAlign.Outer) => OutlineStyle(new OutlineStyle(color, size, align));
+
+    /// <summary>
+    /// Glow fading out over <paramref name="size"/> local px from the outline (or glyph edge).
+    /// <paramref name="color"/> is the default, <c>%[glow=..., glowSize=...]</c> overrides it
+    /// </summary>
+    public void GlowStyle(Color color, float size) => GlowStyle(new GlowStyle(color, size));
+
+    /// <summary>Same as <see cref="OutlineStyle(Color, float, OutlineAlign)"/></summary>
+    public void OutlineStyle(OutlineStyle style) {
+        _effects.Outline = style;
+        RestyleDefaults();
+    }
+
+    /// <summary>Same as <see cref="GlowStyle(Color, float)"/></summary>
+    public void GlowStyle(GlowStyle style) {
+        _effects.Glow = style;
+        RestyleDefaults();
+    }
+
+    /// <summary>Defaults are baked into each character by the parser, so a new default re-parses</summary>
+    private void RestyleDefaults() {
+        _defaultStyle = new RichStyle(_defaultStyle.Color, _effects);
+        SetMarkup(Text);
     }
 
     private void SetMarkup(string markup) {
@@ -120,14 +167,24 @@ public sealed class RichText : CompositeShape {
         FitSymbols();
     }
 
-    /// <summary>Scales symbols uniformly to the em height</summary>
+    /// <summary>Font of a character: its <c>style=</c> tag, or the text's font (same family, so the same atlas)</summary>
+    private BitmapFont FontOf(in RichChar rc) => rc.Style.Font >= 0 ? UiRender.GetFont((FontType)rc.Style.Font) : _font;
+
+    /// <summary>Font size of a character: its <c>size=</c> tag, or the text's font size</summary>
+    private float ScaleOf(in RichChar rc) => rc.Style.Size > 0f ? rc.Style.Size : _fontScale;
+
+    /// <summary>Scales symbols uniformly to the em height of their own font size</summary>
     private void FitSymbols() {
-        var emHeight = _font.GetEmHeight(_fontScale);
-        foreach (var symbol in _symbols) {
+        foreach (var rc in _chars) {
+            if (!rc.IsSymbol) {
+                continue;
+            }
+
+            var symbol = _symbols[rc.Symbol];
             symbol.Scale = Vector2.One;
             var height = symbol.Height;
             if (height > 0) {
-                var scale = emHeight / height;
+                var scale = _font.GetEmHeight(ScaleOf(rc)) / height;
                 symbol.Scale = new Vector2(scale, scale);
             }
         }
@@ -140,17 +197,19 @@ public sealed class RichText : CompositeShape {
         }
 
         var next = i + 1 < chars.Length && !chars[i + 1].IsSymbol ? chars[i + 1].Char : '\0';
-        return _font.GetCharWidth(_fontScale, rc.Char, next);
+        return FontOf(rc).GetCharWidth(ScaleOf(rc), rc.Char, next);
+    }
+
+    private void EndLine(float scale, float width) {
+        _lineScales.Add(scale);
+        _lineWidths.Add(width);
     }
 
     private void Layout() {
         var chars = CollectionsMarshal.AsSpan(_chars);
-        var scale = _fontScale;
-        var lineHeight = _font.LineHeight * scale;
-        var ascender = _font.Ascender * scale;
-        var emHeight = _font.GetEmHeight(_fontScale);
 
         // Pass 1: line breaks, wrap at the last space of the line or mid word if there is none
+        var wrap = _layout.WordWrap && _maxWidth > -1;
         var x = 0f;
         var lineStart = 0;
         var lastSpace = -1;
@@ -166,12 +225,12 @@ public sealed class RichText : CompositeShape {
                 continue;
             }
 
-            if (!rc.IsSymbol && _font.Glyphs.ContainsKey(rc.Char)) {
+            if (!rc.IsSymbol && FontOf(rc).Glyphs.ContainsKey(rc.Char)) {
                 glyphCount++;
             }
 
             var width = Advance(chars, i);
-            if (_maxWidth > -1 && x + width > _maxWidth && i > lineStart) {
+            if (wrap && x + width > _maxWidth && i > lineStart) {
                 var start = lastSpace >= lineStart ? lastSpace + 1 : i;
                 chars[start].BreakBefore = true;
                 lineStart = start;
@@ -190,56 +249,96 @@ public sealed class RichText : CompositeShape {
             x += width;
         }
 
-        // Pass 2: glyph quads and symbol positions
+        // Pass 2: each line is as tall as its largest character, a '\n' counts for its own line (so empty lines can be sized).
+        // Widths stop at the last visible character, the space a wrap leaves at the end doesn't count for alignment
+        _lineScales.Clear();
+        _lineWidths.Clear();
+        var lineScale = 0f;
+        var lineX = 0f;
+        var lineWidth = 0f;
+        for (var i = 0; i < chars.Length; i++) {
+            ref var rc = ref chars[i];
+            if (rc.BreakBefore) {
+                EndLine(lineScale > 0f ? lineScale : _fontScale, lineWidth);
+                lineScale = lineX = lineWidth = 0f;
+            }
+
+            lineScale = MathF.Max(lineScale, ScaleOf(rc));
+            if (rc.Char == '\n') {
+                EndLine(lineScale, lineWidth);
+                lineScale = lineX = lineWidth = 0f;
+                continue;
+            }
+
+            lineX += Advance(chars, i);
+            if (rc.IsSymbol || rc.Char != ' ') {
+                lineWidth = lineX;
+            }
+        }
+        EndLine(lineScale > 0f ? lineScale : _fontScale, lineWidth);
+
+        // Lines align inside MaxWidth, or inside the widest line without one
+        var box = (float)_maxWidth;
+        if (_maxWidth < 0) {
+            box = 0f;
+            foreach (var width in _lineWidths) {
+                box = MathF.Max(box, width);
+            }
+        }
+
+        // Pass 3: glyph quads and symbol positions, every character sits on its line's baseline
         var data = GetGraphicsBuffer(glyphCount * 6);
-        var zero = new Vector2(0f, ascender);
+        var line = 0;
+        var lineTop = 0f;
+        var zero = new Vector2(_layout.Offset(box, _lineWidths[0]), _font.Ascender * _lineScales[0]);
         var idx = 0;
         for (var i = 0; i < chars.Length; i++) {
             ref var rc = ref chars[i];
 
             if (rc.BreakBefore || rc.Char == '\n') {
-                zero.X = 0f;
-                zero.Y += lineHeight;
+                lineTop += _font.LineHeight * _lineScales[line];
+                line++;
+                zero = new Vector2(_layout.Offset(box, _lineWidths[line]), lineTop + _font.Ascender * _lineScales[line]);
                 if (rc.Char == '\n') {
                     continue;
                 }
             }
 
+            var scale = ScaleOf(rc);
+
             if (rc.IsSymbol) {
                 var symbol = _symbols[rc.Symbol];
                 symbol.X = (int)zero.X;
-                symbol.Y = (int)(zero.Y - ascender + (emHeight - symbol.Height) * 0.5f); // centered on the glyph box
+                symbol.Y = (int)(zero.Y - _font.Ascender * scale + (_font.GetEmHeight(scale) - symbol.Height) * 0.5f); // centered on its em box
                 zero.X += symbol.Width;
                 continue;
             }
 
-            if (!_font.Glyphs.TryGetValue(rc.Char, out var glyph)) {
+            var font = FontOf(rc);
+            if (!font.Glyphs.TryGetValue(rc.Char, out var glyph)) {
                 continue;
             }
 
             var uv = glyph.UV;
-            var pos = glyph.Position;
-            var color = rc.Style.Color;
-            var outline = rc.Style.Outline;
-            var x0 = zero.X + pos.X0 * scale;
-            var x1 = zero.X + pos.X1 * scale;
-            var y0 = zero.Y - pos.Y0 * scale;
-            var y1 = zero.Y - pos.Y1 * scale;
+            ref readonly var style = ref rc.Style;
+            var color = style.Color;
+            var outline = style.Outline.Color;
+            var glow = style.Glow.Color;
+            var effects = TextEffects.Pack(style.Outline, style.Glow, _font, scale);
+            var q = font.GetQuad(glyph, zero, scale);
 
             var quad = data.Slice(idx * 6, 6);
-            quad[0] = new VertexUi(new Vector2(x0, y0), new Vector2(uv.X0, uv.Y0), color) { ColorChannel2 = outline }; //tl
-            quad[1] = new VertexUi(new Vector2(x1, y0), new Vector2(uv.X1, uv.Y0), color) { ColorChannel2 = outline }; //tr
-            quad[2] = new VertexUi(new Vector2(x1, y1), new Vector2(uv.X1, uv.Y1), color) { ColorChannel2 = outline }; //br
+            quad[0] = new VertexUi(q.TopLeft, new Vector2(uv.X0, uv.Y0), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects }; //tl
+            quad[1] = new VertexUi(q.TopRight, new Vector2(uv.X1, uv.Y0), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects }; //tr
+            quad[2] = new VertexUi(q.BottomRight, new Vector2(uv.X1, uv.Y1), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects }; //br
             quad[3] = quad[0];                                                                                         //tl
             quad[4] = quad[2];                                                                                         //br
-            quad[5] = new VertexUi(new Vector2(x0, y1), new Vector2(uv.X0, uv.Y1), color) { ColorChannel2 = outline }; //bl
+            quad[5] = new VertexUi(q.BottomLeft, new Vector2(uv.X0, uv.Y1), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects }; //bl
             idx++;
 
             zero.X += Advance(chars, i);
         }
 
         SetGraphicsBuffer();
-
-        Extra1.X = _outlineThickness;
     }
 }

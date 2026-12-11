@@ -26,7 +26,7 @@ public class CharacterStatusText : Sprite {
             Color = Color.RGB(color),
             MaxWidth = 120,
             FontSize = 20,
-            OutlineThickness = 4
+            GlowStyle = new GlowStyle(Color.Black, 4)
         };
         
         AddChild(new SimpleText(txtConfig));

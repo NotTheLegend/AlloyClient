@@ -43,7 +43,7 @@ public class ServerRect : Container {
             Text = "Name",
             FontSize = FontSize,
             FontType = FontType.Bold,
-            OutlineThickness = 3,
+            GlowStyle = new GlowStyle(Color.Black, 3),
             Color = Color.RGB(0xFFFFFF),
             Anchor = UiAnchor.MiddleLeft
         });
@@ -55,7 +55,7 @@ public class ServerRect : Container {
             Text = "0 / 0",
             FontSize = FontSize,
             FontType = FontType.Bold,
-            OutlineThickness = 3,
+            GlowStyle = new GlowStyle(Color.Black, 3),
             Color = Color.RGB(AvailableServerColor),
             Anchor = UiAnchor.MiddleRight
         });

@@ -17,8 +17,8 @@ public struct InputConfig {
     public float FontSize = 10;
     public FontType FontType = FontType.Normal;
     public Color Color = Color.White;
-    public Color OutlineColor = Color.Black;
-    public uint OutlineThickness = 4;
+    public OutlineStyle OutlineStyle = new(Color.Black, 0);
+    public GlowStyle GlowStyle = new(Color.Black, 4);
     public int Width = 100;
     public string DefaultText = "";
     public byte MaxCharacters = byte.MaxValue;
@@ -48,7 +48,7 @@ public sealed class TextInput : CompositeShape {
     
     private readonly float _fontScale;
     private readonly BitmapFont _font;
-    private readonly float _outlineThickness;
+    private TextEffects _effects;
     private readonly int _width;
     private readonly string _defaultText;
     private readonly byte _maxCharacters;
@@ -80,7 +80,7 @@ public sealed class TextInput : CompositeShape {
         Y = config.Y;
         _fontScale = config.FontSize;
         _font = UiRender.GetFont(config.FontType);
-        _outlineThickness = _font.ValidateOutlineSize(config.OutlineThickness);
+        _effects = new TextEffects(config.OutlineStyle, config.GlowStyle);
         _width = config.Width;
         _defaultText = config.DefaultText;
         _maxCharacters = config.MaxCharacters;
@@ -94,11 +94,9 @@ public sealed class TextInput : CompositeShape {
 
         TextureId = TextureType.Text;
 
-        Extra1.X = _outlineThickness;
-
         _inputText.Append(config.DefaultText);
         
-        var caretConfig = new TextConfig { Text = "|", FontSize = config.FontSize, FontType = config.FontType, Color = config.Color, OutlineColor = config.OutlineColor, OutlineThickness = (int)_outlineThickness };
+        var caretConfig = new TextConfig { Text = "|", FontSize = config.FontSize, FontType = config.FontType, Color = config.Color, OutlineStyle = config.OutlineStyle, GlowStyle = config.GlowStyle };
         _caret = new SimpleText(caretConfig);
         _caret.Visible = false;
         _caret.ScaleX = 0.6f;
@@ -117,7 +115,9 @@ public sealed class TextInput : CompositeShape {
         
         EnsureBufferLength(_maxVertexCount);
         SetColorChannel1(config.Color);
-        SetColorChannel2(config.OutlineColor);
+        SetColorChannel2(_effects.Outline.Color);
+        SetColorChannel3(_effects.Glow.Color);
+        SetVertexExtra(_effects.Pack(_font, _fontScale));
         
         FillData();
     }
@@ -128,9 +128,23 @@ public sealed class TextInput : CompositeShape {
         EnsureBufferLength(_vertexCount);
     }
     
-    public void SetOutlineColor(Color color) {
+    public void OutlineStyle(OutlineStyle style) {
+        _effects.Outline = style;
+        _caret.OutlineStyle(style);
+        ApplyEffects();
+    }
+    
+    public void GlowStyle(GlowStyle style) {
+        _effects.Glow = style;
+        _caret.GlowStyle(style);
+        ApplyEffects();
+    }
+    
+    private void ApplyEffects() {
         EnsureBufferLength(_maxVertexCount);
-        SetColorChannel2(color);
+        SetColorChannel2(_effects.Outline.Color);
+        SetColorChannel3(_effects.Glow.Color);
+        SetVertexExtra(_effects.Pack(_font, _fontScale));
         EnsureBufferLength(_vertexCount);
     }
     
@@ -182,14 +196,14 @@ public sealed class TextInput : CompositeShape {
                     if (!_font.Glyphs.TryGetValue(c, out var glyph)) continue;
 
                     var uv = glyph.UV;
-                    var pos = glyph.Position;
+                    var q = _font.GetQuad(glyph, zero, _fontScale);
                     
-                    data[idx * 6 + 0].PositionUv = (new Vector2(zero.X + pos.X0 * _fontScale, zero.Y - pos.Y0 * _fontScale), new Vector2(uv.X0, uv.Y0)); //tl
-                    data[idx * 6 + 1].PositionUv = (new Vector2(zero.X + pos.X1 * _fontScale, zero.Y - pos.Y0 * _fontScale), new Vector2(uv.X1, uv.Y0)); //tr
-                    data[idx * 6 + 2].PositionUv = (new Vector2(zero.X + pos.X1 * _fontScale, zero.Y - pos.Y1 * _fontScale), new Vector2(uv.X1, uv.Y1)); //br
-                    data[idx * 6 + 3].PositionUv = (new Vector2(zero.X + pos.X0 * _fontScale, zero.Y - pos.Y0 * _fontScale), new Vector2(uv.X0, uv.Y0)); //tl
-                    data[idx * 6 + 4].PositionUv = (new Vector2(zero.X + pos.X1 * _fontScale, zero.Y - pos.Y1 * _fontScale), new Vector2(uv.X1, uv.Y1)); //br
-                    data[idx * 6 + 5].PositionUv = (new Vector2(zero.X + pos.X0 * _fontScale, zero.Y - pos.Y1 * _fontScale), new Vector2(uv.X0, uv.Y1)); //bl
+                    data[idx * 6 + 0].PositionUv = (q.TopLeft, new Vector2(uv.X0, uv.Y0)); //tl
+                    data[idx * 6 + 1].PositionUv = (q.TopRight, new Vector2(uv.X1, uv.Y0)); //tr
+                    data[idx * 6 + 2].PositionUv = (q.BottomRight, new Vector2(uv.X1, uv.Y1)); //br
+                    data[idx * 6 + 3].PositionUv = (q.TopLeft, new Vector2(uv.X0, uv.Y0)); //tl
+                    data[idx * 6 + 4].PositionUv = (q.BottomRight, new Vector2(uv.X1, uv.Y1)); //br
+                    data[idx * 6 + 5].PositionUv = (q.BottomLeft, new Vector2(uv.X0, uv.Y1)); //bl
 
                     if (i < len - 1) {
                         var k = password ? '*' : _inputText[i + 1];

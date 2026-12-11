@@ -69,6 +69,18 @@ internal sealed class RenderData {
         }
     }
 
+    public void SetColorChannel3(Color color) {
+        foreach (ref var data in Buffer) {
+            data.ColorChannel3 = color;
+        }
+    }
+
+    public void SetExtra(Vector4 extra) {
+        foreach (ref var data in Buffer) {
+            data.Extra = extra;
+        }
+    }
+
     public void Draw(in SpriteInstanceData instance) {
         SpriteRender.Draw(instance, Buffer);
     }

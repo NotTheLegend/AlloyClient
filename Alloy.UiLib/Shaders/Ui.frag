@@ -2,7 +2,7 @@
 
 in VS_OUT {
     vec2 UVCoords;
-    vec2 Extra;
+    vec4 Extra;
     flat int Type;
     flat float PixelScale;
     flat float Alpha;
@@ -100,31 +100,64 @@ float GetOpacityFromDistance(float signedDistance, vec2 Jdx, vec2 Jdy) {
     return smoothstep(-scaledDistanceLimit, scaledDistanceLimit, signedDistance);
 }
 
+vec4 Premultiply(vec4 color) {
+    return vec4(color.rgb * color.a, color.a);
+}
+
+vec4 Unpremultiply(vec4 color) {
+    return vec4(color.rgb / max(color.a, 1e-5), color.a);
+}
+
+// Coverage of the area where distance > 0, distance in atlas texels.
+// Small text uses the anisotropic AA, regular text a ~1px ramp, blended between by on-screen size (t)
+float TextCoverage(float distance, float screenPerTexel, vec2 Jdx, vec2 Jdy, float t) {
+    float screenDist = distance * screenPerTexel;
+    float small = GetOpacityFromDistance(screenDist, Jdx, Jdy);
+    float normal = clamp(screenDist + 0.5, 0.0, 1.0);
+    return mix(small, normal, t);
+}
+
+// Text: C1 fill, C2 outline, C3 glow (per vertex, rich text can change them per character).
+// Vertex Extra = (outline inner, outline outer, glow width) in atlas texels from the glyph edge, inner = into the glyph,
+// per vertex so rich text can size them per glyph (constant across a glyph's quad).
+// TextEffects already clamped them to the atlas range (the outline first, the glow gets what is left).
+// The edge and anything inside it use the multi-channel median (sharp corners), anything outside uses the true
+// distance in alpha (rounded corners, and stays valid across the whole range where the median does not)
 vec4 RenderText() {
     vec4 mtsdf = texture(TextTexture, inp.UVCoords);
-    float dist = median(mtsdf.r, mtsdf.g, mtsdf.b) - 0.5;
-    float texelScale = screenTexelScale(inp.UVCoords);
-    float pxRange = max(PixelRange * texelScale, 1.0);
+    float sharpDist = (median(mtsdf.r, mtsdf.g, mtsdf.b) - 0.5) * PixelRange;
+    float trueDist = (mtsdf.a - 0.5) * PixelRange;
 
-    float bodyDist = dist * pxRange;
-    float glowDist = mtsdf.a;
-    float glowSize = inp.Extra1.x / PixelRange;
-    
+    float texelScale = screenTexelScale(inp.UVCoords);
+    float screenPerTexel = max(texelScale, 1.0 / PixelRange); // never squeeze the AA ramp below the atlas range
     vec2 pixelCoord = inp.UVCoords * TextTextureSize;
     vec2 Jdx = dFdx(pixelCoord);
     vec2 Jdy = dFdy(pixelCoord);
-    float smallBody = GetOpacityFromDistance(bodyDist, Jdx, Jdy);
-    float smallGlow = GetOpacityFromDistance(glowDist, Jdx, Jdy) * glowSize;
-    float normalBody = clamp(bodyDist + 0.5, 0.0, 1.0);
-    float normalGlow = glowDist * glowSize;
-
     float t = smoothstep(SmallTextSizeLo, SmallTextSizeHi, texelScale * TextAtlasEmSize);
-    float bodyAlpha = mix(smallBody, normalBody, t);
-    float glowAlpha = mix(smallGlow, normalGlow, t);
 
-    vec4 color = mix(inp.ColorChannel2, inp.ColorChannel1, bodyAlpha);
-    float alpha = min(bodyAlpha + glowAlpha, 1.0); // body + glow can overlap past 1
-    return vec4(color.rgb, color.a * alpha);
+    float outlineInner = inp.Extra.x;
+    float glowWidth = inp.Extra.z;
+    // Past the stored range every pixel reads as the same distance, an outer edge there would fill the whole glyph box.
+    // Keep its AA ramp (half a screen px, many texels on small text) inside the range, the glow keeps its end point
+    float reach = PixelRange * 0.5 - 1.0;
+    float outlineOuter = min(inp.Extra.y, max(reach - 0.75 / screenPerTexel, 0.0));
+    glowWidth = glowWidth > 0.0 ? inp.Extra.y + glowWidth - outlineOuter : 0.0;
+
+    // Fill inside the outline's inner edge, outline out to its outer edge (no outline: both are the glyph edge)
+    float fillCover = TextCoverage(sharpDist - outlineInner, screenPerTexel, Jdx, Jdy, t);
+    float edgeDist = outlineOuter > 0.0 ? trueDist + outlineOuter : sharpDist;
+    float shapeCover = TextCoverage(edgeDist, screenPerTexel, Jdx, Jdy, t);
+
+    // Glow fades out from the outer edge
+    vec4 glow = vec4(0.0);
+    if (glowWidth > 0.0) {
+        float falloff = clamp(1.0 + (trueDist + outlineOuter) / glowWidth, 0.0, 1.0);
+        glow = Premultiply(vec4(inp.ColorChannel3.rgb, inp.ColorChannel3.a * falloff * falloff));
+    }
+
+    // Premultiplied, so fading into a transparent colour lowers alpha instead of darkening the edge
+    vec4 inside = mix(Premultiply(inp.ColorChannel2), Premultiply(inp.ColorChannel1), fillCover);
+    return Unpremultiply(mix(glow, inside, shapeCover));
 }
 
 float samp(vec2 uv, vec2 dx, vec2 dy) {
@@ -242,10 +275,6 @@ vec4 RenderEllipse() {
 
 const float CurveNone = 0.0;
 
-vec4 Premultiply(vec4 color) {
-    return vec4(color.rgb * color.a, color.a);
-}
-
 // Graphics fill, everything is driven by d = signed local px from the shape's edge (<0 = glow area outside it).
 // Vertex Extra = (edge distance, mode): mode 0 = straight edge (or plain fill), d is interpolated exactly from Extra.x.
 // Graphics splits shapes so each triangle's own edge is the nearest one to its pixels.
@@ -282,7 +311,7 @@ vec4 RenderVector() {
     }
 
     vec4 pixel = mix(glow, inside, smoothstep(-aa, aa, d));
-    return vec4(pixel.rgb / max(pixel.a, 1e-5), pixel.a); // back to straight alpha for the rest of the pipeline
+    return Unpremultiply(pixel); // back to straight alpha for the rest of the pipeline
 }
 
 void main() {

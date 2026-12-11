@@ -57,6 +57,16 @@ public abstract class CompositeShape : DisplayContainer {
     /// </summary>
     protected void SetColorChannel2(Color color) => _renderData.SetColorChannel2(color);
 
+    /// <summary>
+    /// Sets color channel 3 in all vertices in current active buffer
+    /// </summary>
+    protected void SetColorChannel3(Color color) => _renderData.SetColorChannel3(color);
+
+    /// <summary>
+    /// Sets the per vertex Extra in all vertices in current active buffer
+    /// </summary>
+    protected void SetVertexExtra(Vector4 extra) => _renderData.SetExtra(extra);
+
     internal sealed override void Draw() {
         if (!Visible) {
             return;

@@ -39,7 +39,7 @@ public class ChoiceBox<T> : Sprite {
         AddChild(_background);
 
         _char = new SimpleText(new TextConfig
-            { Text = labels[_selected], FontSize = 25, FontType = FontType.Bold, X = BoxWidth / 2, Y = BoxHeight / 2, OutlineThickness = 2, Anchor = UiAnchor.Middle });
+            { Text = labels[_selected], FontSize = 25, FontType = FontType.Bold, X = BoxWidth / 2, Y = BoxHeight / 2, GlowStyle = new GlowStyle(Color.Black, 2), Anchor = UiAnchor.Middle });
         AddChild(_char);
 
         AddEventListener(MouseEvent.MouseOver, () => _background.SetColor(Color.RGB(11776947)));

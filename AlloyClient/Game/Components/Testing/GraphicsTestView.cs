@@ -27,10 +27,20 @@ public sealed class GraphicsTestView : Overlay {
 
     private readonly long _startTime = Stopwatch.GetTimestamp();
 
+    private readonly Container _shapePage = new();
+    private readonly Container _textPage = new() { Visible = false };
+    private readonly Container _layoutPage = new() { Visible = false };
+    private int _page;
+
     public GraphicsTestView() {
         AddChild(new ColorRect(new ColorRectConfig {
             Width = Settings.DefaultScreenWidth, Height = Settings.DefaultScreenHeight, Color = Color.RGB(0x202020, 0.4f)
         }));
+        AddChild(_shapePage);
+        AddChild(_textPage);
+        AddChild(_layoutPage);
+        BuildTextPage();
+        BuildLayoutPage();
 
         var i = 0;
 
@@ -337,6 +347,131 @@ public sealed class GraphicsTestView : Overlay {
             Anchor = UiAnchor.TopRight
         });
         AddChild(closeButton);
+
+        AddChild(new TextButton(new TextButtonConfig {
+            Text = "next page",
+            FontSize = 20,
+            FontType = FontType.Bold,
+            OnClicked = OnTogglePage,
+            X = Settings.DefaultScreenWidth - 80,
+            Y = 4,
+            Anchor = UiAnchor.TopRight
+        }));
+    }
+
+    /// <summary>Cycles shapes, text effects, text layout</summary>
+    private void OnTogglePage() {
+        _page = (_page + 1) % 3;
+        _shapePage.Visible = _page == 0;
+        _textPage.Visible = _page == 1;
+        _layoutPage.Visible = _page == 2;
+    }
+
+    /// <summary>
+    /// TextLayout: left/center/right inside MaxWidth (grey box) for SimpleText and RichText, word wrap off,
+    /// and alignment without a MaxWidth (aligns inside the widest line)
+    /// </summary>
+    private void BuildLayoutPage() {
+        const string sample = "The quick brown fox jumps over the lazy dog, then naps in the sun for a while.";
+        const string richSample = "The %[color=0xFFC800, size=24]quick%[reset] brown %[style=italic, outline=0x000000 2]fox%[reset] jumps over the "
+                                + "%[size=26, glow=0x40FF40 6]lazy%[reset] dog, then naps in the sun.";
+        const int boxWidth = 300;
+        TextAlign[] aligns = [TextAlign.Left, TextAlign.Center, TextAlign.Right];
+
+        void Box(int x, int y, int height) => _layoutPage.AddChild(new ColorRect(new ColorRectConfig {
+            X = x, Y = y, Width = boxWidth, Height = height, Color = Color.RGB(0xFFFFFF, 0.08f)
+        }));
+
+        void Label(int x, int y, string text) => _layoutPage.AddChild(new SimpleText(new TextConfig {
+            Text = text, FontSize = 15, X = x, Y = y, Color = Color.RGB(0xA0A0A0)
+        }));
+
+        for (var col = 0; col < aligns.Length; col++) {
+            var x = 40 + col * (boxWidth + 100);
+            var layout = new TextLayout(aligns[col]);
+
+            Label(x, 30, $"SimpleText {aligns[col]}, wrap");
+            Box(x, 52, 110);
+            _layoutPage.AddChild(new SimpleText(new TextConfig { Text = sample, FontSize = 20, X = x, Y = 52, MaxWidth = boxWidth, Layout = layout }));
+
+            Label(x, 180, $"RichText {aligns[col]}, wrap");
+            Box(x, 202, 130);
+            var rich = new RichText(new TextConfig { Text = richSample, FontSize = 20, X = x, Y = 202, MaxWidth = boxWidth, Layout = layout });
+            rich.OutlineStyle(Color.Black, 1);
+            _layoutPage.AddChild(rich);
+
+            Label(x, 350, $"{aligns[col]}, wrap off (only \\n breaks)");
+            Box(x, 372, 60);
+            _layoutPage.AddChild(new SimpleText(new TextConfig {
+                Text = "No wrap, so this line runs well past the box edge\nshort line", FontSize = 20, X = x, Y = 372, MaxWidth = boxWidth,
+                Layout = new TextLayout(aligns[col], WordWrap: false)
+            }));
+
+            Label(x, 450, $"{aligns[col]}, no MaxWidth (widest line)");
+            var free = new RichText(new TextConfig {
+                Text = "A much longer first line here\nshort\n%[size=28]big middle%[reset]\nend", FontSize = 20, X = x, Y = 472,
+                Layout = new TextLayout(aligns[col])
+            });
+            _layoutPage.AddChild(free);
+        }
+
+        // Switching layout after construction
+        var toggled = new SimpleText(new TextConfig { Text = "LayoutStyle(TextAlign.Center) set after construction", FontSize = 20, X = 40, Y = 640, MaxWidth = 1200 });
+        toggled.LayoutStyle(TextAlign.Center);
+        _layoutPage.AddChild(new ColorRect(new ColorRectConfig { X = 40, Y = 640, Width = 1200, Height = 24, Color = Color.RGB(0xFFFFFF, 0.08f) }));
+        _layoutPage.AddChild(toggled);
+    }
+
+    /// <summary>
+    /// Text outline/glow: each style at a small, medium and large size. The atlas only reaches 1/8 em past the glyph edge,
+    /// so small text clamps big outlines/glows (outline first, the glow gets what is left)
+    /// </summary>
+    private void BuildTextPage() {
+        var y = 40;
+
+        void Row(string label, Action<SimpleText> style, FontType font = FontType.Normal, string sample = "Alloy Text 123") {
+            _textPage.AddChild(new SimpleText(new TextConfig { Text = label, FontSize = 15, X = 25, Y = y + 14, Color = Color.RGB(0xA0A0A0) }));
+            var x = 330;
+            foreach (var size in new[] { 14f, 22f, 44f }) {
+                var text = new SimpleText(new TextConfig { Text = sample, FontSize = size, FontType = font, X = x, Y = y + (int)(44 - size), Color = Color.RGB(0xFFFFFF) });
+                style(text);
+                _textPage.AddChild(text);
+                x += (int)(size * 7.5f) + 30;
+            }
+            y += 56;
+        }
+        
+        Row("Italic (synthetic) + outline 2px", t => t.OutlineStyle(new OutlineStyle(Color.Black, 2)), FontType.Italic);
+        Row("Struct styles: black glow 4px", t => t.GlowStyle(new GlowStyle(Color.Black, 4)));
+        Row("Outline 2px Outer", t => t.OutlineStyle(new OutlineStyle(Color.Black, 2)));
+        Row("Outline 2px Center", t => t.OutlineStyle(new OutlineStyle(Color.Black, 2, OutlineAlign.Center)));
+        Row("Outline 2px Inner (red)", t => t.OutlineStyle(new OutlineStyle(Color.RGB(0xC02020), 2, OutlineAlign.Inner)));
+        Row("Bold italic + glow 6px yellow", t => t.GlowStyle(new GlowStyle(Color.RGB(0xFFD000, 0.9f), 6)), FontType.BoldItalic);
+        Row("Outline 2px + glow 6px", t => { t.OutlineStyle(new OutlineStyle(Color.Black, 2)); t.GlowStyle(new GlowStyle(Color.RGB(0x40C0FF, 0.9f), 6)); });
+        Row("Inner 2px + glow 6px", t => { t.OutlineStyle(new OutlineStyle(Color.RGB(0x2040C0), 2, OutlineAlign.Inner)); t.GlowStyle(new GlowStyle(Color.RGB(0x40C0FF, 0.9f), 6)); });
+        Row("Outline 10px (clamped when small)", t => t.OutlineStyle(new OutlineStyle(Color.RGB(0x208020), 10)));
+        Row("Translucent outline 3px", t => t.OutlineStyle(new OutlineStyle(Color.RGB(0x000000, 0.4f), 3)));
+
+        // Defaults: 2px black outline, 5px grey glow, tags override colour/size/align per glyph
+        var rich = new RichText(new TextConfig {
+            Text = "Rich: %[style=italic]italic%[reset] %[style=bolder]bolder%[reset] %[size=18, outline=0xFF4040]small red%[reset] %[size=40, glow=0x40FF40, glowSize=8]big glow%[reset] "
+                 + "%[size=34, outlineSize=4, outlineAlign=inner, outline=0x4040FF]inner 4px%[reset] "
+                 + "%[size=14]g%[size=18]r%[size=22]o%[size=26]w%[size=30]i%[size=34]n%[size=38]g "
+                 + "%[size=16, outlineSize=1]t%[size=20, outlineSize=2]h%[size=24, outlineSize=3]i%[size=28, outlineSize=4]c%[size=32, outlineSize=5]k",
+            FontSize = 26, X = 25, Y = y, Color = Color.RGB(0xFFFFFF)
+        });
+        rich.OutlineStyle(Color.Black, 2);
+        rich.GlowStyle(Color.RGB(0x808080, 0.8f), 5);
+        _textPage.AddChild(rich);
+
+        // Style values interpolate straight into markup (translucent colours come out as 0xAARRGGBB)
+        var gold = new OutlineStyle(Color.RGB(0x804000), 2, OutlineAlign.Center);
+        var halo = new GlowStyle(Color.RGB(0xFFD000, 0.6f), 7);
+        var interpolated = new RichText(new TextConfig {
+            Text = $"Interpolated: %[outline={gold}]centre outline%[reset] %[size=36, style=bolditalic, outline={gold}, glow={halo}]bold italic glow%[reset] plain",
+            FontSize = 24, X = 25, Y = y + 54, Color = Color.RGB(0xFFFFFF)
+        });
+        _textPage.AddChild(interpolated);
     }
 
     protected override void OnAddedToStage() => AddEventListener(Event.EnterFrame, OnEnterFrame);
@@ -390,7 +525,7 @@ public sealed class GraphicsTestView : Overlay {
         var y = MarginY + index / Columns * CellHeight + 28;
 
         var polygon = new Polygon { X = x, Y = y };
-        AddChild(polygon);
+        _shapePage.AddChild(polygon);
 
         if (label != null) {
             AddLabel(x - 20, y - 26, label);
@@ -400,8 +535,8 @@ public sealed class GraphicsTestView : Overlay {
     }
 
     private void AddLabel(int x, int y, string text) {
-        AddChild(new SimpleText(new TextConfig {
-            Text = text, FontSize = 15, X = x, Y = y, Color = Color.RGB(0xC0C0C0), OutlineThickness = 1
+        _shapePage.AddChild(new SimpleText(new TextConfig {
+            Text = text, FontSize = 15, X = x, Y = y, Color = Color.RGB(0xC0C0C0), GlowStyle = new(Color.Black, 2)
         }));
     }
 }

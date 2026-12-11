@@ -760,7 +760,7 @@ public sealed class Graphics {
     private static float LineDistance(Vector2 point, Vector2 linePoint, Vector2 outwardNormal) => Vector2.Dot(linePoint - point, outwardNormal);
 
     private void AddVertex(Vector2 position, Vector2 uv, Vector2 extra, Color fill) {
-        _vertices.Add(new VertexUi(position, uv, fill, _buildOutlineColor) { Extra = extra, ColorChannel3 = _buildGlowColor });
+        _vertices.Add(new VertexUi(position, uv, fill, _buildOutlineColor) { Extra = new Vector4(extra.X, extra.Y, 0f, 0f), ColorChannel3 = _buildGlowColor });
     }
 
     private static bool ContinuesLine(in DrawItem previous, in DrawItem next) =>

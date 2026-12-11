@@ -22,8 +22,6 @@ public sealed class CharacterDetails : Sprite {
             X = 40,
             Y = 20,
             Color = Color.RGB(0xdadada),
-            OutlineThickness = 0,
-            OutlineColor = Color.RGB(0),
             Anchor = UiAnchor.MiddleLeft
         });
         AddChild(_name);

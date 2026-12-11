@@ -24,8 +24,7 @@ public class TierText : Sprite
             FontType = FontType.Bold,
             Text = text,
             Color = c,
-            OutlineColor = Color.RGB(0),
-            OutlineThickness = 2
+            GlowStyle = new GlowStyle(Color.Black, 2)
         });
         AddChild(Tag);
     }

@@ -30,6 +30,7 @@ public class KeyCodeBox : Sprite {
     public KeyCodeBox(InputSetting setting, Action callback) {
         HitboxType = CollisionType.Custom;
         MouseEnabled = true;
+        MouseChildren = false;
 
         _callback = callback;
         
@@ -41,7 +42,7 @@ public class KeyCodeBox : Sprite {
         AddChild(_background);
 
         _char = new SimpleText(new TextConfig {
-            Text = CharCodes[(int)_keyCode], FontSize = 25, FontType = FontType.Bold, X = BoxWidth / 2, Y = BoxHeight / 2, OutlineThickness = 2, Anchor = UiAnchor.Middle
+            Text = CharCodes[(int)_keyCode], FontSize = 25, FontType = FontType.Bold, X = BoxWidth / 2, Y = BoxHeight / 2, GlowStyle = new GlowStyle(Color.Black, 2), Anchor = UiAnchor.Middle
         });
         AddChild(_char);
 

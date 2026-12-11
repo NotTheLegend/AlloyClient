@@ -20,7 +20,7 @@ public class LoadingScreen : TitleScreenBase {
             Text = "Loading...",
             FontSize = 40,
             FontType = FontType.Bold,
-            OutlineThickness = 4,
+            GlowStyle = new GlowStyle(Color.Black, 4),
             X = Settings.DefaultScreenWidth / 2,
             Y = Settings.DefaultScreenHeight - 90,
             Color = Color.RGB(0xFFFFFF),

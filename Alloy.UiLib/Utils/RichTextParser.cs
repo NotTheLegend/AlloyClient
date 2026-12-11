@@ -4,13 +4,20 @@ using System.Globalization;
 using System.Text;
 using Alloy.Common;
 using Alloy.UiLib.BuiltIn;
+using Alloy.UiLib.Core;
 using Microsoft.Extensions.Logging;
 
 namespace Alloy.UiLib.Utils;
 
-internal struct RichStyle(Color color, Color outline) {
+/// <summary>Per character style, outline/glow sizes in local px like <see cref="TextEffects"/></summary>
+internal struct RichStyle(Color color, in TextEffects effects) {
     public Color Color = color;
-    public Color Outline = outline;
+    /// <summary>Font size in local px, 0 = the text's own font size</summary>
+    public float Size = 0f;
+    /// <summary>Font variant as a <see cref="FontType"/>, -1 = the text's own font</summary>
+    public int Font = -1;
+    public OutlineStyle Outline = effects.Outline;
+    public GlowStyle Glow = effects.Glow;
 }
 
 internal struct RichChar(char c, in RichStyle style, int symbol = -1) {
@@ -29,7 +36,8 @@ internal struct RichChar(char c, in RichStyle style, int symbol = -1) {
 
 /// <summary>
 /// Markup: <c>%[key=value, flag]</c> tags, <c>%%</c> for a literal %.
-/// Keys: color=hex, outline=hex, symbol=name. Flags: reset, stop (everything after is plain text).
+/// Keys: color=hex, size=px, style=normal|bold|bolder|italic|bolditalic|bolderitalic, outline=hex [size [align]], glow=hex [size], outlineSize=px, outlineAlign=inner|center|outer,
+/// glowSize=px, symbol=name. Flags: reset, stop (everything after is plain text).
 /// </summary>
 internal static class RichTextParser {
 
@@ -95,10 +103,42 @@ internal static class RichTextParser {
                     Logger.LogWarning("Invalid color '{Value}'", value.ToString());
                 }
             } else if (key.Equals("outline", StringComparison.OrdinalIgnoreCase)) {
-                if (TryParseColor(value, out var color)) {
-                    style.Outline = color;
+                if (!TryParseOutline(value, ref style)) {
+                    Logger.LogWarning("Invalid outline '{Value}', use color [size [inner|center|outer]]", value.ToString());
+                }
+            } else if (key.Equals("glow", StringComparison.OrdinalIgnoreCase)) {
+                if (!TryParseGlow(value, ref style)) {
+                    Logger.LogWarning("Invalid glow '{Value}', use color [size]", value.ToString());
+                }
+            } else if (key.Equals("size", StringComparison.OrdinalIgnoreCase)) {
+                if (TryParseSize(value, out var size) && size > 0f) {
+                    style.Size = size;
                 } else {
-                    Logger.LogWarning("Invalid outline color '{Value}'", value.ToString());
+                    Logger.LogWarning("Invalid font size '{Value}'", value.ToString());
+                }
+            } else if (key.Equals("style", StringComparison.OrdinalIgnoreCase)) {
+                if (Enum.TryParse<FontType>(value, true, out var font) && Enum.IsDefined(font)) {
+                    style.Font = (int)font;
+                } else {
+                    Logger.LogWarning("Invalid font style '{Value}', use normal, bold, bolder, italic, bolditalic or bolderitalic", value.ToString());
+                }
+            } else if (key.Equals("outlineSize", StringComparison.OrdinalIgnoreCase)) {
+                if (TryParseSize(value, out var size)) {
+                    style.Outline = style.Outline with { Size = size };
+                } else {
+                    Logger.LogWarning("Invalid outline size '{Value}'", value.ToString());
+                }
+            } else if (key.Equals("outlineAlign", StringComparison.OrdinalIgnoreCase)) {
+                if (TryParseAlign(value, out var align)) {
+                    style.Outline = style.Outline with { Align = align };
+                } else {
+                    Logger.LogWarning("Invalid outline align '{Value}', use inner, center or outer", value.ToString());
+                }
+            } else if (key.Equals("glowSize", StringComparison.OrdinalIgnoreCase)) {
+                if (TryParseSize(value, out var size)) {
+                    style.Glow = style.Glow with { Size = size };
+                } else {
+                    Logger.LogWarning("Invalid glow size '{Value}'", value.ToString());
                 }
             } else if (key.Equals("symbol", StringComparison.OrdinalIgnoreCase)) {
                 var name = value.ToString();
@@ -114,6 +154,66 @@ internal static class RichTextParser {
         }
     }
 
+    /// <summary><c>color [size [align]]</c>, space separated (<see cref="OutlineStyle.ToString"/>), only applied when all of it is valid</summary>
+    private static bool TryParseOutline(ReadOnlySpan<char> value, ref RichStyle style) {
+        var color = NextToken(ref value);
+        var size = NextToken(ref value);
+        var alignText = NextToken(ref value);
+        if (!value.IsEmpty || !TryParseColor(color, out var parsedColor)) {
+            return false;
+        }
+
+        var parsedSize = style.Outline.Size;
+        if (!size.IsEmpty && !TryParseSize(size, out parsedSize)) {
+            return false;
+        }
+
+        var align = style.Outline.Align;
+        if (!alignText.IsEmpty && !TryParseAlign(alignText, out align)) {
+            return false;
+        }
+
+        style.Outline = new OutlineStyle(parsedColor, parsedSize, align);
+        return true;
+    }
+
+    /// <summary><c>color [size]</c>, space separated (<see cref="GlowStyle.ToString"/>), only applied when all of it is valid</summary>
+    private static bool TryParseGlow(ReadOnlySpan<char> value, ref RichStyle style) {
+        var color = NextToken(ref value);
+        var size = NextToken(ref value);
+        if (!value.IsEmpty || !TryParseColor(color, out var parsedColor)) {
+            return false;
+        }
+
+        var parsedSize = style.Glow.Size;
+        if (!size.IsEmpty && !TryParseSize(size, out parsedSize)) {
+            return false;
+        }
+
+        style.Glow = new GlowStyle(parsedColor, parsedSize);
+        return true;
+    }
+
+    private static ReadOnlySpan<char> NextToken(ref ReadOnlySpan<char> value) {
+        value = value.TrimStart();
+        var space = value.IndexOfAny(' ', '\t');
+        var token = space < 0 ? value : value[..space];
+        value = space < 0 ? ReadOnlySpan<char>.Empty : value[space..].TrimStart();
+        return token;
+    }
+
+    private static bool TryParseAlign(ReadOnlySpan<char> value, out OutlineAlign align) =>
+        Enum.TryParse(value, true, out align) && Enum.IsDefined(align);
+
+    /// <summary><c>0xRRGGBB</c>, or <c>0xAARRGGBB</c> when not opaque, the forms <see cref="TryParseColor"/> reads</summary>
+    internal static string FormatColor(Color color) {
+        var rgb = ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+        return color.A == 255 ? $"0x{rgb:X6}" : $"0x{((uint)color.A << 24) | rgb:X8}";
+    }
+
+    private static bool TryParseSize(ReadOnlySpan<char> value, out float size) =>
+        float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out size) && float.IsFinite(size) && size >= 0f;
+
     private static bool TryParseColor(ReadOnlySpan<char> value, out Color color) {
         if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) {
             value = value[2..];
@@ -123,6 +223,11 @@ internal static class RichTextParser {
 
         if (value.Length == 6 && uint.TryParse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb)) {
             color = Color.RGB(rgb);
+            return true;
+        }
+
+        if (value.Length == 8 && uint.TryParse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var argb)) { // AARRGGBB
+            color = new Color(Color.RGB(argb & 0xFFFFFF), (int)(argb >> 24)); // exact byte, so FormatColor round-trips
             return true;
         }
 

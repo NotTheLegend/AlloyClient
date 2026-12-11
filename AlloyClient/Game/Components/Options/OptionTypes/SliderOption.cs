@@ -11,7 +11,7 @@ public class SliderOption : Option {
             Text = text,
             FontSize = 22,
             FontType = FontType.Bold,
-            OutlineThickness = 2,
+            GlowStyle = new GlowStyle(Color.Black, 2),
             Color = Color.RGB(0xABABAB)
         });
         AddChild(_text);

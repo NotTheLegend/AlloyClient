@@ -65,7 +65,7 @@ public class ChatBoxLine : Container {
             FontSize = LineHeight,
             FontType = FontType.Bold,
             Color = Color.RGB(DefaultColor),
-            OutlineThickness = 3,
+            GlowStyle = new GlowStyle(Color.Black, 3),
             MaxWidth = ChatBox.MaxWidth,
             Y = TextY
         });

@@ -48,24 +48,18 @@ public struct VertexUi : IVertexData<VertexUi> {
     internal static VertexStride VertexStride { get; } = new([
         new ElementFormat(0, VertexAttribType.Float, FormatType.Vector2),
         new ElementFormat(1, VertexAttribType.Float, FormatType.Vector2),
-        new ElementFormat(5, VertexAttribType.Float, FormatType.Vector2), // Extra, offsets follow this order so it matches the field order
+        new ElementFormat(5, VertexAttribType.Float, FormatType.Vector4),
         new ElementFormat(2, VertexAttribType.UnsignedInt, FormatType.Default),
         new ElementFormat(3, VertexAttribType.UnsignedInt, FormatType.Default),
-        new ElementFormat(6, VertexAttribType.UnsignedInt, FormatType.Default), // ColorChannel3
+        new ElementFormat(6, VertexAttribType.UnsignedInt, FormatType.Default),
         new ElementFormat(4, VertexAttribType.UnsignedInt, FormatType.Default),
     ]);
     
     public Vector2 Position;
     public Vector2 Uv;
-    /// <summary>
-    /// Per vertex data for texture types that need more than a uv (e.g. Vector: x = edge distance, y = curve mode)
-    /// </summary>
-    public Vector2 Extra;
+    public Vector4 Extra;
     public Color ColorChannel1 = Color.White;
     public Color ColorChannel2 = Color.Transparent;
-    /// <summary>
-    /// Third per vertex colour for texture types that need it (e.g. Vector: glow colour)
-    /// </summary>
     public Color ColorChannel3 = Color.Transparent;
     internal uint InstanceId;
     
@@ -74,7 +68,7 @@ public struct VertexUi : IVertexData<VertexUi> {
     public VertexUi() {
         Position = Vector2.Zero;
         Uv = Vector2.Zero;
-        Extra = Vector2.Zero;
+        Extra = Vector4.Zero;
         ColorChannel1 = Color.White;
         ColorChannel2 = Color.Transparent;
         ColorChannel3 = Color.Transparent;

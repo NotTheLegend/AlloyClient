@@ -33,7 +33,6 @@ public class PortalPanel : Panel {
             Text = txt,
             FontSize = 22,
             FontType = FontType.Bold,
-            OutlineColor = Color.RGB(0xFFFFFF),
             Anchor = UiAnchor.TopMiddle
         });
         AddChild(name);
@@ -44,7 +43,6 @@ public class PortalPanel : Panel {
             Text = _locked ? "Locked" : "Full",
             FontSize = 20,
             FontType = FontType.Bold,
-            OutlineColor = Color.RGB(0xFF0000),
             Color = Color.RGB(0xFF0000),
             Anchor = UiAnchor.TopMiddle
         });

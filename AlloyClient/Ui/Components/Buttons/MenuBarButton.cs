@@ -1,10 +1,11 @@
-﻿using Alloy.UiLib.Core;
+﻿using Alloy.UiLib.BuiltIn;
+using Alloy.UiLib.Core;
 
 namespace AlloyClient.Ui.Components.Buttons;
 
 public sealed class MenuBarButton : TextButton {
 
-    public MenuBarButton(string text, float size, Action callback, bool pulse = false) : base (new TextButtonConfig { Text = text, FontSize = size, OnClicked = callback, OutlineThickness = 4 }) {
+    public MenuBarButton(string text, float size, Action callback, bool pulse = false) : base (new TextButtonConfig { Text = text, FontSize = size, OnClicked = callback, GlowStyle = new GlowStyle(Color.Black, 4)}) {
         AddPulse(pulse);
     }
 

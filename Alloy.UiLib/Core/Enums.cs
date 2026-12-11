@@ -62,10 +62,17 @@ public enum CutEdges : uint {
     All = Top | Bottom
 }
 
+/// <summary>
+/// Font variant. Italics load from the font family when it has them (matched by name),
+/// otherwise the upright weight is slanted (<see cref="Data.BitmapFont.Slant"/>)
+/// </summary>
 public enum FontType : int {
     Normal = 0,
     Bold = 1,
-    Bolder = 2
+    Bolder = 2,
+    Italic = 3,
+    BoldItalic = 4,
+    BolderItalic = 5
 }
 
 public enum TaskState {

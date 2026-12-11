@@ -1,4 +1,7 @@
-﻿using Alloy.Common;
+﻿using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Alloy.Common;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
 using Alloy.UiLib.Rendering;
@@ -13,9 +16,10 @@ public struct TextConfig {
     public int X = 0;
     public int Y = 0;
     public int MaxWidth = -1;
-    public float OutlineThickness = 0;
+    public TextLayout Layout = new();
     public Color Color = Color.White;
-    public Color OutlineColor = Color.Black;
+    public OutlineStyle OutlineStyle = new(Color.Black, 0);
+    public GlowStyle GlowStyle = new(Color.Black, 0);
     public float Alpha = 1.0f;
     public UiAnchor Anchor = UiAnchor.None;
 
@@ -27,119 +31,154 @@ public sealed class SimpleText : Shape {
     public string Text { get; private set; }
     
     private float _fontScale;
-    private float _outlineThickness;
-    private float _lineWrapStart;
     private readonly int _maxWidth;
     private readonly BitmapFont _font;
+    private readonly List<TextLine> _lines = [];
+    private TextLayout _layout;
     private Color _color;
-    private Color _outlineColor;
+    private TextEffects _effects;
 
     public SimpleText(TextConfig config) {
         Text = config.Text;
         _fontScale = config.FontSize;
         _font = UiRender.GetFont(config.FontType);
         _maxWidth = config.MaxWidth;
+        _layout = config.Layout;
         X = config.X;
         Y = config.Y;
         Alpha = config.Alpha;
-        _outlineThickness = _font.ValidateOutlineSize(config.OutlineThickness);
+        _effects = new TextEffects(config.OutlineStyle, config.GlowStyle);
         _color = config.Color;
-        _outlineColor = config.OutlineColor;
         Anchor = config.Anchor;
 
         TextureId = TextureType.Text;
         
         Rebuild();
-
-
-        //TODO: come up with a rich text setup
-        //var input = "eeeeeeeeeeee";
-        //var test = $"%[symbol=0]test string %[color=0xFF00FF, size=16]idk%[stop]{input}";
     }
 
-    private void FillData() {
-        var data = GetGraphicsBuffer(_font.GetCharCount(Text) * 6);
-        var scale = _fontScale;
-        var zero = new Vector2(0f, _font.Ascender * scale);
-        var lastSpaceIndex = 0;
-        var boundWidth = 0f;
-        var boundHeight = _font.Descender * scale;
-        var len = Text.Length;
-        var idx = 0;
-        for (var i = 0; i < len; i++) {
-            var c = Text[i];
-            if (c == ' ') { // Track last space
-                lastSpaceIndex = i;
-            }
-            
-            switch (c) {
-                case '\n':
-                    if (zero.X > boundWidth)
-                        boundWidth = zero.X;
-                    zero.X = _lineWrapStart;
-                    boundHeight += _font.LineHeight * scale;
-                    zero.Y += _font.LineHeight * scale;
-                    continue;
-                case '\r':
-                    continue;
-                default:
-                    if (!_font.Glyphs.TryGetValue(c, out var glyph)) {
-                        continue;
-                    }
-
-                    var uv = glyph.UV;
-                    var pos = glyph.Position;
-                    data[idx * 6 + 0] = new VertexUi(new Vector2(zero.X + pos.X0 * scale, zero.Y - pos.Y0 * scale), new Vector2(uv.X0, uv.Y0), _color); //tl
-                    data[idx * 6 + 1] = new VertexUi(new Vector2(zero.X + pos.X1 * scale, zero.Y - pos.Y0 * scale), new Vector2(uv.X1, uv.Y0), _color); //tr
-                    data[idx * 6 + 2] = new VertexUi(new Vector2(zero.X + pos.X1 * scale, zero.Y - pos.Y1 * scale), new Vector2(uv.X1, uv.Y1), _color); //br
-                    data[idx * 6 + 3] = new VertexUi(new Vector2(zero.X + pos.X0 * scale, zero.Y - pos.Y0 * scale), new Vector2(uv.X0, uv.Y0), _color); //tl
-                    data[idx * 6 + 4] = new VertexUi(new Vector2(zero.X + pos.X1 * scale, zero.Y - pos.Y1 * scale), new Vector2(uv.X1, uv.Y1), _color); //br
-                    data[idx * 6 + 5] = new VertexUi(new Vector2(zero.X + pos.X0 * scale, zero.Y - pos.Y1 * scale), new Vector2(uv.X0, uv.Y1), _color); //bl
-                    idx++;
-
-                    if (i < len - 1) {
-                        _font.Kernings.TryGetValue((c, Text[i + 1]), out var kern);
-                        zero.X += kern * scale;
-                    }
-
-                    zero.X += glyph.Advance * scale;
-                    break;
-            }
-            
-            //todo add param for wordwrap
-            // Max width hit, start new line
-            if (_maxWidth > -1 && zero.X >= _maxWidth) {
-                // Prevent word being cut by the new line if there was
-                if (lastSpaceIndex > 0) {
-                    idx -= i - lastSpaceIndex;
-                    i = lastSpaceIndex;
-                    lastSpaceIndex = 0;
-                }
-                
-                if (zero.X > boundWidth) {
-                    boundWidth = zero.X;
-                }
-                
-                zero.X = _lineWrapStart;
-                boundHeight += _font.LineHeight * scale;
-                zero.Y += _font.LineHeight * scale;
+    /// <summary>
+    /// Line breaks: '\n', and with word wrap the last space before MaxWidth (mid word when a word is longer than a line)
+    /// </summary>
+    private void BreakLines() {
+        _lines.Clear();
+        var text = Text;
+        var wrap = _layout.WordWrap && _maxWidth > -1;
+        var lineStart = 0;
+        var lastSpace = -1;
+        var x = 0f;
+        for (var i = 0; i < text.Length; i++) {
+            var c = text[i];
+            if (c == '\n') {
+                AddLine(lineStart, i);
+                lineStart = i + 1;
+                lastSpace = -1;
+                x = 0f;
                 continue;
             }
+
+            var width = Advance(i);
+            if (wrap && x + width > _maxWidth && i > lineStart) {
+                var start = lastSpace >= lineStart ? lastSpace + 1 : i;
+                AddLine(lineStart, start);
+                lineStart = start;
+                lastSpace = -1;
+
+                x = 0f;
+                for (var j = start; j < i; j++) {
+                    x += Advance(j);
+                }
+            }
+
+            if (c == ' ') {
+                lastSpace = i;
+            }
+
+            x += width;
         }
 
-        if (zero.X > boundWidth) {
-            boundWidth = zero.X;
+        AddLine(lineStart, text.Length);
+    }
+
+    /// <summary>Width up to the last visible character, the space a wrap leaves at the end doesn't count for alignment</summary>
+    private void AddLine(int start, int end) {
+        var x = 0f;
+        var width = 0f;
+        for (var i = start; i < end; i++) {
+            x += Advance(i);
+            if (Text[i] is not (' ' or '\r')) {
+                width = x;
+            }
         }
-        
+
+        _lines.Add(new TextLine(start, end, width));
+    }
+
+    private float Advance(int i) => _font.GetCharWidth(_fontScale, Text[i], i + 1 < Text.Length ? Text[i + 1] : '\0');
+
+    private void FillData() {
+        BreakLines();
+
+        var data = GetGraphicsBuffer(_font.GetCharCount(Text) * 6);
+        var scale = _fontScale;
+        var lines = CollectionsMarshal.AsSpan(_lines);
+
+        // Lines align inside MaxWidth, or inside the widest line without one
+        var box = (float)_maxWidth;
+        if (_maxWidth < 0) {
+            box = 0f;
+            for (var line = 0; line < lines.Length; line++) {
+                box = MathF.Max(box, lines[line].Width);
+            }
+        }
+
+        var baseline = _font.Ascender * scale;
+        var idx = 0;
+        for (var line = 0; line < lines.Length; line++) {
+            var (start, end, width) = lines[line];
+            var zero = new Vector2(_layout.Offset(box, width), baseline);
+
+            for (var i = start; i < end; i++) {
+                if (_font.Glyphs.TryGetValue(Text[i], out var glyph)) {
+                    var uv = glyph.UV;
+                    var q = _font.GetQuad(glyph, zero, scale);
+                    data[idx * 6 + 0] = new VertexUi(q.TopLeft, new Vector2(uv.X0, uv.Y0), _color); //tl
+                    data[idx * 6 + 1] = new VertexUi(q.TopRight, new Vector2(uv.X1, uv.Y0), _color); //tr
+                    data[idx * 6 + 2] = new VertexUi(q.BottomRight, new Vector2(uv.X1, uv.Y1), _color); //br
+                    data[idx * 6 + 3] = data[idx * 6 + 0]; //tl
+                    data[idx * 6 + 4] = data[idx * 6 + 2]; //br
+                    data[idx * 6 + 5] = new VertexUi(q.BottomLeft, new Vector2(uv.X0, uv.Y1), _color); //bl
+                    idx++;
+                }
+
+                zero.X += Advance(i);
+            }
+
+            baseline += _font.LineHeight * scale;
+        }
+
         SetGraphicsBuffer();
-        
-        Extra1.X = _outlineThickness;
     }
 
     private void Rebuild() {
         FillData();
         SetColorChannel1(_color);
-        SetColorChannel2(_outlineColor);
+        ApplyEffects();
+    }
+
+    private void ApplyEffects() {
+        SetColorChannel2(_effects.Outline.Color);
+        SetColorChannel3(_effects.Glow.Color);
+        SetVertexExtra(_effects.Pack(_font, _fontScale));
+    }
+    
+    public void OutlineStyle(OutlineStyle style) {
+        _effects.Outline = style;
+        ApplyEffects();
+    }
+    
+    public void GlowStyle(GlowStyle style) {
+        _effects.Glow = style;
+        ApplyEffects();
     }
 
     public void SetText(string text) {
@@ -153,8 +192,6 @@ public sealed class SimpleText : Shape {
 
     public void SetColor(Color color) => SetColorChannel1(_color = color);
     
-    public void SetOutlineColor(Color color) => SetColorChannel2(_outlineColor = color);
-
     public void SetFontSize(float size) {
         if (size == _fontScale) {
             return;
@@ -164,17 +201,17 @@ public sealed class SimpleText : Shape {
         Rebuild();
     }
 
-    public void SetOutlineSize(float size) {
-        if (size == _outlineThickness) {
+    public void LayoutStyle(TextAlign alignment) => LayoutStyle(new TextLayout(alignment));
+    
+    public void LayoutStyle(TextLayout layout) {
+        if (layout == _layout) {
             return;
         }
-        
-        _outlineThickness = _font.ValidateOutlineSize(size);
-        Rebuild();
-    }
 
-    public void OffsetLineWrapBy(float x) {
-        _lineWrapStart = x;
+        _layout = layout;
         Rebuild();
     }
 }
+
+/// <summary>A laid out line: chars [Start, End) of the text, Width up to its last visible character</summary>
+internal readonly record struct TextLine(int Start, int End, float Width);

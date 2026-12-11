@@ -147,8 +147,7 @@ public sealed class EquipmentToolTip : Tooltip
             FontType = type,
             Text = text,
             Color = Color.RGB(color), 
-            OutlineColor = Color.RGB(outline),
-            OutlineThickness = thickness,
+            GlowStyle = new GlowStyle(Color.RGB(outline), thickness),
             MaxWidth = maxWidth,
         };
     }

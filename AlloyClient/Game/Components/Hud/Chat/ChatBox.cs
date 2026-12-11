@@ -45,7 +45,7 @@ public class ChatBox : DisplayContainer {
         _chatInput = new TextInput(new InputConfig {
             FontSize = 18,
             FontType = FontType.Bold,
-            OutlineThickness = 3,
+            GlowStyle = new GlowStyle(Color.Black, 3),
             ClickToActivate = true,
             Width = MaxWidth,
             OnFocus = FocusTextInput,

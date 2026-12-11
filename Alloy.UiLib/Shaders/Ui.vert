@@ -30,11 +30,11 @@ layout (location = 2) in uint ColorChannel1;
 layout (location = 3) in uint ColorChannel2;
 layout (location = 6) in uint ColorChannel3;
 layout (location = 4) in uint InstanceId;
-layout (location = 5) in vec2 Extra;
+layout (location = 5) in vec4 Extra;
 
 out VS_OUT {
     vec2 UVCoords;
-    vec2 Extra;
+    vec4 Extra;
     flat int Type;
     flat float PixelScale; // screen px per local px, for converting screen space derivatives back
     flat float Alpha;

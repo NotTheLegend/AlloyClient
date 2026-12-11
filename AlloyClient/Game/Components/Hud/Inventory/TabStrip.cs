@@ -172,9 +172,7 @@ namespace AlloyClient.Game.Components.Hud.Inventory
                     FontType = FontType.Normal, 
                     X = even ? offset : Width - 16 - offset*2, 
                     Y = y, 
-                    OutlineThickness = 0, 
                     Color = Color.RGB(0xFFFFFF), 
-                    OutlineColor = Color.RGB(0xFFFFFF), 
                     Anchor = UiAnchor.
                     MiddleLeft 
                 });
@@ -188,9 +186,7 @@ namespace AlloyClient.Game.Components.Hud.Inventory
                     FontType = FontType.Bold, 
                     X = (even ? offset : Width - 16 - offset*2) + StatName.Width + 5, //kinda gross but its needed
                     Y = y, 
-                    OutlineThickness = 0, 
                     Color = Color.RGB(0xFFC800), 
-                    OutlineColor = Color.RGB(0xFFFFFF), 
                     Anchor = UiAnchor.MiddleLeft 
                 });
 

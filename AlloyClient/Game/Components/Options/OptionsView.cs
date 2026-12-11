@@ -38,7 +38,7 @@ public sealed class OptionsView : Overlay {
             FontType = FontType.Bold,
             X = Settings.DefaultScreenWidth / 2,
             Y = 10,
-            OutlineThickness = 2,
+            GlowStyle = new GlowStyle(Color.Black, 2),
             Anchor = UiAnchor.TopMiddle
         });
         AddChild(titleText);
