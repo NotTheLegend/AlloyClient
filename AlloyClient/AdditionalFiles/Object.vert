@@ -34,12 +34,19 @@ struct extra {
     float Alpha;
 };
 
+struct InstanceExtra {
+    float Type;
+    float SortId;
+    float Shade;
+    float Alpha;
+};
+
 struct InstanceData {
     vec4 Position;
     vec4 UV;
     vec4 Scale;
     vec4 Rotation;
-    extra Extra;
+    InstanceExtra Extra;
     vec4 Color;
     vec4 Mask1;
     vec4 Mask2;
@@ -121,7 +128,7 @@ void main() {
     
     vsOutput.BaseUV = GetUV(objUV[verId], data.Rotation.w);
     vsOutput.UV = data.UV;
-    vsOutput.Extra = data.Extra;
+    vsOutput.Extra = extra(data.Extra.Type, data.Extra.SortId, data.Extra.Shade, data.Extra.Alpha);
     vsOutput.Color = data.Color;
     vsOutput.Mask1 = data.Mask1;
     vsOutput.Mask2 = data.Mask2;
