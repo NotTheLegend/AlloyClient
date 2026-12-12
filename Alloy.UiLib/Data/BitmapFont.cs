@@ -20,25 +20,30 @@ public class BitmapFamily {
 
     public readonly float EmSize;
 
+    /// <summary>Slot in <see cref="Rendering.FontCollection"/>, the shader picks this family's atlas by it</summary>
+    internal int Index;
+
     public BitmapFamily(FontFamily data) {
         Atlas = data.Texture;
         Sampler = new Sampler(Atlas, TextureFilter.Linear);
+        PixelRange = data.PixelRange;
+        EmSize = data.EmSize;
 
         foreach (var kvp in data.FontData) {
             if (!Enum.TryParse(kvp.Key, out FontType type)) {
                 throw new Exception($"No matching FontType value for font id : {kvp.Key}");
             }
             
-            Fonts[type] = new BitmapFont(kvp.Value, data.PixelRange, data.EmSize);
+            Fonts[type] = new BitmapFont(kvp.Value, this);
         }
 
         AddSyntheticItalic(FontType.Normal, FontType.Italic);
         AddSyntheticItalic(FontType.Bold, FontType.BoldItalic);
         AddSyntheticItalic(FontType.Bolder, FontType.BolderItalic);
-
-        PixelRange = data.PixelRange;
-        EmSize = data.EmSize;
     }
+
+    /// <summary><paramref name="type"/>, or the family's Normal font when it doesn't have that variant</summary>
+    public BitmapFont GetFont(FontType type) => Fonts.TryGetValue(type, out var font) ? font : Fonts[FontType.Normal];
     
     private void AddSyntheticItalic(FontType upright, FontType italic) {
         if (!Fonts.ContainsKey(italic) && Fonts.TryGetValue(upright, out var font)) {
@@ -59,18 +64,21 @@ public class BitmapFont {
     public readonly float PixelRange;
     public readonly float EmSize;
     public readonly float Slant;
+    /// <summary>Family this font belongs to, its atlas holds the glyphs</summary>
+    public readonly BitmapFamily Family;
 
     public readonly Dictionary<char, FontGlyph> Glyphs;
     public readonly Dictionary<(char, char), float> Kernings;
 
-    public BitmapFont(FontData fontData, float range, float emSize) {
+    public BitmapFont(FontData fontData, BitmapFamily family) {
         LineHeight = fontData.LineHeight;
         Ascender = fontData.Ascender;
         Descender = fontData.Descender;
         Glyphs = fontData.Glyphs;
         Kernings = fontData.Kernings;
-        PixelRange = range;
-        EmSize = emSize;
+        PixelRange = family.PixelRange;
+        EmSize = family.EmSize;
+        Family = family;
     }
     
     public BitmapFont(BitmapFont source, float slant) {
@@ -81,6 +89,7 @@ public class BitmapFont {
         Kernings = source.Kernings;
         PixelRange = source.PixelRange;
         EmSize = source.EmSize;
+        Family = source.Family;
         Slant = slant;
     }
 

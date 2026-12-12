@@ -3,9 +3,6 @@ using System.Text;
 using Alloy.Common;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
-using Alloy.UiLib.Input;
-using Alloy.UiLib.Rendering;
-using Microsoft.Extensions.Logging;
 using OpenTK.Mathematics;
 using OpenTK.Platform;
 
@@ -16,6 +13,7 @@ public struct InputConfig {
     public int Y = 0;
     public float FontSize = 10;
     public FontType FontType = FontType.Normal;
+    public string Font = null;
     public Color Color = Color.White;
     public OutlineStyle OutlineStyle = new(Color.Black, 0);
     public GlowStyle GlowStyle = new(Color.Black, 4);
@@ -79,7 +77,7 @@ public sealed class TextInput : CompositeShape {
         X = config.X;
         Y = config.Y;
         _fontScale = config.FontSize;
-        _font = UiRender.GetFont(config.FontType);
+        _font = UiRender.GetFont(config.Font, config.FontType);
         _effects = new TextEffects(config.OutlineStyle, config.GlowStyle);
         _width = config.Width;
         _defaultText = config.DefaultText;
@@ -96,7 +94,7 @@ public sealed class TextInput : CompositeShape {
 
         _inputText.Append(config.DefaultText);
         
-        var caretConfig = new TextConfig { Text = "|", FontSize = config.FontSize, FontType = config.FontType, Color = config.Color, OutlineStyle = config.OutlineStyle, GlowStyle = config.GlowStyle };
+        var caretConfig = new TextConfig { Text = "|", FontSize = config.FontSize, FontType = config.FontType, Font = config.Font, Color = config.Color, OutlineStyle = config.OutlineStyle, GlowStyle = config.GlowStyle };
         _caret = new SimpleText(caretConfig);
         _caret.Visible = false;
         _caret.ScaleX = 0.6f;

@@ -118,7 +118,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         
         // Render setup
         Render.FirstTimeInit(gameAtlasSampler, font);
-        UiRender.RegisterFont(font);
+        UiRender.RegisterFont(font, "myriad");
         UiRender.RegisterTexture(TextureType.GameAtlas, gameAtlasSampler);
         UiRender.RegisterTexture(TextureType.UiAtlas, uiAtlasSampler);
         UiRender.RegisterTexture(TextureType.UiAtlasLinear, uiAtlasLinear);

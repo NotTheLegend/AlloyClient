@@ -13,6 +13,7 @@ public struct TextConfig {
     public string Text = "";
     public float FontSize = 1f;
     public FontType FontType = FontType.Normal;
+    public string Font = null;
     public int X = 0;
     public int Y = 0;
     public int MaxWidth = -1;
@@ -41,7 +42,7 @@ public sealed class SimpleText : Shape {
     public SimpleText(TextConfig config) {
         Text = config.Text;
         _fontScale = config.FontSize;
-        _font = UiRender.GetFont(config.FontType);
+        _font = UiRender.GetFont(config.Font, config.FontType);
         _maxWidth = config.MaxWidth;
         _layout = config.Layout;
         X = config.X;

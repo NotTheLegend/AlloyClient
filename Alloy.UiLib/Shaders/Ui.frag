@@ -22,14 +22,19 @@ uniform sampler2D UiAtlasTexture;
 uniform sampler2D UiAtlasTextureLinear;
 uniform sampler2D MinimapTexture;
 
-uniform float PixelRange;
-uniform vec2 TextTextureSize;
-uniform float TextAtlasEmSize;
-uniform sampler2D TextTexture;
+// Font atlases, one per registered font family (FontCollection), picked per glyph by vertex Extra.w. Must match FontCollection.MaxFonts
+const int MaxFonts = 8;
+uniform sampler2D FontTextures[MaxFonts];
+// Matches FontUniform
+struct Font {
+    float PixelRange; // msdf distance range, atlas texels
+    vec2 TextureSize;
+    float EmSize;     // atlas texels per em
+};
+uniform Font Fonts[MaxFonts];
 
 uniform sampler2D TitleBackgroundTexture;
 uniform sampler2D TitleGraphicTexture;
-
 
 // On-screen font size (px) where text switches from the small text AA to the regular one, blended across the range
 const float SmallTextSizeLo = 14.0;
@@ -75,9 +80,25 @@ float median(float a, float b, float c) {
     return max(min(a, b), min(max(a, b), c));
 }
 
-float screenTexelScale(vec2 uv) {
-    vec2 screenSize = vec2(1.0) / fwidth(uv);
-    return 0.5 * dot(vec2(1.0) / TextTextureSize, screenSize);
+// Screen px per atlas texel
+float screenTexelScale(vec2 uvDx, vec2 uvDy, vec2 textureSize) {
+    vec2 screenSize = vec2(1.0) / (abs(uvDx) + abs(uvDy));
+    return 0.5 * dot(vec2(1.0) / textureSize, screenSize);
+}
+
+// Sampler arrays may only be indexed with values that are the same across the whole draw, and one draw mixes fonts,
+// so every font gets its own constant index branch. The derivatives come from outside the branch (textureGrad)
+vec4 SampleFont(int font, vec2 uv, vec2 uvDx, vec2 uvDy) {
+    switch (font) {
+        case 1: return textureGrad(FontTextures[1], uv, uvDx, uvDy);
+        case 2: return textureGrad(FontTextures[2], uv, uvDx, uvDy);
+        case 3: return textureGrad(FontTextures[3], uv, uvDx, uvDy);
+        case 4: return textureGrad(FontTextures[4], uv, uvDx, uvDy);
+        case 5: return textureGrad(FontTextures[5], uv, uvDx, uvDy);
+        case 6: return textureGrad(FontTextures[6], uv, uvDx, uvDy);
+        case 7: return textureGrad(FontTextures[7], uv, uvDx, uvDy);
+        default: return textureGrad(FontTextures[0], uv, uvDx, uvDy);
+    }
 }
 
 vec2 SafeNormalize(vec2 v) {
@@ -89,9 +110,9 @@ vec2 SafeNormalize(vec2 v) {
     return v * vLength;
 }
 
-float GetOpacityFromDistance(float signedDistance, vec2 Jdx, vec2 Jdy) {
+float GetOpacityFromDistance(float signedDistance, vec2 Jdx, vec2 Jdy, float pixelRange) {
     const float distanceLimit = sqrt(2.0f) / 2.0f;
-    float thickness = 1.0f / (PixelRange / 2.0);
+    float thickness = 1.0f / (pixelRange / 2.0);
 
     vec2 gradientDistance = SafeNormalize(vec2(dFdx(signedDistance), dFdy(signedDistance)));
     vec2 gradient = vec2(gradientDistance.x * Jdx.x + gradientDistance.y * Jdy.x, gradientDistance.x * Jdx.y + gradientDistance.y * Jdy.y);
@@ -110,43 +131,49 @@ vec4 Unpremultiply(vec4 color) {
 
 // Coverage of the area where distance > 0, distance in atlas texels.
 // Small text uses the anisotropic AA, regular text a ~1px ramp, blended between by on-screen size (t)
-float TextCoverage(float distance, float screenPerTexel, vec2 Jdx, vec2 Jdy, float t) {
+float TextCoverage(float distance, float screenPerTexel, vec2 Jdx, vec2 Jdy, float t, float pixelRange) {
     float screenDist = distance * screenPerTexel;
-    float small = GetOpacityFromDistance(screenDist, Jdx, Jdy);
+    float small = GetOpacityFromDistance(screenDist, Jdx, Jdy, pixelRange);
     float normal = clamp(screenDist + 0.5, 0.0, 1.0);
     return mix(small, normal, t);
 }
 
 // Text: C1 fill, C2 outline, C3 glow (per vertex, rich text can change them per character).
-// Vertex Extra = (outline inner, outline outer, glow width) in atlas texels from the glyph edge, inner = into the glyph,
-// per vertex so rich text can size them per glyph (constant across a glyph's quad).
+// Vertex Extra = (outline inner, outline outer, glow width, font index), sizes in atlas texels from the glyph edge,
+// inner = into the glyph, per vertex so rich text can change them per glyph (constant across a glyph's quad).
 // TextEffects already clamped them to the atlas range (the outline first, the glow gets what is left).
 // The edge and anything inside it use the multi-channel median (sharp corners), anything outside uses the true
 // distance in alpha (rounded corners, and stays valid across the whole range where the median does not)
-vec4 RenderText() {
-    vec4 mtsdf = texture(TextTexture, inp.UVCoords);
-    float sharpDist = (median(mtsdf.r, mtsdf.g, mtsdf.b) - 0.5) * PixelRange;
-    float trueDist = (mtsdf.a - 0.5) * PixelRange;
+// fontIndex picks the atlas sampler (sampler arrays can't sit in the struct), font is Fonts[fontIndex]
+vec4 RenderText(int fontIndex, Font font) {
+    float pixelRange = font.PixelRange;
+    vec2 textureSize = font.TextureSize;
 
-    float texelScale = screenTexelScale(inp.UVCoords);
-    float screenPerTexel = max(texelScale, 1.0 / PixelRange); // never squeeze the AA ramp below the atlas range
-    vec2 pixelCoord = inp.UVCoords * TextTextureSize;
-    vec2 Jdx = dFdx(pixelCoord);
-    vec2 Jdy = dFdy(pixelCoord);
-    float t = smoothstep(SmallTextSizeLo, SmallTextSizeHi, texelScale * TextAtlasEmSize);
+    vec2 uv = inp.UVCoords;
+    vec2 uvDx = dFdx(uv);
+    vec2 uvDy = dFdy(uv);
+    vec4 mtsdf = SampleFont(fontIndex, uv, uvDx, uvDy);
+    float sharpDist = (median(mtsdf.r, mtsdf.g, mtsdf.b) - 0.5) * pixelRange;
+    float trueDist = (mtsdf.a - 0.5) * pixelRange;
+
+    float texelScale = screenTexelScale(uvDx, uvDy, textureSize);
+    float screenPerTexel = max(texelScale, 1.0 / pixelRange); // never squeeze the AA ramp below the atlas range
+    vec2 Jdx = uvDx * textureSize; // atlas texels per screen px
+    vec2 Jdy = uvDy * textureSize;
+    float t = smoothstep(SmallTextSizeLo, SmallTextSizeHi, texelScale * font.EmSize);
 
     float outlineInner = inp.Extra.x;
     float glowWidth = inp.Extra.z;
     // Past the stored range every pixel reads as the same distance, an outer edge there would fill the whole glyph box.
     // Keep its AA ramp (half a screen px, many texels on small text) inside the range, the glow keeps its end point
-    float reach = PixelRange * 0.5 - 1.0;
+    float reach = pixelRange * 0.5 - 1.0;
     float outlineOuter = min(inp.Extra.y, max(reach - 0.75 / screenPerTexel, 0.0));
     glowWidth = glowWidth > 0.0 ? inp.Extra.y + glowWidth - outlineOuter : 0.0;
 
     // Fill inside the outline's inner edge, outline out to its outer edge (no outline: both are the glyph edge)
-    float fillCover = TextCoverage(sharpDist - outlineInner, screenPerTexel, Jdx, Jdy, t);
+    float fillCover = TextCoverage(sharpDist - outlineInner, screenPerTexel, Jdx, Jdy, t, pixelRange);
     float edgeDist = outlineOuter > 0.0 ? trueDist + outlineOuter : sharpDist;
-    float shapeCover = TextCoverage(edgeDist, screenPerTexel, Jdx, Jdy, t);
+    float shapeCover = TextCoverage(edgeDist, screenPerTexel, Jdx, Jdy, t, pixelRange);
 
     // Glow fades out from the outer edge
     vec4 glow = vec4(0.0);
@@ -324,7 +351,11 @@ void main() {
         case IdUiAtlas:         pixel = RenderNoOutline(UiAtlasTexture); break;
         case IdUiAtlasLinear:   pixel = RenderNoOutline(UiAtlasTextureLinear); break; // todo: msdfa sampling
         case IdUiSlice:         pixel = nineSlice(UiAtlasTexture); break;
-        case IdText:            pixel = RenderText(); break;
+        case IdText: {
+            int font = clamp(int(inp.Extra.w + 0.5), 0, MaxFonts - 1); // per glyph family slot
+            pixel = RenderText(font, Fonts[font]);
+            break;
+        }
         case IdTitleBackground: pixel = RenderNoOutline(TitleBackgroundTexture); break;
         case IdTitleGraphic:    pixel = RenderNoOutline(TitleGraphicTexture); break;
         case IdMinimap:         pixel = RenderMinimap(); break;

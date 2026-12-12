@@ -5,6 +5,8 @@ using System.Text;
 using Alloy.Common;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Data;
+using Alloy.UiLib.Rendering;
 using Microsoft.Extensions.Logging;
 
 namespace Alloy.UiLib.Utils;
@@ -16,6 +18,8 @@ internal struct RichStyle(Color color, in TextEffects effects) {
     public float Size = 0f;
     /// <summary>Font variant as a <see cref="FontType"/>, -1 = the text's own font</summary>
     public int Font = -1;
+    /// <summary>Font family from <c>font=</c>, null = the text's own family</summary>
+    public BitmapFamily Family = null;
     public OutlineStyle Outline = effects.Outline;
     public GlowStyle Glow = effects.Glow;
 }
@@ -36,7 +40,7 @@ internal struct RichChar(char c, in RichStyle style, int symbol = -1) {
 
 /// <summary>
 /// Markup: <c>%[key=value, flag]</c> tags, <c>%%</c> for a literal %.
-/// Keys: color=hex, size=px, style=normal|bold|bolder|italic|bolditalic|bolderitalic, outline=hex [size [align]], glow=hex [size], outlineSize=px, outlineAlign=inner|center|outer,
+/// Keys: color=hex, size=px, font=registered family name, style=normal|bold|bolder|italic|bolditalic|bolderitalic, outline=hex [size [align]], glow=hex [size], outlineSize=px, outlineAlign=inner|center|outer,
 /// glowSize=px, symbol=name. Flags: reset, stop (everything after is plain text).
 /// </summary>
 internal static class RichTextParser {
@@ -115,6 +119,12 @@ internal static class RichTextParser {
                     style.Size = size;
                 } else {
                     Logger.LogWarning("Invalid font size '{Value}'", value.ToString());
+                }
+            } else if (key.Equals("font", StringComparison.OrdinalIgnoreCase)) {
+                if (FontCollection.TryGet(value.ToString(), out var family)) {
+                    style.Family = family;
+                } else {
+                    Logger.LogWarning("Unknown font '{Value}', fonts are registered with UiRender.RegisterFont", value.ToString());
                 }
             } else if (key.Equals("style", StringComparison.OrdinalIgnoreCase)) {
                 if (Enum.TryParse<FontType>(value, true, out var font) && Enum.IsDefined(font)) {

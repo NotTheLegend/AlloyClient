@@ -60,6 +60,6 @@ internal struct TextEffects(OutlineStyle outline, GlowStyle glow) {
         var outer = MathF.Min(outlineWidth * (1f - innerShare), reach);
         var glowWidth = glow.Color.A > 0 ? MathF.Min(MathF.Max(glow.Size, 0f) * texelsPerPx, reach - outer) : 0f;
 
-        return new Vector4(inner, outer, MathF.Max(glowWidth, 0f), 0f);
+        return new Vector4(inner, outer, MathF.Max(glowWidth, 0f), font.Family.Index); // w: font atlas slot
     }
 }

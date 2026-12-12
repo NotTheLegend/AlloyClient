@@ -18,6 +18,7 @@ namespace Alloy.UiLib.BuiltIn;
 /// <item><c>%[symbol=name]</c> inline <see cref="DisplayObject"/> from <see cref="RegisterSymbol"/></item>
 /// <item><c>%[reset]</c> back to the config style, <c>%[stop]</c> everything after is plain text</item>
 /// <item><c>%[size=24]</c> font size in px, lines grow to fit their largest character</item>
+/// <item><c>%[font=name]</c> font family registered with <see cref="UiRender.RegisterFont"/></item>
 /// <item><c>%[style=italic]</c> font variant (normal, bold, bolder, italic, bolditalic, bolderitalic), italics are slanted when the font has none</item>
 /// <item><c>%%</c> literal %, tags can be combined: <c>%[reset, color=0xFF0000]</c></item>
 /// </list>
@@ -64,12 +65,14 @@ public sealed class RichText : CompositeShape {
     private TextLayout _layout;
     private RichStyle _defaultStyle;
     private readonly BitmapFont _font;
+    private readonly FontType _fontType;
     private readonly int _maxWidth;
     private float _fontScale;
     private TextEffects _effects;
 
     public RichText(TextConfig config) {
-        _font = UiRender.GetFont(config.FontType);
+        _font = UiRender.GetFont(config.Font, config.FontType);
+        _fontType = config.FontType;
         _fontScale = config.FontSize;
         _maxWidth = config.MaxWidth;
         _layout = config.Layout;
@@ -167,8 +170,16 @@ public sealed class RichText : CompositeShape {
         FitSymbols();
     }
 
-    /// <summary>Font of a character: its <c>style=</c> tag, or the text's font (same family, so the same atlas)</summary>
-    private BitmapFont FontOf(in RichChar rc) => rc.Style.Font >= 0 ? UiRender.GetFont((FontType)rc.Style.Font) : _font;
+    /// <summary>Font of a character: its <c>font=</c> family and <c>style=</c> variant, each falling back to the text's own</summary>
+    private BitmapFont FontOf(in RichChar rc) {
+        ref readonly var style = ref rc.Style;
+        if (style.Family is null && style.Font < 0) {
+            return _font;
+        }
+
+        var family = style.Family ?? _font.Family;
+        return family.GetFont(style.Font >= 0 ? (FontType)style.Font : _fontType);
+    }
 
     /// <summary>Font size of a character: its <c>size=</c> tag, or the text's font size</summary>
     private float ScaleOf(in RichChar rc) => rc.Style.Size > 0f ? rc.Style.Size : _fontScale;
@@ -324,7 +335,7 @@ public sealed class RichText : CompositeShape {
             var color = style.Color;
             var outline = style.Outline.Color;
             var glow = style.Glow.Color;
-            var effects = TextEffects.Pack(style.Outline, style.Glow, _font, scale);
+            var effects = TextEffects.Pack(style.Outline, style.Glow, font, scale); // per glyph font, its family picks the atlas
             var q = font.GetQuad(glyph, zero, scale);
 
             var quad = data.Slice(idx * 6, 6);

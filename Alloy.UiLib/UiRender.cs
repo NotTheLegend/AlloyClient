@@ -37,7 +37,6 @@ public static class UiRender {
     
     public static int LastRenderCount = 0;
 
-    public static BitmapFamily MyriadPro;
     
     public static Matrix4 ViewMatrix = new(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, -0.5f, 0f, -1f, 1f, 0.5f, 1f);
 
@@ -89,14 +88,12 @@ public static class UiRender {
                 throw new ArgumentOutOfRangeException(nameof(textureId), textureId, "Type has no texture association");
         }
     }
+    
+    public static void SetDefaultFont(string name) => FontCollection.SetDefault(name);
 
-    public static void RegisterFont(BitmapFamily font) {
-        MyriadPro = font;
-        
-        UiShader.SetValue("PixelRange", MyriadPro.PixelRange);
-        UiShader.SetValue("TextTextureSize", new Vector2(MyriadPro.Atlas.Width, MyriadPro.Atlas.Height));
-        UiShader.SetValue("TextAtlasEmSize", MyriadPro.EmSize);
-        UiShader.SetValue("TextTexture", MyriadPro.Sampler);
+    public static void RegisterFont(BitmapFamily font, string name) {
+        FontCollection.Register(font, FontUniform.From(font), name);
+        FontCollection.ApplyToShader();
     }
 
     private static void OnResize(Vector2i screen) {
@@ -117,10 +114,10 @@ public static class UiRender {
         
         Stage.DispatchEvent(new ResizeEvent(Screen.X, Screen.Y));
     }
-
-    public static BitmapFont GetFont(FontType type) {
-        return MyriadPro.Fonts[type];
-    }
+    
+    public static BitmapFont GetFont(FontType type) => FontCollection.DefaultFont.GetFont(type);
+    
+    public static BitmapFont GetFont(string family, FontType type) => FontCollection.Get(family).GetFont(type);
 
     private static void SetFocus(bool focus) => IsFocused = focus;
     
