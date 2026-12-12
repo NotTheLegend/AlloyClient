@@ -129,8 +129,8 @@ public class OptionTabView : Container {
     private void AddChatOptions() {
         _options.Add(new KeyMapperOption(Settings.Chat, "Activate Chat", "This key will bring up the chat input box"));
         _options.Add(new KeyMapperOption(Settings.ChatCommand, "Start Chat Command",
-            "This key will bring up the chat with a \\'/\\' prepended to \" + \"allow for commands such as /who, /ignore, etc."));
-        _options.Add(new KeyMapperOption(Settings.TellKey, "Start Chat Command", "This key will bring up a tell in the chat input box"));
+            "This key will bring up the chat with a '/' prepended to allow for commands such as /who, /ignore, etc."));
+        _options.Add(new KeyMapperOption(Settings.TellKey, "Begin Tell", "This key will bring up a tell in the chat input box"));
         _options.Add(new ChoiceOption<int>(Settings.ChatInclude, ["None", "Guild", "Party", "GP"], [0, 1, 2, 3], "Include In Begin Tell",
             "This key will include the chat in the chat input box"));
         _options.Add(new KeyMapperOption(Settings.GuildChat, "Begin Guild Chat", "This key will bring up a guild chat in the chat input box"));
@@ -145,7 +145,7 @@ public class OptionTabView : Container {
     }
 
     private void AddGraphicsOptions() {
-        _options.Add(new ChoiceOption<float>(Settings.CameraAngle, ["45", "0"], [7 * MathF.PI, 0f], "Default Camera Angle", "This toggles the default camera angle", OnDefautCameraAngleChange));
+        _options.Add(new ChoiceOption<float>(Settings.DefaultCameraAngle, ["45", "0"], [7 * MathF.PI / 4, 0f], "Default Camera Angle", "This toggles the default camera angle", OnDefautCameraAngleChange));
         _options.Add(new ChoiceOption<bool>(Settings.CenterPlayer, OnOffLabels, OnOffValues, "Center On Player", "This toggles whether the player is centered or offset"));
         _options.Add(new ChoiceOption<bool>(Settings.EyeCandyParticles, OnOffLabels, OnOffValues, "Eye Candy Particles", "This toggles whether to show eye candy particles, disabling this will improve performance."));
         _options.Add(new ChoiceOption<bool>(Settings.ReducedParticles, OnOffLabels, OnOffValues, "Reduced Particles", "This toggles whether to show reduced particles, enabling this will improve performance."));
@@ -175,7 +175,7 @@ public class OptionTabView : Container {
 
     private void OnMasterVolumeChange(float obj) {
         Settings.MasterVolume.Set(obj);
-        Audio.SetMasterVolume(Settings.GetSfxVolume());
+        Audio.SetMasterVolume(Settings.GetMasterVolume());
     }
     
     private void OnPlaySoundEffectsChange() {
@@ -197,17 +197,17 @@ public class OptionTabView : Container {
     }
 
     private void OnChatVisible() {
-        throw new NotImplementedException();
+        //throw new NotImplementedException();
         //GameSprite.Instance.ChatBox.Enabled = !GameSprite.Instance.ChatBox.Enabled;
     }
 
     private void OnChatBoxScale() {
-        throw new NotImplementedException();
+        //throw new NotImplementedException();
         //GameSprite.Instance.ChatBox.Scale = new Vector2(Settings.ChatScaling);
     }
 
     private void OnDefautCameraAngleChange() {
-        throw new NotImplementedException();
+        Settings.CameraAngle.Set(Settings.DefaultCameraAngle);
     }
 
     private void OnVSyncToggle() {
@@ -217,7 +217,7 @@ public class OptionTabView : Container {
     }
 
     private void OnRenderDistanceChange() {
-        throw new NotImplementedException();
+        //throw new NotImplementedException();
     }
 
     private void OnFPSChange() {
@@ -225,7 +225,7 @@ public class OptionTabView : Container {
     }
 
     private void OnMScaleChange() {
-        throw new NotImplementedException();
+        //throw new NotImplementedException();
     }
 
     private void OnWindowModeChange() {
