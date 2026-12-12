@@ -105,6 +105,7 @@ public static class Settings {
     public static readonly ValueSetting<int> MaxRenderDistance = new(20);
     public static readonly ValueSetting<bool> CenterPlayer = new(true);
     public static readonly ValueSetting<float> CameraAngle = new(0f);
+    public static readonly ValueSetting<float> DefaultCameraAngle = new(0f);
     public static readonly ValueSetting<float> CameraZoom = new(1f);
     public static readonly ValueSetting<bool> AllowRotation = new(true);
     public static readonly ValueSetting<float> RotateSpeed = new(0.003f);

@@ -183,7 +183,7 @@ public sealed class UserInput : DisplayObject {
                 Panel.OnInteract.Dispatch();
                 break;
             case true when Settings.ResetCameraAngle.Equals(key):
-                Settings.CameraAngle.Set(0f);
+                Settings.CameraAngle.Set(Settings.DefaultCameraAngle);
                 break;
             case true when Settings.Options.Equals(key):
                 ClearMovement();
