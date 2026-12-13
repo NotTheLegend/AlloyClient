@@ -22,12 +22,22 @@ public class ServersTitleScreen : TitleScreenBase {
 
     #endregion
     
+    private readonly Container _container;
+    private readonly Container _centerContainer;
+    private readonly Container _mainBar;
+    private readonly ColorRect _lineDivider;
     private readonly Container _selectedServerContainer;
     private readonly Container _serverListContainer;
     
     private ServerRect _selectedServerRect;
 
     public ServersTitleScreen() {
+        _container = new Container();
+        AddChild(_container);
+
+        _centerContainer = new Container();
+        _container.AddChild(_centerContainer);
+
         #region Title
 
         var serverTitle = new SimpleText(new TextConfig() {
@@ -38,15 +48,15 @@ public class ServersTitleScreen : TitleScreenBase {
             Y = 50,
             Anchor = UiAnchor.Middle,
         });
-        AddChild(serverTitle);
-        
-        var lineDivider = new ColorRect(new ColorRectConfig {
+        _centerContainer.AddChild(serverTitle);
+
+        _lineDivider = new ColorRect(new ColorRectConfig {
             Y = 100,
             Width = Settings.DefaultScreenWidth,
             Height = 5,
             Color = Color.RGB(0x404040),
         });
-        AddChild(lineDivider);
+        _container.AddChild(_lineDivider);
         
         #endregion
 
@@ -54,19 +64,19 @@ public class ServersTitleScreen : TitleScreenBase {
         
         var selectedServerText = new SimpleText(new TextConfig() {
             Anchor = UiAnchor.TopMiddle,
-            Y = lineDivider.Y + lineDivider.Height + 10,
+            Y = _lineDivider.Y + _lineDivider.Height + 10,
             X = Settings.DefaultScreenWidth / 2,
             Text = "Selected Server:",
             FontSize = 22,
         });
-        AddChild(selectedServerText);
+        _centerContainer.AddChild(selectedServerText);
 
         _selectedServerContainer = new Container(new ContainerConfig() {
             Anchor = UiAnchor.TopMiddle,
             X = Settings.DefaultScreenWidth / 2,
             Y = selectedServerText.Y + selectedServerText.Height,
         });
-        AddChild(_selectedServerContainer);
+        _centerContainer.AddChild(_selectedServerContainer);
         
         #endregion
 
@@ -79,28 +89,44 @@ public class ServersTitleScreen : TitleScreenBase {
         });
         _serverListContainer.Scissor = new ScissorRect(0, 0, Settings.DefaultScreenWidth / 2 + 20, Settings.DefaultScreenHeight 
                                                                                                    - 100 // Title
-                                                                                                   - lineDivider.Height 
+                                                                                                   - _lineDivider.Height
                                                                                                    - 22 // Selected Server Text
                                                                                                    - _selectedServerContainer.Height 
                                                                                                    - 100 // Bottom Menu Bar
             );
-        AddChild(_serverListContainer);
-        
+        _centerContainer.AddChild(_serverListContainer);
+
         #endregion
 
         #region Menu Bar
-        
+
+        _mainBar = new Container();
+        _container.AddChild(_mainBar);
+
         var backButton = new MenuBarButton("back", TitleScreen.FontSize, () => {
             ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 1000);
         });
         backButton.Anchor = UiAnchor.Middle;
         backButton.X = Settings.DefaultScreenWidth / 2;
         backButton.Y = Settings.DefaultScreenHeight - 50;
-        AddChild(backButton);
-        
+        _mainBar.AddChild(backButton);
+
         #endregion
-        
+
         BuildServerListUI(GlobalData.Get<ServerListData>());
+    }
+
+    protected override void OnResize(ResizeEvent args) {
+        var screenWidth = (int) (args.Width / Stage.ScreenScale.X);
+        var screenHeight = (int) (args.Height / Stage.ScreenScale.Y);
+
+        _container.Scale = Stage.ScreenScale;
+        _centerContainer.X = (screenWidth - Settings.DefaultScreenWidth) / 2;
+        _mainBar.X = (screenWidth - Settings.DefaultScreenWidth) / 2;
+        _mainBar.Y = screenHeight - Settings.DefaultScreenHeight;
+        _lineDivider.Resize(screenWidth, _lineDivider.Height);
+
+        base.OnResize(args);
     }
 
     private void BuildServerListUI(ServerListData data) {

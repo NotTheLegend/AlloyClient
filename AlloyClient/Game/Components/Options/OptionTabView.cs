@@ -158,11 +158,11 @@ public class OptionTabView : Container {
 
     private void AddSoundOptions() {
         _options.Add(new ChoiceOption<bool>(Settings.PlayMaster, OnOffLabels, OnOffValues, "Play Master", "This toggles whether all sound is played", OnPlayMasterChange));
-        _options.Add(new SliderOption(Settings.MasterVolume, "Vol:", OnMasterVolumeChange));
+        _options.Add(new SliderOption(Settings.MasterVolume, "Master Volume", OnMasterVolumeChange));
         _options.Add(new ChoiceOption<bool>(Settings.PlayMusic, OnOffLabels, OnOffValues, "Play Music", "This toggles whether music is played", OnPlayMusicChange));
-        _options.Add(new SliderOption(Settings.MusicVolume, "Vol:", OnMusicVolumeChange));
+        _options.Add(new SliderOption(Settings.MusicVolume, "Music Volume", OnMusicVolumeChange));
         _options.Add(new ChoiceOption<bool>(Settings.PlaySfx, OnOffLabels, OnOffValues, "Play Sound Effects", "This toggles whether sound effects are played", OnPlaySoundEffectsChange));
-        _options.Add(new SliderOption(Settings.SfxVolume, "Vol:", OnSfxVolumeChange));
+        _options.Add(new SliderOption(Settings.SfxVolume, "Effects Volume", OnSfxVolumeChange));
     }
 
     private void AddExtraOptions() {
