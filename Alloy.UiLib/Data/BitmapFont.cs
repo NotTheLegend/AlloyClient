@@ -30,7 +30,6 @@ public class BitmapFamily {
 
         AddSyntheticItalic(FontType.Normal, FontType.Italic);
         AddSyntheticItalic(FontType.Bold, FontType.BoldItalic);
-        AddSyntheticItalic(FontType.Bolder, FontType.BolderItalic);
     }
     
     public BitmapFont GetFont(FontType type) => Fonts.TryGetValue(type, out var font) ? font : Fonts[FontType.Normal];

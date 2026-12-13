@@ -3,7 +3,6 @@
     <Family group="Myriad">
         <FontPath type="Normal">MyriadPro/MyriadPro.otf</FontPath>
         <FontPath type="Bold">MyriadPro/MyriadProBold.otf</FontPath>
-        <FontPath type="Bolder">MyriadPro/MyriadProBolder.otf</FontPath>
         <MaxOutlineSize>16</MaxOutlineSize>
         <CharRange start="0x20" end="0xFF" />
         <CharRange start="0x2190" end="0x2199" />

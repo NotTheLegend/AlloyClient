@@ -40,7 +40,7 @@ internal struct RichChar(char c, in RichStyle style, int symbol = -1) {
 
 /// <summary>
 /// Markup: <c>%[key=value, flag]</c> tags, <c>%%</c> for a literal %.
-/// Keys: color=hex, size=px, font=registered family name, style=normal|bold|bolder|italic|bolditalic|bolderitalic, outline=hex [size [align]], glow=hex [size], outlineSize=px, outlineAlign=inner|center|outer,
+/// Keys: color=hex, size=px, font=registered family name, style=normal|bold|italic|bolditalic, outline=hex [size [align]], glow=hex [size], outlineSize=px, outlineAlign=inner|center|outer,
 /// glowSize=px, symbol=name. Flags: reset, stop (everything after is plain text).
 /// </summary>
 internal static class RichTextParser {

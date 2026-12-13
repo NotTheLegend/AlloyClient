@@ -454,7 +454,7 @@ public sealed class GraphicsTestView : Overlay {
 
         // Defaults: 2px black outline, 5px grey glow, tags override colour/size/align per glyph
         var rich = new RichText(new TextConfig {
-            Text = "Rich: %[style=italic]italic%[reset] %[style=bolder]bolder%[reset] %[size=18, outline=0xFF4040]small red%[reset] %[size=40, glow=0x40FF40, glowSize=8]big glow%[reset] "
+            Text = "Rich: %[style=italic]italic%[reset] %[size=18, outline=0xFF4040]small red%[reset] %[size=40, glow=0x40FF40, glowSize=8]big glow%[reset] "
                  + "%[size=34, outlineSize=4, outlineAlign=inner, outline=0x4040FF]inner 4px%[reset] "
                  + "%[size=14]g%[size=18]r%[size=22]o%[size=26]w%[size=30]i%[size=34]n%[size=38]g "
                  + "%[size=16, outlineSize=1]t%[size=20, outlineSize=2]h%[size=24, outlineSize=3]i%[size=28, outlineSize=4]c%[size=32, outlineSize=5]k",

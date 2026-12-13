@@ -69,10 +69,8 @@ public enum CutEdges : uint {
 public enum FontType : int {
     Normal = 0,
     Bold = 1,
-    Bolder = 2,
-    Italic = 3,
-    BoldItalic = 4,
-    BolderItalic = 5
+    Italic = 2,
+    BoldItalic = 3,
 }
 
 public enum TaskState {

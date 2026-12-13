@@ -18,7 +18,7 @@ public sealed class CharacterDetails : Sprite {
         _name = new SimpleText(new TextConfig {
             Text = "test",
             FontSize = 25,
-            FontType = FontType.Bolder,
+            FontType = FontType.Bold,
             X = 40,
             Y = 20,
             Color = Color.RGB(0xdadada),

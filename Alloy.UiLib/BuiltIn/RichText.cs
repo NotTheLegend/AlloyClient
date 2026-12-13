@@ -19,7 +19,7 @@ namespace Alloy.UiLib.BuiltIn;
 /// <item><c>%[reset]</c> back to the config style, <c>%[stop]</c> everything after is plain text</item>
 /// <item><c>%[size=24]</c> font size in px, lines grow to fit their largest character</item>
 /// <item><c>%[font=name]</c> font family registered with <see cref="UiRender.RegisterFont"/></item>
-/// <item><c>%[style=italic]</c> font variant (normal, bold, bolder, italic, bolditalic, bolderitalic), italics are slanted when the font has none</item>
+/// <item><c>%[style=italic]</c> font variant (normal, bold, italic, bolditalic), italics are slanted when the font has none</item>
 /// <item><c>%%</c> literal %, tags can be combined: <c>%[reset, color=0xFF0000]</c></item>
 /// </list>
 /// The config font size is the default. <see cref="OutlineStyle"/> and <see cref="GlowStyle"/> set the outline/glow defaults,
