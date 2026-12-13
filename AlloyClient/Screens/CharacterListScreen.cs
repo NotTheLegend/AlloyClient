@@ -21,7 +21,9 @@ namespace AlloyClient.Screens;
 public class CharacterListScreen : TitleScreenBase {
     private const int PlayFontSize = 55;
     private const int FontSize = 35;
-    
+
+    private readonly Container _container;
+    private readonly Container _currencyBar;
     private readonly Container _scrollContainer;
 
     private readonly Container _characterListContainer;
@@ -29,7 +31,9 @@ public class CharacterListScreen : TitleScreenBase {
     
     private readonly TextButton _charactersButton;
     private readonly TextButton _graveyardButton;
-    
+    private readonly TextButton _nameText;
+    private readonly ColorRect _lineDivider;
+
     private readonly List<CharacterRect> _characterListRects = [];
     private CharacterRect _newCharacterRect;
     
@@ -38,6 +42,7 @@ public class CharacterListScreen : TitleScreenBase {
     private VerticalScrollBar _scrollBar;
 
     private int _selectedCharacterId = -1;
+    private int _screenWidth = Settings.DefaultScreenWidth;
 
 
     private Container _mainBar;
@@ -46,7 +51,13 @@ public class CharacterListScreen : TitleScreenBase {
     
 
     public CharacterListScreen() {
+        _container = new Container();
+        AddChild(_container);
+
         #region Title Buttons
+
+        _mainBar = new Container();
+        _container.AddChild(_mainBar);
 
         var playButton = new MenuBarButton("play",  PlayFontSize, () => {
             var data = GlobalData.Get<CharacterListData>();
@@ -62,13 +73,13 @@ public class CharacterListScreen : TitleScreenBase {
         playButton.Anchor = UiAnchor.Middle;
         playButton.X = Settings.DefaultScreenWidth / 2;
         playButton.Y = Settings.DefaultScreenHeight - 50;
-        AddChild(playButton);
+        _mainBar.AddChild(playButton);
 
         var classesButton = new MenuBarButton("classes", FontSize, ShowCharacterCreate);
         classesButton.Anchor = UiAnchor.MiddleLeft;
         classesButton.X = playButton.X + playButton.Width / 2 + 50;
         classesButton.Y = Settings.DefaultScreenHeight - 50;
-        AddChild(classesButton);
+        _mainBar.AddChild(classesButton);
 
         var backButton = new MenuBarButton("back", FontSize, () => {
             ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 1000);
@@ -76,7 +87,7 @@ public class CharacterListScreen : TitleScreenBase {
         backButton.Anchor = UiAnchor.MiddleRight;
         backButton.X = playButton.X - playButton.Width / 2 - 50;
         backButton.Y = Settings.DefaultScreenHeight - 50;
-        AddChild(backButton);
+        _mainBar.AddChild(backButton);
 
         #endregion
 
@@ -86,13 +97,13 @@ public class CharacterListScreen : TitleScreenBase {
 
         #region Decoration
 
-        var lineDivider = new ColorRect(new ColorRectConfig {
+        _lineDivider = new ColorRect(new ColorRectConfig {
             Y = 100,
             Width = Settings.DefaultScreenWidth,
             Height = 5,
             Color = Color.RGB(0x2B2B2B),
         });
-        AddChild(lineDivider);
+        _container.AddChild(_lineDivider);
 
         #endregion
 
@@ -101,7 +112,7 @@ public class CharacterListScreen : TitleScreenBase {
         var account = GlobalData.Get<AccountData>();
 
         //TODO: swap to simple text
-        var nameText = new TextButton(new TextButtonConfig() {
+        _nameText = new TextButton(new TextButtonConfig() {
             Text = account.Name,
             FontSize = 32,
             FontType = FontType.Bold,
@@ -111,7 +122,10 @@ public class CharacterListScreen : TitleScreenBase {
             InactiveColor = 0xB3B3B3,
             Anchor = UiAnchor.Middle,
         });
-        AddChild(nameText);
+        _container.AddChild(_nameText);
+
+        _currencyBar = new Container();
+        _container.AddChild(_currencyBar);
 
         var goldIcon = new ObjectRect(new ObjectRectConfig {
             Texture = TextureHelper.FromGameAtlas("lofiObj3", 0xE1),
@@ -121,7 +135,7 @@ public class CharacterListScreen : TitleScreenBase {
             Height = 16,
             Anchor = UiAnchor.BottomRight,
         });
-        AddChild(goldIcon);
+        _currencyBar.AddChild(goldIcon);
 
         var goldText = new SimpleText(new TextConfig {
             Text = account.Stats.Credits.ToString(),
@@ -132,7 +146,7 @@ public class CharacterListScreen : TitleScreenBase {
             Color = Color.RGB(0xFFFFFF),
             Anchor = UiAnchor.BottomRight,
         });
-        AddChild(goldText);
+        _currencyBar.AddChild(goldText);
 
         var fameIcon = new ObjectRect(new ObjectRectConfig {
             Texture = TextureHelper.FromGameAtlas("lofiObj3", 0xE0),
@@ -142,7 +156,7 @@ public class CharacterListScreen : TitleScreenBase {
             Height = 16,
             Anchor = UiAnchor.BottomRight,
         });
-        AddChild(fameIcon);
+        _currencyBar.AddChild(fameIcon);
 
         var fameText = new SimpleText(new TextConfig {
             Text = account.Stats.Fame.ToString(),
@@ -153,19 +167,19 @@ public class CharacterListScreen : TitleScreenBase {
             Color = Color.RGB(0xFFFFFF),
             Anchor = UiAnchor.BottomRight,
         });
-        AddChild(fameText);
+        _currencyBar.AddChild(fameText);
 
         #endregion
 
         #region Containers
 
-        var containerY = lineDivider.Y + lineDivider.Height;
+        var containerY = _lineDivider.Y + _lineDivider.Height;
         var containerHeight = Settings.DefaultScreenHeight - containerY - 80;
         _scrollContainer = new Container(new ContainerConfig {
-            Y = lineDivider.Y + lineDivider.Height
+            Y = _lineDivider.Y + _lineDivider.Height
         });
         _scrollContainer.Scissor = new ScissorRect(0, 0, Settings.DefaultScreenWidth, containerHeight);
-        AddChild(_scrollContainer);
+        _container.AddChild(_scrollContainer);
 
         _characterListContainer = new Container();
         _scrollContainer.AddChild(_characterListContainer);
@@ -195,8 +209,8 @@ public class CharacterListScreen : TitleScreenBase {
             },
             X = 15
         });
-        _charactersButton.Y = lineDivider.Y - _charactersButton.Height / 2 - 15;
-        AddChild(_charactersButton);
+        _charactersButton.Y = _lineDivider.Y - _charactersButton.Height / 2 - 15;
+        _container.AddChild(_charactersButton);
 
         _graveyardButton = new TextButton(new TextButtonConfig {
             Text = "Graveyard",
@@ -215,8 +229,8 @@ public class CharacterListScreen : TitleScreenBase {
             X = _charactersButton.X + _charactersButton.Width + 25
         });
         _graveyardButton.Alpha = 0.6f;
-        _graveyardButton.Y = lineDivider.Y - _graveyardButton.Height / 2 - 15;
-        AddChild(_graveyardButton);
+        _graveyardButton.Y = _lineDivider.Y - _graveyardButton.Height / 2 - 15;
+        _container.AddChild(_graveyardButton);
 
         #endregion
 
@@ -228,6 +242,25 @@ public class CharacterListScreen : TitleScreenBase {
         });
         
         CheckForAppFailure();
+    }
+
+    protected override void OnResize(ResizeEvent args) {
+        _screenWidth = (int) (args.Width / Stage.ScreenScale.X);
+        var screenHeight = (int) (args.Height / Stage.ScreenScale.Y);
+
+        _container.Scale = Stage.ScreenScale;
+        _mainBar.X = (_screenWidth - Settings.DefaultScreenWidth) / 2;
+        _mainBar.Y = screenHeight - Settings.DefaultScreenHeight;
+        _currencyBar.X = _screenWidth - Settings.DefaultScreenWidth;
+        _nameText.X = _screenWidth / 2;
+        _lineDivider.Resize(_screenWidth, _lineDivider.Height);
+        _scrollContainer.Scissor = _scrollContainer.Scissor with { Width = _screenWidth };
+
+        if (_scrollBar != null) {
+            _scrollBar.X = _screenWidth - 10;
+        }
+
+        base.OnResize(args);
     }
 
     private void LoadCharacterList() {
@@ -283,7 +316,7 @@ public class CharacterListScreen : TitleScreenBase {
         var totalContentHeight = _newCharacterRect.Y + 210;
         var visibleContentHeight = Settings.DefaultScreenHeight - 180;
         _scrollBar = new VerticalScrollBar(new VerticalScrollBarConfig {
-            X = Settings.DefaultScreenWidth - 10,
+            X = _screenWidth - 10,
             Width = 10,
             Height = visibleContentHeight, // _scrollContainer.Height is its content height, not the visible area
             TotalContentHeight = totalContentHeight,
