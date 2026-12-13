@@ -202,6 +202,10 @@ public sealed class TextInput : CompositeShape {
                     data[idx * 6 + 3].PositionUv = (q.TopLeft, new Vector2(uv.X0, uv.Y0)); //tl
                     data[idx * 6 + 4].PositionUv = (q.BottomRight, new Vector2(uv.X1, uv.Y1)); //br
                     data[idx * 6 + 5].PositionUv = (q.BottomLeft, new Vector2(uv.X0, uv.Y1)); //bl
+                    var layer = _font.LayerOf(glyph); // page in the font texture array
+                    for (var v = 0; v < 6; v++) {
+                        data[idx * 6 + v].TextureSlot = layer;
+                    }
 
                     if (i < len - 1) {
                         var k = password ? '*' : _inputText[i + 1];

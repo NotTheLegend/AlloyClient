@@ -8,7 +8,7 @@ public static class HashManager {
 
     private const string FileName = "content.hash";
     
-    private static ReadOnlyDictionary<string, string> _oldHashes;
+    private static ReadOnlyDictionary<string, string> _oldHashes = new(new Dictionary<string, string>());
 
     private static Dictionary<string, string> _currentHashes = [];
 

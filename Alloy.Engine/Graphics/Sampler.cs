@@ -8,6 +8,8 @@ public sealed class Sampler {
 
     internal uint TextureUnit;
     
+    internal readonly UniformType UniformType = UniformType.Sampler2D;
+    
     public Sampler(Texture texture) {
         GL.CreateSampler(out Handle);
         TextureHandle = texture.Handle;
@@ -27,6 +29,14 @@ public sealed class Sampler {
         SetFilter(filter);
     }
     
+    public Sampler(TextureArray texture, TextureFilter filter, uint textureUnit) {
+        GL.CreateSampler(out Handle);
+        TextureHandle = texture.Handle;
+        UniformType = UniformType.Sampler2DArray;
+        Bind(textureUnit);
+        SetFilter(filter);
+    }
+
     public Sampler(Texture texture, TextureFilter filter, uint textureUnit) {
         GL.CreateSampler(out Handle);
         TextureHandle = texture.Handle;

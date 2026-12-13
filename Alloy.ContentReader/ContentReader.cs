@@ -18,8 +18,8 @@ public static class ContentLoader {
         return Atlas.Read(reader);
     }
 
-    public static FontFamily LoadFont(string path) {
+    public static FontAtlas LoadFontAtlas(string path) {
         using var reader = new BinaryReader(new MemoryStream(File.ReadAllBytes(Path.CombineAlt(_folder, path))));
-        return FontFamily.Read(reader);
+        return FontAtlas.Read(reader);
     }
 }

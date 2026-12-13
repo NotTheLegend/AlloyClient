@@ -31,10 +31,12 @@ layout (location = 3) in uint ColorChannel2;
 layout (location = 6) in uint ColorChannel3;
 layout (location = 4) in uint InstanceId;
 layout (location = 5) in vec4 Extra;
+layout (location = 7) in uint TextureSlot;
 
 out VS_OUT {
     vec2 UVCoords;
     vec4 Extra;
+    flat int TextureSlot;
     flat int Type;
     flat float PixelScale; // screen px per local px, for converting screen space derivatives back
     flat float Alpha;
@@ -64,6 +66,7 @@ void main() {
 
     vsOutput.UVCoords = UVCoords;
     vsOutput.Extra = Extra;
+    vsOutput.TextureSlot = int(TextureSlot);
     vsOutput.PixelScale = max(0.5 * (abs(data.VertexScale.x) + abs(data.VertexScale.y)), 1e-4);
     vsOutput.Type = int(data.Info.x);
     vsOutput.Alpha = data.Info.y;

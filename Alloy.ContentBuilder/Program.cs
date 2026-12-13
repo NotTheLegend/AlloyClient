@@ -1,5 +1,6 @@
 ﻿// Comment/uncomment to toggle user debug mode
 //#define USER_DEBUG
+//#define IGNORE_HASH
 
 using Alloy.Common;
 using Alloy.ContentBuilder;
@@ -24,7 +25,9 @@ var contentPath = Path.CombineAlt(args[0], args[2]);
 var binPath = Path.CombineAlt(contentPath, "bin");
 var paths = new Paths(contentPath, Path.CombineAlt(binPath, args[2]));
 
+#if !IGNORE_HASH
 HashManager.Init(binPath);
+#endif
 
 Builder.Run(paths);
 

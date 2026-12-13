@@ -142,12 +142,13 @@ public sealed class SimpleText : Shape {
                 if (_font.Glyphs.TryGetValue(Text[i], out var glyph)) {
                     var uv = glyph.UV;
                     var q = _font.GetQuad(glyph, zero, scale);
-                    data[idx * 6 + 0] = new VertexUi(q.TopLeft, new Vector2(uv.X0, uv.Y0), _color); //tl
-                    data[idx * 6 + 1] = new VertexUi(q.TopRight, new Vector2(uv.X1, uv.Y0), _color); //tr
-                    data[idx * 6 + 2] = new VertexUi(q.BottomRight, new Vector2(uv.X1, uv.Y1), _color); //br
+                    var layer = _font.LayerOf(glyph);
+                    data[idx * 6 + 0] = new VertexUi(q.TopLeft, new Vector2(uv.X0, uv.Y0), _color) { TextureSlot = layer }; //tl
+                    data[idx * 6 + 1] = new VertexUi(q.TopRight, new Vector2(uv.X1, uv.Y0), _color) { TextureSlot = layer }; //tr
+                    data[idx * 6 + 2] = new VertexUi(q.BottomRight, new Vector2(uv.X1, uv.Y1), _color) { TextureSlot = layer }; //br
                     data[idx * 6 + 3] = data[idx * 6 + 0]; //tl
                     data[idx * 6 + 4] = data[idx * 6 + 2]; //br
-                    data[idx * 6 + 5] = new VertexUi(q.BottomLeft, new Vector2(uv.X0, uv.Y1), _color); //bl
+                    data[idx * 6 + 5] = new VertexUi(q.BottomLeft, new Vector2(uv.X0, uv.Y1), _color) { TextureSlot = layer }; //bl
                     idx++;
                 }
 

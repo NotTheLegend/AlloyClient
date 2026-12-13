@@ -3,6 +3,7 @@
 in VS_OUT {
     vec2 UVCoords;
     vec4 Extra;
+    flat int TextureSlot; // texture array layer, the glyph's font page for text
     flat int Type;
     flat float PixelScale;
     flat float Alpha;
@@ -22,13 +23,12 @@ uniform sampler2D UiAtlasTexture;
 uniform sampler2D UiAtlasTextureLinear;
 uniform sampler2D MinimapTexture;
 
-// Font atlases, one per registered font family (FontCollection), picked per glyph by vertex Extra.w. Must match FontCollection.MaxFonts
+// Every registered font family's pages (FontCollection), layer per glyph from TextureSlot
+uniform sampler2DArray FontAtlas;
+// Per family settings, picked per glyph by vertex Extra.w. Must match FontCollection.MaxFonts and FontUniform
 const int MaxFonts = 8;
-uniform sampler2D FontTextures[MaxFonts];
-// Matches FontUniform
 struct Font {
     float PixelRange; // msdf distance range, atlas texels
-    vec2 TextureSize;
     float EmSize;     // atlas texels per em
 };
 uniform Font Fonts[MaxFonts];
@@ -86,21 +86,6 @@ float screenTexelScale(vec2 uvDx, vec2 uvDy, vec2 textureSize) {
     return 0.5 * dot(vec2(1.0) / textureSize, screenSize);
 }
 
-// Sampler arrays may only be indexed with values that are the same across the whole draw, and one draw mixes fonts,
-// so every font gets its own constant index branch. The derivatives come from outside the branch (textureGrad)
-vec4 SampleFont(int font, vec2 uv, vec2 uvDx, vec2 uvDy) {
-    switch (font) {
-        case 1: return textureGrad(FontTextures[1], uv, uvDx, uvDy);
-        case 2: return textureGrad(FontTextures[2], uv, uvDx, uvDy);
-        case 3: return textureGrad(FontTextures[3], uv, uvDx, uvDy);
-        case 4: return textureGrad(FontTextures[4], uv, uvDx, uvDy);
-        case 5: return textureGrad(FontTextures[5], uv, uvDx, uvDy);
-        case 6: return textureGrad(FontTextures[6], uv, uvDx, uvDy);
-        case 7: return textureGrad(FontTextures[7], uv, uvDx, uvDy);
-        default: return textureGrad(FontTextures[0], uv, uvDx, uvDy);
-    }
-}
-
 vec2 SafeNormalize(vec2 v) {
     float vLength = length(v);
 
@@ -144,15 +129,15 @@ float TextCoverage(float distance, float screenPerTexel, vec2 Jdx, vec2 Jdy, flo
 // TextEffects already clamped them to the atlas range (the outline first, the glow gets what is left).
 // The edge and anything inside it use the multi-channel median (sharp corners), anything outside uses the true
 // distance in alpha (rounded corners, and stays valid across the whole range where the median does not)
-// fontIndex picks the atlas sampler (sampler arrays can't sit in the struct), font is Fonts[fontIndex]
-vec4 RenderText(int fontIndex, Font font) {
+// font is the glyph's family settings, its page comes from TextureSlot
+vec4 RenderText(Font font) {
     float pixelRange = font.PixelRange;
-    vec2 textureSize = font.TextureSize;
+    vec2 textureSize = vec2(textureSize(FontAtlas, 0).xy);
 
     vec2 uv = inp.UVCoords;
     vec2 uvDx = dFdx(uv);
     vec2 uvDy = dFdy(uv);
-    vec4 mtsdf = SampleFont(fontIndex, uv, uvDx, uvDy);
+    vec4 mtsdf = textureGrad(FontAtlas, vec3(uv, inp.TextureSlot), uvDx, uvDy);
     float sharpDist = (median(mtsdf.r, mtsdf.g, mtsdf.b) - 0.5) * pixelRange;
     float trueDist = (mtsdf.a - 0.5) * pixelRange;
 
@@ -353,7 +338,7 @@ void main() {
         case IdUiSlice:         pixel = nineSlice(UiAtlasTexture); break;
         case IdText: {
             int font = clamp(int(inp.Extra.w + 0.5), 0, MaxFonts - 1); // per glyph family slot
-            pixel = RenderText(font, Fonts[font]);
+            pixel = RenderText(Fonts[font]);
             break;
         }
         case IdTitleBackground: pixel = RenderNoOutline(TitleBackgroundTexture); break;

@@ -83,18 +83,16 @@ public static class UiRender {
                 UiShader.SetValue("MinimapTexture", sampler);
                 break;
             case TextureType.Text:
-                throw new ArgumentOutOfRangeException(nameof(textureId), textureId, "Text is handled through 'RegisterFont'");
+                FontCollection.SetAtlas(sampler);
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(textureId), textureId, "Type has no texture association");
         }
     }
     
     public static void SetDefaultFont(string name) => FontCollection.SetDefault(name);
-
-    public static void RegisterFont(BitmapFamily font, string name) {
-        FontCollection.Register(font, FontUniform.From(font), name);
-        FontCollection.ApplyToShader();
-    }
+    
+    public static void RegisterFont(BitmapFamily font, string name) => FontCollection.Register(font, FontUniform.From(font), name);
 
     private static void OnResize(Vector2i screen) {
         if (screen == Screen)

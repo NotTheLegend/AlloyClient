@@ -22,7 +22,7 @@ out vec4 FragColor;
 uniform sampler2D GameTexture;
 uniform float PixelRange;
 uniform vec2 TextTextureSize;
-uniform sampler2D TextTexture;
+uniform sampler2DArray TextTexture; // UI font pages, the glyph's layer is in Mask1.x
 uniform float Zoom;
 uniform int RenderPass; // 0 = opaque, 1 = transparent
 
@@ -158,7 +158,7 @@ vec4 GetGameObject() {
 
 vec4 GetText() {
     vec2 uv = map(vsInput.BaseUV, vsInput.UV.xy, vsInput.UV.xy + vsInput.UV.zw);
-    vec3 samp = texture(TextTexture, uv).rgb;
+    vec3 samp = texture(TextTexture, vec3(uv, vsInput.Mask1.x)).rgb;
     float pRange = PixelRange;
     vec2 dim = TextTextureSize;
 

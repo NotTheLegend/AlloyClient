@@ -32,6 +32,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
     
     public static Atlas Atlas { get; private set; }
     public static Atlas UiAtlas { get; private set; }
+    public static FontAtlas FontAtlas { get; private set; }
     
     // TODO: Would like to remove these two time
     public static double GetTime() => GameTime.TotalMs;
@@ -97,10 +98,11 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         // Load content/textures
         Atlas = ContentLoader.LoadAtlas("Game.atlas");
         UiAtlas = ContentLoader.LoadAtlas("Ui.atlas");
+        FontAtlas = ContentLoader.LoadFontAtlas("Fonts.msdf");
         MinimapTexture.Init(out var mapTexture);
         var titleBackground = ContentLoader.LoadTexture("TitleScreen/TitleScreenBackground.png");
         var titleGraphic = ContentLoader.LoadTexture("TitleScreen/TitleScreenGraphic.png");
-        var font = new BitmapFamily(ContentLoader.LoadFont("Fonts/MyriadPro/MyriadPro.msdf"));
+        var font = new BitmapFamily(FontAtlas.GetFont("Myriad"));
         
         // Init content that depends on any atlas
         ModelData.Load();
@@ -114,11 +116,14 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         var mapTextureSampler = new Sampler(mapTexture, 3);
         var titleBackgroundSampler = new Sampler(titleBackground, 4);
         var titleGraphicSampler = new Sampler(titleGraphic, 5);
-        font.Sampler.Bind(6);
+        var fontSampler = new Sampler(FontAtlas.Textures, TextureFilter.Linear, 6);
+        
+        // Every family's glyphs are on the font atlas' texture (bound above), register the families the UI can use
+        UiRender.RegisterFont(font, "myriad");
         
         // Render setup
-        Render.FirstTimeInit(gameAtlasSampler, font);
-        UiRender.RegisterFont(font, "myriad");
+        Render.FirstTimeInit(gameAtlasSampler, fontSampler, font);
+        UiRender.RegisterTexture(TextureType.Text, fontSampler);
         UiRender.RegisterTexture(TextureType.GameAtlas, gameAtlasSampler);
         UiRender.RegisterTexture(TextureType.UiAtlas, uiAtlasSampler);
         UiRender.RegisterTexture(TextureType.UiAtlasLinear, uiAtlasLinear);

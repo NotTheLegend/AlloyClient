@@ -82,9 +82,6 @@ public static class Builder {
             case Type.Copy:
                 CopyBuilder.Process(settings, paths);
                 break;
-            case Type.Font:
-                FontBuilder.Process(settings, paths);
-                break;
             case Type.Fbx:
                 FbxBuilder.Process(settings, paths);
                 break;

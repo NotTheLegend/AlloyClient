@@ -6,7 +6,7 @@
     </Builder>
 
     <Builder type="Font">
-        <Folder ext="*.msdf">Fonts</Folder>
+        <File>Fonts.msdf</File>
     </Builder>
 
     <Builder type="Fbx">

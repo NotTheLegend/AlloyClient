@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Msdf source="Fonts">
+    <Family group="Myriad">
+        <FontPath type="Normal">MyriadPro/MyriadPro.otf</FontPath>
+        <FontPath type="Bold">MyriadPro/MyriadProBold.otf</FontPath>
+        <FontPath type="Bolder">MyriadPro/MyriadProBolder.otf</FontPath>
+        <MaxOutlineSize>16</MaxOutlineSize>
+        <CharRange start="0x20" end="0xFF" />
+        <CharRange start="0x2190" end="0x2199" />
+        <CharRange start="0x2000" end="0x200F" />
+    </Family>
+</Msdf>

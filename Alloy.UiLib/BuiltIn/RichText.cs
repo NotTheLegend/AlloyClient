@@ -335,16 +335,17 @@ public sealed class RichText : CompositeShape {
             var color = style.Color;
             var outline = style.Outline.Color;
             var glow = style.Glow.Color;
-            var effects = TextEffects.Pack(style.Outline, style.Glow, font, scale); // per glyph font, its family picks the atlas
+            var effects = TextEffects.Pack(style.Outline, style.Glow, font, scale); // per glyph font, w picks its family's settings
             var q = font.GetQuad(glyph, zero, scale);
+            var layer = font.LayerOf(glyph); // page in the font texture array
 
             var quad = data.Slice(idx * 6, 6);
-            quad[0] = new VertexUi(q.TopLeft, new Vector2(uv.X0, uv.Y0), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects }; //tl
-            quad[1] = new VertexUi(q.TopRight, new Vector2(uv.X1, uv.Y0), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects }; //tr
-            quad[2] = new VertexUi(q.BottomRight, new Vector2(uv.X1, uv.Y1), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects }; //br
-            quad[3] = quad[0];                                                                                         //tl
-            quad[4] = quad[2];                                                                                         //br
-            quad[5] = new VertexUi(q.BottomLeft, new Vector2(uv.X0, uv.Y1), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects }; //bl
+            quad[0] = new VertexUi(q.TopLeft, new Vector2(uv.X0, uv.Y0), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects, TextureSlot = layer }; //tl
+            quad[1] = new VertexUi(q.TopRight, new Vector2(uv.X1, uv.Y0), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects, TextureSlot = layer }; //tr
+            quad[2] = new VertexUi(q.BottomRight, new Vector2(uv.X1, uv.Y1), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects, TextureSlot = layer }; //br
+            quad[3] = quad[0];                                                                                                               //tl
+            quad[4] = quad[2];                                                                                                               //br
+            quad[5] = new VertexUi(q.BottomLeft, new Vector2(uv.X0, uv.Y1), color) { ColorChannel2 = outline, ColorChannel3 = glow, Extra = effects, TextureSlot = layer }; //bl
             idx++;
 
             zero.X += Advance(chars, i);

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Alloy.Engine.Graphics;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
@@ -9,8 +8,8 @@ using OpenTK.Mathematics;
 
 namespace Alloy.UiLib.Rendering;
 
-internal record struct FontUniform(float PixelRange, Vector2 TextureSize, float EmSize) {
-    public static FontUniform From(BitmapFamily font) => new(font.PixelRange, new Vector2(font.Atlas.Width, font.Atlas.Height), font.EmSize);
+internal record struct FontUniform(float PixelRange, float EmSize) {
+    public static FontUniform From(BitmapFamily font) => new(font.PixelRange, font.EmSize);
 }
 
 internal static class FontCollection {
@@ -20,9 +19,9 @@ internal static class FontCollection {
     private static readonly ILogger Logger = UiRender.LogFactory.CreateLogger(nameof(FontCollection));
 
     public static BitmapFamily DefaultFont { get; private set; }
-
-    private static readonly Dictionary<string, BitmapFamily> Fonts = [];
-    private static readonly List<Sampler> Samplers = [];
+    
+    private static readonly Dictionary<string, BitmapFamily> Fonts = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly List<BitmapFamily> Families = [];
     private static readonly List<FontUniform> UniformData = [];
 
     public static void Register(BitmapFamily font, FontUniform data, string name) {
@@ -30,17 +29,18 @@ internal static class FontCollection {
             throw new ArgumentException($"A font named '{name}' is already registered", nameof(name));
         }
 
-        if (Samplers.Count >= MaxFonts) {
+        if (Families.Count >= MaxFonts) {
             throw new InvalidOperationException($"Only {MaxFonts} fonts can be registered, raise MaxFonts here and in Ui.frag");
         }
 
-        font.Index = Samplers.Count;
+        font.Index = Families.Count;
 
         DefaultFont ??= font;
         Fonts[name] = font;
 
-        Samplers.Add(font.Sampler);
+        Families.Add(font);
         UniformData.Add(data);
+        ApplyFont(font.Index);
     }
 
     public static void SetDefault(string name) {
@@ -67,15 +67,12 @@ internal static class FontCollection {
 
     public static bool TryGet(string name, out BitmapFamily font) => Fonts.TryGetValue(name, out font);
     
-    public static void ApplyToShader() {
+    public static void SetAtlas(Sampler atlas) => UiRender.UiShader.SetValue("FontAtlas", atlas);
+    
+    private static void ApplyFont(int index) {
         var shader = UiRender.UiShader;
-        shader.SetValues("FontTextures", CollectionsMarshal.AsSpan(Samplers));
-        
-        for (var i = 0; i < UniformData.Count; i++) {
-            var data = UniformData[i];
-            shader.SetValue($"Fonts[{i}].PixelRange", data.PixelRange);
-            shader.SetValue($"Fonts[{i}].TextureSize", data.TextureSize);
-            shader.SetValue($"Fonts[{i}].EmSize", data.EmSize);
-        }
+        var data = UniformData[index];
+        shader.SetValue($"Fonts[{index}].PixelRange", data.PixelRange);
+        shader.SetValue($"Fonts[{index}].EmSize", data.EmSize);
     }
 }

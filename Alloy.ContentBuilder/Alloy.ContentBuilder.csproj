@@ -21,6 +21,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Alloy.Common\Alloy.Common.csproj" />
+      <ProjectReference Include="..\Alloy.ContentReader\Alloy.ContentReader.csproj" />
     </ItemGroup>
 
     <ItemGroup>

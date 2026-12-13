@@ -47,7 +47,8 @@ public static partial class Render {
     private static VertexObject[] _entityData;
     private static StorageBuffer<VertexObject> _entityDataBuffer;
     
-    public static void FirstTimeInit(Sampler atlas, BitmapFamily font) {
+    /// <param name="fontAtlas">The UI's font texture array, names are drawn with <paramref name="font"/>'s glyphs from it</param>
+    public static void FirstTimeInit(Sampler atlas, Sampler fontAtlas, BitmapFamily font) {
         // Shaders
         _shaderGround = Shader.FromSource(Shaders["ground"], TileDefines);
         _shaderGround.SetValue("GameTexture", atlas);
@@ -61,8 +62,9 @@ public static partial class Render {
         _shaderObject.SetValue("GameTexture", atlas);
         
         _shaderObject.SetValue("PixelRange", font.PixelRange);
-        _shaderObject.SetValue("TextTextureSize", new Vector2(font.Atlas.Width, font.Atlas.Height));
-        _shaderObject.SetValue("TextTexture", font.Sampler);
+        var fontTextures = Main.FontAtlas.Textures;
+        _shaderObject.SetValue("TextTextureSize", new Vector2(fontTextures.Width, fontTextures.Height));
+        _shaderObject.SetValue("TextTexture", fontAtlas);
 
         _shaderParticle = Shader.FromSource(Shaders["particle"]);
         

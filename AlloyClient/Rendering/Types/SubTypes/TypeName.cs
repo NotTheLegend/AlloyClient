@@ -54,7 +54,7 @@ public class TypeName : SubRenderBase {
             var w = (pos.X1 - pos.X0) / 2.0f * size;
             var h = (pos.Y0 - pos.Y1) / 2.0f * size;
 
-            _glyphs[i] = new GlyphData(uv.ToVector4(), w, h, zero.X, zero.Y - pos.Y0 * size);
+            _glyphs[i] = new GlyphData(uv.ToVector4(), font.LayerOf(glyph), w, h, zero.X, zero.Y - pos.Y0 * size);
 
             if (i < len - 1) {
                 font.Kernings.TryGetValue((c, Name[i + 1]), out var kern);
@@ -62,7 +62,7 @@ public class TypeName : SubRenderBase {
             }
 
             zero.X += glyph.Advance * size;
-            zero.X += 12f / font.PixelRange * size * 2f;
+            zero.X += 12f / font.Family.PixelRange * size * 2f;
         }
 
         for (var index = 0; index < _glyphs.Length; index++) {
@@ -77,12 +77,13 @@ public class TypeName : SubRenderBase {
         for (var index = 0; index < _glyphs.Length; index++) {
             var g = _glyphs[index];
             g.Scale.W += yOffset;
-            targets.Add(new VertexObject(Parent.Position, g.UV, g.Scale, Rotation, Extra, Color));
+            targets.Add(new VertexObject(Parent.Position, g.UV, g.Scale, Rotation, Extra, Color) { Mask1 = new Vector4(g.Layer, 0, 0, 0) });
         }
     }
     
-    private struct GlyphData(Vector4 uv, float w, float h, float x, float y) {
+    private struct GlyphData(Vector4 uv, uint layer, float w, float h, float x, float y) {
         public Vector4 UV = uv;
+        public float Layer = layer; // font texture array page, Object.frag reads it from Mask1.x
         public Vector4 Scale = new(w, h, 1f * w + x, 1f * h + y);
 
         public void Center(float x) {

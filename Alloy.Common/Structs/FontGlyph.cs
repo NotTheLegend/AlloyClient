@@ -8,11 +8,13 @@ public struct FontGlyph {
 
     public GlyphData Position;
     public GlyphData UV;
+    public int Page;
 
-    public FontGlyph(char character, float advance, GlyphData position, GlyphData uv) {
+    public FontGlyph(char character, float advance, GlyphData position, int page, GlyphData uv) {
         Character = character;
         Advance = advance;
         Position = position;
+        Page = page;
         UV = uv;
     }
 }

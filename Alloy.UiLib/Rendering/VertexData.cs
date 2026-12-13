@@ -53,6 +53,7 @@ public struct VertexUi : IVertexData<VertexUi> {
         new ElementFormat(3, VertexAttribType.UnsignedInt, FormatType.Default),
         new ElementFormat(6, VertexAttribType.UnsignedInt, FormatType.Default),
         new ElementFormat(4, VertexAttribType.UnsignedInt, FormatType.Default),
+        new ElementFormat(7, VertexAttribType.UnsignedInt, FormatType.Default),
     ]);
     
     public Vector2 Position;
@@ -62,6 +63,8 @@ public struct VertexUi : IVertexData<VertexUi> {
     public Color ColorChannel2 = Color.Transparent;
     public Color ColorChannel3 = Color.Transparent;
     internal uint InstanceId;
+    /// <summary>Texture array layer to sample, text uses it for the glyph's font page</summary>
+    public uint TextureSlot;
     
     public (Vector2, Vector2) PositionUv { set { Position = value.Item1; Uv = value.Item2; } }
 
@@ -73,6 +76,7 @@ public struct VertexUi : IVertexData<VertexUi> {
         ColorChannel2 = Color.Transparent;
         ColorChannel3 = Color.Transparent;
         InstanceId = 0;
+        TextureSlot = 0;
     }
     
     public VertexUi(Vector2 pos) : this(pos, Vector2.Zero, Color.White, Color.Transparent) {}
@@ -99,11 +103,12 @@ public struct VertexUi : IVertexData<VertexUi> {
         ColorChannel1.Equals(other.ColorChannel1) && 
         ColorChannel2.Equals(other.ColorChannel2) && 
         ColorChannel3.Equals(other.ColorChannel3) && 
-        InstanceId == other.InstanceId;
+        InstanceId == other.InstanceId &&
+        TextureSlot == other.TextureSlot;
 
     public override bool Equals(object obj) => obj is VertexUi other && Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(Position, Uv, Extra, ColorChannel1, ColorChannel2, ColorChannel3, InstanceId);
+    public override int GetHashCode() => HashCode.Combine(Position, Uv, Extra, ColorChannel1, ColorChannel2, ColorChannel3, InstanceId, TextureSlot);
 
     public static bool operator ==(VertexUi left, VertexUi right) => left.Equals(right);
 

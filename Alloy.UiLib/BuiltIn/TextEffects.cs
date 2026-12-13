@@ -47,8 +47,8 @@ internal struct TextEffects(OutlineStyle outline, GlowStyle glow) {
     public readonly Vector4 Pack(BitmapFont font, float fontSize) => Pack(Outline, Glow, font, fontSize);
     
     public static Vector4 Pack(in OutlineStyle outline, in GlowStyle glow, BitmapFont font, float fontSize) {
-        var texelsPerPx = font.EmSize / MathF.Max(fontSize, 1e-3f);
-        var reach = MathF.Max(font.PixelRange / 2f - 1f, 0f);
+        var texelsPerPx = font.Family.EmSize / MathF.Max(fontSize, 1e-3f);
+        var reach = MathF.Max(font.Family.PixelRange / 2f - 1f, 0f);
 
         var outlineWidth = outline.Color.A > 0 ? MathF.Max(outline.Size, 0f) * texelsPerPx : 0f;
         var innerShare = outline.Align switch {
@@ -60,6 +60,6 @@ internal struct TextEffects(OutlineStyle outline, GlowStyle glow) {
         var outer = MathF.Min(outlineWidth * (1f - innerShare), reach);
         var glowWidth = glow.Color.A > 0 ? MathF.Min(MathF.Max(glow.Size, 0f) * texelsPerPx, reach - outer) : 0f;
 
-        return new Vector4(inner, outer, MathF.Max(glowWidth, 0f), font.Family.Index); // w: font atlas slot
+        return new Vector4(inner, outer, MathF.Max(glowWidth, 0f), font.Family.Index); // w: family settings slot (Fonts[] in Ui.frag)
     }
 }
