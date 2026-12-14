@@ -1,5 +1,7 @@
 ﻿#version 450 core
 
+#define MaxFonts
+
 in VS_OUT {
     vec2 UVCoords;
     vec4 Extra;
@@ -25,8 +27,7 @@ uniform sampler2D MinimapTexture;
 
 // Every registered font family's pages (FontCollection), layer per glyph from TextureSlot
 uniform sampler2DArray FontAtlas;
-// Per family settings, picked per glyph by vertex Extra.w. Must match FontCollection.MaxFonts and FontUniform
-const int MaxFonts = 8;
+
 struct Font {
     float PixelRange; // msdf distance range, atlas texels
     float EmSize;     // atlas texels per em

@@ -21,7 +21,7 @@ public class BitmapFamily {
         Data = data;
 
         foreach (var kvp in data.FontData) {
-            if (!Enum.TryParse(kvp.Key, out FontType type)) {
+            if (!Enum.TryParse(kvp.Key, true, out FontType type)) {
                 throw new Exception($"No matching FontType value for font id : {kvp.Key}");
             }
             

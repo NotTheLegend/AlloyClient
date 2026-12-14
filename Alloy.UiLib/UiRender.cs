@@ -36,7 +36,6 @@ public static class UiRender {
     internal static Vector2i Screen;
     
     public static int LastRenderCount = 0;
-
     
     public static Matrix4 ViewMatrix = new(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, -0.5f, 0f, -1f, 1f, 0.5f, 1f);
 
@@ -55,7 +54,11 @@ public static class UiRender {
         
         Toolkit.Event.EventRaised += HandleEvents;
 
-        UiShader = Shader.FromSource(Shaders["ui"]);
+        (string, string)[] shaderDefs = [
+            ("MaxFonts", $"{UiConfig.MaxFonts}")
+        ];
+        
+        UiShader = Shader.FromSource(Shaders["ui"], shaderDefs);
         
         SpriteRender.Init();
         

@@ -13,8 +13,6 @@ internal record struct FontUniform(float PixelRange, float EmSize) {
 }
 
 internal static class FontCollection {
-    
-    public const int MaxFonts = 8;
 
     private static readonly ILogger Logger = UiRender.LogFactory.CreateLogger(nameof(FontCollection));
 
@@ -29,8 +27,8 @@ internal static class FontCollection {
             throw new ArgumentException($"A font named '{name}' is already registered", nameof(name));
         }
 
-        if (Families.Count >= MaxFonts) {
-            throw new InvalidOperationException($"Only {MaxFonts} fonts can be registered, raise MaxFonts here and in Ui.frag");
+        if (Families.Count >= UiConfig.MaxFonts) {
+            throw new InvalidOperationException($"Only {UiConfig.MaxFonts} fonts can be registered, raise MaxFonts in UiConfig");
         }
 
         font.Index = Families.Count;

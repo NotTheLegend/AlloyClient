@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -10,18 +11,41 @@ using StbRectPackSharp;
 namespace Alloy.ContentBuilder.Builders;
 
 public static class FontBuilder {
+    
+    [DoesNotReturn]
+    private static void ThrowException(string error) => throw new Exception($"MSDF Importer - {error}");
+    
+    // needs to be in sync with FontType enum from UiLib. Matched ignoring case, the spelling here is what gets written
+    private static readonly HashSet<string> FontTypes = new(["Normal", "Bold", "Italic", "BoldItalic"], StringComparer.OrdinalIgnoreCase);
 
     private record FontFamily(string Group, List<(string, string)> FontPaths, int OutlineSize, string CharacterSet) {
         public static FontFamily Parse(XElement xml, string readFolder) {
             var group = xml.GetAttribute<string>("group");
-            var fontPaths = xml.Elements("FontPath").Select( i => (i.GetAttribute("type", "Normal"), Path.CombineAlt(readFolder, i.Value))).ToList();
+            var seen = new HashSet<string>();
+            var fontPaths = xml.Elements("FontPath").Select(i => {
+                var given = i.GetAttribute("type", "Normal");
+                if (!FontTypes.TryGetValue(given, out var type)) {
+                    ThrowException($"Font family '{group}' has FontPath '{i.Value}' with invalid type '{given}', must be one of: {string.Join(", ", FontTypes)}");
+                }
+
+                if (!seen.Add(type)) {
+                    ThrowException($"Font family '{group}' has more than one {type} FontPath ('{i.Value}')");
+                }
+
+                return (type, Path.CombineAlt(readFolder, i.Value));
+            }).ToList();
+
+            if (fontPaths.All(i => i.type != "Normal")) {
+                ThrowException($"Font family '{group}' has no Normal FontPath, every family needs one");
+            }
+
             var outlineSize = xml.GetValue("MaxOutlineSize", 16);
             var charSet = "";
             foreach (var elem in xml.Elements("CharRange")) {
                 var start = elem.GetAttribute<uint>("start");
                 var end = elem.GetAttribute<uint>("end");
                 if (end < start) {
-                    throw new Exception($"MSDF Importer - End character {(char) end} was lower value than start character {(char) start}");
+                    ThrowException($"End character {(char) end} was lower value than start character {(char) start}");
                 }
 
                 charSet += $"[0x{start:x4}, 0x{end:x4}],";
@@ -116,7 +140,7 @@ public static class FontBuilder {
         var info = root.GetProperty("atlas");
         var variants = Variants(root);
         if (variants.Count != font.FontPaths.Count) {
-            throw new Exception($"Font group {font.Group}: atlas has {variants.Count} variants but {font.FontPaths.Count} fonts were given");
+            ThrowException($"Font group {font.Group}: atlas has {variants.Count} variants but {font.FontPaths.Count} fonts were given");
         }
 
         writer.Write(font.Group);
@@ -224,7 +248,7 @@ public static class FontBuilder {
 
             process.WaitForExit();
             if (process.ExitCode != 0) {
-                throw new Exception($"msdf-atlas-gen failed for font group {font.Group} (exit code {process.ExitCode})");
+                ThrowException($"msdf-atlas-gen failed for font group {font.Group} (exit code {process.ExitCode})");
             }
         }
     }
@@ -292,7 +316,7 @@ public static class FontBuilder {
 
                 // Sheet full
                 if (!sheetUsed) {
-                    throw new Exception($"Font group {font.Group}: glyphs don't fit on an empty {size} sheet");
+                    ThrowException($"Font group {font.Group}: glyphs don't fit on an empty {size} sheet");
                 }
 
                 StbRectPack.stbrp_init_target(&stbContext, size, size, stbContext.all_nodes, size);
@@ -333,7 +357,7 @@ public static class FontBuilder {
                     var w = (int) MathF.Ceiling(right) - x;
                     var h = (int) MathF.Ceiling(bottom) - y;
                     if (w + FontAtlas.Padding * 2 > FontAtlas.AtlasSize || h + FontAtlas.Padding * 2 > FontAtlas.AtlasSize) {
-                        throw new Exception($"Font group {group}: glyph {g.GetProperty("unicode").GetInt32()} ({w}x{h}) is bigger than a {FontAtlas.AtlasSize} sheet");
+                        ThrowException($"Font group {group}: glyph {g.GetProperty("unicode").GetInt32()} ({w}x{h}) is bigger than a {FontAtlas.AtlasSize} sheet");
                     }
 
                     cuts.Add(new GlyphCut(variant, glyph, x, y, w, h, left, top, right, bottom));
