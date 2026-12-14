@@ -1,6 +1,7 @@
 ﻿#version 450 core
 
 #define MaxFonts
+#define AtlasPadding // AtlasConfig.Padding, empty texels around each atlas sprite
 
 in VS_OUT {
     vec2 UVCoords;
@@ -192,20 +193,20 @@ vec4 RenderOutline() {
     
     vec2 texSize = vec2(textureSize(GameAtlasTexture, 0).xy);
     ivec2 currentTexel = ivec2(uv * texSize);
-
-    float pxW = length(dx);
-    float pxH = length(dy);
-    float invPxW = 1.0 / pxW;
-    float invPxH = 1.0 / pxH;
-    vec2 invPx = vec2(1.0 / pxW, 1.0 / pxH);
+    
+    vec2 maxOffset = vec2(2.0 * AtlasPadding - 0.001) / texSize;
+    mat2 screenPerUv = inverse(mat2(dx, dy));
+    vec2 invPx = vec2(length(screenPerUv[0]), length(screenPerUv[1]));
+    vec2 stepU = vec2(1.0 / invPx.x, 0.0); // one screen px along u
+    vec2 stepV = vec2(0.0, 1.0 / invPx.y); // one screen px along v
 
     float outlineSize = floor(max(1, scale));
     float glowSize = max(6, 6.0 * scale);
 
-    // Base directions (unit steps in screen space), scaled by i in the loop
+    // Base directions (one screen px along the sprite's axes), scaled by i in the loop
     vec2 dirs[8] = vec2[](
-    -dx - dy, -dy, dx - dy, dx,
-    dx + dy,  dy, -dx + dy, -dx
+    -stepU - stepV, -stepV, stepU - stepV, stepU,
+    stepU + stepV,  stepV, -stepU + stepV, -stepU
     );
 
     float outlineAlpha = 0.0;
@@ -213,7 +214,7 @@ vec4 RenderOutline() {
 
     for (float i = 1; i <= glowSize && outlineAlpha == 0.0; i++) {
         for (int j = 0; j < 8; j++) {
-            vec2 sampleUV = uv + dirs[j] * i;
+            vec2 sampleUV = uv + clamp(dirs[j] * i, -maxOffset, maxOffset);
             ivec2 neighborTexel = ivec2(sampleUV * texSize);
             if (neighborTexel == currentTexel){
                 continue;
@@ -329,11 +330,7 @@ void main() {
         case IdUiAtlas:         pixel = RenderNoOutline(UiAtlasTexture); break;
         case IdUiAtlasLinear:   pixel = RenderNoOutline(UiAtlasTextureLinear); break; // todo: msdfa sampling
         case IdUiSlice:         pixel = nineSlice(UiAtlasTexture); break;
-        case IdText: {
-            int font = clamp(int(inp.Extra.w + 0.5), 0, MaxFonts - 1); // per glyph family slot
-            pixel = RenderText(Fonts[font]);
-            break;
-        }
+        case IdText: pixel = RenderText(Fonts[clamp(int(inp.Extra.w + 0.5), 0, MaxFonts - 1)]); break;
         case IdMinimap:         pixel = RenderMinimap(); break;
         case IdEllipse:         pixel = RenderEllipse(); break;
         case IdVector:          pixel = RenderVector(); break;

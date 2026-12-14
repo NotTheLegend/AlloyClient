@@ -80,9 +80,13 @@ vec4 GetGameObject() {
         discard;
     }
 
-    float pxW = length(dx);
-    float pxH = length(dy);
-    vec2 invPx = vec2(1.0 / pxW, 1.0 / pxH);
+    // Screen px per uv along the sprite's own u and v axes, so the outline keeps its shape when the sprite is rotated.
+    // Columns of the inverse uv Jacobian are the screen vectors of a unit uv step, axis aligned this is (1 / dx.x, 1 / dy.y)
+    mat2 screenPerUv = inverse(mat2(dx, dy));
+    vec2 invPx = vec2(length(screenPerUv[0]), length(screenPerUv[1]));
+    float pxH = 1.0 / invPx.y; // uv per screen px along v
+    vec2 stepU = vec2(1.0 / invPx.x, 0.0); // one screen px along u
+    vec2 stepV = vec2(0.0, pxH); // one screen px along v
 
     // Reuses invPx instead of recomputing length(dx * texSize) from scratch
     float pixelsInOneTexel = max(invPx.x * invTexSize.x, invPx.y * invTexSize.y);
@@ -92,9 +96,10 @@ vec4 GetGameObject() {
     ivec2 currentTexel = ivec2(uv * texSize);
     vec2  minUV = vsInput.UV.xy;
 
+    // One screen px along the sprite's axes, scaled by i in the loop
     vec2 dirs[8] = vec2[](
-    -dx - dy, -dy, dx - dy,  dx,
-    dx + dy,  dy, -dx + dy, -dx
+    -stepU - stepV, -stepV, stepU - stepV,  stepU,
+    stepU + stepV,  stepV, -stepU + stepV, -stepU
     );
 
     bool belowTexel = ((uvMax.y - uv.y + outlineSize * pxH) * texSize.y) < 1.0;
