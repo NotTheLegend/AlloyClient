@@ -31,6 +31,7 @@ public sealed class TypeGroundObject : RenderBase {
 
     public override void SetTexture(AtlasData texture, bool attackFrame) {
         UV = texture.ToVector4();
+        UVLayer = texture.Layer;
     }
     
     public override void SetVisibility(bool visible) {
@@ -46,6 +47,6 @@ public sealed class TypeGroundObject : RenderBase {
     public override void SetName(string name) { }
 
     public override void Draw(List<VertexObject> targets, double time) {
-        targets.Add(new VertexObject(Position, UV, Scale, Rotation, Extra, Color));
+        targets.Add(new VertexObject(Position, UV, UVLayer, Scale, Rotation, Extra, Color));
     }
 }

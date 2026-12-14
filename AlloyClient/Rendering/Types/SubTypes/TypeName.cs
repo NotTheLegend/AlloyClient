@@ -77,13 +77,13 @@ public class TypeName : SubRenderBase {
         for (var index = 0; index < _glyphs.Length; index++) {
             var g = _glyphs[index];
             g.Scale.W += yOffset;
-            targets.Add(new VertexObject(Parent.Position, g.UV, g.Scale, Rotation, Extra, Color) { Mask1 = new Vector4(g.Layer, 0, 0, 0) });
+            targets.Add(new VertexObject(Parent.Position, g.UV, g.Layer, g.Scale, Rotation, Extra, Color));
         }
     }
     
     private struct GlyphData(Vector4 uv, uint layer, float w, float h, float x, float y) {
         public Vector4 UV = uv;
-        public float Layer = layer; // font texture array page, Object.frag reads it from Mask1.x
+        public int Layer = (int) layer; // font atlas page
         public Vector4 Scale = new(w, h, 1f * w + x, 1f * h + y);
 
         public void Center(float x) {

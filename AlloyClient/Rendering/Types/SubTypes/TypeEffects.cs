@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Alloy.Common.Structs;
 using AlloyClient.Game.Objects;
 using AlloyClient.Rendering.VertexData;
 
@@ -31,7 +32,7 @@ public class TypeEffects : SubRenderBase {
             return;
         }
 
-        Span<Vector4> effects = stackalloc Vector4[total];
+        Span<AtlasData> effects = stackalloc AtlasData[total];
         Entity.EffectBuckets.GetEffectsData(effects, (int)(time / 500));
         
         var pos = Parent.Position;
@@ -46,7 +47,7 @@ public class TypeEffects : SubRenderBase {
 
             var p = new Vector3(pos.X - x, pos.Y + y, pos.Z);
             
-            targets.Add(new VertexObject(p, effects[i], Scale, Rotation, Extra, Color));
+            targets.Add(new VertexObject(p, effects[i].ToVector4(), effects[i].Layer, Scale, Rotation, Extra, Color));
             num -= Size * 2;
         }
     }

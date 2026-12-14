@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Alloy.Common.Structs;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
 using BucketType = int; // Backing type for storing bits for incoming statdata, could be a long if server is changed to support that
@@ -13,7 +14,7 @@ public unsafe struct ConditionEffectBucket {
 
     public int TotalIcons { get; private set; }
 
-    public readonly void GetEffectsData(Span<Vector4> span, int index) {
+    public readonly void GetEffectsData(Span<AtlasData> span, int index) {
         var idx = 0;
         for (var i = 0; i < ConditionEffects.MaxEffectBuckets; i++) {
             var bits = (uint) (_buckets[i] & ~ConditionEffects.IconlessEffects[i]);
@@ -105,14 +106,14 @@ public static class ConditionEffects {
 
     public static Span<BucketType> IconlessEffects => new BucketType[MaxEffectBuckets];
 
-    public static readonly Dictionary<ConditionEffect, Vector4[]> EffectIcons = [];
+    public static readonly Dictionary<ConditionEffect, AtlasData[]> EffectIcons = [];
 
     private static readonly Dictionary<string, ConditionEffect> NameToEffect = [];
 
     public static void Init() {
         foreach (var effect in EffectTable) {
             if (effect.IconLookup != null) {
-                EffectIcons[effect.Index] = effect.IconLookup.Select(i => Main.Atlas.GetAtlasData("lofiInterface2", i).ToVector4()).ToArray();
+                EffectIcons[effect.Index] = effect.IconLookup.Select(i => Main.Atlas.GetAtlasData("lofiInterface2", i)).ToArray();
             } else {
                 IconlessEffects[(EffectType) effect.Index / MaxBucketSize] |= (1 << ((EffectType) effect.Index % MaxBucketSize));
             }

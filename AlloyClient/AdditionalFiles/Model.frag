@@ -1,12 +1,13 @@
 ﻿#version 460 core
 
-uniform sampler2D GameTexture;
+uniform sampler2DArray GameTexture;
 
 in MODEL_OUT {
     vec2 BaseUV;
     vec4 UV;
     vec3 Extra;
     float Zed;
+    flat int UVLayer;
 } input1;
 
 out vec4 FragColor;
@@ -17,7 +18,7 @@ vec2 map(vec2 base, vec2 uvMin, vec2 uvMax) {
 
 void main() {
     vec2 uv = map(input1.BaseUV, input1.UV.xy, input1.UV.xy + input1.UV.zw);
-    vec4 color = texture(GameTexture, uv);
+    vec4 color = texture(GameTexture, vec3(uv, input1.UVLayer));
     
     color /= color.a;
     color.rgb -= input1.Extra.z * 0.241 * clamp(0.6 - input1.Zed, 0.0 , 0.6);

@@ -22,6 +22,7 @@ public abstract class RenderBase : IComparable<RenderBase> {
     
     public Vector3 Position = Vector3.Zero;
     public Vector4 UV = Vector4.Zero;
+    public int UVLayer;
     public Vector4 Scale = Vector4.Zero;
     public Vector4 Rotation = Vector4.Zero;
     public ExtraData Extra;
@@ -33,6 +34,7 @@ public abstract class RenderBase : IComparable<RenderBase> {
 
     public virtual void SetTexture(AtlasData texture, bool attackFrame) {
         UV = texture.ToVector4();
+        UVLayer = texture.Layer;
 
         var frameMult = attackFrame ? 2f : 1f;
         var w = texture.RawW() - AtlasConfig.Padding * 2;
@@ -89,6 +91,7 @@ public abstract class SubRenderBase {
     
     public Vector3 Position = Vector3.Zero;
     public Vector4 UV = Vector4.Zero;
+    public int UVLayer;
     public Vector4 Scale = Vector4.Zero;
     public Vector4 Rotation = Vector4.Zero;
     public ExtraData Extra;

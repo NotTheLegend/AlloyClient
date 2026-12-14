@@ -73,7 +73,7 @@ public class MapTile(Vector2i position) {
         }
         
         // can be shrunk down to 48 bytes by making posOff vec4short & animate vec4h
-        _data[0] = new TileData(new Vector4(X, Y, offx, offy), texture.ToVector4(), animate, new Vector4(-1));
+        _data[0] = new TileData(new Vector4(X, Y, offx, offy), texture.ToVector4(), animate, new Vector4(-1)) { UVLayer = texture.Layer };
         _dataCount = 1;
     }
 
@@ -81,18 +81,20 @@ public class MapTile(Vector2i position) {
         _dataCount = TileBuilder.Build(this, _data.AsSpan(1, 8), tiles) + 1;
     }
 
-    public TileData CloneWithBlend(int x, int y, Vector4 mask) {
+    public TileData CloneWithBlend(int x, int y, AtlasData mask) {
         var tile = _data[0];
         tile.Position.X = x;
         tile.Position.Y = y;
-        tile.Mask = mask;
+        tile.Mask = mask.ToVector4();
+        tile.MaskLayer = mask.Layer;
         return tile;
     }
     
     public TileData CloneWithEdge(AtlasData uv, bool swizzle = false) {
         var tile = _data[0];
         tile.UV = uv.ToVector4();
-        tile.Temp.X = swizzle ? 1 : 0;
+        tile.UVLayer = uv.Layer;
+        tile.Swizzle = swizzle ? 1 : 0;
         return tile;
     }
 

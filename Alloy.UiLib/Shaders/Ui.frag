@@ -5,7 +5,7 @@
 in VS_OUT {
     vec2 UVCoords;
     vec4 Extra;
-    flat int TextureSlot; // texture array layer, the glyph's font page for text
+    flat int TextureSlot;
     flat int Type;
     flat float PixelScale;
     flat float Alpha;
@@ -20,12 +20,11 @@ in VS_OUT {
 
 out vec4 FragColor;
 
-uniform sampler2D GameAtlasTexture;
-uniform sampler2D UiAtlasTexture;
-uniform sampler2D UiAtlasTextureLinear;
+uniform sampler2DArray GameAtlasTexture;
+uniform sampler2DArray UiAtlasTexture;
+uniform sampler2DArray UiAtlasTextureLinear;
 uniform sampler2D MinimapTexture;
 
-// Every registered font family's pages (FontCollection), layer per glyph from TextureSlot
 uniform sampler2DArray FontAtlas;
 
 struct Font {
@@ -33,9 +32,6 @@ struct Font {
     float EmSize;     // atlas texels per em
 };
 uniform Font Fonts[MaxFonts];
-
-uniform sampler2D TitleBackgroundTexture;
-uniform sampler2D TitleGraphicTexture;
 
 // On-screen font size (px) where text switches from the small text AA to the regular one, blended across the range
 const float SmallTextSizeLo = 14.0;
@@ -48,11 +44,9 @@ const int IdUiAtlas = 2;
 const int IdUiAtlasLinear = 3;
 const int IdUiSlice = 4;
 const int IdText = 5;
-const int IdTitleBackground = 6;
-const int IdTitleGraphic = 7;
-const int IdMinimap = 8;
-const int IdEllipse = 9;
-const int IdVector = 10;
+const int IdMinimap = 6;
+const int IdEllipse = 7;
+const int IdVector = 8;
 
 float map(float value, float originalMin, float originalMax, float newMin, float newMax) {
     return (value - originalMin) / (originalMax - originalMin) * (newMax - newMin) + newMin;
@@ -70,11 +64,11 @@ float scale(float val, vec2 rect, float border, float borderTex) {
     return map(val, border, 1.0 - border, rect.x + borderTex, rect.y - borderTex);
 }
 
-vec4 nineSlice(sampler2D tex) {
+vec4 nineSlice(sampler2DArray tex) {
     vec2 uv;
     uv.x = scale(inp.UVCoords.x, inp.Extra1.xy, inp.Extra2.z, inp.Extra2.x);
     uv.y = scale(inp.UVCoords.y, inp.Extra1.zw, inp.Extra2.w, inp.Extra2.y);
-    return texture(tex, uv);
+    return texture(tex, vec3(uv, inp.TextureSlot));
 }
 
 float median(float a, float b, float c) {
@@ -173,15 +167,13 @@ vec4 RenderText(Font font) {
     return Unpremultiply(mix(glow, inside, shapeCover));
 }
 
-float samp(vec2 uv, vec2 dx, vec2 dy) {
-    return textureGrad(GameAtlasTexture, uv, dx, dy).a;
-}
 
 vec4 RenderOutline() {
     vec2 uv = inp.UVCoords;
     vec2 dx = dFdx(uv);
     vec2 dy = dFdy(uv);
-    vec4 color = textureGrad(GameAtlasTexture, uv, dx, dy);
+    int layer = inp.TextureSlot;
+    vec4 color = textureGrad(GameAtlasTexture, vec3(uv, layer), dx, dy);
 
     if (inp.UVCoords.y > inp.Extra1.x) {
         color.rgb -= 0.241 * (((inp.UVCoords.y - inp.Extra1.y) / inp.Extra1.z) - 0.4);
@@ -198,7 +190,7 @@ vec4 RenderOutline() {
     vec4 outlineColor = inp.ColorChannel2;
     float scale = min(4, inp.Extra2.y / 60.0); // Extra2.y is the texture height 
     
-    vec2 texSize = vec2(textureSize(GameAtlasTexture, 0));
+    vec2 texSize = vec2(textureSize(GameAtlasTexture, 0).xy);
     ivec2 currentTexel = ivec2(uv * texSize);
 
     float pxW = length(dx);
@@ -227,7 +219,7 @@ vec4 RenderOutline() {
                 continue;
             }
 
-            if (texelFetch(GameAtlasTexture, neighborTexel, 0).a == 0){
+            if (texelFetch(GameAtlasTexture, ivec3(neighborTexel, layer), 0).a == 0){
                 continue;
             }
 
@@ -259,8 +251,8 @@ vec4 RenderOutline() {
     discard;
 }
 
-vec4 RenderNoOutline(sampler2D tex) {
-    return texture(tex, inp.UVCoords);
+vec4 RenderNoOutline(sampler2DArray tex) {
+    return texture(tex, vec3(inp.UVCoords, inp.TextureSlot));
 }
 
 vec4 RenderMinimap() {
@@ -342,8 +334,6 @@ void main() {
             pixel = RenderText(Fonts[font]);
             break;
         }
-        case IdTitleBackground: pixel = RenderNoOutline(TitleBackgroundTexture); break;
-        case IdTitleGraphic:    pixel = RenderNoOutline(TitleGraphicTexture); break;
         case IdMinimap:         pixel = RenderMinimap(); break;
         case IdEllipse:         pixel = RenderEllipse(); break;
         case IdVector:          pixel = RenderVector(); break;

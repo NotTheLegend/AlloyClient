@@ -60,12 +60,12 @@ public class ObjectRect : Sprite {
         TextureId = info.TextureType;
         
         var data = GetGraphicsBuffer(6);
-        data[0].Uv = new Vector2(info.AtlasPosition.U, info.AtlasPosition.V);
-        data[1].Uv = new Vector2(info.AtlasPosition.U + info.AtlasPosition.W, info.AtlasPosition.V);
-        data[2].Uv = new Vector2(info.AtlasPosition.U + info.AtlasPosition.W, info.AtlasPosition.V + info.AtlasPosition.H);
-        data[3].Uv = new Vector2(info.AtlasPosition.U, info.AtlasPosition.V);
-        data[4].Uv = new Vector2(info.AtlasPosition.U + info.AtlasPosition.W, info.AtlasPosition.V + info.AtlasPosition.H);
-        data[5].Uv = new Vector2(info.AtlasPosition.U, info.AtlasPosition.V + info.AtlasPosition.H);
+        data[0].SetUv(info.TopLeft);
+        data[1].SetUv(info.TopRight);
+        data[2].SetUv(info.BottomRight);
+        data[3].SetUv(info.TopLeft);
+        data[4].SetUv(info.BottomRight);
+        data[5].SetUv(info.BottomLeft);
         
         Extra1 = new Vector4(info.AtlasPosition.V + info.AtlasPosition.H * 0.4f, info.AtlasPosition.V, info.AtlasPosition.H, _outline ? 1f : -1f);
     }

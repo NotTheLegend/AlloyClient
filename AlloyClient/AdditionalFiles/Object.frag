@@ -12,17 +12,17 @@ in OBJECT_OUT {
     vec2 BaseUV;
     vec4 UV;
     extra Extra;
-    vec4 Color;
-    vec4 Mask1;
-    vec4 Mask2;
+    flat vec4 Color;
+    flat vec4 Flash;
+    flat int UVLayer;
 } vsInput;
 
 out vec4 FragColor;
 
-uniform sampler2D GameTexture;
+uniform sampler2DArray GameTexture;
 uniform float PixelRange;
 uniform vec2 TextTextureSize;
-uniform sampler2DArray TextTexture; // UI font pages, the glyph's layer is in Mask1.x
+uniform sampler2DArray TextTexture;
 uniform float Zoom;
 uniform int RenderPass; // 0 = opaque, 1 = transparent
 
@@ -42,10 +42,6 @@ float median(float a, float b, float c) {
     return max(min(a, b), min(max(a, b), c));
 }
 
-float samp(vec2 uv, vec2 dx, vec2 dy) {
-    return textureGrad(GameTexture, uv, dx, dy).a;
-}
-
 bool inBounds(vec2 uv, vec2 minUV, vec2 maxUV){
     if (uv.x < minUV.x ||
     uv.x > maxUV.x ||
@@ -58,15 +54,18 @@ bool inBounds(vec2 uv, vec2 minUV, vec2 maxUV){
 }
 
 vec4 GetGameObject() {
-    const float INV_TEX_SIZE = 1.0 / 4096.0;
+    vec2 texSize = vec2(textureSize(GameTexture, 0).xy);
+    vec2 invTexSize = 1.0 / texSize;
+    int layer = vsInput.UVLayer;
 
     // uvMax precomputed once, reused in map() and as loop bounds
     vec2 uvMax = vsInput.UV.xy + vsInput.UV.zw;
     vec2 uv = map(vsInput.BaseUV, vsInput.UV.xy, uvMax);
     vec2 dx = dFdx(uv);
     vec2 dy = dFdy(uv);
-    vec4 color = textureGrad(GameTexture, uv, dx, dy);
+    vec4 color = textureGrad(GameTexture, vec3(uv, layer), dx, dy);
     color.rgb -= vsInput.Extra.Shade * 0.241 * clamp(vsInput.BaseUV.y - 0.4, 0.0, 0.4);
+    color.rgb = mix(color.rgb, vsInput.Flash.rgb, vsInput.Flash.a);
     if (RenderPass == OpaquePass){
         if (color.a < 1.0 || vsInput.Extra.Alpha < 1.0){
             discard;
@@ -85,12 +84,12 @@ vec4 GetGameObject() {
     float pxH = length(dy);
     vec2 invPx = vec2(1.0 / pxW, 1.0 / pxH);
 
-    // Reuses invPx instead of recomputing length(dx * 4096.0) from scratch
-    float pixelsInOneTexel = max(invPx.x, invPx.y) * INV_TEX_SIZE;
+    // Reuses invPx instead of recomputing length(dx * texSize) from scratch
+    float pixelsInOneTexel = max(invPx.x * invTexSize.x, invPx.y * invTexSize.y);
     float outlineSize = floor(max(1.0, Zoom));
     float glowSize = max(6.0, pixelsInOneTexel);
 
-    ivec2 currentTexel = ivec2(uv * 4096.0);
+    ivec2 currentTexel = ivec2(uv * texSize);
     vec2  minUV = vsInput.UV.xy;
 
     vec2 dirs[8] = vec2[](
@@ -98,7 +97,7 @@ vec4 GetGameObject() {
     dx + dy,  dy, -dx + dy, -dx
     );
 
-    bool belowTexel = (uvMax.y - uv.y + outlineSize * pxH) * 4096.0 < 1.0;
+    bool belowTexel = ((uvMax.y - uv.y + outlineSize * pxH) * texSize.y) < 1.0;
 
     bool foundOutline = false;
     float nearestDist = 999.0;
@@ -118,18 +117,18 @@ vec4 GetGameObject() {
                 continue;
             }
 
-            ivec2 neighborTexel = ivec2(sampleUV * 4096.0);
+            ivec2 neighborTexel = ivec2(sampleUV * texSize);
             if (neighborTexel == currentTexel){
                 continue;
             }
             
-            if (texelFetch(GameTexture, neighborTexel, 0).a == 0.0){
+            if (texelFetch(GameTexture, ivec3(neighborTexel, layer), 0).a == 0.0){
                 continue;
             }
 
             vec2 nearestPoint = clamp(uv,
-            vec2(neighborTexel)            * INV_TEX_SIZE,
-            vec2(neighborTexel + ivec2(1)) * INV_TEX_SIZE);
+            vec2(neighborTexel)            * invTexSize,
+            vec2(neighborTexel + ivec2(1)) * invTexSize);
             vec2 distPx = abs(uv - nearestPoint) * invPx;
 
             if (max(distPx.x, distPx.y) <= outlineSize) {
@@ -158,7 +157,7 @@ vec4 GetGameObject() {
 
 vec4 GetText() {
     vec2 uv = map(vsInput.BaseUV, vsInput.UV.xy, vsInput.UV.xy + vsInput.UV.zw);
-    vec3 samp = texture(TextTexture, vec3(uv, vsInput.Mask1.x)).rgb;
+    vec3 samp = texture(TextTexture, vec3(uv, vsInput.UVLayer)).rgb;
     float pRange = PixelRange;
     vec2 dim = TextTextureSize;
 

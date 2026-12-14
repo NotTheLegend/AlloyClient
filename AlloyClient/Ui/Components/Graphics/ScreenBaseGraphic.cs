@@ -1,5 +1,7 @@
 ﻿using Alloy.UiLib.Core;
+using Alloy.UiLib.Data;
 using Alloy.UiLib.Rendering;
+using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.Components.Graphics;
 
@@ -7,9 +9,13 @@ public sealed class ScreenGraphic : UiElement {
     
     private const int TexWidth = 1280;
     private const int TexHeight = 720;
+    
+    private readonly TextureInfo _texture;
 
     public ScreenGraphic(bool splash = false) {
-        TextureId = splash ? TextureType.TitleGraphic : TextureType.TitleBackground;
+        var info = TextureHelper.FromUiAtlas(splash ? "TitleScreen/TitleScreenGraphic" : "TitleScreen/TitleScreenBackground", 0, false);
+        _texture = info;
+        TextureId = info.TextureType;
         FillData(TexWidth, TexHeight);
     }
 
@@ -31,12 +37,12 @@ public sealed class ScreenGraphic : UiElement {
    private void FillData(int width, int height) {
        var data = GetGraphicsBuffer(6);
        
-       data[0] = new VertexUi(new Vector2(0, 0), new Vector2(0f, 0f));
-       data[1] = new VertexUi(new Vector2(width, 0), new Vector2(1f, 0f));
-       data[2] = new VertexUi(new Vector2(width, height), new Vector2(1f, 1f));
-       data[3] = new VertexUi(new Vector2(0, 0), new Vector2(0f, 0f));
-       data[4] = new VertexUi(new Vector2(width, height), new Vector2(1f, 1f));
-       data[5] = new VertexUi(new Vector2(0, height), new Vector2(0f, 1f));
+       data[0].SetPositionUv(new Vector2(0, 0), _texture.TopLeft);
+       data[1].SetPositionUv(new Vector2(width, 0), _texture.TopRight);
+       data[2].SetPositionUv(new Vector2(width, height), _texture.BottomRight);
+       data[3].SetPositionUv(new Vector2(0, 0), _texture.TopLeft);
+       data[4].SetPositionUv(new Vector2(width, height), _texture.BottomRight);
+       data[5].SetPositionUv(new Vector2(0, height), _texture.BottomLeft);
        
        SetGraphicsBuffer();
     }

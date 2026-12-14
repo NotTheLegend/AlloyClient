@@ -76,12 +76,6 @@ public static class UiRender {
             case TextureType.UiAtlasLinear:
                 UiShader.SetValue("UiAtlasTextureLinear", sampler);
                 break;
-            case TextureType.TitleBackground:
-                UiShader.SetValue("TitleBackgroundTexture", sampler);
-                break;
-            case TextureType.TitleGraphic:
-                UiShader.SetValue("TitleGraphicTexture", sampler);
-                break;
             case TextureType.Minimap:
                 UiShader.SetValue("MinimapTexture", sampler);
                 break;

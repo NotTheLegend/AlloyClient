@@ -39,7 +39,7 @@ public static class TextureHelper {
     }
 
     public static AtlasPosition ToPosition(this AtlasData data) {
-        return new AtlasPosition(data.U, data.V, data.W, data.H);
+        return new AtlasPosition(data.U, data.V, data.W, data.H, data.Layer);
     }
 
     extension(AnimationAtlasData data) {

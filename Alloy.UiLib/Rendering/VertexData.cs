@@ -63,10 +63,22 @@ public struct VertexUi : IVertexData<VertexUi> {
     public Color ColorChannel2 = Color.Transparent;
     public Color ColorChannel3 = Color.Transparent;
     internal uint InstanceId;
-    /// <summary>Texture array layer to sample, text uses it for the glyph's font page</summary>
     public uint TextureSlot;
+
+    public void SetPositionUv(Vector2 position, Vector2 uv) {
+        Position = position;
+        Uv = uv;
+    }
     
-    public (Vector2, Vector2) PositionUv { set { Position = value.Item1; Uv = value.Item2; } }
+    public void SetPositionUv(Vector2 position, Vector3 uv) {
+        Position = position;
+        SetUv(uv);
+    }
+    
+    public void SetUv(Vector3 uv) {
+        Uv = uv.Xy;
+        TextureSlot = (uint) uv.Z;
+    }
 
     public VertexUi() {
         Position = Vector2.Zero;

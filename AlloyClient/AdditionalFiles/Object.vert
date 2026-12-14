@@ -41,15 +41,19 @@ struct InstanceExtra {
     float Alpha;
 };
 
+// Matches VertexObject
 struct InstanceData {
     vec4 Position;
-    vec4 UV;
     vec4 Scale;
     vec4 Rotation;
     InstanceExtra Extra;
-    vec4 Color;
-    vec4 Mask1;
-    vec4 Mask2;
+    vec4 UV;
+    uvec4 Data;       // x = UV's atlas layer, y = color, z = flash color (packed RGBA, R in the low byte)
+    vec4 Mask;        // not used yet
+    vec4 MaskFill1;
+    vec4 MaskFill2;
+    vec4 MaskFill3;
+    ivec4 MaskLayers; // atlas layer of Mask and each fill
 };
 
 layout(std140, binding = 0) readonly buffer InstanceBuffer {
@@ -60,9 +64,9 @@ out OBJECT_OUT {
     vec2 BaseUV;
     vec4 UV;
     extra Extra;
-    vec4 Color;
-    vec4 Mask1;
-    vec4 Mask2;
+    flat vec4 Color;
+    flat vec4 Flash; // rgb = flash color, a = how far towards it
+    flat int UVLayer;
 } vsOutput;
 
 const float TypeGameObject = 0.0;
@@ -129,7 +133,7 @@ void main() {
     vsOutput.BaseUV = GetUV(objUV[verId], data.Rotation.w);
     vsOutput.UV = data.UV;
     vsOutput.Extra = extra(data.Extra.Type, data.Extra.SortId, data.Extra.Shade, data.Extra.Alpha);
-    vsOutput.Color = data.Color;
-    vsOutput.Mask1 = data.Mask1;
-    vsOutput.Mask2 = data.Mask2;
+    vsOutput.Color = unpackUnorm4x8(data.Data.y);
+    vsOutput.Flash = unpackUnorm4x8(data.Data.z);
+    vsOutput.UVLayer = int(data.Data.x);
 }

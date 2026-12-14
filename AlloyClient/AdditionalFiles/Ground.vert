@@ -23,12 +23,16 @@ const vec2 tileUV[6] = vec2[6](
     vec2(1.0, 0.0)
 );
 
+// Matches TileData
 struct InstanceData {
     vec4 Position;
     vec4 UV;
     vec4 Animate;
     vec4 Mask;
-    vec4 Temp;
+    float Swizzle;
+    int UVLayer;
+    int MaskLayer;
+    int Padding;
 };
 
 layout(std140, binding = 0) readonly buffer InstanceBuffer {
@@ -41,6 +45,8 @@ out GROUND_OUTPUT {
     vec4 UV;
     vec4 Mask;
     float Swizzle;
+    flat int UVLayer;
+    flat int MaskLayer;
 } vsOutput;
 
 void main() {
@@ -59,5 +65,7 @@ void main() {
     vsOutput.coreUV.y = tileUV[verId].y + data.Position.w + sin(GameTime * data.Animate.y) + GameTime * data.Animate.w;
     vsOutput.UV = data.UV;
     vsOutput.Mask = data.Mask;
-    vsOutput.Swizzle = data.Temp.x;
+    vsOutput.Swizzle = data.Swizzle;
+    vsOutput.UVLayer = data.UVLayer;
+    vsOutput.MaskLayer = data.MaskLayer;
 }

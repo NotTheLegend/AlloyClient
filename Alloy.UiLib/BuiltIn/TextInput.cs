@@ -47,6 +47,7 @@ public sealed class TextInput : CompositeShape {
     private readonly float _fontScale;
     private readonly FontData _font;
     private TextEffects _effects;
+    private Color _color;
     private readonly int _width;
     private readonly string _defaultText;
     private readonly byte _maxCharacters;
@@ -112,33 +113,46 @@ public sealed class TextInput : CompositeShape {
         _caretStops = new float[_maxCharacters + 1]; // one per character plus the end of text
         
         EnsureBufferLength(_maxVertexCount);
-        SetColorChannel1(config.Color);
+        SetColorChannel1(_color = config.Color);
         SetColorChannel2(_effects.Outline.Color);
         SetColorChannel3(_effects.Glow.Color);
         SetVertexExtra(_effects.Pack(_font, _fontScale));
         
         FillData();
     }
-
+    
     public void SetColor(Color color) {
+        if (color == _color) {
+            return;
+        }
+
+        _color = color;
         EnsureBufferLength(_maxVertexCount);
         SetColorChannel1(color);
         EnsureBufferLength(_vertexCount);
     }
     
     public void OutlineStyle(OutlineStyle style) {
+        if (style == _effects.Outline) {
+            return;
+        }
+
         _effects.Outline = style;
         _caret.OutlineStyle(style);
         ApplyEffects();
     }
     
     public void GlowStyle(GlowStyle style) {
+        if (style == _effects.Glow) {
+            return;
+        }
+
         _effects.Glow = style;
         _caret.GlowStyle(style);
         ApplyEffects();
     }
     
-    private void ApplyEffects() {
+    private void ApplyEffects() { // todo: just grab buffer and do manually instead of looping 5 times
         EnsureBufferLength(_maxVertexCount);
         SetColorChannel2(_effects.Outline.Color);
         SetColorChannel3(_effects.Glow.Color);
@@ -196,16 +210,14 @@ public sealed class TextInput : CompositeShape {
                     var uv = glyph.UV;
                     var q = _font.GetQuad(glyph, zero, _fontScale);
                     
-                    data[idx * 6 + 0].PositionUv = (q.TopLeft, new Vector2(uv.X0, uv.Y0)); //tl
-                    data[idx * 6 + 1].PositionUv = (q.TopRight, new Vector2(uv.X1, uv.Y0)); //tr
-                    data[idx * 6 + 2].PositionUv = (q.BottomRight, new Vector2(uv.X1, uv.Y1)); //br
-                    data[idx * 6 + 3].PositionUv = (q.TopLeft, new Vector2(uv.X0, uv.Y0)); //tl
-                    data[idx * 6 + 4].PositionUv = (q.BottomRight, new Vector2(uv.X1, uv.Y1)); //br
-                    data[idx * 6 + 5].PositionUv = (q.BottomLeft, new Vector2(uv.X0, uv.Y1)); //bl
-                    var layer = _font.LayerOf(glyph); // page in the font texture array
-                    for (var v = 0; v < 6; v++) {
-                        data[idx * 6 + v].TextureSlot = layer;
-                    }
+                    float layer = _font.LayerOf(glyph); // page in the font texture array
+
+                    data[idx * 6 + 0].SetPositionUv(q.TopLeft, new Vector3(uv.X0, uv.Y0, layer)); //tl
+                    data[idx * 6 + 1].SetPositionUv(q.TopRight, new Vector3(uv.X1, uv.Y0, layer)); //tr
+                    data[idx * 6 + 2].SetPositionUv(q.BottomRight, new Vector3(uv.X1, uv.Y1, layer)); //br
+                    data[idx * 6 + 3].SetPositionUv(q.TopLeft, new Vector3(uv.X0, uv.Y0, layer)); //tl
+                    data[idx * 6 + 4].SetPositionUv(q.BottomRight, new Vector3(uv.X1, uv.Y1, layer)); //br
+                    data[idx * 6 + 5].SetPositionUv(q.BottomLeft, new Vector3(uv.X0, uv.Y1, layer)); //bl
 
                     if (i < len - 1) {
                         var k = password ? '*' : _inputText[i + 1];

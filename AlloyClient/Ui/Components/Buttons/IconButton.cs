@@ -20,7 +20,7 @@ public struct IconButtonConfig {
 }
 
 public sealed class IconButton : Sprite {
-    private AtlasPosition _texture;
+    private TextureInfo _texture;
 
     private uint _activeColor;
     private uint _hoverColor;
@@ -35,7 +35,7 @@ public sealed class IconButton : Sprite {
     private readonly bool _gameObjectShade;
 
     public IconButton(IconButtonConfig config) {
-        _texture = config.Texture.AtlasPosition;
+        _texture = config.Texture;
         TextureId = config.Texture.TextureType;
         X = config.X;
         Y = config.Y;
@@ -56,15 +56,16 @@ public sealed class IconButton : Sprite {
     private void FillData() {
         var data = GetGraphicsBuffer(6);
         
-        data[0].PositionUv = (new Vector2(0, 0), new Vector2(_texture.U, _texture.V)); // Top Left
-        data[1].PositionUv = (new Vector2(_width, 0), new Vector2(_texture.U + _texture.W, _texture.V)); // Top Right
-        data[2].PositionUv = (new Vector2(_width, _height), new Vector2(_texture.U + _texture.W, _texture.V + _texture.H)); // Bottom Right
-        data[3].PositionUv = (new Vector2(0, 0), new Vector2(_texture.U, _texture.V)); // Top Left
-        data[4].PositionUv = (new Vector2(_width, _height), new Vector2(_texture.U + _texture.W, _texture.V + _texture.H)); // Bottom Right
-        data[5].PositionUv = (new Vector2(0, _height), new Vector2(_texture.U, _texture.V + _texture.H)); // Bottom Left
+        data[0].SetPositionUv(new Vector2(0, 0), _texture.TopLeft);
+        data[1].SetPositionUv(new Vector2(_width, 0), _texture.TopRight);
+        data[2].SetPositionUv(new Vector2(_width, _height), _texture.BottomRight);
+        data[3].SetPositionUv(new Vector2(0, 0), _texture.TopLeft);
+        data[4].SetPositionUv(new Vector2(_width, _height), _texture.BottomRight);
+        data[5].SetPositionUv(new Vector2(0, _height), _texture.BottomLeft);
 
         if (_gameObjectShade) {
-            Extra1 = new Vector4(_texture.V + _texture.H * 0.4f, _texture.V + _texture.H, -1f, -1f);
+            var pos = _texture.AtlasPosition;
+            Extra1 = new Vector4(pos.V + pos.H * 0.4f, pos.V + pos.H, -1f, -1f);
         } else {
             Extra1 = new Vector4(1f, -1f, -1f, -1f);
         }
@@ -84,7 +85,7 @@ public sealed class IconButton : Sprite {
     }
 
     public void ChangeTexture(TextureInfo info) {
-        _texture = info.AtlasPosition;
+        _texture = info;
         TextureId = info.TextureType;
         FillData();
     }

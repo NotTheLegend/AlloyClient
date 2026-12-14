@@ -8,7 +8,7 @@ namespace AlloyClient.Game;
 
 public static class TileBuilder {
 
-    private static readonly Vector4[] Masks = Main.Atlas.GetAtlasData("tileAlphaBlend").Select(x => x.ToVector4(true)).ToArray();
+    private static readonly AtlasData[] Masks = Main.Atlas.GetAtlasData("tileAlphaBlend").Select(x => { x.RemovePadding(); return x; }).ToArray();
 
     public static int Build(MapTile self, Span<TileData> data, Span<MapTile> tiles) {
         if (self.Type == Const.CompositeTile) {
@@ -310,7 +310,7 @@ public static class TileBuilder {
         return tile.GroundProperties.BlendPriority > self.GroundProperties.BlendPriority ? tile : self;
     }
     
-    private static Vector4 GetMask(int direction) {
+    private static AtlasData GetMask(int direction) {
         switch (direction) {
             /* left - top left */          case 0: return Masks[Random.Shared.NextRange(0, 2)];
             /* left - bottom left */       case 1: return Masks[Random.Shared.NextRange(4, 6)];

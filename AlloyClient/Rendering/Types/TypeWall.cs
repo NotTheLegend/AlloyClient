@@ -63,9 +63,10 @@ public sealed class TypeWall : RenderBase {
 
     public override void SetTexture(AtlasData texture, bool attackFrame) {
         UV = texture.ToVector4(true);
+        UVLayer = texture.Layer;
     }
 
     public override void Draw(List<VertexObject> targets, double time) {
-        Render.DrawModel(new VertexModel(Position, UV, new Vector3(0, _sortId, RenderConfig.Shade)));
+        Render.DrawModel(new VertexModel(Position, UV, UVLayer, new Vector3(0, _sortId, RenderConfig.Shade)));
     }
 }

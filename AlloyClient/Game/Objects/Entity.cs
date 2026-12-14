@@ -11,6 +11,7 @@ using AlloyClient.Rendering.Types;
 using Alloy.UiLib.Signals;
 using AlloyClient.Utils;
 using Alloy.Common.Structs;
+using AlloyClient.Game.Objects.Components;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
 
@@ -112,6 +113,7 @@ public class Entity {
         ObjectId = id;
         Jitter = Random.Shared.NextSingle() * 0.00002f - 0.00001f;
         Effect = ParticleEffect.FromProperties(Properties.Effect, this);
+        //Flash = new FlashDescription(0d, (uint)Random.Shared.Next(), 0.5f, 1000);
     }
 
     public void SetType(ushort type) {
@@ -169,6 +171,24 @@ public class Entity {
     }
 
     public bool HasConditionEffect(ConditionEffect effect) => EffectBuckets.HasConditionEffect(effect);
+
+
+    public FlashDescription Flash;
+    
+    public void SetFlash(uint color, float periodSeconds, int repeats) => Flash = new FlashDescription(Main.GetTime(), color, periodSeconds, repeats);
+    
+    public uint GetFlashColor(double time) {
+        /*if (Flash is not { } flash) {
+            return 0;
+        }
+
+        if (flash.DoneAt(time)) {
+            Flash = null;
+            return 0;
+        }*/
+
+        return Flash.Pack(time);
+    }
 
     public virtual bool Update(double time, double dt) {
         if (Settings.MovementInterpolation) {

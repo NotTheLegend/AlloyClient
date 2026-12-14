@@ -30,6 +30,7 @@ public sealed class TypeWallTop : RenderBase {
 
     public override void SetTexture(AtlasData texture, bool attackFrame) {
         UV = texture.ToVector4(true);
+        UVLayer = texture.Layer;
     }
 
     public override void SetVisibility(bool visible) {
@@ -47,6 +48,6 @@ public sealed class TypeWallTop : RenderBase {
     public override void SetName(string name) { }
 
     public override void Draw(List<VertexObject> targets, double time) {
-        Render.DrawModel(new VertexModel(Position, UV, new Vector3(0, _sortId, RenderConfig.NoShade)));
+        Render.DrawModel(new VertexModel(Position, UV, UVLayer, new Vector3(0, _sortId, RenderConfig.NoShade)));
     }
 }

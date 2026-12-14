@@ -42,15 +42,7 @@ public sealed class NineSliceRect : Sprite {
         MouseEnabled = config.MouseEnabled;
         
         TextureId = TextureType.UiSlice;
-        
-        ResizeBackBuffer();
         Resize(_w, _h);
-    }
-    
-    private void ResizeBackBuffer() {
-        
-        var data = _slice.AtlasData;
-        Extra1 = new Vector4(data.U, data.U + data.W, data.V, data.V + data.H);
     }
 
     public void Resize(int w, int h) {
@@ -58,13 +50,14 @@ public sealed class NineSliceRect : Sprite {
         _h = h;
         
         var data = GetGraphicsBuffer(6);
+        var atlasData = _slice.AtlasData;
 
-        data[0].PositionUv = (new Vector2(0, 0), new Vector2(0, 0));
-        data[1].PositionUv = (new Vector2(_w, 0), new Vector2(1, 0));
-        data[2].PositionUv = (new Vector2(_w, _h), new Vector2(1, 1));
-        data[3].PositionUv = (new Vector2(0, 0), new Vector2(0, 0));
-        data[4].PositionUv = (new Vector2(_w, _h), new Vector2(1, 1));
-        data[5].PositionUv = (new Vector2(0, _h), new Vector2(0, 1));
+        data[0].SetPositionUv(new Vector2(0, 0), new Vector3(0, 0, atlasData.Layer));
+        data[1].SetPositionUv(new Vector2(_w, 0), new Vector3(1, 0, atlasData.Layer));
+        data[2].SetPositionUv(new Vector2(_w, _h), new Vector3(1, 1, atlasData.Layer));
+        data[3].SetPositionUv(new Vector2(0, 0), new Vector3(0, 0, atlasData.Layer));
+        data[4].SetPositionUv(new Vector2(_w, _h), new Vector3(1, 1, atlasData.Layer));
+        data[5].SetPositionUv(new Vector2(0, _h), new Vector3(0, 1, atlasData.Layer));
         
         SetGraphicsBuffer();
 
@@ -75,7 +68,8 @@ public sealed class NineSliceRect : Sprite {
         var scaleY = _h / (_cutY * 2f);
         if (scaleY > 1.0f)
             scaleY = 1.0f;
-
+        
+        Extra1 = new Vector4(atlasData.U, atlasData.U + atlasData.W, atlasData.V, atlasData.V + atlasData.H);
         Extra2 = new Vector4(_slice.Cuts.X * scaleX, _slice.Cuts.Y * scaleY, _cutX / _w * scaleX, _cutY / _h * scaleY);
     }
 
