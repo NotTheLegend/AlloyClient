@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using System.Xml.Serialization;
-using Alloy.Common.Structs;
 using OpenTK.Mathematics;
 
 namespace Alloy.Common;
@@ -26,16 +25,6 @@ public static class Utils {
         public static Vector2i Max(Vector2i value, Vector2i max) => new(Math.Max(value.X, max.X), Math.Max(value.Y, max.Y));
     }
     
-    public static AtlasData ReadAtlasData(this BinaryReader reader) {
-        return new AtlasData {
-            U = reader.ReadSingle(),
-            V = reader.ReadSingle(),
-            W = reader.ReadSingle(),
-            H = reader.ReadSingle(),
-            Layer = reader.ReadInt32()
-        };
-    }
-
     private static readonly Regex _letterRegex = new("[a-zA-Z]");
     public static int GetBase(string val) {
         var isHex = _letterRegex.IsMatch(val) && !val.EndsWith('x');

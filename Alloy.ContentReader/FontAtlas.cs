@@ -1,6 +1,4 @@
-﻿using System.Buffers;
-using System.Runtime.InteropServices;
-using Alloy.Common;
+﻿using Alloy.Content;
 using Alloy.Engine.Graphics;
 using Alloy.UiLib.Data;
 
@@ -8,9 +6,6 @@ namespace Alloy.ContentReader;
 
 public class FontAtlas {
 
-    public static readonly int Padding = 1;
-    public static readonly int AtlasSize = 2048;
-    
     public readonly TextureArray Textures;
     private readonly Dictionary<string, FontFamily> _families;
     
@@ -25,28 +20,14 @@ public class FontAtlas {
 
     public bool TryGetFont(string name, out FontFamily family) => _families.TryGetValue(name, out family);
     
-    internal static FontAtlas Read(BinaryReader reader) {
-        var size = reader.ReadInt32();
-        var sheetCount = reader.ReadInt32();
-        var textures = new TextureArray(size, size, sheetCount);
-        var sheet = ArrayPool<Color>.Shared.Rent(size * size);
-        try {
-            var pixels = sheet.AsSpan(0, size * size);
-            for (var i = 0; i < sheetCount; i++) {
-                reader.BaseStream.ReadExactly(MemoryMarshal.AsBytes(pixels));
-                textures.SetLayer(i, pixels);
-            }
-        } finally {
-            ArrayPool<Color>.Shared.Return(sheet);
+    internal static FontAtlas Read(BinaryReader reader, IFontAtlasLoader loader) {
+        var file = FontAtlasData.Read(reader, loader);
+
+        var families = new Dictionary<string, FontFamily>(file.Families.Length, StringComparer.OrdinalIgnoreCase);
+        foreach (var data in file.Families) {
+            families[data.Name] = FontFamily.FromData(data);
         }
 
-        var familyCount = reader.ReadInt32();
-        var families = new Dictionary<string, FontFamily>(familyCount, StringComparer.OrdinalIgnoreCase);
-        for (var i = 0; i < familyCount; i++) {
-            var family = FontFamily.Read(reader);
-            families[family.Name] = family;
-        }
-
-        return new FontAtlas(textures, families);
+        return new FontAtlas(loader.Textures, families);
     }
 }

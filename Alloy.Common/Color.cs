@@ -156,10 +156,10 @@ public struct Color : IEquatable<Color> {
         YellowGreen = new Color(0xff32cd9a);
     }
     
-    public static implicit operator uint(Color color) {
-        return color.PackedValue;
-    }
-    
+    public static implicit operator uint(Color color) => color.PackedValue;
+
+    public static implicit operator Color(uint packed) => new(packed);
+
     public static Color RGB(uint rgb, float alpha = 1.0f) {
         var r = (byte)(rgb >> 16);
         var g = (byte)(rgb >> 8);

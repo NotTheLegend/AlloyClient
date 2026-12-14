@@ -34,6 +34,8 @@
 		<CopyLocalSatelliteAssemblies>False</CopyLocalSatelliteAssemblies>
 		<ReferenceOutputAssembly>False</ReferenceOutputAssembly>
       </ProjectReference>
+      <ProjectReference Include="..\Alloy.Content\Alloy.Content.csproj" />
+      <Using Include="Alloy.Content" />
       <ProjectReference Include="..\Alloy.ContentReader\Alloy.ContentReader.csproj" />
       <ProjectReference Include="..\Alloy.Engine\Alloy.Engine.csproj" />
 	  

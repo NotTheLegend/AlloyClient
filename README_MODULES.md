@@ -12,6 +12,9 @@ It pulls OpenAL Soft binaries from Silk.NET's redistribution NuGet package and l
 ## Alloy.Common
 Shared code used across all Alloy modules and client.
 
+## Alloy.Content
+The content file formats shared by Alloy.ContentBuilder and Alloy.ContentReader
+
 ## Alloy.ContentBuilder
 A content builder similar to MonoGame's MGCB, but configured with XML instead.
 

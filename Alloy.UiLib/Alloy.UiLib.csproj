@@ -10,6 +10,8 @@
     </PropertyGroup>
     <ItemGroup>
       <ProjectReference Include="..\Alloy.Common\Alloy.Common.csproj" />
+      <ProjectReference Include="..\Alloy.Content\Alloy.Content.csproj" />
+      <Using Include="Alloy.Content" />
       <ProjectReference Include="..\Alloy.Engine\Alloy.Engine.csproj" />
     </ItemGroup>
     <ItemGroup>

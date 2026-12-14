@@ -3,7 +3,6 @@ using AlloyClient.Assets;
 using AlloyClient.Assets.Libraries;
 using AlloyClient.Game.Objects;
 using AlloyClient.Rendering.VertexData;
-using Alloy.Common.Structs;
 
 namespace AlloyClient.Rendering.Types;
 

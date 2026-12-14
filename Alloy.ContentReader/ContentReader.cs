@@ -1,5 +1,7 @@
 ﻿using Alloy.Common;
+using Alloy.Content;
 using Alloy.Engine.Graphics;
+using Alloy.UiLib.Data;
 
 namespace Alloy.ContentReader;
 
@@ -11,13 +13,13 @@ public static class ContentLoader {
         _folder = folder;
     }
 
-    public static Atlas LoadAtlas(string path) {
+    public static SpriteAtlas LoadAtlas(string path, IAtlasLoader atlasLoader = null) {
         using var reader = new BinaryReader(new MemoryStream(File.ReadAllBytes(Path.CombineAlt(_folder, path))));
-        return Atlas.Read(reader);
+        return SpriteAtlas.Read(reader, atlasLoader ?? new DefaultAtlasLoader());
     }
 
-    public static FontAtlas LoadFontAtlas(string path) {
+    public static FontAtlas LoadFontAtlas(string path, IFontAtlasLoader fontLoader = null) {
         using var reader = new BinaryReader(new MemoryStream(File.ReadAllBytes(Path.CombineAlt(_folder, path))));
-        return FontAtlas.Read(reader);
+        return FontAtlas.Read(reader, fontLoader ?? new DefaultFontAtlasLoader());
     }
 }

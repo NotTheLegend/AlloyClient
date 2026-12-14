@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using Alloy.Common.Structs;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
 using BucketType = int; // Backing type for storing bits for incoming statdata, could be a long if server is changed to support that

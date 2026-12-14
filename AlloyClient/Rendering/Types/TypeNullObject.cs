@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using AlloyClient.Assets;
 using AlloyClient.Rendering.VertexData;
-using Alloy.Common.Structs;
 
 namespace AlloyClient.Rendering.Types;
 

@@ -9,7 +9,6 @@ using AlloyClient.ParticleEffects;
 using AlloyClient.Rendering;
 using AlloyClient.Ui.Character;
 using AlloyClient.Utils;
-using Alloy.Common.Structs;
 using Alloy.Engine;
 using AlloyClient.Rendering.VertexData;
 
@@ -30,20 +29,20 @@ public readonly struct EntityTexture(AtlasData uv, Vector4 scale) { // TODO: mov
 
     public static EntityTexture Create(AtlasData texture, bool attackFrame = false) {
         var frameMult = attackFrame ? 2f : 1f;
-        var w = texture.RawW() - AtlasData.Padding * 2;
-        var h = texture.RawH() - AtlasData.Padding * 2;
+        var w = texture.RawW() - SpriteAtlasData.Padding * 2;
+        var h = texture.RawH() - SpriteAtlasData.Padding * 2;
         
         // this should be padding * 2 but the attack frame doesnt line up unless its 3 for some fucking reason
-        var padW = 1.0f + AtlasData.Padding * 3 / texture.RawW();
-        var padH = 1.0f + AtlasData.Padding * 3 / texture.RawH();
+        var padW = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawW();
+        var padH = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawH();
         
         var ratio = w / h / frameMult * MathF.Max(w / frameMult / 8, h / 8);
 
         var widthScale = 0.75f * ratio * frameMult * padW;
         var heightScale = 0.75f * ratio * padH;
         
-        var padX = attackFrame ? widthScale * (0.5f - (AtlasData.Padding + w / 4) / texture.RawW()) : 0f;
-        var padY = heightScale * (0.5f - AtlasData.Padding / texture.RawH());
+        var padX = attackFrame ? widthScale * (0.5f - (SpriteAtlasData.Padding + w / 4) / texture.RawW()) : 0f;
+        var padY = heightScale * (0.5f - SpriteAtlasData.Padding / texture.RawH());
 
         var scale = new Vector4(widthScale, heightScale, padX, -padY);
         return new EntityTexture(texture, scale);
@@ -51,12 +50,12 @@ public readonly struct EntityTexture(AtlasData uv, Vector4 scale) { // TODO: mov
     
     public static EntityTexture CreateCentered(AtlasData texture, bool attackFrame = false) {
         var frameMult = attackFrame ? 2f : 1f;
-        var w = texture.RawW() - AtlasData.Padding * 2;
-        var h = texture.RawH() - AtlasData.Padding * 2;
+        var w = texture.RawW() - SpriteAtlasData.Padding * 2;
+        var h = texture.RawH() - SpriteAtlasData.Padding * 2;
         
         // this should be padding * 2 but the attack frame doesnt line up unless its 3 for some fucking reason
-        var padW = 1.0f + AtlasData.Padding * 3 / texture.RawW();
-        var padH = 1.0f + AtlasData.Padding * 3 / texture.RawH();
+        var padW = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawW();
+        var padH = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawH();
         
         var ratio = w / h / frameMult * MathF.Max(w / frameMult / 8, h / 8);
 

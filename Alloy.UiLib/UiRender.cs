@@ -56,7 +56,7 @@ public static class UiRender {
 
         (string, string)[] shaderDefs = [
             ("MaxFonts", $"{UiConfig.MaxFonts}"),
-            ("AtlasPadding", AtlasConfig.Padding.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture))
+            ("AtlasPadding", SpriteAtlasData.Padding.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture))
         ];
         
         UiShader = Shader.FromSource(Shaders["ui"], shaderDefs);

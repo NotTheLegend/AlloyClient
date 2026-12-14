@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Xml.Linq;
 using Alloy.Common;
-using Alloy.ContentReader;
+using Alloy.Content;
 using Alloy.UiLib.Core;
 using ReFuel.Stb;
 using StbRectPackSharp;
@@ -115,22 +115,15 @@ public static class FontBuilder {
         var newFile = Path.ChangeExtension(file.Replace(paths.Content, paths.Output), ".msdf");
         Directory.CreateDirectory(Path.GetDirectoryName(newFile)!);
 
+        var fontFile = new FontAtlasData([..fonts.Select(font => BuildFamily(font, atlas.Placements[font.Group]))]);
+        var sheets = new TextureLayers(FontAtlasData.AtlasSize, FontAtlasData.AtlasSize, atlas.Sheets);
+
         using var stream = File.Create(newFile);
         using var writer = new BinaryWriter(stream);
-
-        writer.Write(FontAtlas.AtlasSize);
-        writer.Write(atlas.Sheets.Count);
-        foreach (var sheet in atlas.Sheets) {
-            writer.Write(sheet);
-        }
-
-        writer.Write(fonts.Count);
-        foreach (var font in fonts) {
-            WriteFamily(writer, font, atlas.Placements[font.Group]);
-        }
+        fontFile.Write(writer, sheets);
     }
-
-    private static void WriteFamily(BinaryWriter writer, FontFamily font, Dictionary<(int Variant, int Glyph), GlyphPlacement> placements) {
+    
+    private static FontFamilyData BuildFamily(FontFamily font, Dictionary<(int Variant, int Glyph), GlyphPlacement> placements) {
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.CombineAlt(_workPath, $"{font.Group}-layout.json")));
         var root = doc.RootElement;
         var info = root.GetProperty("atlas");
@@ -139,71 +132,44 @@ public static class FontBuilder {
             ThrowException($"Font group {font.Group}: atlas has {variants.Count} variants but {font.FontPaths.Count} fonts were given");
         }
 
-        writer.Write(font.Group);
-        writer.Write(GetFloat(info, "distanceRange"));
-        writer.Write(GetFloat(info, "size"));
-
-        writer.Write(variants.Count);
+        var variantData = new FontVariantData[variants.Count];
         for (var v = 0; v < variants.Count; v++) {
             var variant = variants[v];
-            writer.Write(font.FontPaths[v].Type.ToString());
-
             var metrics = variant.GetProperty("metrics");
-            writer.Write(GetFloat(metrics, "lineHeight"));
-            writer.Write(GetFloat(metrics, "ascender") * -1);
-            writer.Write(GetFloat(metrics, "descender") * -1);
 
-            var glyphs = variant.GetProperty("glyphs");
-            writer.Write(glyphs.GetArrayLength());
+            var glyphs = new List<FontGlyph>();
             var g = 0;
-            foreach (var glyph in glyphs.EnumerateArray()) {
-                writer.Write((ushort) glyph.GetProperty("unicode").GetInt32());
-                writer.Write(GetFloat(glyph, "advance"));
-
+            foreach (var glyph in variant.GetProperty("glyphs").EnumerateArray()) {
                 // Plane bounds (em units, y flipped), zero for glyphs without geometry such as space
-                if (glyph.TryGetProperty("planeBounds", out var plane)) {
-                    writer.Write(GetFloat(plane, "left"));
-                    writer.Write(GetFloat(plane, "right"));
-                    writer.Write(GetFloat(plane, "top") * -1);
-                    writer.Write(GetFloat(plane, "bottom") * -1);
-                } else {
-                    WriteZeros(writer, 4);
-                }
-                
+                var position = glyph.TryGetProperty("planeBounds", out var plane)
+                    ? new GlyphData { X0 = GetFloat(plane, "left"), X1 = GetFloat(plane, "right"), Y0 = GetFloat(plane, "top") * -1, Y1 = GetFloat(plane, "bottom") * -1 }
+                    : default;
+
+                var page = 0;
+                var uv = default(GlyphData);
                 if (placements.TryGetValue((v, g), out var placed)) {
-                    writer.Write(placed.Page);
-                    writer.Write(placed.U0);
-                    writer.Write(placed.U1);
-                    writer.Write(placed.V0);
-                    writer.Write(placed.V1);
-                } else {
-                    writer.Write(0);
-                    WriteZeros(writer, 4);
+                    page = placed.Page;
+                    uv = new GlyphData { X0 = placed.U0, X1 = placed.U1, Y0 = placed.V0, Y1 = placed.V1 };
                 }
 
+                glyphs.Add(new FontGlyph((char) glyph.GetProperty("unicode").GetInt32(), GetFloat(glyph, "advance"), position, page, uv));
                 g++;
             }
 
-            if (variant.TryGetProperty("kerning", out var kernings)) {
-                writer.Write(kernings.GetArrayLength());
-                foreach (var kern in kernings.EnumerateArray()) {
-                    writer.Write((ushort) kern.GetProperty("unicode1").GetInt32());
-                    writer.Write((ushort) kern.GetProperty("unicode2").GetInt32());
-                    writer.Write(GetFloat(kern, "advance"));
+            var kernings = new List<Kerning>();
+            if (variant.TryGetProperty("kerning", out var kerningJson)) {
+                foreach (var kern in kerningJson.EnumerateArray()) {
+                    kernings.Add(new Kerning((char) kern.GetProperty("unicode1").GetInt32(), (char) kern.GetProperty("unicode2").GetInt32(), GetFloat(kern, "advance")));
                 }
-            } else {
-                writer.Write(0);
             }
+
+            variantData[v] = new FontVariantData((int) font.FontPaths[v].Type, GetFloat(metrics, "lineHeight"), GetFloat(metrics, "ascender") * -1, GetFloat(metrics, "descender") * -1, [..glyphs], [..kernings]);
         }
+
+        return new FontFamilyData(font.Group, GetFloat(info, "distanceRange"), GetFloat(info, "size"), variantData);
     }
 
     private static float GetFloat(JsonElement element, string name) => element.GetProperty(name).GetSingle();
-
-    private static void WriteZeros(BinaryWriter writer, int count) {
-        for (var i = 0; i < count; i++) {
-            writer.Write(0f);
-        }
-    }
 
     private static void GenerateFonts(List<FontFamily> fonts) {
         foreach (var font in fonts) {
@@ -254,8 +220,8 @@ public static class FontBuilder {
     private record AtlasResult(List<byte[]> Sheets, Dictionary<string, Dictionary<(int Variant, int Glyph), GlyphPlacement>> Placements);
     
     private static unsafe AtlasResult GenerateAtlas(List<FontFamily> fonts) {
-        var size = FontAtlas.AtlasSize;
-        var padding = FontAtlas.Padding;
+        var size = FontAtlasData.AtlasSize;
+        var padding = FontAtlasData.Padding;
         var stbContext = new StbRectPack.stbrp_context(size);
         StbRectPack.stbrp_init_target(&stbContext, size, size, stbContext.all_nodes, size);
 
@@ -352,8 +318,8 @@ public static class FontBuilder {
                     var y = (int) MathF.Floor(top);
                     var w = (int) MathF.Ceiling(right) - x;
                     var h = (int) MathF.Ceiling(bottom) - y;
-                    if (w + FontAtlas.Padding * 2 > FontAtlas.AtlasSize || h + FontAtlas.Padding * 2 > FontAtlas.AtlasSize) {
-                        ThrowException($"Font group {group}: glyph {g.GetProperty("unicode").GetInt32()} ({w}x{h}) is bigger than a {FontAtlas.AtlasSize} sheet");
+                    if (w + FontAtlasData.Padding * 2 > FontAtlasData.AtlasSize || h + FontAtlasData.Padding * 2 > FontAtlasData.AtlasSize) {
+                        ThrowException($"Font group {group}: glyph {g.GetProperty("unicode").GetInt32()} ({w}x{h}) is bigger than a {FontAtlasData.AtlasSize} sheet");
                     }
 
                     cuts.Add(new GlyphCut(variant, glyph, x, y, w, h, left, top, right, bottom));

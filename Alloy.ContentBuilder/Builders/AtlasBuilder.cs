@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Xml.Linq;
 using Alloy.Common;
-using Alloy.Common.Structs;
+using Alloy.Content;
 using ReFuel.Stb;
 using StbRectPackSharp;
 
@@ -9,9 +9,9 @@ namespace Alloy.ContentBuilder.Builders;
 
 public static class AtlasBuilder {
     
-    private const int AtlasWidth = (int) AtlasConfig.AtlasWidth;
-    private const int AtlasHeight = (int) AtlasConfig.AtlasHeight;
-    private const int Padding = (int) AtlasConfig.Padding;
+    private const int AtlasWidth = (int) SpriteAtlasData.AtlasSize;
+    private const int AtlasHeight = (int) SpriteAtlasData.AtlasSize;
+    private const int Padding = (int) SpriteAtlasData.Padding;
 
     public static void Process(FileSettings settings, Paths paths) {
         var name = Path.GetFileName(settings.File);
@@ -252,7 +252,7 @@ public static class AtlasBuilder {
                     continue;
                 }
 
-                var rgba = new Color(pixels[srcIdx], pixels[srcIdx + 1], pixels[srcIdx + 2], 255);
+                var rgba = new Color(pixels[srcIdx], pixels[srcIdx + 1], pixels[srcIdx + 2], (byte) 255);
 
                 if (colorCounts.TryGetValue(rgba, out var value)) {
                     colorCounts[rgba] = ++value;

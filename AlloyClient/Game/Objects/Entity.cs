@@ -10,7 +10,6 @@ using AlloyClient.Rendering;
 using AlloyClient.Rendering.Types;
 using Alloy.UiLib.Signals;
 using AlloyClient.Utils;
-using Alloy.Common.Structs;
 using AlloyClient.Game.Objects.Components;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;

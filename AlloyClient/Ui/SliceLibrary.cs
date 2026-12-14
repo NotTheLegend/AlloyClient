@@ -33,7 +33,7 @@ public static class SliceLibrary {
         
         var uv = Main.UiAtlas.GetAtlasData(atlasLookup, lookupIndex);
         if (!padding) uv.RemovePadding();
-        var cuts = new Vector2(x / AtlasConfig.AtlasWidth, y / AtlasConfig.AtlasHeight);
+        var cuts = new Vector2(x / SpriteAtlasData.AtlasSize, y / SpriteAtlasData.AtlasSize);
         SliceLookup.CreateSlice(lookup, cuts, uv.ToPosition());
     }
     

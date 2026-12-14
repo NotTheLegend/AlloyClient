@@ -19,6 +19,7 @@ using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Platform;
+using FontAtlas = Alloy.ContentReader.FontAtlas;
 
 namespace AlloyClient;
 
@@ -30,8 +31,8 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
     
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Main));
     
-    public static Atlas Atlas { get; private set; }
-    public static Atlas UiAtlas { get; private set; }
+    public static SpriteAtlas Atlas { get; private set; }
+    public static SpriteAtlas UiAtlas { get; private set; }
     public static FontAtlas FontAtlas { get; private set; }
     
     // TODO: Would like to remove these two time
@@ -101,6 +102,10 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         FontAtlas = ContentLoader.LoadFontAtlas("Fonts.msdf");
         MinimapTexture.Init(out var mapTexture);
         var font = FontAtlas.GetFont("Myriad");
+        
+        // Set atlas loggers
+        Atlas.RegisterLogger(ILogger.CreateLogger("GameAtlas"));
+        UiAtlas.RegisterLogger(ILogger.CreateLogger("UiAtlas"));
         
         // Init content that depends on any atlas
         ModelData.Load();

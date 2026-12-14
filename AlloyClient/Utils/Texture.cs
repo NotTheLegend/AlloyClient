@@ -2,7 +2,6 @@
 using AlloyClient.Game;
 using AlloyClient.Game.Objects.Enums;
 using Alloy.UiLib.Data;
-using Alloy.Common.Structs;
 using Alloy.UiLib.Core;
 
 namespace AlloyClient.Utils;

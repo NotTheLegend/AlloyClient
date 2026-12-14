@@ -2,7 +2,6 @@
 using AlloyClient.Assets;
 using AlloyClient.Game.Objects;
 using AlloyClient.Rendering.VertexData;
-using Alloy.Common.Structs;
 
 
 namespace AlloyClient.Rendering;
@@ -37,20 +36,20 @@ public abstract class RenderBase : IComparable<RenderBase> {
         UVLayer = texture.Layer;
 
         var frameMult = attackFrame ? 2f : 1f;
-        var w = texture.RawW() - AtlasConfig.Padding * 2;
-        var h = texture.RawH() - AtlasConfig.Padding * 2;
+        var w = texture.RawW() - SpriteAtlasData.Padding * 2;
+        var h = texture.RawH() - SpriteAtlasData.Padding * 2;
         
         // this should be padding * 2 but the attack frame doesnt line up unless its 3 for some fucking reason
-        var padW = 1.0f + AtlasConfig.Padding * 3 / texture.RawW();
-        var padH = 1.0f + AtlasConfig.Padding * 3 / texture.RawH();
+        var padW = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawW();
+        var padH = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawH();
         
         var ratio = w / h / frameMult * MathF.Max(w / frameMult / 8, h / 8);
 
         var widthScale = 0.75f * ratio * frameMult * padW;
         var heightScale = 0.75f * ratio * padH;
         
-        var padX = attackFrame ? widthScale * (0.5f - (AtlasConfig.Padding + w / 4) / texture.RawW()) : 0f;
-        var padY = heightScale * (0.5f - AtlasConfig.Padding / texture.RawH());
+        var padX = attackFrame ? widthScale * (0.5f - (SpriteAtlasData.Padding + w / 4) / texture.RawW()) : 0f;
+        var padY = heightScale * (0.5f - SpriteAtlasData.Padding / texture.RawH());
 
         Scale = new Vector4(widthScale, heightScale, padX, -padY);
     }

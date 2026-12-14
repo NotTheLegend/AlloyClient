@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using System.Xml.Linq;
 using Alloy.Common;
-using Alloy.Common.Structs;
+using Alloy.Content;
 
 namespace Alloy.ContentBuilder;
 
@@ -62,68 +62,11 @@ public record AnimatedSheet(string File, string Lookup, int Width, int Height, G
     }
 }
 
-public record struct Color(byte R, byte G, byte B, byte A);
-
+/// <summary> An atlas being built, written out as an <see cref="SpriteAtlasData"/> </summary>
 public record Atlas(List<byte[]> Layers, Dictionary<string, AtlasData[]> AtlasMapStatic, Dictionary<string, AnimationAtlasData[]> AtlasMapAnimation, Dictionary<string, Color[]> DominantColors) {
-    
+
     public void Write(BinaryWriter writer) {
-        const int width = (int) AtlasConfig.AtlasWidth;
-        const int height = (int) AtlasConfig.AtlasHeight;
-        
-        writer.Write(width);
-        writer.Write(height);
-        writer.Write(Layers.Count);
-        
-        foreach (var layer in Layers) {
-            writer.Write(layer);
-        }
-
-        writer.Write(AtlasMapStatic.Count);
-
-        foreach (var (key, value) in AtlasMapStatic) {
-            writer.Write(key);
-            writer.Write(value.Length);
-            foreach (var data in value) {
-                data.Write(writer);
-            }
-        }
-
-        writer.Write(AtlasMapAnimation.Count);
-
-        foreach (var (key, value) in AtlasMapAnimation) {
-            writer.Write(key);
-            writer.Write(value.Length);
-
-            foreach (var anim in value) {
-                writer.Write(anim.FaceRight.Length);
-                foreach (var data in anim.FaceRight) {
-                    data.Write(writer);
-                }
-
-                writer.Write(anim.FaceDown.Length);
-                foreach (var data in anim.FaceDown) {
-                    data.Write(writer);
-                }
-
-                writer.Write(anim.FaceUp.Length);
-                foreach (var data in anim.FaceUp) {
-                    data.Write(writer);
-                }
-            }
-        }
-
-        writer.Write(DominantColors.Count);
-
-        foreach (var (key, value) in DominantColors) {
-            writer.Write(key);
-            writer.Write(value.Length);
-
-            foreach (var color in value) {
-                writer.Write(color.R);
-                writer.Write(color.G);
-                writer.Write(color.B);
-                writer.Write(color.A);
-            }
-        }
+        var layers = new TextureLayers((int) SpriteAtlasData.AtlasSize, (int) SpriteAtlasData.AtlasSize, Layers);
+        new SpriteAtlasData(AtlasMapStatic, AtlasMapAnimation, DominantColors).Write(writer, layers);
     }
 }

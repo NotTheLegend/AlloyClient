@@ -7,7 +7,6 @@ using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.Rendering;
 using AlloyClient.Rendering.Types;
 using AlloyClient.Utils;
-using Alloy.Common.Structs;
 using Alloy.Engine;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;

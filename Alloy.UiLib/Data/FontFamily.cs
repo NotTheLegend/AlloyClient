@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using Alloy.Common.Structs;
+using Alloy.Content;
 using Alloy.UiLib.Core;
 using OpenTK.Mathematics;
 
@@ -24,13 +23,12 @@ public class FontFamily {
 
     public FontData GetFont(FontType type) => Fonts.TryGetValue(type, out var font) ? font : Fonts[FontType.Normal];
 
-    public static FontFamily Read(BinaryReader reader) {
-        var name = reader.ReadString();
-        var pixelRange = reader.ReadSingle();
-        var emSize = reader.ReadSingle();
+    public static FontFamily FromData(FontFamilyData data) {
+        var family = new FontFamily(data.Name, data.PixelRange, data.EmSize);
+        foreach (var variant in data.Variants) {
+            family.AddVariant(variant);
+        }
 
-        var family = new FontFamily(name, pixelRange, emSize);
-        family.ReadVariants(reader);
         family.AddSyntheticItalic(FontType.Normal, FontType.Italic);
         family.AddSyntheticItalic(FontType.Bold, FontType.BoldItalic);
         return family;
@@ -42,48 +40,19 @@ public class FontFamily {
         }
     }
 
-    private void ReadVariants(BinaryReader reader) {
-        var variantCount = reader.ReadInt32();
-
-        for (var v = 0; v < variantCount; v++) {
-            var typeName = reader.ReadString();
-            if (!Enum.TryParse(typeName, true, out FontType type)) {
-                throw new Exception($"Font family '{Name}' has variant '{typeName}' with no matching FontType");
-            }
-
-            var lineHeight = reader.ReadSingle();
-            var ascender = reader.ReadSingle();
-            var descender = reader.ReadSingle();
-
-            var glyphCount = reader.ReadInt32();
-            var glyphs = new Dictionary<char, FontGlyph>(glyphCount);
-            for (var i = 0; i < glyphCount; i++) {
-                var c = (char)reader.ReadUInt16();
-                var advance = reader.ReadSingle();
-                var pos = ReadGlyphData(reader);
-                var page = reader.ReadInt32();
-                var uv = ReadGlyphData(reader);
-                glyphs.Add(c, new FontGlyph(c, advance, pos, page, uv));
-            }
-
-            var kernCount = reader.ReadInt32();
-            var kernings = new Dictionary<(char, char), float>(kernCount);
-            for (var i = 0; i < kernCount; i++) {
-                var c1 = (char)reader.ReadUInt16();
-                var c2 = (char)reader.ReadUInt16();
-                kernings.Add((c1, c2), reader.ReadSingle());
-            }
-
-            Fonts[type] = new FontData(this, lineHeight, ascender, descender, glyphs, kernings);
+    private void AddVariant(FontVariantData variant) {
+        var glyphs = new Dictionary<char, FontGlyph>(variant.Glyphs.Length);
+        foreach (var glyph in variant.Glyphs) {
+            glyphs.Add(glyph.Character, glyph);
         }
-    }
 
-    private static GlyphData ReadGlyphData(BinaryReader reader) => new() {
-        X0 = reader.ReadSingle(),
-        X1 = reader.ReadSingle(),
-        Y0 = reader.ReadSingle(),
-        Y1 = reader.ReadSingle()
-    };
+        var kernings = new Dictionary<(char, char), float>(variant.Kernings.Length);
+        foreach (var kern in variant.Kernings) {
+            kernings.Add((kern.First, kern.Second), kern.Advance);
+        }
+
+        Fonts[(FontType) variant.Type] = new FontData(this, variant.LineHeight, variant.Ascender, variant.Descender, glyphs, kernings);
+    }
 }
 
 public sealed class FontData {
@@ -122,7 +91,7 @@ public sealed class FontData {
         return new GlyphQuad(new Vector2(x0 + shift0, y0), new Vector2(x1 + shift0, y0), new Vector2(x1 + shift1, y1), new Vector2(x0 + shift1, y1));
     }
 
-    public uint LayerOf(in FontGlyph glyph) => (uint) glyph.Page;
+    public uint LayerOf(in FontGlyph glyph) => (uint) glyph.TextureIndex;
 
     public float GetEmHeight(float scale) => (MathF.Abs(Ascender) + MathF.Abs(Descender)) * scale;
 
