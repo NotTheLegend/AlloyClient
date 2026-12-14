@@ -26,12 +26,13 @@ layout(std140, binding = 0) readonly buffer InstanceBuffer {
 
 layout (location = 0) in vec2 Position;
 layout (location = 1) in vec2 UVCoords;
-layout (location = 2) in uint ColorChannel1;
-layout (location = 3) in uint ColorChannel2;
+layout (location = 2) in uint TextureSlot;
+layout (location = 3) in vec4 Extra;
+layout (location = 4) in uint ColorChannel1;
+layout (location = 5) in uint ColorChannel2;
 layout (location = 6) in uint ColorChannel3;
-layout (location = 4) in uint InstanceId;
-layout (location = 5) in vec4 Extra;
-layout (location = 7) in uint TextureSlot;
+layout (location = 7) in uint InstanceId;
+
 
 out VS_OUT {
     vec2 UVCoords;

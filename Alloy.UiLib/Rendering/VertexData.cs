@@ -48,47 +48,33 @@ public struct VertexUi : IVertexData<VertexUi> {
     internal static VertexStride VertexStride { get; } = new([
         new ElementFormat(0, VertexAttribType.Float, FormatType.Vector2),
         new ElementFormat(1, VertexAttribType.Float, FormatType.Vector2),
-        new ElementFormat(5, VertexAttribType.Float, FormatType.Vector4),
         new ElementFormat(2, VertexAttribType.UnsignedInt, FormatType.Default),
-        new ElementFormat(3, VertexAttribType.UnsignedInt, FormatType.Default),
-        new ElementFormat(6, VertexAttribType.UnsignedInt, FormatType.Default),
+        new ElementFormat(3, VertexAttribType.Float, FormatType.Vector4),
         new ElementFormat(4, VertexAttribType.UnsignedInt, FormatType.Default),
+        new ElementFormat(5, VertexAttribType.UnsignedInt, FormatType.Default),
+        new ElementFormat(6, VertexAttribType.UnsignedInt, FormatType.Default),
         new ElementFormat(7, VertexAttribType.UnsignedInt, FormatType.Default),
     ]);
     
     public Vector2 Position;
     public Vector2 Uv;
+    public uint TextureIndex;
     public Vector4 Extra;
     public Color ColorChannel1 = Color.White;
     public Color ColorChannel2 = Color.Transparent;
     public Color ColorChannel3 = Color.Transparent;
     internal uint InstanceId;
-    public uint TextureSlot;
-
-    public void SetPositionUv(Vector2 position, Vector2 uv) {
-        Position = position;
-        Uv = uv;
-    }
     
-    public void SetPositionUv(Vector2 position, Vector3 uv) {
-        Position = position;
-        SetUv(uv);
-    }
     
-    public void SetUv(Vector3 uv) {
-        Uv = uv.Xy;
-        TextureSlot = (uint) uv.Z;
-    }
-
     public VertexUi() {
         Position = Vector2.Zero;
         Uv = Vector2.Zero;
+        TextureIndex = 0;
         Extra = Vector4.Zero;
         ColorChannel1 = Color.White;
         ColorChannel2 = Color.Transparent;
         ColorChannel3 = Color.Transparent;
         InstanceId = 0;
-        TextureSlot = 0;
     }
     
     public VertexUi(Vector2 pos) : this(pos, Vector2.Zero, Color.White, Color.Transparent) {}
@@ -107,6 +93,31 @@ public struct VertexUi : IVertexData<VertexUi> {
         ColorChannel1 = colorChannel1;
         ColorChannel2 = colorChannel2;
     }
+
+    public VertexUi(Vector2 pos, Vector3 uv, Color colorChannel1, Color colorChannel2, Color colorChannel3, Vector4 extra) {
+        Position = pos;
+        Uv = uv.Xy;
+        TextureIndex = (uint)uv.Z;
+        ColorChannel1 = colorChannel1;
+        ColorChannel2 = colorChannel2;
+        ColorChannel3 = colorChannel3;
+        Extra = extra;
+    }
+    
+    public void SetPositionUv(Vector2 position, Vector2 uv) {
+        Position = position;
+        Uv = uv;
+    }
+    
+    public void SetPositionUv(Vector2 position, Vector3 uv) {
+        Position = position;
+        SetUv(uv);
+    }
+    
+    public void SetUv(Vector3 uv) {
+        Uv = uv.Xy;
+        TextureIndex = (uint) uv.Z;
+    }
     
     public bool Equals(VertexUi other) =>
         Position.Equals(other.Position) && 
@@ -116,11 +127,11 @@ public struct VertexUi : IVertexData<VertexUi> {
         ColorChannel2.Equals(other.ColorChannel2) && 
         ColorChannel3.Equals(other.ColorChannel3) && 
         InstanceId == other.InstanceId &&
-        TextureSlot == other.TextureSlot;
+        TextureIndex == other.TextureIndex;
 
     public override bool Equals(object obj) => obj is VertexUi other && Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(Position, Uv, Extra, ColorChannel1, ColorChannel2, ColorChannel3, InstanceId, TextureSlot);
+    public override int GetHashCode() => HashCode.Combine(Position, Uv, Extra, ColorChannel1, ColorChannel2, ColorChannel3, InstanceId, TextureIndex);
 
     public static bool operator ==(VertexUi left, VertexUi right) => left.Equals(right);
 

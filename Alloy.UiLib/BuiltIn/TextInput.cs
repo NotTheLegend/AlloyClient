@@ -3,6 +3,7 @@ using System.Text;
 using Alloy.Common;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
+using Alloy.UiLib.Rendering;
 using OpenTK.Mathematics;
 using OpenTK.Platform;
 
@@ -112,11 +113,8 @@ public sealed class TextInput : CompositeShape {
         _maxVertexCount = (_maxCharacters + 1) * 6;
         _caretStops = new float[_maxCharacters + 1]; // one per character plus the end of text
         
-        EnsureBufferLength(_maxVertexCount);
-        SetColorChannel1(_color = config.Color);
-        SetColorChannel2(_effects.Outline.Color);
-        SetColorChannel3(_effects.Glow.Color);
-        SetVertexExtra(_effects.Pack(_font, _fontScale));
+        _color = config.Color;
+        ApplyEffects();
         
         FillData();
     }
@@ -127,9 +125,8 @@ public sealed class TextInput : CompositeShape {
         }
 
         _color = color;
-        EnsureBufferLength(_maxVertexCount);
-        SetColorChannel1(color);
-        EnsureBufferLength(_vertexCount);
+        _caret.SetColor(color);
+        ApplyEffects();
     }
     
     public void OutlineStyle(OutlineStyle style) {
@@ -152,12 +149,21 @@ public sealed class TextInput : CompositeShape {
         ApplyEffects();
     }
     
-    private void ApplyEffects() { // todo: just grab buffer and do manually instead of looping 5 times
+    private void ApplyEffects() {
         EnsureBufferLength(_maxVertexCount);
-        SetColorChannel2(_effects.Outline.Color);
-        SetColorChannel3(_effects.Glow.Color);
-        SetVertexExtra(_effects.Pack(_font, _fontScale));
+        ApplyEffects(GetGraphicsBuffer());
         EnsureBufferLength(_vertexCount);
+    }
+
+    private void ApplyEffects(Span<VertexUi> data) {
+        var extra = _effects.Pack(_font, _fontScale);
+
+        foreach (ref var vertex in data) {
+            vertex.ColorChannel1 = _color;
+            vertex.ColorChannel2 = _effects.Outline.Color;
+            vertex.ColorChannel3 = _effects.Glow.Color;
+            vertex.Extra = extra;
+        }
     }
     
     private void OnFrameEnter() {
@@ -210,14 +216,14 @@ public sealed class TextInput : CompositeShape {
                     var uv = glyph.UV;
                     var q = _font.GetQuad(glyph, zero, _fontScale);
                     
-                    float layer = _font.LayerOf(glyph); // page in the font texture array
-
-                    data[idx * 6 + 0].SetPositionUv(q.TopLeft, new Vector3(uv.X0, uv.Y0, layer)); //tl
-                    data[idx * 6 + 1].SetPositionUv(q.TopRight, new Vector3(uv.X1, uv.Y0, layer)); //tr
-                    data[idx * 6 + 2].SetPositionUv(q.BottomRight, new Vector3(uv.X1, uv.Y1, layer)); //br
-                    data[idx * 6 + 3].SetPositionUv(q.TopLeft, new Vector3(uv.X0, uv.Y0, layer)); //tl
-                    data[idx * 6 + 4].SetPositionUv(q.BottomRight, new Vector3(uv.X1, uv.Y1, layer)); //br
-                    data[idx * 6 + 5].SetPositionUv(q.BottomLeft, new Vector3(uv.X0, uv.Y1, layer)); //bl
+                    float texIndex = _font.IndexOf(glyph);
+                    
+                    data[idx * 6 + 0].SetPositionUv(q.TopLeft, new Vector3(uv.TopLeft, texIndex)); //tl
+                    data[idx * 6 + 1].SetPositionUv(q.TopRight, new Vector3(uv.TopRight, texIndex)); //tr
+                    data[idx * 6 + 2].SetPositionUv(q.BottomRight, new Vector3(uv.BottomRight, texIndex)); //br
+                    data[idx * 6 + 3].SetPositionUv(q.TopLeft, new Vector3(uv.TopLeft, texIndex)); //tl
+                    data[idx * 6 + 4].SetPositionUv(q.BottomRight, new Vector3(uv.BottomRight, texIndex)); //br
+                    data[idx * 6 + 5].SetPositionUv(q.BottomLeft, new Vector3(uv.BottomLeft, texIndex)); //bl
 
                     if (i < len - 1) {
                         var k = password ? '*' : _inputText[i + 1];

@@ -32,9 +32,11 @@ public static class SliceLibrary {
         if (SliceLookup.CheckLookup(lookup)) throw new Exception($"Already contains data for lookup: {lookup}");
         
         var uv = Main.UiAtlas.GetAtlasData(atlasLookup, lookupIndex);
-        if (!padding) uv.RemovePadding();
+        if (!padding) {
+            uv.RemovePadding();
+        }
         var cuts = new Vector2(x / SpriteAtlasData.AtlasSize, y / SpriteAtlasData.AtlasSize);
-        SliceLookup.CreateSlice(lookup, cuts, uv.ToPosition());
+        SliceLookup.CreateSlice(lookup, cuts, uv);
     }
     
 }

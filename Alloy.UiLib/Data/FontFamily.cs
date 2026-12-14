@@ -65,7 +65,6 @@ public sealed class FontData {
     public readonly float Descender;
     public readonly Dictionary<char, FontGlyph> Glyphs;
     public readonly Dictionary<(char, char), float> Kernings;
-    /// <summary> Horizontal shear per unit of height, non zero for synthetic italics </summary>
     public readonly float Slant;
 
     internal FontData(FontFamily family, float lineHeight, float ascender, float descender, Dictionary<char, FontGlyph> glyphs, Dictionary<(char, char), float> kernings, float slant = 0f) {
@@ -91,7 +90,7 @@ public sealed class FontData {
         return new GlyphQuad(new Vector2(x0 + shift0, y0), new Vector2(x1 + shift0, y0), new Vector2(x1 + shift1, y1), new Vector2(x0 + shift1, y1));
     }
 
-    public uint LayerOf(in FontGlyph glyph) => (uint) glyph.TextureIndex;
+    public uint IndexOf(in FontGlyph glyph) => (uint) glyph.TextureIndex;
 
     public float GetEmHeight(float scale) => (MathF.Abs(Ascender) + MathF.Abs(Descender)) * scale;
 

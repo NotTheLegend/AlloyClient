@@ -38,6 +38,8 @@ public sealed class SimpleText : Shape {
     private TextLayout _layout;
     private Color _color;
     private TextEffects _effects;
+    private int _vertexCount;
+    private int _maxVertexCount;
 
     public SimpleText(TextConfig config) {
         Text = config.Text;
@@ -54,7 +56,8 @@ public sealed class SimpleText : Shape {
 
         TextureId = TextureType.Text;
         
-        Rebuild();
+        ApplyNewSlotEffects();
+        FillData();
     }
 
     /// <summary>
@@ -119,7 +122,7 @@ public sealed class SimpleText : Shape {
     private void FillData() {
         BreakLines();
 
-        var data = GetGraphicsBuffer(_font.GetCharCount(Text) * 6);
+        var data = GetGraphicsBuffer(_vertexCount);
         var scale = _fontScale;
         var lines = CollectionsMarshal.AsSpan(_lines);
 
@@ -132,11 +135,6 @@ public sealed class SimpleText : Shape {
             }
         }
 
-        // Fresh buffer slots aren't styled yet, so each glyph gets its colors with its position, the setters below only rewrite the whole buffer on a change
-        var outline = _effects.Outline.Color;
-        var glow = _effects.Glow.Color;
-        var extra = _effects.Pack(_font, scale);
-
         var baseline = _font.Ascender * scale;
         var idx = 0;
         for (var line = 0; line < lines.Length; line++) {
@@ -147,21 +145,14 @@ public sealed class SimpleText : Shape {
                 if (_font.Glyphs.TryGetValue(Text[i], out var glyph)) {
                     var uv = glyph.UV;
                     var q = _font.GetQuad(glyph, zero, scale);
-                    float layer = _font.LayerOf(glyph); // page in the font texture array
-
-                    var quad = data.Slice(idx * 6, 6);
-                    quad[0].SetPositionUv(q.TopLeft, new Vector3(uv.X0, uv.Y0, layer)); //tl
-                    quad[1].SetPositionUv(q.TopRight, new Vector3(uv.X1, uv.Y0, layer)); //tr
-                    quad[2].SetPositionUv(q.BottomRight, new Vector3(uv.X1, uv.Y1, layer)); //br
-                    quad[5].SetPositionUv(q.BottomLeft, new Vector3(uv.X0, uv.Y1, layer)); //bl
-                    foreach (ref var vertex in quad) { // todo: do same at TextInput
-                        vertex.ColorChannel1 = _color;
-                        vertex.ColorChannel2 = outline;
-                        vertex.ColorChannel3 = glow;
-                        vertex.Extra = extra;
-                    }
-                    quad[3] = quad[0]; //tl
-                    quad[4] = quad[2]; //br
+                    float texIndex = _font.IndexOf(glyph);
+                    
+                    data[idx * 6 + 0].SetPositionUv(q.TopLeft, new Vector3(uv.TopLeft, texIndex)); //tl
+                    data[idx * 6 + 1].SetPositionUv(q.TopRight, new Vector3(uv.TopRight, texIndex)); //tr
+                    data[idx * 6 + 2].SetPositionUv(q.BottomRight, new Vector3(uv.BottomRight, texIndex)); //br
+                    data[idx * 6 + 3].SetPositionUv(q.TopLeft, new Vector3(uv.TopLeft, texIndex)); //tl
+                    data[idx * 6 + 4].SetPositionUv(q.BottomRight, new Vector3(uv.BottomRight, texIndex)); //br
+                    data[idx * 6 + 5].SetPositionUv(q.BottomLeft, new Vector3(uv.BottomLeft, texIndex)); //bl
                     idx++;
                 }
 
@@ -173,13 +164,32 @@ public sealed class SimpleText : Shape {
 
         SetGraphicsBuffer();
     }
+    
+    private void ApplyNewSlotEffects() {
+        _vertexCount = _font.GetCharCount(Text) * 6;
+        if (_vertexCount <= _maxVertexCount) {
+            return;
+        }
 
-    private void Rebuild() => FillData();
-
+        ApplyEffects(GetGraphicsBuffer(_vertexCount)[_maxVertexCount..]);
+        _maxVertexCount = _vertexCount;
+    }
+    
     private void ApplyEffects() {
-        SetColorChannel2(_effects.Outline.Color);
-        SetColorChannel3(_effects.Glow.Color);
-        SetVertexExtra(_effects.Pack(_font, _fontScale));
+        EnsureBufferLength(_maxVertexCount);
+        ApplyEffects(GetGraphicsBuffer());
+        EnsureBufferLength(_vertexCount);
+    }
+
+    private void ApplyEffects(Span<VertexUi> data) {
+        var extra = _effects.Pack(_font, _fontScale);
+        
+        foreach (ref var vertex in data) {
+            vertex.ColorChannel1 = _color;
+            vertex.ColorChannel2 = _effects.Outline.Color;
+            vertex.ColorChannel3 = _effects.Glow.Color;
+            vertex.Extra = extra;
+        }
     }
     
     public void OutlineStyle(OutlineStyle style) {
@@ -206,7 +216,8 @@ public sealed class SimpleText : Shape {
         }
         
         Text = text;
-        Rebuild();
+        ApplyNewSlotEffects();
+        FillData();
     }
 
     public void SetColor(Color color) {
@@ -214,7 +225,8 @@ public sealed class SimpleText : Shape {
             return;
         }
 
-        SetColorChannel1(_color = color);
+        _color = color;
+        ApplyEffects();
     }
     
     public void SetFontSize(float size) {
@@ -223,7 +235,8 @@ public sealed class SimpleText : Shape {
         }
         
         _fontScale = size;
-        Rebuild();
+        FillData();
+        ApplyEffects(); // the effect sizes are in font scaled units
     }
 
     public void LayoutStyle(TextAlign alignment) => LayoutStyle(new TextLayout(alignment));
@@ -234,7 +247,7 @@ public sealed class SimpleText : Shape {
         }
 
         _layout = layout;
-        Rebuild();
+        FillData();
     }
 }
 

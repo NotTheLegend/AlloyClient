@@ -4,7 +4,7 @@ using OpenTK.Mathematics;
 
 namespace Alloy.UiLib.Data;
 
-public record SliceData(AtlasPosition AtlasData, Vector2 Cuts);
+public record struct SliceData(AtlasData AtlasData, Vector2 Cuts);
 
 public static class SliceLookup {
     
@@ -19,7 +19,7 @@ public static class SliceLookup {
         return slice;
     }
 
-    public static void CreateSlice(string lookup, Vector2 cuts, AtlasPosition uv) {
+    public static void CreateSlice(string lookup, Vector2 cuts, AtlasData uv) {
         Slices[lookup] = new SliceData(uv, cuts);
     }
 }

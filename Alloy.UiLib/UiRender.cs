@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Reflection;
 using Alloy.Common;
 using Alloy.Engine.Graphics;
@@ -56,7 +57,7 @@ public static class UiRender {
 
         (string, string)[] shaderDefs = [
             ("MaxFonts", $"{UiConfig.MaxFonts}"),
-            ("AtlasPadding", SpriteAtlasData.Padding.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture))
+            ("AtlasPadding", SpriteAtlasData.Padding.ToString("0.0###", CultureInfo.InvariantCulture))
         ];
         
         UiShader = Shader.FromSource(Shaders["ui"], shaderDefs);

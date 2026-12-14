@@ -54,7 +54,7 @@ public class TypeName : SubRenderBase {
             var w = (pos.X1 - pos.X0) / 2.0f * size;
             var h = (pos.Y0 - pos.Y1) / 2.0f * size;
 
-            _glyphs[i] = new GlyphData(uv.ToVector4(), font.LayerOf(glyph), w, h, zero.X, zero.Y - pos.Y0 * size);
+            _glyphs[i] = new GlyphData(uv.ToVector4(), font.IndexOf(glyph), w, h, zero.X, zero.Y - pos.Y0 * size);
 
             if (i < len - 1) {
                 font.Kernings.TryGetValue((c, Name[i + 1]), out var kern);

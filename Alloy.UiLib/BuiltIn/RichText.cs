@@ -337,20 +337,13 @@ public sealed class RichText : CompositeShape {
             var glow = style.Glow.Color;
             var effects = TextEffects.Pack(style.Outline, style.Glow, font, scale); // per glyph font, w picks its family's settings
             var q = font.GetQuad(glyph, zero, scale);
-            float layer = font.LayerOf(glyph); // page in the font texture array
-
-            // styles are per character, so colors go in with each glyph
+            float texIndex = font.IndexOf(glyph);
+            
             var quad = data.Slice(idx * 6, 6);
-            quad[0].SetPositionUv(q.TopLeft, new Vector3(uv.X0, uv.Y0, layer)); //tl
-            quad[1].SetPositionUv(q.TopRight, new Vector3(uv.X1, uv.Y0, layer)); //tr
-            quad[2].SetPositionUv(q.BottomRight, new Vector3(uv.X1, uv.Y1, layer)); //br
-            quad[5].SetPositionUv(q.BottomLeft, new Vector3(uv.X0, uv.Y1, layer)); //bl
-            foreach (ref var vertex in quad) {// todo: give a full constructor
-                vertex.ColorChannel1 = color;
-                vertex.ColorChannel2 = outline;
-                vertex.ColorChannel3 = glow;
-                vertex.Extra = effects;
-            }
+            quad[0] = new VertexUi(q.TopLeft, new Vector3(uv.TopLeft, texIndex), color, outline, glow, effects); //tl
+            quad[1] = new VertexUi(q.TopRight, new Vector3(uv.TopRight, texIndex), color, outline, glow, effects); //tr
+            quad[2] = new VertexUi(q.BottomRight, new Vector3(uv.BottomRight, texIndex), color, outline, glow, effects); //br
+            quad[5] = new VertexUi(q.BottomLeft, new Vector3(uv.BottomLeft, texIndex), color, outline, glow, effects); //bl
             quad[3] = quad[0]; //tl
             quad[4] = quad[2]; //br
             idx++;
