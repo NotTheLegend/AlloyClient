@@ -1,6 +1,5 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using Alloy.Common;
 using Alloy.Engine.Utils;
 using Microsoft.Extensions.Logging;
@@ -9,9 +8,11 @@ using OpenTK.Platform;
 
 namespace Alloy.Engine;
 
-public abstract partial class GameWindow {
+public abstract class GameWindow {
     
-    private static ILogger _logger; 
+    private static ILogger _logger;
+
+    private readonly ISystemConfig _systemConfig;
     
     public readonly WindowHandle Window;
     public readonly OpenGLContextHandle Context;
@@ -19,9 +20,13 @@ public abstract partial class GameWindow {
     protected double TargetFrameTime = 1000d / 60;
     
     private bool _exitFlag;
+    internal bool IsExiting => _exitFlag;
 
     protected GameWindow(Version openglVersion, ILoggerFactory logFactory, LogLevel minOpenTkLogLevel = LogLevel.Warning) {
         _logger = logFactory.CreateLogger(nameof(GameWindow));
+        
+        _systemConfig = ISystemConfig.Create(this);
+        _systemConfig.SetLogger(logFactory);
         
         var options = new ToolkitOptions {
             FeatureFlags = ToolkitFlags.EnableOpenGL,
@@ -74,45 +79,23 @@ public abstract partial class GameWindow {
             LoadContent();
         }
 
-        if (OperatingSystem.IsWindows()) {
-            SetWindowsJank();
-        }
-        
-        var clockFrequency = 1000d / Stopwatch.Frequency;
-        var previousTicks = Stopwatch.GetTimestamp();
-        var totalMs = 0d;
+        _systemConfig.Initialize();
+
+        _previousTicks = Stopwatch.GetTimestamp();
+        _totalMs = 0d;
 
         while (true) {
             Toolkit.Window.ProcessEvents(false);
+            _systemConfig.GetPendingException()?.Throw();
 
             if (_exitFlag) {
                 break;
             }
-            
-            var currentTicks = Stopwatch.GetTimestamp();
-            var deltaMs = (currentTicks - previousTicks) * clockFrequency;
-            previousTicks = currentTicks;
-            totalMs += deltaMs;
-            
-            var gameTime = new GameTime(totalMs, deltaMs);
-            
-            Update(gameTime);
-            Draw(gameTime);
 
-            Toolkit.OpenGL.SwapBuffers(Context);
-            
-            if (TargetFrameTime > 0) {
-                var workMs = (Stopwatch.GetTimestamp() - currentTicks) * clockFrequency;
-                var remainingMs = TargetFrameTime - workMs;
-                if (remainingMs > 0) {
-                    OpenTK.Core.Utils.AccurateSleep(remainingMs / 1000.0d, 2);
-                }
-            }
+            Tick();
         }
-        
-        if (OperatingSystem.IsWindows()) {
-            ClearWindowsJank();
-        }
+
+        _systemConfig.Dispose();
         
         Stop();
         
@@ -120,6 +103,32 @@ public abstract partial class GameWindow {
         Toolkit.Window.Destroy(Window);
     }
     
+    private static readonly double ClockFrequency = 1000d / Stopwatch.Frequency;
+    private long _previousTicks;
+    private double _totalMs;
+    
+    internal void Tick() {
+        var currentTicks = Stopwatch.GetTimestamp();
+        var deltaMs = (currentTicks - _previousTicks) * ClockFrequency;
+        _previousTicks = currentTicks;
+        _totalMs += deltaMs;
+
+        var gameTime = new GameTime(_totalMs, deltaMs);
+
+        Update(gameTime);
+        Draw(gameTime);
+
+        Toolkit.OpenGL.SwapBuffers(Context);
+
+        if (TargetFrameTime > 0) {
+            var workMs = (Stopwatch.GetTimestamp() - currentTicks) * ClockFrequency;
+            var remainingMs = TargetFrameTime - workMs;
+            if (remainingMs > 0) {
+                OpenTK.Core.Utils.AccurateSleep(remainingMs / 1000.0d, 2);
+            }
+        }
+    }
+
     private static bool TryCreateContext(OpenGLGraphicsApiHints hints, out WindowHandle window, out OpenGLContextHandle context) {
         window = Toolkit.Window.Create(hints);
         context = null;
@@ -146,33 +155,4 @@ public abstract partial class GameWindow {
         var message = Marshal.PtrToStringAnsi(pmessage, length);
         _logger.Log(LogLevel.Warning, "[{0} source={1} type={2} id={3}] {4}", severity, source, type, id, message);
     }
-
-    #region Windows Jank
-    
-    /* Mix of opentk's GameWindow and improvements from PR #27 */
-    
-    [LibraryImport("kernel32", SetLastError = true)]
-    private static partial IntPtr SetThreadAffinityMask(IntPtr hThread, IntPtr dwThreadAffinityMask);
-    
-    [LibraryImport("kernel32")]
-    private static partial IntPtr GetCurrentThread();
-
-    [LibraryImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
-    private static partial uint TimeBeginPeriod(uint ms);
-
-    [LibraryImport("winmm.dll", EntryPoint = "timeEndPeriod")]
-    private static partial uint TimeEndPeriod(uint ms);
-    
-    [SupportedOSPlatform("windows")]
-    private void SetWindowsJank() {
-        //SetThreadAffinityMask(GetCurrentThread(), new IntPtr(1));
-        TimeBeginPeriod(1);
-    }
-
-    [SupportedOSPlatform("windows")]
-    private void ClearWindowsJank() {
-        TimeBeginPeriod(1);
-    }
-
-    #endregion
 }
