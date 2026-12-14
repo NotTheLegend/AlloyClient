@@ -19,7 +19,7 @@ internal struct RichStyle(Color color, in TextEffects effects) {
     /// <summary>Font variant as a <see cref="FontType"/>, -1 = the text's own font</summary>
     public int Font = -1;
     /// <summary>Font family from <c>font=</c>, null = the text's own family</summary>
-    public BitmapFamily Family = null;
+    public FontFamily Family = null;
     public OutlineStyle Outline = effects.Outline;
     public GlowStyle Glow = effects.Glow;
 }

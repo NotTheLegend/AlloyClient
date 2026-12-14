@@ -45,7 +45,7 @@ public sealed class TextInput : CompositeShape {
     private bool _isDefaultText = true;
     
     private readonly float _fontScale;
-    private readonly BitmapFont _font;
+    private readonly FontData _font;
     private TextEffects _effects;
     private readonly int _width;
     private readonly string _defaultText;

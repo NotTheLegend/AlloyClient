@@ -9,20 +9,20 @@ using OpenTK.Mathematics;
 namespace Alloy.UiLib.Rendering;
 
 internal record struct FontUniform(float PixelRange, float EmSize) {
-    public static FontUniform From(BitmapFamily font) => new(font.PixelRange, font.EmSize);
+    public static FontUniform From(FontFamily font) => new(font.PixelRange, font.EmSize);
 }
 
 internal static class FontCollection {
 
     private static readonly ILogger Logger = UiRender.LogFactory.CreateLogger(nameof(FontCollection));
 
-    public static BitmapFamily DefaultFont { get; private set; }
+    public static FontFamily DefaultFont { get; private set; }
     
-    private static readonly Dictionary<string, BitmapFamily> Fonts = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly List<BitmapFamily> Families = [];
+    private static readonly Dictionary<string, FontFamily> Fonts = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly List<FontFamily> Families = [];
     private static readonly List<FontUniform> UniformData = [];
 
-    public static void Register(BitmapFamily font, FontUniform data, string name) {
+    public static void Register(FontFamily font, FontUniform data, string name) {
         if (Fonts.ContainsKey(name)) {
             throw new ArgumentException($"A font named '{name}' is already registered", nameof(name));
         }
@@ -50,7 +50,7 @@ internal static class FontCollection {
         DefaultFont = font;
     }
     
-    public static BitmapFamily Get(string name) {
+    public static FontFamily Get(string name) {
         if (name is null) {
             return DefaultFont;
         }
@@ -63,7 +63,7 @@ internal static class FontCollection {
         return DefaultFont;
     }
 
-    public static bool TryGet(string name, out BitmapFamily font) => Fonts.TryGetValue(name, out font);
+    public static bool TryGet(string name, out FontFamily font) => Fonts.TryGetValue(name, out font);
     
     public static void SetAtlas(Sampler atlas) => UiRender.UiShader.SetValue("FontAtlas", atlas);
     

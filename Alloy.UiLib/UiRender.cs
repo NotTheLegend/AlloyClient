@@ -95,7 +95,7 @@ public static class UiRender {
     
     public static void SetDefaultFont(string name) => FontCollection.SetDefault(name);
     
-    public static void RegisterFont(BitmapFamily font, string name) => FontCollection.Register(font, FontUniform.From(font), name);
+    public static void RegisterFont(FontFamily font, string name) => FontCollection.Register(font, FontUniform.From(font), name);
 
     private static void OnResize(Vector2i screen) {
         if (screen == Screen)
@@ -116,9 +116,9 @@ public static class UiRender {
         Stage.DispatchEvent(new ResizeEvent(Screen.X, Screen.Y));
     }
     
-    public static BitmapFont GetFont(FontType type) => FontCollection.DefaultFont.GetFont(type);
+    public static FontData GetFont(FontType type) => FontCollection.DefaultFont.GetFont(type);
     
-    public static BitmapFont GetFont(string family, FontType type) => FontCollection.Get(family).GetFont(type);
+    public static FontData GetFont(string family, FontType type) => FontCollection.Get(family).GetFont(type);
 
     private static void SetFocus(bool focus) => IsFocused = focus;
     

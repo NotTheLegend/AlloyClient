@@ -64,7 +64,7 @@ public sealed class RichText : CompositeShape {
     private readonly List<float> _lineWidths = []; // width of each laid out line up to its last visible character
     private TextLayout _layout;
     private RichStyle _defaultStyle;
-    private readonly BitmapFont _font;
+    private readonly FontData _font;
     private readonly FontType _fontType;
     private readonly int _maxWidth;
     private float _fontScale;
@@ -171,7 +171,7 @@ public sealed class RichText : CompositeShape {
     }
 
     /// <summary>Font of a character: its <c>font=</c> family and <c>style=</c> variant, each falling back to the text's own</summary>
-    private BitmapFont FontOf(in RichChar rc) {
+    private FontData FontOf(in RichChar rc) {
         ref readonly var style = ref rc.Style;
         if (style.Family is null && style.Font < 0) {
             return _font;

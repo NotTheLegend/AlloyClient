@@ -44,9 +44,9 @@ internal struct TextEffects(OutlineStyle outline, GlowStyle glow) {
     public OutlineStyle Outline = outline;
     public GlowStyle Glow = glow;
 
-    public readonly Vector4 Pack(BitmapFont font, float fontSize) => Pack(Outline, Glow, font, fontSize);
+    public readonly Vector4 Pack(FontData font, float fontSize) => Pack(Outline, Glow, font, fontSize);
     
-    public static Vector4 Pack(in OutlineStyle outline, in GlowStyle glow, BitmapFont font, float fontSize) {
+    public static Vector4 Pack(in OutlineStyle outline, in GlowStyle glow, FontData font, float fontSize) {
         var texelsPerPx = font.Family.EmSize / MathF.Max(fontSize, 1e-3f);
         var reach = MathF.Max(font.Family.PixelRange / 2f - 1f, 0f);
 

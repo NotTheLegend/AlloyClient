@@ -102,7 +102,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         MinimapTexture.Init(out var mapTexture);
         var titleBackground = ContentLoader.LoadTexture("TitleScreen/TitleScreenBackground.png");
         var titleGraphic = ContentLoader.LoadTexture("TitleScreen/TitleScreenGraphic.png");
-        var font = new BitmapFamily(FontAtlas.GetFont("Myriad"));
+        var font = FontAtlas.GetFont("Myriad");
         
         // Init content that depends on any atlas
         ModelData.Load();

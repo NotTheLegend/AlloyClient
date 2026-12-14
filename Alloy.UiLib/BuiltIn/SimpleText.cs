@@ -33,7 +33,7 @@ public sealed class SimpleText : Shape {
     
     private float _fontScale;
     private readonly int _maxWidth;
-    private readonly BitmapFont _font;
+    private readonly FontData _font;
     private readonly List<TextLine> _lines = [];
     private TextLayout _layout;
     private Color _color;

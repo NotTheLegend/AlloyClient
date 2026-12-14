@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 using Alloy.Common;
 using Alloy.ContentReader;
+using Alloy.UiLib.Core;
 using ReFuel.Stb;
 using StbRectPackSharp;
 
@@ -15,16 +16,16 @@ public static class FontBuilder {
     [DoesNotReturn]
     private static void ThrowException(string error) => throw new Exception($"MSDF Importer - {error}");
     
-    // needs to be in sync with FontType enum from UiLib. Matched ignoring case, the spelling here is what gets written
-    private static readonly HashSet<string> FontTypes = new(["Normal", "Bold", "Italic", "BoldItalic"], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<FontType> FontTypes = [..Enum.GetValues<FontType>()];
 
-    private record FontFamily(string Group, List<(string, string)> FontPaths, int OutlineSize, string CharacterSet) {
+    private record FontFamily(string Group, List<(FontType Type, string Path)> FontPaths, int OutlineSize, string CharacterSet) {
         public static FontFamily Parse(XElement xml, string readFolder) {
             var group = xml.GetAttribute<string>("group");
-            var seen = new HashSet<string>();
+            var seen = new HashSet<FontType>();
             var fontPaths = xml.Elements("FontPath").Select(i => {
                 var given = i.GetAttribute("type", "Normal");
-                if (!FontTypes.TryGetValue(given, out var type)) {
+                
+                if (!Enum.TryParse(given, true, out FontType type) || !FontTypes.Contains(type)) {
                     ThrowException($"Font family '{group}' has FontPath '{i.Value}' with invalid type '{given}', must be one of: {string.Join(", ", FontTypes)}");
                 }
 
@@ -35,7 +36,7 @@ public static class FontBuilder {
                 return (type, Path.CombineAlt(readFolder, i.Value));
             }).ToList();
 
-            if (fontPaths.All(i => i.type != "Normal")) {
+            if (fontPaths.All(i => i.type != FontType.Normal)) {
                 ThrowException($"Font family '{group}' has no Normal FontPath, every family needs one");
             }
 
@@ -150,7 +151,7 @@ public static class FontBuilder {
         writer.Write(variants.Count);
         for (var v = 0; v < variants.Count; v++) {
             var variant = variants[v];
-            writer.Write(font.FontPaths[v].Item1);
+            writer.Write(font.FontPaths[v].Type.ToString());
 
             var metrics = variant.GetProperty("metrics");
             writer.Write(GetFloat(metrics, "lineHeight"));
