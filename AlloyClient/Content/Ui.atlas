@@ -16,4 +16,6 @@
     <Image name="KeysYellow">KeysView/KeysView_yellowKeyPng.png</Image>
     <Image name="ScrollBar/ScrollBarBackground">ScrollBar/ScrollBarBackground.png</Image>
     <Image name="ScrollBar/ScrollBarHandle">ScrollBar/ScrollBarHandle.png</Image>
+    <Image name="TitleScreen/TitleScreenBackground">TitleScreen/TitleScreenBackground.png</Image>
+    <Image name="TitleScreen/TitleScreenGraphic">TitleScreen/TitleScreenGraphic.png</Image>
 </Atlas>

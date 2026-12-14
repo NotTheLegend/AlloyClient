@@ -14,6 +14,18 @@ public struct VertexObject(Vector3 position, Vector4 uv, Vector4 scale, Vector4 
     public Vector4 Mask1;
     public Vector4 Mask2;
     // TODO: add 3rd mask channel and flash channel
+    
+    // vec4 pos
+    // vec4 scale
+    // vec4 rotation
+    // vec4 extra
+    // vec4 uv
+    // ivec4 (uv tex slot, color, flash color, padding)
+    // vec4 mask
+    // vec4 mask fill 1
+    // vec4 mask fill 2
+    // vec4 mask fill 3
+    // ivec4 mask/fill tex index
 
     public override int GetHashCode() {
         return ((((Position.GetHashCode() * 397 ^ UV.GetHashCode())

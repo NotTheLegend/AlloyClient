@@ -2,10 +2,8 @@
 using System.Xml.Linq;
 using Alloy.Common;
 using Alloy.Common.Structs;
-using StbImageSharp;
-using StbImageWriteSharp;
+using ReFuel.Stb;
 using StbRectPackSharp;
-using ColorComponents = StbImageSharp.ColorComponents;
 
 namespace Alloy.ContentBuilder.Builders;
 
@@ -19,7 +17,6 @@ public static class AtlasBuilder {
         var name = Path.GetFileName(settings.File);
         
         var mainXml = XElement.Parse(File.ReadAllText(settings.File!));
-        //var mask = mainXml.GetAttribute("mask", false);
         var folder = Path.CombineAlt(paths.Content, mainXml.GetAttribute("source", ""));
 
         var staticSheets = new List<StaticSheet>();
@@ -69,24 +66,15 @@ public static class AtlasBuilder {
     
     [SuppressMessage("ReSharper.DPA", "DPA0001: Memory allocation issues")]
     private static unsafe Atlas BuildAtlas(List<StaticSheet> statics, List<AnimatedSheet> animated, string name) {
-        var numNodes = AtlasWidth;
-        var stbContext = new StbRectPack.stbrp_context(numNodes);
+        var stbContext = new StbRectPack.stbrp_context(AtlasWidth);
+        StbRectPack.stbrp_init_target(&stbContext, AtlasWidth, AtlasHeight, stbContext.all_nodes, AtlasWidth);
 
-        var png = new ImageResult {
-            Width = AtlasWidth,
-            Height = AtlasHeight,
-            SourceComp = ColorComponents.RedGreenBlueAlpha,
-            Comp = ColorComponents.RedGreenBlueAlpha,
-            Data = new byte[AtlasWidth * AtlasHeight * 4]
-        };
-
-        var atlas = new Atlas(png, new Dictionary<string, AtlasData[]>(), new Dictionary<string, AnimationAtlasData[]>(), new Dictionary<string, Color[]>());
-
-        StbRectPack.stbrp_init_target(&stbContext, AtlasWidth, AtlasHeight, stbContext.all_nodes, numNodes);
+        var layers = new LayerState();
+        var atlas = new Atlas(layers.Layers, new Dictionary<string, AtlasData[]>(), new Dictionary<string, AnimationAtlasData[]>(), new Dictionary<string, Color[]>());
 
         foreach (var sheet in statics) {
             try {
-                ParseSheet(&stbContext, sheet, atlas);
+                ParseSheet(&stbContext, layers, sheet, atlas);
             } catch (Exception e) {
                 Console.WriteLine($"Failed to add image <{sheet.Lookup}>: {e}");
             }
@@ -94,29 +82,79 @@ public static class AtlasBuilder {
         
         foreach (var sheet in animated) {
             try {
-                ParseAnimated(&stbContext, sheet, atlas);
+                ParseAnimated(&stbContext, layers, sheet, atlas);
             } catch (Exception e) {
                 Console.WriteLine($"Failed to add image <{sheet.Lookup}>: {e}");
             }
         }
         
-        // this whole thing is jank and i might deal with it later
-
-        var path = Path.CombineAlt(AppDomain.CurrentDomain.BaseDirectory, $"temp/{name}.png");
-        
-        var width = png.Width;
-        var height = png.Height;
-        var comp = (StbImageWriteSharp.ColorComponents) png.Comp;
-        var writer = new ImageWriter();
-        using (var fileStream = new FileStream(path, FileMode.Create)) {
-            writer.WritePng(png.Data, width, height, comp, fileStream);
-        }
-        
         stbContext.Dispose();
+        
+        if (!layers.CurrentUsed && layers.Layers.Count > 1) {
+            layers.Layers.RemoveAt(layers.Layers.Count - 1);
+        }
 
-        atlas.File = File.ReadAllBytes(path);
-
+        Console.WriteLine($"  {name}: {layers.Layers.Count} layer(s) of {AtlasWidth}x{AtlasHeight}");
         return atlas;
+    }
+    
+    private sealed class LayerState {
+        public readonly List<byte[]> Layers = [new byte[AtlasWidth * AtlasHeight * 4]];
+        public bool CurrentUsed;
+        public int Current => Layers.Count - 1;
+    }
+    
+    private static unsafe int[] PackRects(StbRectPack.stbrp_context* context, LayerState state, StbRectPack.stbrp_rect[] rects, string lookup) {
+        var layerOf = new int[rects.Length];
+        var pending = new List<int>();
+        for (var i = 0; i < rects.Length; i++) {
+            if (rects[i].w <= 0 || rects[i].h <= 0) {
+                continue;
+            }
+
+            if (rects[i].w > AtlasWidth || rects[i].h > AtlasHeight) {
+                throw new Exception($"Image <{lookup}> has a {rects[i].w}x{rects[i].h} (padded) cut, bigger than an atlas layer ({AtlasWidth}x{AtlasHeight})");
+            }
+
+            pending.Add(i);
+        }
+
+        while (pending.Count > 0) {
+            var batch = new StbRectPack.stbrp_rect[pending.Count];
+            for (var i = 0; i < batch.Length; i++) {
+                batch[i] = rects[pending[i]];
+                batch[i].id = i;
+            }
+
+            fixed (StbRectPack.stbrp_rect* batchPtr = batch) {
+                StbRectPack.stbrp_pack_rects(context, batchPtr, batch.Length);
+            }
+
+            var next = new List<int>();
+            foreach (var rect in batch) {
+                var index = pending[rect.id];
+                if (rect.was_packed == 0) {
+                    next.Add(index);
+                    continue;
+                }
+
+                rects[index].x = rect.x;
+                rects[index].y = rect.y;
+                layerOf[index] = state.Current;
+                state.CurrentUsed = true;
+            }
+
+            if (next.Count == 0) {
+                break;
+            }
+            
+            StbRectPack.stbrp_init_target(context, AtlasWidth, AtlasHeight, context->all_nodes, AtlasWidth);
+            state.Layers.Add(new byte[AtlasWidth * AtlasHeight * 4]);
+            state.CurrentUsed = false;
+            pending = next;
+        }
+
+        return layerOf;
     }
 
     private static void Write(Atlas atlas, string file, Paths paths) {
@@ -128,10 +166,10 @@ public static class AtlasBuilder {
         atlas.Write(writer);
     }
 
-    private static bool CutHaveData(ImageResult image, int startX, int startY, int width, int height) {
+    private static bool CutHaveData(ReadOnlySpan<byte> pixels, int imageWidth, int startX, int startY, int width, int height) {
         for (var y = startY; y < startY + height; y++) {
             for (var x = startX; x < startX + width; x++) {
-                if (image.Data[(y * image.Width + x) * 4 + 3] != 0) {
+                if (pixels[(y * imageWidth + x) * 4 + 3] != 0) {
                     return true;
                 }
             }
@@ -140,8 +178,9 @@ public static class AtlasBuilder {
         return false;
     }
 
-    private static unsafe void ParseSheet(StbRectPack.stbrp_context* contextPtr, StaticSheet sheet, Atlas atlas) {
-        var image = ImageResult.FromMemory(File.ReadAllBytes(sheet.File));
+    private static unsafe void ParseSheet(StbRectPack.stbrp_context* contextPtr, LayerState layers, StaticSheet sheet, Atlas atlas) {
+        using var image = StbImage.Load(File.ReadAllBytes(sheet.File), StbiImageFormat.Rgba);
+        var pixels = image.AsSpan<byte>();
         var cutWidth = sheet.Width;
         var cutHeight = sheet.Height;
         
@@ -169,7 +208,7 @@ public static class AtlasBuilder {
             var curSrcX = i * cutWidth % image.Width;
             var curSrcY = i * cutWidth / image.Width * cutHeight;
 
-            if (CutHaveData(image, curSrcX, curSrcY, cutWidth, cutHeight)) {
+            if (CutHaveData(pixels, image.Width, curSrcX, curSrcY, cutWidth, cutHeight)) {
                 rectList[i].w = cutWidth + Padding * 2;
                 rectList[i].h = cutHeight + Padding * 2;
             } else {
@@ -178,16 +217,11 @@ public static class AtlasBuilder {
             }
         }
 
-        fixed (StbRectPack.stbrp_rect* rectListPtr = rectList) {
-            var result = StbRectPack.stbrp_pack_rects(contextPtr, rectListPtr, len);
-            if (result == 0) {
-                throw new Exception($"Failed to pack image <{sheet.Lookup}>.");
-            }
-        }
+        var layerOf = PackRects(contextPtr, layers, rectList, sheet.Lookup);
 
         for (var i = 0; i < len; i++) {
             var rect = rectList[i];
-            adList[i] = AtlasData.FromRaw(rect.x, rect.y, rect.w, rect.h);
+            adList[i] = AtlasData.FromRaw(rect.x, rect.y, rect.w, rect.h, layerOf[i]);
         }
 
         atlas.AtlasMapStatic[sheet.Lookup] = adList;
@@ -200,6 +234,7 @@ public static class AtlasBuilder {
                 continue;
             }
 
+            var layer = layers.Layers[layerOf[i]];
             var curAtlasX = rect.x + Padding;
             var curAtlasY = rect.y + Padding;
             var curSrcX = i * cutWidth % image.Width;
@@ -211,13 +246,13 @@ public static class AtlasBuilder {
                 var rowIdx = j % cutWidth;
                 var atlasIdx = ((curAtlasY + rowCount) * AtlasWidth + curAtlasX + rowIdx) * 4;
                 var srcIdx = ((curSrcY + rowCount) * image.Width + curSrcX + rowIdx) * 4;
-                Array.Copy(image.Data, srcIdx, atlas.Png.Data, atlasIdx, 4);
+                pixels.Slice(srcIdx, 4).CopyTo(layer.AsSpan(atlasIdx));
 
-                if (image.Data[srcIdx + 3] <= 0) {
+                if (pixels[srcIdx + 3] <= 0) {
                     continue;
                 }
 
-                var rgba = new Color(image.Data[srcIdx], image.Data[srcIdx + 1], image.Data[srcIdx + 2], (byte) 255);
+                var rgba = new Color(pixels[srcIdx], pixels[srcIdx + 1], pixels[srcIdx + 2], 255);
 
                 if (colorCounts.TryGetValue(rgba, out var value)) {
                     colorCounts[rgba] = ++value;
@@ -240,8 +275,9 @@ public static class AtlasBuilder {
         atlas.DominantColors[sheet.Lookup] = dominantColors;
     }
 
-    private static unsafe void ParseAnimated(StbRectPack.stbrp_context* contextPtr, AnimatedSheet sheet, Atlas atlas) {
-        var image = ImageResult.FromMemory(File.ReadAllBytes(sheet.File));
+    private static unsafe void ParseAnimated(StbRectPack.stbrp_context* contextPtr, LayerState layers, AnimatedSheet sheet, Atlas atlas) {
+        using var image = StbImage.Load(File.ReadAllBytes(sheet.File), StbiImageFormat.Rgba);
+        var pixels = image.AsSpan<byte>();
         var cutWidth = sheet.Width;
         var cutHeight = sheet.Height;
         
@@ -263,6 +299,14 @@ public static class AtlasBuilder {
 
         var framesPerRow = image.Width / cutWidth - 1;
         var rowsPerSheet = image.Height / cutHeight;
+        
+        var group = (int) sheet.Grouping;
+        var usedRows = rowsPerSheet / group * group;
+        if (usedRows != rowsPerSheet) {
+            Console.WriteLine($"Image <{sheet.Lookup}> has {rowsPerSheet} rows, not a multiple of {group}, skipping the last {rowsPerSheet - usedRows} row(s)");
+            rowsPerSheet = usedRows;
+        }
+        
         var len = framesPerRow * rowsPerSheet;
         var rectList = new StbRectPack.stbrp_rect[len];
         for (var r = 0; r < rowsPerSheet; r++) {
@@ -275,19 +319,14 @@ public static class AtlasBuilder {
                 rectList[idx].w = 0;
                 rectList[idx].h = 0;
 
-                if (CutHaveData(image, srcX, srcY, frameWidth, cutHeight)) {
+                if (CutHaveData(pixels, image.Width, srcX, srcY, frameWidth, cutHeight)) {
                     rectList[idx].w = frameWidth + Padding * 2;
                     rectList[idx].h = cutHeight + Padding * 2;
                 }
             }
         }
 
-        fixed (StbRectPack.stbrp_rect* rectListPtr = rectList) {
-            var result = StbRectPack.stbrp_pack_rects(contextPtr, rectListPtr, len);
-            if (result == 0) {
-                throw new Exception($"Failed to pack image <{sheet.Lookup}>.");
-            }
-        }
+        var layerOf = PackRects(contextPtr, layers, rectList, sheet.Lookup);
 
         for (var i = 0; i < len; i++) {
             var rect = rectList[i];
@@ -295,6 +334,7 @@ public static class AtlasBuilder {
                 continue;
             }
 
+            var layer = layers.Layers[layerOf[i]];
             var atlasX = rect.x + Padding;
             var atlasY = rect.y + Padding;
             var recW = rect.w - Padding * 2;
@@ -311,11 +351,10 @@ public static class AtlasBuilder {
                 var py = p / recW;
                 var imgIdx = ((imgY + py) * image.Width + imgX + px) * 4;
                 var atlasIdx = ((atlasY + py) * AtlasWidth + atlasX + px) * 4;
-                Array.Copy(image.Data, imgIdx, atlas.Png.Data, atlasIdx, 4);
+                pixels.Slice(imgIdx, 4).CopyTo(layer.AsSpan(atlasIdx));
             }
         }
 
-        var group = (int)sheet.Grouping;
         var data = new AnimationAtlasData[rowsPerSheet / group];
         for (var i = 0; i < rectList.Length;) {
             var animData = new AnimationAtlasData();
@@ -325,7 +364,7 @@ public static class AtlasBuilder {
 
                 for (var j = 0; j < framesPerRow; j++) {
                     var rect = rectList[i];
-                    frames[j] = AtlasData.FromRaw(rect.x, rect.y, rect.w, rect.h);
+                    frames[j] = AtlasData.FromRaw(rect.x, rect.y, rect.w, rect.h, layerOf[i]);
                     if (j == 2 && (rect.w == 0 || rect.h == 0)) {
                         frames[j] = frames[0];
                     }

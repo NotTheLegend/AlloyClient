@@ -1,4 +1,5 @@
 ﻿using System.Buffers;
+using System.Runtime.InteropServices;
 using Alloy.Common;
 using Alloy.Common.Structs;
 using Alloy.Engine.Graphics;
@@ -7,13 +8,13 @@ namespace Alloy.ContentReader;
 
 public class Atlas {
     
-    public readonly Texture Texture;
+    public readonly TextureArray Textures;
     private readonly Dictionary<string, AtlasData[]> _atlasMapStatic;
     private readonly Dictionary<string, AnimationAtlasData[]> _atlasMapAnimation;
     private readonly Dictionary<string, Color[]> _dominantColors;
 
-    private Atlas(Texture texture, Dictionary<string, AtlasData[]> atlasMapStatic, Dictionary<string, AnimationAtlasData[]> atlasMapAnimation, Dictionary<string, Color[]> dominantColors) {
-        Texture = texture;
+    private Atlas(TextureArray textures, Dictionary<string, AtlasData[]> atlasMapStatic, Dictionary<string, AnimationAtlasData[]> atlasMapAnimation, Dictionary<string, Color[]> dominantColors) {
+        Textures = textures;
         _atlasMapStatic = atlasMapStatic;
         _atlasMapAnimation = atlasMapAnimation;
         _dominantColors = dominantColors;
@@ -70,11 +71,20 @@ public class Atlas {
     }
 
     internal static Atlas Read(BinaryReader reader) {
-        var length = reader.ReadInt32();
-        var png = ArrayPool<byte>.Shared.Rent(length);
-        reader.Read(png, 0, length);
-        var texture = new Texture(png);
-        ArrayPool<byte>.Shared.Return(png);
+        var width = reader.ReadInt32();
+        var height = reader.ReadInt32();
+        var layerCount = reader.ReadInt32();
+        var textures = new TextureArray(width, height, layerCount);
+        var layer = ArrayPool<Color>.Shared.Rent(width * height);
+        try {
+            var pixels = layer.AsSpan(0, width * height);
+            for (var i = 0; i < layerCount; i++) {
+                reader.BaseStream.ReadExactly(MemoryMarshal.AsBytes(pixels));
+                textures.SetLayer(i, pixels);
+            }
+        } finally {
+            ArrayPool<Color>.Shared.Return(layer);
+        }
 
         var atlasMapStatic = new Dictionary<string, AtlasData[]>();
         var atlasDataMapCount = reader.ReadInt32();
@@ -143,6 +153,6 @@ public class Atlas {
             dominantColors[key] = value;
         }
 
-        return new Atlas(texture, atlasMapStatic, atlasMapAnimation, dominantColors);
+        return new Atlas(textures, atlasMapStatic, atlasMapAnimation, dominantColors);
     }
 }

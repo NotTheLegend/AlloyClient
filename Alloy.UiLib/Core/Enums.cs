@@ -34,11 +34,9 @@ public enum TextureType : byte {
     UiAtlasLinear = 3,
     UiSlice = 4,
     Text = 5,
-    TitleBackground = 6,
-    TitleGraphic = 7,
-    Minimap = 8,
-    Ellipse = 9,
-    Vector = 10, // Graphics fills: fill/outline/glow bands from the distance to the edge in Uv.x
+    Minimap = 6,
+    Ellipse = 7,
+    Vector = 8
 }
 
 public enum CollisionType : byte {
@@ -62,10 +60,6 @@ public enum CutEdges : uint {
     All = Top | Bottom
 }
 
-/// <summary>
-/// Font variant. Italics load from the font family when it has them (matched by name),
-/// otherwise the upright weight is slanted (<see cref="Data.FontData.Slant"/>)
-/// </summary>
 public enum FontType : int {
     Normal = 0,
     Bold = 1,

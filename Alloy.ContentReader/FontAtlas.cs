@@ -1,7 +1,8 @@
-﻿using Alloy.Common;
+﻿using System.Buffers;
+using System.Runtime.InteropServices;
+using Alloy.Common;
 using Alloy.Engine.Graphics;
 using Alloy.UiLib.Data;
-using ReFuel.Stb;
 
 namespace Alloy.ContentReader;
 
@@ -28,14 +29,15 @@ public class FontAtlas {
         var size = reader.ReadInt32();
         var sheetCount = reader.ReadInt32();
         var textures = new TextureArray(size, size, sheetCount);
-        for (var i = 0; i < sheetCount; i++) {
-            var png = reader.ReadBytes(reader.ReadInt32());
-            using var image = StbImage.Load(png, StbiImageFormat.Rgba);
-            if (image.Width != size || image.Height != size) {
-                throw new InvalidDataException($"Font sheet {i} is {image.Width}x{image.Height}, expected {size}");
+        var sheet = ArrayPool<Color>.Shared.Rent(size * size);
+        try {
+            var pixels = sheet.AsSpan(0, size * size);
+            for (var i = 0; i < sheetCount; i++) {
+                reader.BaseStream.ReadExactly(MemoryMarshal.AsBytes(pixels));
+                textures.SetLayer(i, pixels);
             }
-
-            textures.SetLayer(i, image.AsSpan<Color>());
+        } finally {
+            ArrayPool<Color>.Shared.Return(sheet);
         }
 
         var familyCount = reader.ReadInt32();

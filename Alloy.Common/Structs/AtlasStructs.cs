@@ -12,20 +12,23 @@ public struct AtlasData : IEquatable<AtlasData> {
     public float V;
     public float W;
     public float H;
+    public int Layer;
 
-    private AtlasData(float u, float v, float w, float h) {
+    private AtlasData(float u, float v, float w, float h, int layer) {
         U = u;
         V = v;
         W = w;
         H = h;
+        Layer = layer;
     }
 
-    public static AtlasData FromRaw(int u, int v, int w, int h) {
+    public static AtlasData FromRaw(int u, int v, int w, int h, int layer) {
         return new AtlasData {
             U = u / AtlasConfig.AtlasWidth,
             V = v / AtlasConfig.AtlasHeight,
             W = w / AtlasConfig.AtlasWidth,
-            H = h / AtlasConfig.AtlasHeight
+            H = h / AtlasConfig.AtlasHeight,
+            Layer = layer
         };
     }
 
@@ -44,11 +47,11 @@ public struct AtlasData : IEquatable<AtlasData> {
     public AtlasData Rotate(int steps) {
         steps = (steps % 4 + 4) % 4;
         return steps switch {
-            0 => new AtlasData(U, V, W, H),
-            1 => new AtlasData(V + H, U, -H, W),
-            2 => new AtlasData(U + W, V + H, -W, -H),
-            3 => new AtlasData(V, U + W, H, -W),
-            _ => new AtlasData(U, V, W, H)
+            0 => new AtlasData(U, V, W, H, Layer),
+            1 => new AtlasData(V + H, U, -H, W, Layer),
+            2 => new AtlasData(U + W, V + H, -W, -H, Layer),
+            3 => new AtlasData(V, U + W, H, -W, Layer),
+            _ => new AtlasData(U, V, W, H, Layer)
         };
     }
     
@@ -77,7 +80,7 @@ public struct AtlasData : IEquatable<AtlasData> {
     }
 
     public bool Equals(AtlasData other) {
-        return U.Equals(other.U) && V.Equals(other.V) && W.Equals(other.W) && H.Equals(other.H);
+        return U.Equals(other.U) && V.Equals(other.V) && W.Equals(other.W) && H.Equals(other.H) && Layer == other.Layer;
     }
 
     public override bool Equals(object obj) {
@@ -85,11 +88,11 @@ public struct AtlasData : IEquatable<AtlasData> {
     }
 
     public override int GetHashCode() {
-        return HashCode.Combine(U, V, W, H);
+        return HashCode.Combine(U, V, W, H, Layer);
     }
 
     public override string ToString() {
-        return $"U: {U}, V: {V}, W: {W}, H: {H}";
+        return $"U: {U}, V: {V}, W: {W}, H: {H}, Layer: {Layer}";
     }
 }
 

@@ -10,12 +10,6 @@ public sealed class Texture {
     public readonly int Height;
     
     internal readonly int Handle;
-
-    public Texture(string file) : this(File.ReadAllBytes(file)) { }
-
-    public Texture(ReadOnlySpan<byte> data) : this(StbImage.Load(data, StbiImageFormat.Rgba)) { }
-    
-    public Texture(StbImage image) : this(image.AsSpan<Color>(), image.Width, image.Height) { }
     
     public Texture(ReadOnlySpan<Color> data, int width, int height) {
         Width = width;

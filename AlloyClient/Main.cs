@@ -100,8 +100,6 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         UiAtlas = ContentLoader.LoadAtlas("Ui.atlas");
         FontAtlas = ContentLoader.LoadFontAtlas("Fonts.msdf");
         MinimapTexture.Init(out var mapTexture);
-        var titleBackground = ContentLoader.LoadTexture("TitleScreen/TitleScreenBackground.png");
-        var titleGraphic = ContentLoader.LoadTexture("TitleScreen/TitleScreenGraphic.png");
         var font = FontAtlas.GetFont("Myriad");
         
         // Init content that depends on any atlas
@@ -110,13 +108,11 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         ConditionEffects.Init();
         
         // Set texture units
-        var gameAtlasSampler = new Sampler(Atlas.Texture, 0);
-        var uiAtlasSampler = new Sampler(UiAtlas.Texture, 1);
-        var uiAtlasLinear = new Sampler(UiAtlas.Texture, TextureFilter.Linear, 2);
+        var gameAtlasSampler = new Sampler(Atlas.Textures, TextureFilter.Nearest, 0);
+        var uiAtlasSampler = new Sampler(UiAtlas.Textures, TextureFilter.Nearest, 1);
+        var uiAtlasLinear = new Sampler(UiAtlas.Textures, TextureFilter.Linear, 2);
         var mapTextureSampler = new Sampler(mapTexture, 3);
-        var titleBackgroundSampler = new Sampler(titleBackground, 4);
-        var titleGraphicSampler = new Sampler(titleGraphic, 5);
-        var fontSampler = new Sampler(FontAtlas.Textures, TextureFilter.Linear, 6);
+        var fontSampler = new Sampler(FontAtlas.Textures, TextureFilter.Linear, 4);
         
         // Every family's glyphs are on the font atlas' texture (bound above), register the families the UI can use
         UiRender.RegisterFont(font, "myriad");
@@ -128,8 +124,6 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         UiRender.RegisterTexture(TextureType.UiAtlas, uiAtlasSampler);
         UiRender.RegisterTexture(TextureType.UiAtlasLinear, uiAtlasLinear);
         UiRender.RegisterTexture(TextureType.Minimap, mapTextureSampler);
-        UiRender.RegisterTexture(TextureType.TitleBackground, titleBackgroundSampler);
-        UiRender.RegisterTexture(TextureType.TitleGraphic, titleGraphicSampler);
         
         Audio.MusicChannel.FadeTo("Music/sorc.ogg", 2f);
         

@@ -120,13 +120,8 @@ public static class FontBuilder {
 
         writer.Write(FontAtlas.AtlasSize);
         writer.Write(atlas.Sheets.Count);
-        var png = new StbImageWriteSharp.ImageWriter();
-        using var pngStream = new MemoryStream();
         foreach (var sheet in atlas.Sheets) {
-            pngStream.SetLength(0);
-            png.WritePng(sheet, FontAtlas.AtlasSize, FontAtlas.AtlasSize, StbImageWriteSharp.ColorComponents.RedGreenBlueAlpha, pngStream);
-            writer.Write((int) pngStream.Length);
-            writer.Write(pngStream.GetBuffer(), 0, (int) pngStream.Length);
+            writer.Write(sheet);
         }
 
         writer.Write(fonts.Count);

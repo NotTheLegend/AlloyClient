@@ -10,8 +10,6 @@ public static class ContentLoader {
     public static void Init(string folder) {
         _folder = folder;
     }
-    
-    public static Texture LoadTexture(string imagePath) => new Texture(Path.CombineAlt(_folder, imagePath));
 
     public static Atlas LoadAtlas(string path) {
         using var reader = new BinaryReader(new MemoryStream(File.ReadAllBytes(Path.CombineAlt(_folder, path))));

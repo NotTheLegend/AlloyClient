@@ -2,7 +2,6 @@
 using System.Xml.Linq;
 using Alloy.Common;
 using Alloy.Common.Structs;
-using StbImageSharp;
 
 namespace Alloy.ContentBuilder;
 
@@ -65,13 +64,19 @@ public record AnimatedSheet(string File, string Lookup, int Width, int Height, G
 
 public record struct Color(byte R, byte G, byte B, byte A);
 
-public record Atlas(ImageResult Png, Dictionary<string, AtlasData[]> AtlasMapStatic, Dictionary<string, AnimationAtlasData[]> AtlasMapAnimation, Dictionary<string, Color[]> DominantColors) {
-
-    public byte[] File;
+public record Atlas(List<byte[]> Layers, Dictionary<string, AtlasData[]> AtlasMapStatic, Dictionary<string, AnimationAtlasData[]> AtlasMapAnimation, Dictionary<string, Color[]> DominantColors) {
     
     public void Write(BinaryWriter writer) {
-        writer.Write(File.Length);
-        writer.Write(File);
+        const int width = (int) AtlasConfig.AtlasWidth;
+        const int height = (int) AtlasConfig.AtlasHeight;
+        
+        writer.Write(width);
+        writer.Write(height);
+        writer.Write(Layers.Count);
+        
+        foreach (var layer in Layers) {
+            writer.Write(layer);
+        }
 
         writer.Write(AtlasMapStatic.Count);
 
