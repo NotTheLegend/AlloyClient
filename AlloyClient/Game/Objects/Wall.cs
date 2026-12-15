@@ -32,9 +32,7 @@ public sealed class Wall(int height) : Entity {
         _topTexture.RemovePadding();
     }
 
-    public override void UpdateVisibility(in Matrix4 matrix) {
-        Visible = true;
-
+    public override void UpdateDepth(in Matrix4 matrix) {
         Vector3.TransformPerspective(new Vector3(TileCorner + new Vector2(0.5f), 0), matrix, out var pos);
         RenderInfo.SortId = 0.5f + 0.4f * pos.Y + DepthOffset;
     }

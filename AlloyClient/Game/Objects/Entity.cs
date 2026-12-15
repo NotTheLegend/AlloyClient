@@ -113,7 +113,7 @@ public class Entity {
 
     // render related stuff
     
-    public bool Visible { get; protected set; }
+    public bool Visible { get; private set; }
     
     public virtual ModelType ModelType => ModelType.PbObject;
     
@@ -182,14 +182,15 @@ public class Entity {
         RenderState.SetScale(EntityTexture.Create(texture, attackFrame).Scale);
     }
 
-    public virtual void UpdateVisibility(in Matrix4 matrix) {
-        /*var dx = Position.X - Camera.Position.X;
-        var dy = Position.Y + Camera.Position.Y;
-        var distanceSquared = dx * dx + dy * dy;
-        const int playerSightRadiusSquared = Map.TileRenderDistance * Map.TileRenderDistance;
-        Visible = distanceSquared <= playerSightRadiusSquared;*/
-        Visible = true;
+    public void UpdateVisibility(in Matrix4 matrix) {
+        if (!(Visible = Map.IsChunkVisible(Position))) {
+            return;
+        }
         
+        UpdateDepth(matrix);
+    }
+
+    public virtual void UpdateDepth(in Matrix4 matrix) {
         Vector3.TransformPerspective(new Vector3(Position.X, Position.Y, 0), matrix, out var pos);
         RenderInfo.SortId = 0.5f + 0.4f * pos.Y + DepthOffset;
     }

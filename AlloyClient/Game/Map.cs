@@ -200,6 +200,8 @@ public static class Map {
         var time = gameTime.TotalMs;
         var dt = gameTime.ElapsedMs;
 
+        _cameraChunk = GetChunk(camera.Position);
+
         foreach (var (objectId, entity) in Entities) {
             if (entity != LocalPlayer && !entity.Update(time, dt)) {
                 RemoveEntity(objectId);
@@ -242,6 +244,16 @@ public static class Map {
 
     private static readonly List<TileData> VisibleTiles = new (Render.TileBufferSize);
 
+    private static Vector2i _cameraChunk;
+
+    private static Vector2i GetChunk(Vector2 position) => new ((int)position.X / TileMap.ChunkSize, (int)position.Y / TileMap.ChunkSize);
+
+    /// <summary>If the tiles at this position are in range to be drawn</summary>
+    public static bool IsChunkVisible(Vector2 position) {
+        var offset = GetChunk(position) - _cameraChunk;
+        return Math.Abs(offset.X) <= ViewRadiusX && Math.Abs(offset.Y) <= ViewRadiusY;
+    }
+
     public static void Draw(in GameTime gameTime, in Camera camera) {
         GL.Disable(EnableCap.DepthTest);
         GL.Disable(EnableCap.CullFace);
@@ -252,10 +264,10 @@ public static class Map {
         
         VisibleTiles.Clear();
         
-        var camChunkPos = new Vector2i((int)camera.Position.X / TileMap.ChunkSize, (int)camera.Position.Y / TileMap.ChunkSize) - new Vector2i(ViewRadiusX, ViewRadiusY);
+        var firstChunk = _cameraChunk - new Vector2i(ViewRadiusX, ViewRadiusY);
 
         for (var i = 0; i < VisibleChunks; i++) {
-            if (!Tiles.GetChunkData(camChunkPos + new Vector2i(i % ViewDiameterX, i / ViewDiameterX), out var data)) {
+            if (!Tiles.GetChunkData(firstChunk + new Vector2i(i % ViewDiameterX, i / ViewDiameterX), out var data)) {
                 continue;
             }
             
@@ -271,7 +283,9 @@ public static class Map {
         Render.StartDrawShadow();
 
         foreach (var entity in EntityStorage[ModelType.PbObject]) {
-            entity.DrawShadow();
+            if (entity.Visible) {
+                entity.DrawShadow();
+            }
         }
 
         foreach (var projectile in Projectiles) {
