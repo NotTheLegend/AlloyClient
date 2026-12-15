@@ -10,6 +10,9 @@ in OBJECT_OUT {
     flat int UVLayer;
     float Zed;
     flat float FaceShade;
+    flat vec4 Mask; // UV, zw = 0 if there's none
+    flat vec4 MaskFills[3]; // what to put where the mask is red, green and blue: UV of a textile or a plain color, w = 0 if there's none
+    flat ivec4 MaskLayers; // atlas layer of Mask and each fill, -1 = plain color
 } vsInput;
 
 out vec4 FragColor;
@@ -50,6 +53,33 @@ bool inBounds(vec2 uv, vec2 minUV, vec2 maxUV){
     return true;
 }
 
+const float TextileScale = 5.0; // textile pixels per sprite pixel
+
+vec3 ApplyDyes(vec3 color, vec2 texSize) {
+    if (vsInput.Mask.z == 0.0) {
+        return color;
+    }
+
+    vec2 pos = vsInput.BaseUV * vsInput.Mask.zw * texSize; // in sprite pixels
+    vec4 mask = texelFetch(GameTexture, ivec3(vsInput.Mask.xy * texSize + pos, vsInput.MaskLayers.x), 0);
+
+    for (int i = 0; i < 3; i++) {
+        vec4 fill = vsInput.MaskFills[i];
+        if (mask[i] == 0.0 || fill.w == 0.0) {
+            continue;
+        }
+
+        vec3 dye = fill.rgb;
+        int layer = vsInput.MaskLayers[i + 1];
+        if (layer >= 0) {
+            vec2 textilePos = mod((pos - 1.0) * TextileScale, fill.zw * texSize); // repeats, -1 is the sprite's padding
+            dye = texelFetch(GameTexture, ivec3(fill.xy * texSize + textilePos, layer), 0).rgb;
+        }
+        color = dye * mask[i]; // the mask has the shading
+    }
+    return color;
+}
+
 vec4 GetGameObject() {
     vec2 texSize = vec2(textureSize(GameTexture, 0).xy);
     vec2 invTexSize = 1.0 / texSize;
@@ -61,6 +91,7 @@ vec4 GetGameObject() {
     vec2 dx = dFdx(uv);
     vec2 dy = dFdy(uv);
     vec4 color = textureGrad(GameTexture, vec3(uv, layer), dx, dy);
+    color.rgb = ApplyDyes(color.rgb, texSize);
     color.rgb -= vsInput.Info.y * 0.241 * clamp(vsInput.BaseUV.y - 0.4, 0.0, 0.4);
     color.rgb = mix(color.rgb, vsInput.Flash.rgb, vsInput.Flash.a);
     if (RenderPass == OpaquePass){

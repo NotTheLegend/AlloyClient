@@ -73,10 +73,12 @@ public sealed class TextureData {
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(TextureData));
 
     public bool HasAnimationData = false;
+    public bool HasMaskData = false;
     
     public AtlasData Texture;
     public TextureData TopTexture;
     public AnimationAtlasData AnimatedTextures;
+    public AnimationAtlasData MaskTextures;
     public TextureData[] RandomTextures;
     public Dictionary<int, TextureData> AltTextures;
     public AtlasData? EditorTexture;
@@ -97,8 +99,15 @@ public sealed class TextureData {
         }
 
         if (xml.GetElement("AnimatedTexture", out elem)) {
-            AnimatedTextures = Main.Atlas.GetAnimationAtlasData(elem.GetValue<string>("File"), elem.GetValue<int>("Index"));
+            var (file, index) = (elem.GetValue<string>("File"), elem.GetValue<int>("Index"));
+            AnimatedTextures = Main.Atlas.GetAnimationAtlasData(file, index);
             HasAnimationData = true;
+
+            if (Main.Atlas.HasAnimationAtlasData($"{file}Mask")) {
+                MaskTextures = Main.Atlas.GetAnimationAtlasData($"{file}Mask", index);
+                HasMaskData = true;
+            }
+            
         }
 
         if (xml.GetElements("RandomTexture", out var elems)) {

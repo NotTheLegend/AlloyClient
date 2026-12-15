@@ -107,6 +107,10 @@ public class Player : Entity {
     private NameTag _nameTag;
     private StatBar _mpBar;
     
+    private AtlasData _dyeTextureR;
+    private AtlasData _dyeTextureG;
+    private AtlasData _dyeTextureB;
+    
     protected override void InitRenderState() {
         base.InitRenderState();
 
@@ -304,6 +308,14 @@ public class Player : Entity {
                     Skin = (ushort)stat.Value;
                     SetPlayerSkinTemplate(Skin);
                     break;
+                case StatsType.Texture1:
+                    _dyeTextureR = ObjectLibrary.GetDye(stat.Value);
+                    RenderState.SetDyes(_dyeTextureR, _dyeTextureG, _dyeTextureB);
+                    break;
+                case StatsType.Texture2:
+                    _dyeTextureG = ObjectLibrary.GetDye(stat.Value);
+                    RenderState.SetDyes(_dyeTextureR, _dyeTextureG, _dyeTextureB);
+                    break;
                 case StatsType.HasBackpack:
                     HasBackPack = stat.Value != 0;
                     // add backpack signal
@@ -316,7 +328,6 @@ public class Player : Entity {
     }
 
     public override AtlasData GetTexture(double time, out bool attackFrame, out bool flipped) {
-        var texture = new AtlasData();
         
         var action = AnimationType.Stand;
         var idx = 0d;
@@ -332,7 +343,11 @@ public class Player : Entity {
             idx = time % walkPer / walkPer;
         }
 
-        texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float) idx, out attackFrame, out flipped);
+        var texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float) idx, out attackFrame, out flipped);
+
+        if (TextureData.HasMaskData) {
+            RenderState.SetMask(TextureData.MaskTextures.TextureFromFacing(FacingAngle, action, (float) idx, out _, out _));
+        }
 
         return texture;
     }
@@ -342,6 +357,7 @@ public class Player : Entity {
 
         TextureData = ObjectLibrary.TypeToTextureData[skin];
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
+        RenderState.SetMask(TextureData.HasMaskData ? TextureData.MaskTextures.FaceRight[0] : new AtlasData());
         SetTexture(CurrentTexture, false);
     }
 

@@ -49,6 +49,8 @@ public class SpriteAtlas {
 
     }
 
+    public bool HasAnimationAtlasData(string lookup) => _atlasMapAnimation.ContainsKey(lookup);
+
     public AnimationAtlasData GetAnimationAtlasData(string lookup, int index) {
         if (lookup != null) {
             var b = _atlasMapAnimation.TryGetValue(lookup, out var list);

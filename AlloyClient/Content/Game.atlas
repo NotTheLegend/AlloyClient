@@ -176,6 +176,12 @@
     <Animated name="playerskins16"           w="16" h="16" group="Full">PlayersSkins16.png</Animated>
     <Animated name="theGoldenArcher"         w="8"  h="8"  group="Full">TheGoldenArcher.png</Animated>
 
+    <!-- Which parts of the players get dyed, "Mask" after the name of their sheet. Red = clothing, green = accessory -->
+    <Animated name="playersMask"             w="8"  h="8"  group="Full">PlayersMask.png</Animated>
+    <Animated name="playerskinsMask"         w="8"  h="8"  group="Full">PlayersSkinsMask.png</Animated>
+    <Animated name="playerskins16Mask"       w="16" h="16" group="Full">PlayersSkins16Mask.png</Animated>
+    <Animated name="theGoldenArcherMask"     w="8"  h="8"  group="Full">TheGoldenArcherMask.png</Animated>
+
     <!-- Pets -->
     <Animated name="chars8x8rPets1"          w="8"  h="8" >Chars8x8rPets1.png</Animated>
     <Animated name="chars8x8rPets2"          w="8"  h="8" >Chars8x8rPets2.png</Animated>

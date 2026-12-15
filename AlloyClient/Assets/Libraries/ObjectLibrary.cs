@@ -14,4 +14,25 @@ public static class ObjectLibrary {
     public static readonly Dictionary<ushort, ItemDesc> TypeToItem = new();
 
     public static ItemDesc GetItem(ushort type) => type == 0 ? null : TypeToItem[type];
+
+    // The top byte is the type, the rest is a color or the index of a textile
+    public static AtlasData GetDye(int id) {
+        var value = id & 0xFFFFFF;
+        return (id >>> 24) switch {
+            1 => AtlasData.FromColor(Color.RGB((uint)value)),
+            4 => GetTextile("textile4x4", value),
+            5 => GetTextile("textile5x5", value),
+            9 => GetTextile("textile9x9", value),
+            10 => GetTextile("textile10x10", value),
+            _ => new AtlasData()
+        };
+    }
+
+    private static AtlasData GetTextile(string sheet, int index) {
+        var uv = Main.Atlas.GetAtlasData(sheet, index);
+        if (uv.HasArea) {
+            uv.RemovePadding(); // they repeat
+        }
+        return uv;
+    }
 }

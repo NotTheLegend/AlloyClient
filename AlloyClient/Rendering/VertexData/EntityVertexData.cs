@@ -51,8 +51,18 @@ public struct EntityVertexData : IBufferData<EntityVertexData>, IComparable<Enti
     public void SetColor(Color color) => TextureInfo.Y = (int)color.PackedValue;
 
     public void SetFlash(uint flash) => TextureInfo.Z = (int)flash;
+
+    public void SetMask(AtlasData mask) {
+        Mask = mask.ToVector4();
+        MaskLayers.X = mask.Index;
+    }
     
-    // TODO: set masks
+    public void SetDyes(AtlasData tex1, AtlasData tex2, AtlasData tex3) {
+        MaskFill1 = tex1.ToVector4();
+        MaskFill2 = tex2.ToVector4();
+        MaskFill3 = tex3.ToVector4();
+        MaskLayers.Yzw = new Vector3i(tex1.Index, tex2.Index, tex3.Index);
+    }
     
     public override int GetHashCode() {
         var hash = new HashCode();

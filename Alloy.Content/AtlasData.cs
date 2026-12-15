@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using Alloy.Common;
 using OpenTK.Mathematics;
 
 namespace Alloy.Content;
@@ -6,6 +7,8 @@ namespace Alloy.Content;
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct AtlasData : IEquatable<AtlasData> {
     
+    public const int SolidColor = -1; // Index of a plain color, U, V and W are its rgb
+
     public float U;
     public float V;
     public float W;
@@ -31,6 +34,8 @@ public struct AtlasData : IEquatable<AtlasData> {
             Index = index
         };
     }
+
+    public static AtlasData FromColor(Color color) => new(color.R / 255f, color.G / 255f, color.B / 255f, 1, SolidColor);
 
     public void RemovePadding(uint pixels = 1) {
         U += SpriteAtlasData.Padding * pixels / SpriteAtlasData.AtlasSize;

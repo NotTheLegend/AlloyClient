@@ -24,11 +24,11 @@ struct InstanceData {
     vec4 Info;         // EntityVertexInfo: x = type, y = shade, z = sort id, w = alpha
     vec4 UV;           // Bars: x = how full, 0 to 1
     uvec4 TextureInfo; // x = UV's atlas layer, y = color, z = flash color (packed RGBA, R in the low byte), w = padding
-    vec4 Mask;         // not used yet
-    vec4 MaskFill1;
-    vec4 MaskFill2;
-    vec4 MaskFill3;
-    ivec4 MaskLayers;  // atlas layer of Mask and each fill
+    vec4 Mask;         // UV of the mask, same frame and size as UV. zw = 0 if there's none
+    vec4 MaskFill1;    // fill where the mask is red: UV of a textile without its padding, or the rgb of a plain color. w = 0 if there's none
+    vec4 MaskFill2;    // green
+    vec4 MaskFill3;    // blue
+    ivec4 MaskLayers;  // atlas layer of Mask and each fill, -1 = the fill is a plain color
 };
 
 layout(std140, binding = 0) readonly buffer InstanceBuffer {
@@ -44,6 +44,9 @@ out OBJECT_OUT {
     flat int UVLayer;
     float Zed;       // world z, walls shade their lower half with it
     flat float FaceShade; // walls only
+    flat vec4 Mask;       // dyes, see InstanceData
+    flat vec4 MaskFills[3];
+    flat ivec4 MaskLayers;
 } vsOutput;
 
 const vec4 Discarded = vec4(2, 0, 0, 0); // outside the screen, a triangle with all its corners here isn't drawn
@@ -174,6 +177,9 @@ void main() {
     vsOutput.Color = unpackUnorm4x8(data.TextureInfo.y);
     vsOutput.Flash = unpackUnorm4x8(data.TextureInfo.z);
     vsOutput.UVLayer = int(data.TextureInfo.x);
+    vsOutput.Mask = data.Mask;
+    vsOutput.MaskFills = vec4[3](data.MaskFill1, data.MaskFill2, data.MaskFill3);
+    vsOutput.MaskLayers = data.MaskLayers;
 
     if (type == TypeWall) {
         DrawWall(vertex, int(data.Scale.x), data.Position.xyz, sortId);
