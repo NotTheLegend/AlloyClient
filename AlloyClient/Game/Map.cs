@@ -196,18 +196,14 @@ public static class Map {
         CurrentTime = gameTime.TotalMs;
         var time = gameTime.TotalMs;
         var dt = gameTime.ElapsedMs;
-        
-        _particleCount = 0;
-        var fullMatrix = camera.Matrix;
-        var matrix = new DepthMatrix(camera.Matrix);
 
         foreach (var (objectId, entity) in Entities) {
-            if (!entity.Update(time, dt)) {
+            if (entity != LocalPlayer && !entity.Update(time, dt)) {
                 RemoveEntity(objectId);
                 //Entities.Remove(objectId);
             }
 
-            entity.UpdateVisibility(in fullMatrix);
+            entity.UpdateVisibility(in camera.Matrix);
         }
 
         for (var i = ParticleGenCount - 1; i >= 0; i--) {
@@ -288,6 +284,7 @@ public static class Map {
         #region Particles
 
         Render.DrawParticles(Particles, _particleCount);
+        _particleCount = 0;
 
         #endregion
         

@@ -4,55 +4,30 @@
 
 uniform mat4 FullMatrix;
 uniform mat4 BillMatrix;
+uniform vec2 ScreenSize; // px
 uniform int RenderPass;
 
-const int OpaquePass = 0;
-const int OutlineGlowPass = 1;
+const int OutlineGlowPass = 1; // 0 = opaque
 
-const vec2 objPos[6] = vec2[6](
-    vec2(-0.5, 0.5),
-    vec2(0.5, 0.5),
-    vec2(-0.5, -0.5),
-    vec2(-0.5, -0.5),
-    vec2(0.5, 0.5),
-    vec2(0.5, -0.5)
-);
-
-const vec2 objUV[6] = vec2[6](
-    vec2(0.0, 1.0),
-    vec2(1.0, 1.0),
-    vec2(0.0, 0.0),
-    vec2(0.0, 0.0),
-    vec2(1.0, 1.0),
-    vec2(1.0, 0.0)
-);
-
-// Wall faces, corners TL TR BR BL in a unit cube
-const vec3 wallFaces[20] = vec3[20](
-    vec3(0, 1, 1), vec3(1, 1, 1), vec3(1, 1, 0), vec3(0, 1, 0), // Front
-    vec3(1, 0, 1), vec3(0, 0, 1), vec3(0, 0, 0), vec3(1, 0, 0), // Back
-    vec3(0, 0, 1), vec3(0, 1, 1), vec3(0, 1, 0), vec3(0, 0, 0), // Left
-    vec3(1, 1, 1), vec3(1, 0, 1), vec3(1, 0, 0), vec3(1, 1, 0), // Right
-    vec3(0, 0, 0), vec3(1, 0, 0), vec3(1, 1, 0), vec3(0, 1, 0)  // Top, flat at the instance's z
-);
-
-const vec2 wallUV[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 1));
-
-const int wallCorner[6] = int[6](0, 1, 2, 0, 2, 3);
+const float TypeGameObject = 0.0;
+const float TypeWall = 2.0;
+const float TypeText = 3.0;
+const float TypeBar = 4.0;
+const float TypeEffect = 5.0;
 
 // Matches EntityVertexData
 struct InstanceData {
-    vec4 Position;    // w is padding
-    vec4 Scale;
-    vec4 Rotation;
-    vec4 Info;        // EntityVertexInfo: x = type, y = shade, z = sort id, w = alpha
-    vec4 UV;
+    vec4 Position;     // w is padding
+    vec4 Scale;        // xy = size, zw = offset of the center. Walls: x = face
+    vec4 Rotation;     // x = sin, y = cos, z = scale of the whole quad, w = 1 if flipped, otherwise -1
+    vec4 Info;         // EntityVertexInfo: x = type, y = shade, z = sort id, w = alpha
+    vec4 UV;           // Bars: x = how full, 0 to 1
     uvec4 TextureInfo; // x = UV's atlas layer, y = color, z = flash color (packed RGBA, R in the low byte), w = padding
-    vec4 Mask;        // not used yet
+    vec4 Mask;         // not used yet
     vec4 MaskFill1;
     vec4 MaskFill2;
     vec4 MaskFill3;
-    ivec4 MaskLayers; // atlas layer of Mask and each fill
+    ivec4 MaskLayers;  // atlas layer of Mask and each fill
 };
 
 layout(std140, binding = 0) readonly buffer InstanceBuffer {
@@ -62,78 +37,130 @@ layout(std140, binding = 0) readonly buffer InstanceBuffer {
 out OBJECT_OUT {
     vec2 BaseUV;
     vec4 UV;
-    flat vec4 Info; // x = type, y = shade, z = sort id, w = alpha
+    flat vec4 Info;  // x = type, y = shade, z = sort id, w = alpha
     flat vec4 Color;
-    flat vec4 Flash; // rgb = flash color, a = how far towards it
+    flat vec4 Flash; // rgb = flash color, a = how far towards it. Bars: background color
     flat int UVLayer;
-    float Zed; // world z, walls shade their lower half with it
+    float Zed;       // world z, walls shade their lower half with it
 } vsOutput;
 
-const float TypeGameObject = 0.0;
-const float TypeWall = 2.0;
-const float TypeText = 3.0;
-const float TypeBar = 4.0;
-const float TypeEffect = 5.0;
+const vec4 Discarded = vec4(2, 0, 0, 0); // outside the screen, a triangle with all its corners here isn't drawn
 
-vec4 GetPosition(vec3 position, vec3 dataPosition, vec4 dataScale, vec4 rot, vec4 dataExtra) {
-    float id = dataExtra.x;
-    if (id == TypeGameObject || id == TypeText || id == TypeBar || id == TypeEffect) {
-        vec4 pos = vec4(0);
-        
-        position.xy *= dataScale.xy;
-        
-        mat4 rotate = mat4(
-            rot.y * rot.z, rot.x * rot.z, 0, dataScale.z * rot.z * -rot.w,
-            -rot.x * rot.z, rot.y * rot.z, 0, dataScale.w * rot.z,
-            0, 0, 1, 0,
-            0, 0, 0, 1
-        );
-        
-        pos = vec4(position, 1) * rotate * BillMatrix;
-        pos.xyz += dataPosition;
-
-        return pos;
-    } else {
-        position.xyz += dataPosition.xyz;
-        return vec4(position, 1);
+// Sprites and effect icons have pixels in both passes. Text is only in the blended one so its edges are smooth,
+// walls and bars only in the opaque one
+bool IsInPass(float type) {
+    if (type == TypeGameObject || type == TypeEffect) {
+        return true;
     }
+    return (type == TypeText) == (RenderPass == OutlineGlowPass);
 }
 
-vec2 GetUV(vec2 uv, float flip) {
-    uv.x = 0.5 + (0.5 - uv.x) * flip;
-    return uv;
-}
+// ---- Walls ----
 
-vec4 WallCorner(int face, int corner, vec3 origin) {
-    vec3 p = wallFaces[face * 4 + corner];
+// Corners TL TR BR BL of each face in a unit cube
+const vec3 WallFaces[20] = vec3[20](
+    vec3(0, 1, 1), vec3(1, 1, 1), vec3(1, 1, 0), vec3(0, 1, 0), // Front
+    vec3(1, 0, 1), vec3(0, 0, 1), vec3(0, 0, 0), vec3(1, 0, 0), // Back
+    vec3(0, 0, 1), vec3(0, 1, 1), vec3(0, 1, 0), vec3(0, 0, 0), // Left
+    vec3(1, 1, 1), vec3(1, 0, 1), vec3(1, 0, 0), vec3(1, 1, 0), // Right
+    vec3(0, 0, 0), vec3(1, 0, 0), vec3(1, 1, 0), vec3(0, 1, 0)  // Top, flat at the instance's z
+);
+
+const vec2 WallUVs[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 1));
+
+const int WallCorners[6] = int[6](0, 1, 2, 0, 2, 3);
+
+vec4 WallToClip(int face, int corner, vec3 origin) {
+    vec3 p = WallFaces[face * 4 + corner];
     p.xy = (p.xy - 0.5) * 1.005 + 0.5; // slight overlap to hide the seams between walls
     return vec4(p + origin, 1) * FullMatrix;
 }
 
 // Faces share the wall's sort depth, so faces turned away have to be culled here.
 // Main culls GL front faces, so a face we can see is clockwise on screen
-bool WallFaceVisible(int face, vec3 origin) {
-    vec4 a = WallCorner(face, 0, origin);
-    vec4 b = WallCorner(face, 1, origin);
-    vec4 c = WallCorner(face, 2, origin);
-    vec2 ab = b.xy / b.w - a.xy / a.w;
-    vec2 ac = c.xy / c.w - a.xy / a.w;
+bool IsWallFaceVisible(int face, vec3 origin) {
+    vec2 a = WallToClip(face, 0, origin).xy; // the camera is orthographic, w is always 1
+    vec2 ab = WallToClip(face, 1, origin).xy - a;
+    vec2 ac = WallToClip(face, 2, origin).xy - a;
     return ab.x * ac.y - ab.y * ac.x < 0.0;
 }
 
+void DrawWall(int vertex, int face, vec3 origin, float sortId) {
+    if (!IsWallFaceVisible(face, origin)) {
+        return;
+    }
+
+    int corner = WallCorners[vertex];
+    gl_Position = WallToClip(face, corner, origin);
+    gl_Position.z = sortId;
+
+    vsOutput.BaseUV = WallUVs[corner];
+    vsOutput.Zed = WallFaces[face * 4 + corner].z + origin.z;
+}
+
+// ---- Quads facing the camera: everything else ----
+
+const vec2 QuadCorners[6] = vec2[6](vec2(0, 1), vec2(1, 1), vec2(0, 0), vec2(0, 0), vec2(1, 1), vec2(1, 0));
+
+// corner is 0 to 1 on both axes
+vec4 QuadToClip(vec2 corner, vec3 origin, vec4 scale, vec4 rotation) {
+    float s = rotation.x * rotation.z;
+    float c = rotation.y * rotation.z;
+    vec2 p = (corner - 0.5) * scale.xy;
+    vec2 rotated = vec2(p.x * c + p.y * s, p.y * c - p.x * s);
+    vec2 offset = scale.zw * rotation.z * vec2(-rotation.w, 1.0); // mirrored with the sprite
+
+    vec4 world = vec4(rotated + offset, 0, 1) * BillMatrix;
+    world.xyz += origin;
+    return world * FullMatrix;
+}
+
+// Puts a level quad on whole pixels and rounds its size (px). Every pixel then shows the same part of it wherever it is,
+// so sprites' texels and bars' outlines don't change size while they move
+vec2 SnapToPixels(vec2 clip, vec3 origin, vec4 scale, vec4 rotation, float minSize, out vec2 size) {
+    const float bias = 0.55; // a bit over half, so sizes and positions right between two pixels don't flicker
+    vec2 toPx = ScreenSize * 0.5;
+    vec2 a = QuadToClip(vec2(0), origin, scale, rotation).xy * toPx;
+    vec2 b = QuadToClip(vec2(1), origin, scale, rotation).xy * toPx;
+
+    // Pixel edges are whole numbers from the corner of the screen, clip space starts in the middle
+    vec2 low = floor(min(a, b) + toPx + bias) - toPx;
+    size = max(floor(abs(b - a) + bias), vec2(minSize));
+
+    vec2 isHighSide = step((a + b) * 0.5, clip * toPx);
+    return (low + isHighSide * size) / toPx;
+}
+
+void DrawQuad(int vertex, float type, vec3 origin, vec4 scale, vec4 rotation, float sortId) {
+    vec2 corner = QuadCorners[vertex];
+    vec2 uv = rotation.w > 0.0 ? vec2(1.0 - corner.x, corner.y) : corner;
+    vec4 position = QuadToClip(corner, origin, scale, rotation);
+
+    // Rotated sprites have no edges to line up with the pixels, they keep moving smoothly. Text has its own AA
+    bool isLevel = abs(rotation.x) < 1e-5;
+    if (isLevel && type != TypeText) {
+        float minSize = type == TypeBar ? 3.0 : 0.0; // bars need room for an outline and some fill
+        vec2 size;
+        position.xy = SnapToPixels(position.xy, origin, scale, rotation, minSize, size);
+        // Texel edges can be exactly on a pixel's center now, 1/100 px to one side so rounding errors don't pick the texel
+        uv += 0.01 / max(size, vec2(1.0));
+    }
+
+    gl_Position = position;
+    gl_Position.z = sortId;
+
+    vsOutput.BaseUV = uv;
+    vsOutput.Zed = origin.z;
+}
+
 void main() {
-    int instanceId = gl_VertexID / 6;
-    int verId = gl_VertexID % 6;
-
-    InstanceData data = instanceBuffer.data[instanceId];
-
-    // Sprites and effect icons draw in both passes, text only in the blended one so its edges are smooth, the rest only in the opaque one
+    InstanceData data = instanceBuffer.data[gl_VertexID / 6];
+    int vertex = gl_VertexID % 6;
     float type = data.Info.x;
-    bool skip = RenderPass == OutlineGlowPass
-        ? type != TypeGameObject && type != TypeEffect && type != TypeText
-        : type == TypeText;
-    if (skip) {
-        gl_Position = vec4(2, 0, 0, 0); // Discard vertex
+    float sortId = data.Info.z;
+
+    gl_Position = Discarded;
+    if (!IsInPass(type)) {
         return;
     }
 
@@ -143,39 +170,9 @@ void main() {
     vsOutput.Flash = unpackUnorm4x8(data.TextureInfo.z);
     vsOutput.UVLayer = int(data.TextureInfo.x);
 
-    if (data.Info.x == TypeWall) {
-        int face = int(data.Scale.x); // Front, Back, Left, Right, Top
-        if (!WallFaceVisible(face, data.Position.xyz)) {
-            gl_Position = vec4(2, 0, 0, 0); // Discard vertex
-            return;
-        }
-
-        int corner = wallCorner[verId];
-        vec4 wallPos = WallCorner(face, corner, data.Position.xyz);
-        wallPos.z = data.Info.z;
-        gl_Position = wallPos;
-
-        vsOutput.BaseUV = wallUV[corner];
-        vsOutput.Zed = wallFaces[face * 4 + corner].z + data.Position.z;
-        return;
+    if (type == TypeWall) {
+        DrawWall(vertex, int(data.Scale.x), data.Position.xyz, sortId);
+    } else {
+        DrawQuad(vertex, type, data.Position.xyz, data.Scale, data.Rotation, sortId);
     }
-
-    vec4 position = vec4(objPos[verId], 0, 1);
-    position.xy *= data.Scale.xy;
-
-    mat4 rotate = mat4(
-        data.Rotation.y * data.Rotation.z, data.Rotation.x * data.Rotation.z, 0, data.Scale.z * data.Rotation.z * -data.Rotation.w,
-        -data.Rotation.x * data.Rotation.z, data.Rotation.y * data.Rotation.z, 0, data.Scale.w * data.Rotation.z,
-        0, 0, 1, 0,
-        0, 0, 0, 1
-    );
-    
-    position = position * rotate * BillMatrix;
-    position.xyz += data.Position.xyz;
-    position = position * FullMatrix;
-    position.z = data.Info.z;
-    gl_Position = position;
-    
-    vsOutput.BaseUV = GetUV(objUV[verId], data.Rotation.w);
-    vsOutput.Zed = data.Position.z;
 }

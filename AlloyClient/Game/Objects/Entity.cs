@@ -217,11 +217,14 @@ public class Entity {
         Render.DrawShadow(new ShadowData(RenderState.Position.Xy, 1f, Color.Black));
     }
 
+    /// <summary> Added to the position for anything drawn at the entity, in world units </summary>
+    public virtual Vector3 GetScreenPosOffset() => Vector3.Zero;
+
     protected void DrawEntity(List<EntityVertexData> targets, double time) {
         var scale = Size / 100f;
         HeightOffset = RenderState.GetHeightOffset(-0.5f, scale); // top of the sprite, its quad goes half its height up from the center
         
-        RenderState.SetPosition(new Vector3(Position, Z));
+        RenderState.SetPosition(new Vector3(Position, Z) + GetScreenPosOffset());
         RenderState.SetRotation(new Vector4(MathF.Sin(-Rotation), MathF.Cos(-Rotation), scale, Flipped ? 1f : -1f));
         RenderState.SetInfo(RenderInfo);
         RenderState.SetFlash(GetFlashColor(time));

@@ -27,6 +27,9 @@ public class Player : Entity {
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Player));
 
     public float Rotate;
+    
+    public Vector2 LocalPositionOffset; // for local player camera snap
+    
     public Vector2 RelativeMoveVector;
 
     public float MovementMultiplier = 1;
@@ -359,6 +362,8 @@ public class Player : Entity {
         
         return attFreq;
     }
+    
+    public override Vector3 GetScreenPosOffset() => new(LocalPositionOffset, 0);
 
     public void Shoot(float attackAngle, GameTime gameTime) {
         if (HasConditionEffect(ConditionEffect.Stunned) || HasConditionEffect(ConditionEffect.Paused))

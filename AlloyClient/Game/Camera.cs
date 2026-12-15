@@ -13,7 +13,7 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
     public readonly Matrix4 BillboardMatrix = billboard;
     public readonly Vector2 VisibleTileRadius = visibleTiles;
     
-    public static Camera Update(Vector2 pos, Vector3i viewport, float cameraAngle, float cameraZoom) {
+    public static Camera Update(Vector2 pos, Vector3i viewport, float cameraAngle, float cameraZoom, bool snap) {
         var s = MathF.Sin(-cameraAngle);
         var c = MathF.Cos(-cameraAngle);
         var zoom = BaseCameraZoom * cameraZoom;
@@ -21,6 +21,10 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
         var matrix = Matrix4.CreateRotationX(MathHelper.Pi); // world
         matrix *= new Matrix4(new Vector4(1, 0, 0, 0), new Vector4(0, 1, 0, 0), new Vector4(s, -c, -1, 0), new Vector4(-pos.X, pos.Y, -12, 1)) * CreateScaleWithRotationZ(cameraAngle, zoom); // view
         matrix *= Matrix4.CreateOrthographicOffCenter(-viewport.X + viewport.Z, viewport.X + viewport.Z, -viewport.Y, viewport.Y, -10000f, 10000f); // perspective
+        
+        if (snap && viewport is { X: > 0, Y: > 0 }) {
+            pos += RoundToNearestPixel(ref matrix, viewport.Xy);
+        }
         
         var billboard = Matrix4.Identity;
         billboard[0, 0] = c;
@@ -31,6 +35,20 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
         var visibleTiles = new Vector2((viewport.X - viewport.Z) / zoom, viewport.Y / zoom);
         
         return new Camera(pos, matrix, billboard, visibleTiles, viewport.Z);
+    }
+    
+    private static Vector2 RoundToNearestPixel(ref Matrix4 m, Vector2i viewport) {
+        const float nudge = 0.05f; // 1/20 to avoid tile flickering
+        var x = (MathF.Round((m.M41 + 1f) * 0.5f * viewport.X) + nudge) / viewport.X * 2f - 1f;
+        var y = (MathF.Round((m.M42 + 1f) * 0.5f * viewport.Y) + nudge) / viewport.Y * 2f - 1f;
+        var dx = x - m.M41;
+        var dy = y - m.M42;
+        m.M41 = x;
+        m.M42 = y;
+
+        // Screen to world, the camera goes the opposite way of the world
+        var det = m.M11 * m.M22 - m.M21 * m.M12;
+        return new Vector2(dy * m.M21 - dx * m.M22, dx * m.M12 - dy * m.M11) / det;
     }
     
     public Vector3 ScreenToWorld(in Vector2 mouse, in Vector2i viewport) {
@@ -57,8 +75,9 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
 
     public Vector2i WorldToScreen(in Vector3 position, in Vector2i viewport) {
         var clipSpace = new Vector4(position, 1f) * Matrix;
-        var x = (int)((clipSpace.X + 1f) * 0.5f * viewport.X);
-        var y = (int)((1f - clipSpace.Y) * 0.5f * viewport.Y);
+        // Nearest pixel, a bit over half so rounding errors don't flip positions right between two
+        var x = (int)MathF.Floor((clipSpace.X + 1f) * 0.5f * viewport.X + 0.55f);
+        var y = (int)MathF.Floor((1f - clipSpace.Y) * 0.5f * viewport.Y + 0.55f);
         return new Vector2i(x, y);
     }
 

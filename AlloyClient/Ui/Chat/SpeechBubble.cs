@@ -110,7 +110,7 @@ public sealed class SpeechBubble : Sprite {
         
         // The tail points at the middle of the effect icons' row
         var z = _owner.Z - _owner.HeightOffset + EffectIcons.Size / 2f;
-        var pos = camera.WorldToScreen(new Vector3(_owner.X, _owner.Y, z), Stage.Dimensions);
+        var pos = camera.WorldToScreen(new Vector3(_owner.Position, z) + _owner.GetScreenPosOffset(), Stage.Dimensions);
         
         Scale = new Vector2(Settings.CameraZoom);
         X = pos.X;

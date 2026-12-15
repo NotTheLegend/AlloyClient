@@ -109,6 +109,7 @@ public static partial class Render {
         _shaderObject.SetValue("FullMatrix", camera.Matrix);
         _shaderObject.SetValue("BillMatrix", camera.BillboardMatrix);
         _shaderObject.SetValue("Zoom", Settings.CameraZoom);
+        _shaderObject.SetValue("ScreenSize", (Vector2)Settings.ScreenSize);
         
         _shaderParticle.SetValue("FullMatrix", camera.Matrix);
         _shaderParticle.SetValue("BillMatrix", camera.BillboardMatrix);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alloy.Common;
@@ -44,14 +44,14 @@ public sealed class Graphics {
 
     private enum ItemKind : byte { Fill, Line }
 
-    /// <param name="OutlineColor">Fill's own outline colour, null = the object's <see cref="SetOutline"/> colour</param>
-    private readonly record struct DrawItem(ItemKind Kind, int Start, int Count, Color Color, Color? OutlineColor, Vector2 From, Vector2 To, float Thickness);
+    /// <param name="OwnOutline">The fill uses OutlineColor instead of the object's <see cref="SetOutline"/> colour</param>
+    private readonly record struct DrawItem(ItemKind Kind, int Start, int Count, Color Color, bool OwnOutline, Color OutlineColor, Vector2 From, Vector2 To, float Thickness);
 
     /// <summary>
     /// Path edge from point i to i + 1, straight or a quadratic curve through <see cref="Control"/>.
-    /// Outline/Glow are its own colours from <see cref="EdgeStyle(Color?, Color?)"/>, null = the fill's/object's
     /// </summary>
-    private readonly record struct Edge(bool Curved, Vector2 Control, Color? Outline, Color? Glow);
+    /// <param name="OwnColors">It uses Outline and Glow, from <see cref="EdgeStyle(Color, Color)"/>, instead of the fill's/object's colours</param>
+    private readonly record struct Edge(bool Curved, Vector2 Control, bool OwnColors, Color Outline, Color Glow);
 
     private enum BandShape : byte { Straight, Convex, Concave }
 
@@ -85,9 +85,11 @@ public sealed class Graphics {
 
     private bool _filling;
     private Color _fillColor;
-    private Color? _fillOutlineColor;
-    private Color? _edgeOutlineColor;
-    private Color? _edgeGlowColor;
+    private bool _fillOwnOutline;
+    private Color _fillOutlineColor;
+    private bool _edgeOwnColors;
+    private Color _edgeOutlineColor;
+    private Color _edgeGlowColor;
     private Color _buildOutlineColor; // colours of the edge being built
     private Color _buildGlowColor;
 
@@ -125,33 +127,38 @@ public sealed class Graphics {
     public void BeginFill(uint rgb, float alpha, uint outlineRgb, float outlineAlpha = 1f) =>
         BeginFill(Color.RGB(rgb, alpha), Color.RGB(outlineRgb, outlineAlpha));
 
-    public void BeginFill(Color color) => BeginFill(color, null);
+    public void BeginFill(Color color) => StartFill(color, false, Color.Transparent);
 
-    public void BeginFill(Color color, Color? outlineColor) {
+    public void BeginFill(Color color, Color outlineColor) => StartFill(color, true, outlineColor);
+
+    private void StartFill(Color color, bool ownOutline, Color outlineColor) {
         if (_filling) {
             EndFill(); // Flash closes the previous fill
         }
 
         _filling = true;
         _fillColor = color;
+        _fillOwnOutline = ownOutline;
         _fillOutlineColor = outlineColor;
-        _edgeOutlineColor = null;
-        _edgeGlowColor = null;
+        ResetEdgeStyle();
         StartPath();
     }
 
     /// <summary>
     /// Outline and glow colours for the fill edges drawn after this (LineTo/CurveTo and the closing edge), like changing Flash's
-    /// lineStyle between lineTo calls. Null keeps the fill's/object's colour. Widths still come from SetOutline/SetGlow,
-    /// BeginFill resets it. Not part of Flash's api
+    /// lineStyle between lineTo calls. Widths still come from SetOutline/SetGlow. <see cref="ResetEdgeStyle"/> and BeginFill
+    /// go back to the fill's/object's colours. Not part of Flash's api
     /// </summary>
-    public void EdgeStyle(Color? outlineColor, Color? glowColor) {
+    public void EdgeStyle(Color outlineColor, Color glowColor) {
+        _edgeOwnColors = true;
         _edgeOutlineColor = outlineColor;
         _edgeGlowColor = glowColor;
     }
 
     public void EdgeStyle(uint outlineRgb, uint glowRgb, float outlineAlpha = 1f, float glowAlpha = 1f) =>
         EdgeStyle(Color.RGB(outlineRgb, outlineAlpha), Color.RGB(glowRgb, glowAlpha));
+
+    public void ResetEdgeStyle() => _edgeOwnColors = false;
 
     public void EndFill() {
         if (!_filling) {
@@ -224,7 +231,7 @@ public sealed class Graphics {
         AddLine(_pen, to);
 
         if (_filling && (to - _path[^1]).LengthSquared > SamePointEpsilonSq) {
-            _pathEdges.Add(new Edge(false, default, _edgeOutlineColor, _edgeGlowColor));
+            _pathEdges.Add(new Edge(false, default, _edgeOwnColors, _edgeOutlineColor, _edgeGlowColor));
             _path.Add(to);
         }
 
@@ -258,7 +265,7 @@ public sealed class Graphics {
         }
 
         if (_filling) {
-            _pathEdges.Add(new Edge(true, control, _edgeOutlineColor, _edgeGlowColor));
+            _pathEdges.Add(new Edge(true, control, _edgeOwnColors, _edgeOutlineColor, _edgeGlowColor));
             _path.Add(to);
         }
 
@@ -280,7 +287,7 @@ public sealed class Graphics {
             return;
         }
 
-        var line = new DrawItem(ItemKind.Line, 0, 0, _lineColor, null, from, to, _lineThickness);
+        var line = new DrawItem(ItemKind.Line, 0, 0, _lineColor, false, default, from, to, _lineThickness);
         if (_filling) {
             _pendingLines.Add(line);
         } else {
@@ -355,7 +362,7 @@ public sealed class Graphics {
         if (_path.Count > 1 && (_path[^1] - _path[0]).LengthSquared <= SamePointEpsilonSq) {
             _path.RemoveAt(_path.Count - 1);
         } else {
-            _pathEdges.Add(new Edge(false, default, _edgeOutlineColor, _edgeGlowColor)); // implied straight closing edge, like Flash
+            _pathEdges.Add(new Edge(false, default, _edgeOwnColors, _edgeOutlineColor, _edgeGlowColor)); // implied straight closing edge, like Flash
         }
 
         var hasCurve = false;
@@ -365,7 +372,7 @@ public sealed class Graphics {
 
         // Two points can still enclose an area when an edge is curved (e.g. a lens)
         if (_path.Count >= 3 || (_path.Count == 2 && hasCurve)) {
-            _items.Add(new DrawItem(ItemKind.Fill, _fillPoints.Count, _path.Count, _fillColor, _fillOutlineColor, default, default, 0f));
+            _items.Add(new DrawItem(ItemKind.Fill, _fillPoints.Count, _path.Count, _fillColor, _fillOwnOutline, _fillOutlineColor, default, default, 0f));
             _fillPoints.AddRange(_path);
             _fillEdges.AddRange(_pathEdges);
         }
@@ -537,10 +544,12 @@ public sealed class Graphics {
             _inner.Add(innerB);
         }
 
+        var fillOutline = item.OwnOutline ? item.OutlineColor : _outlineColor;
+
         // Plain fill in the middle, from a point inside what's left (skipped if the bands met in the middle)
         if (TryInnerCenter(out var innerCenter)) {
             var inside = new Vector2(InsideDistance, CurveNone);
-            _buildOutlineColor = item.OutlineColor ?? _outlineColor;
+            _buildOutlineColor = fillOutline;
             _buildGlowColor = _glowColor;
             for (var k = 0; k < _inner.Count; k++) {
                 var a = _inner[k];
@@ -558,8 +567,8 @@ public sealed class Graphics {
         // Bands, triangulated outer chain against inner chain so their bisector sides stay edges
         foreach (var band in _bands) {
             var edge = edges[band.Edge];
-            _buildOutlineColor = edge.Outline ?? item.OutlineColor ?? _outlineColor;
-            _buildGlowColor = edge.Glow ?? _glowColor;
+            _buildOutlineColor = edge.OwnColors ? edge.Outline : fillOutline;
+            _buildGlowColor = edge.OwnColors ? edge.Glow : _glowColor;
 
             var a = points[band.Edge];
             var b = points[(band.Edge + 1) % count];

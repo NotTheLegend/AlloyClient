@@ -50,7 +50,12 @@ public sealed class GameScreen : Screen {
             return;
         }
         
-        _camera = Camera.Update(Map.LocalPlayer.Position, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.Width), Settings.CameraAngle, Settings.CameraZoom);
+        var player = Map.LocalPlayer; // player needs ticked before camera update
+        player.Update(gameTime.TotalMs, gameTime.ElapsedMs);
+        
+        _camera = Camera.Update(player.Position, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.Width), Settings.CameraAngle, Settings.CameraZoom, player.Rotate == 0);
+        player.LocalPositionOffset = _camera.Position - player.Position;
+        
         _userInput.Update(gameTime, _camera);
         _chatLayer.Update(gameTime, _camera);
         _notificationLayer.Update(gameTime, _camera);

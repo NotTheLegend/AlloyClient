@@ -43,7 +43,7 @@ public class CharacterStatusText : Sprite {
         Visible = _startTime < gameTime.TotalMs;
         Scale = new Vector2(Settings.CameraZoom);
         
-        var pos = camera.WorldToScreen(new Vector3(_owner.X, _owner.Y, _owner.Z - _owner.HeightOffset), Stage.Dimensions);
+        var pos = camera.WorldToScreen(new Vector3(_owner.Position, _owner.Z - _owner.HeightOffset) + _owner.GetScreenPosOffset(), Stage.Dimensions);
         var elapsed = (gameTime.TotalMs - _startTime) / _lifetime;
         var drift = elapsed / (camera.VisibleTileRadius.Y * 2) * Stage.StageHeight;
 

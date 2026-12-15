@@ -10,13 +10,15 @@ public class StatBar : EntityPart {
         get => 0.12f + 0.03f; // bar + gap below it
     }
 
-    private Color _bgColor = Color.RGB(0x111111);
-    private Vector4 _bgScale = new Vector4(0.72f, 0.12f, 0, 0);
+    public Color Background;
 
-    public StatBar(Color color) {
+    public StatBar(Color color) : this(color, Color.RGB(0x111111)) { }
+    
+    public StatBar(Color color, Color background) {
         Color = color;
+        Background = background;
 
-        Scale = new Vector4(0.68f, 0.08f, 0, 0);
+        Scale = new Vector4(0.72f, 0.12f, 0, 0);
         Rotation = new Vector4(0, 1, 1, -1);
         Extra = new EntityVertexInfo(EntityVertexType.Bar, false);
     }
@@ -24,17 +26,16 @@ public class StatBar : EntityPart {
     public void SetFill(float percent) {
         if (percent < 0f) return;
         
-        Scale.Z = (0.68f * percent - 0.68f) / 2f; // keeps the left edge in place
-        Scale.X = 0.68f * percent;
+        UV.U = percent;
     }
     
     public override void Draw(Vector3 position, Vector2 info, float yOffset, List<EntityVertexData> targets, double time) {
-        _bgScale.W = yOffset;
         Scale.W = yOffset;
         Extra.SortId = info.X;
         Extra.Alpha = info.Y;
         
-        targets.Add(new EntityVertexData(position, UV, Scale, Rotation, Extra, Color));
-        targets.Add(new EntityVertexData(position, UV, _bgScale, Rotation, Extra/* + new Vector4(0, 0.001f, 0, 0)*/, _bgColor)); // TODO: make bar outlines ddx/ddy instead of 2nd quad
+        var bar = new EntityVertexData(position, UV, Scale, Rotation, Extra, Color);
+        bar.SetFlash((uint)Background); // bars don't flash, the shader reads their background from it
+        targets.Add(bar);
     }
 }

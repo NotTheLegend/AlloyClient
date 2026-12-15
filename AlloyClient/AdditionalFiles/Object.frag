@@ -222,6 +222,24 @@ vec4 GetText() {
     return vec4(color.rgb / max(color.a, 1e-5), color.a);
 }
 
+// Color is the fill, Flash the outline and the empty part.
+// Outline is a whole number of pixels, same thickness as the sprites' outline. Object.vert puts bars on whole pixels
+vec4 GetBar() {
+    vec2 sizePx = 1.0 / fwidth(vsInput.BaseUV);
+    vec2 px = vsInput.BaseUV * sizePx;
+    float outline = floor(max(1.0, Zoom));
+
+    vec2 edge = min(px, sizePx - px);
+    if (min(edge.x, edge.y) < outline) {
+        return vec4(vsInput.Flash.rgb, 1.0);
+    }
+
+    // The last pixel of the fill is blended, so it grows smoothly
+    float fillEnd = outline + (sizePx.x - outline * 2.0) * vsInput.UV.x;
+    float filled = clamp(fillEnd - px.x + 0.5, 0.0, 1.0);
+    return vec4(mix(vsInput.Flash.rgb, vsInput.Color.rgb, filled), 1.0);
+}
+
 void main() {
     vec4 outputColor;
     float id = vsInput.Info.x;
@@ -233,7 +251,7 @@ void main() {
     } else if (id == TypeText) {
         outputColor = GetText();
     } else if (id == TypeBar) {
-        outputColor = vsInput.Color;
+        outputColor = GetBar();
     } else {
         outputColor = vec4(0, 0, 0, 0);
     }
