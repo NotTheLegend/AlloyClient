@@ -9,6 +9,7 @@ in OBJECT_OUT {
     flat vec4 Flash;
     flat int UVLayer;
     float Zed;
+    flat float FaceShade;
 } vsInput;
 
 out vec4 FragColor;
@@ -161,6 +162,7 @@ vec4 GetWall() {
     vec4 color = texture(GameTexture, vec3(uv, vsInput.UVLayer));
 
     color /= color.a;
+    color.rgb *= vsInput.FaceShade;
     color.rgb -= vsInput.Info.y * 0.241 * clamp(0.6 - vsInput.Zed, 0.0, 0.6);
     return color;
 }

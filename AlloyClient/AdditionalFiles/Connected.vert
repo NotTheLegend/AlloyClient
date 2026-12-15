@@ -13,6 +13,7 @@ out CONNECTED_OUT {
     flat vec4 UV;
     flat vec2 Extra;
     flat int UVLayer;
+    float Zed; // world z, the lower half gets darker with it
 } vsOutput;
 
 void main() {
@@ -20,6 +21,7 @@ void main() {
     vsOutput.UV = UV;
     vsOutput.Extra = Extra;
     vsOutput.UVLayer = UVLayer;
+    vsOutput.Zed = Position.z;
 
     gl_Position = vec4(Position, 1) * FullMatrix;
 

@@ -7,6 +7,7 @@ in CONNECTED_OUT {
     flat vec4 UV;
     flat vec2 Extra;
     flat int UVLayer;
+    float Zed;
 } vsInput;
 
 out vec4 FragColor;
@@ -20,5 +21,8 @@ void main() {
         discard;
     }
 
-    FragColor = vec4(color.rgb * vsInput.Extra.x, 1.0);
+    // Same as walls in Object.frag
+    color.rgb *= vsInput.Extra.x;
+    color.rgb -= 0.241 * clamp(0.6 - vsInput.Zed, 0.0, 0.6);
+    FragColor = vec4(color.rgb, 1.0);
 }

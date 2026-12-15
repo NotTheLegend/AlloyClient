@@ -153,11 +153,11 @@ public static partial class ModelData {
     }
 
     private static VertexBase ToBaseVertex(this VertexData vertex, bool fbx) {
-        if (fbx) {
-            return new VertexBase(vertex.Position, new Vector2(vertex.UV.X, 1 - vertex.UV.Y));
+        if (fbx) { // normals in the files point inwards
+            return new VertexBase(vertex.Position, new Vector2(vertex.UV.X, 1 - vertex.UV.Y), -vertex.Normal);
         }
         
-        return new VertexBase(vertex.Position, vertex.UV);
+        return new VertexBase(vertex.Position, vertex.UV, vertex.Normal);
     }
 }
 

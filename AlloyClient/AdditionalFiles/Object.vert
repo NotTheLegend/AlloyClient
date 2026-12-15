@@ -42,6 +42,7 @@ out OBJECT_OUT {
     flat vec4 Flash; // rgb = flash color, a = how far towards it. Bars: background color
     flat int UVLayer;
     float Zed;       // world z, walls shade their lower half with it
+    flat float FaceShade; // walls only
 } vsOutput;
 
 const vec4 Discarded = vec4(2, 0, 0, 0); // outside the screen, a triangle with all its corners here isn't drawn
@@ -65,6 +66,9 @@ const vec3 WallFaces[20] = vec3[20](
     vec3(1, 1, 1), vec3(1, 0, 1), vec3(1, 0, 0), vec3(1, 1, 0), // Right
     vec3(0, 0, 0), vec3(1, 0, 0), vec3(1, 1, 0), vec3(0, 1, 0)  // Top, flat at the instance's z
 );
+
+// How bright each face is, with the same light as ConnectedObject: 0.75 + 0.25 * max(dot(normal, normalize(1, 3, 2)), 0)
+const float WallShades[5] = float[5](0.95, 0.75, 0.75, 0.817, 0.884);
 
 const vec2 WallUVs[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 1));
 
@@ -96,6 +100,7 @@ void DrawWall(int vertex, int face, vec3 origin, float sortId) {
 
     vsOutput.BaseUV = WallUVs[corner];
     vsOutput.Zed = WallFaces[face * 4 + corner].z + origin.z;
+    vsOutput.FaceShade = WallShades[face];
 }
 
 // ---- Quads facing the camera: everything else ----
