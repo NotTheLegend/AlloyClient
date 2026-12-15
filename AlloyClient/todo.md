@@ -2,9 +2,6 @@
 * add device swapping
 * poll for device disconnecting
 
-# Alloy.Content
-* reduce atlas size to 2048 and add texture arrays
-
 # Alloy.UiLib
 * add rotation support to hit test/bounds
 * something with gtween (remove TweenActive and replace with tween events, make users deal with enable/disable interactions)
@@ -13,7 +10,6 @@
 * add resizable ssbos
 
 # Rendering
-* connected objects/cave walls
 * add partial tile upload support
 
 # UI
