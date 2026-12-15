@@ -7,7 +7,7 @@ layout (location = 1) in vec2 BaseUV;
 
 layout (location = 2) in vec3 iPosition;
 layout (location = 3) in vec4 iUV;
-layout (location = 4) in vec3 iExtra;
+layout (location = 4) in vec2 iExtra; // x = rotation, y = sort id
 layout (location = 5) in int iUVLayer;
 
 layout (location = 6) in vec3 Normal;
@@ -15,7 +15,6 @@ layout (location = 6) in vec3 Normal;
 out MODEL_OUT {
     vec2 BaseUV;
     vec4 UV;
-    vec3 Extra;
     float Zed;
     float FaceShade;
     flat int UVLayer;
@@ -35,7 +34,6 @@ void main() {
     
     output1.BaseUV = BaseUV;
     output1.UV = iUV;
-    output1.Extra = iExtra;
     output1.Zed = pos.z;
     output1.FaceShade = 0.75 + 0.25 * max(dot(vec3(Normal.xy * rotation, Normal.z), LightDirection), 0.0);
     output1.UVLayer = iUVLayer;

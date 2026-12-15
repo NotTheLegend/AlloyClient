@@ -247,8 +247,7 @@ public static class Map {
     private static Vector2i _cameraChunk;
 
     private static Vector2i GetChunk(Vector2 position) => new ((int)position.X / TileMap.ChunkSize, (int)position.Y / TileMap.ChunkSize);
-
-    /// <summary>If the tiles at this position are in range to be drawn</summary>
+    
     public static bool IsChunkVisible(Vector2 position) {
         var offset = GetChunk(position) - _cameraChunk;
         return Math.Abs(offset.X) <= ViewRadiusX && Math.Abs(offset.Y) <= ViewRadiusY;
