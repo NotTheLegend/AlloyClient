@@ -10,6 +10,7 @@
     <Image name="invisible"        w="8"  h="8" >invisible.png</Image>
     <Image name="redLootBag"       w="8"  h="8" >RedLootBag.png</Image>
     <Image name="stars"            w="5"  h="5" >Stars.png</Image>
+    <Image name="emotes"           w="16" h="16">Emotes.png</Image>
 
     <!-- Blend / Mask tiles -->
     <Image name="inner_mask"       w="4"  h="4" >InnerMask.png</Image>
