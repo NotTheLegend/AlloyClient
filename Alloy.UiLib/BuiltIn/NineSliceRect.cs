@@ -52,12 +52,12 @@ public sealed class NineSliceRect : Sprite {
         var data = GetGraphicsBuffer(6);
         var atlasData = _slice.AtlasData;
 
-        data[0].SetPositionUv(new Vector2(0, 0), new Vector3(0, 0, atlasData.Layer));
-        data[1].SetPositionUv(new Vector2(_w, 0), new Vector3(1, 0, atlasData.Layer));
-        data[2].SetPositionUv(new Vector2(_w, _h), new Vector3(1, 1, atlasData.Layer));
-        data[3].SetPositionUv(new Vector2(0, 0), new Vector3(0, 0, atlasData.Layer));
-        data[4].SetPositionUv(new Vector2(_w, _h), new Vector3(1, 1, atlasData.Layer));
-        data[5].SetPositionUv(new Vector2(0, _h), new Vector3(0, 1, atlasData.Layer));
+        data[0].SetPositionUv(new Vector2(0, 0), new Vector3(0, 0, atlasData.Index));
+        data[1].SetPositionUv(new Vector2(_w, 0), new Vector3(1, 0, atlasData.Index));
+        data[2].SetPositionUv(new Vector2(_w, _h), new Vector3(1, 1, atlasData.Index));
+        data[3].SetPositionUv(new Vector2(0, 0), new Vector3(0, 0, atlasData.Index));
+        data[4].SetPositionUv(new Vector2(_w, _h), new Vector3(1, 1, atlasData.Index));
+        data[5].SetPositionUv(new Vector2(0, _h), new Vector3(0, 1, atlasData.Index));
         
         SetGraphicsBuffer();
 

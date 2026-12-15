@@ -63,30 +63,15 @@ public class Update : IncomingPacket<Update> {
 
         for (int i = 0; i < NewObjCount; i++) {
             var newObj = NewObjs[i];
-            Entity entity;
 
             if (!ObjectLibrary.TypeToObjectProps.TryGetValue(newObj.ObjectType, out var props)) {
                 Client.Logger.Log(LogLevel.Warning, $"[Update] Unable to parse props for id: {newObj.ObjectType:x4}");
                 props = ObjectLibrary.TypeToObjectProps[0x600]; //Pirate Placeholder
             }
 
-            if (props.IsPlayer) {
-                entity = new Player();
-            }
-            // else if (props.IsEnemy) {
-            //    entity = new Enemy();
-            // }
-            // else if (props.IsAlly) {
-            //     entity = new Ally();
-            // }
-            else {
-                entity = new Entity();
-            }
-
-            entity.Properties = props;
-
-            entity.SetObjectId(newObj.Id);
-            entity.SetType(newObj.ObjectType);
+            var entity = Entity.Create(props);
+            entity.Init(newObj.Id, newObj.ObjectType, props);
+            
             Map.AddEntity(entity, newObj.Position);
 
             entity.SetPos(newObj.Position.X, newObj.Position.Y);

@@ -4,8 +4,10 @@ using AlloyClient.Networking;
 using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.Networking.Structs.DataObjects;
+using System.Collections.Generic;
 using AlloyClient.Rendering;
-using AlloyClient.Rendering.Types;
+using AlloyClient.Game.Objects.Components;
+using AlloyClient.Rendering.VertexData;
 using AlloyClient.Utils;
 using Alloy.Engine;
 using AlloyClient.Logging;
@@ -99,22 +101,42 @@ public class Player : Entity {
 
     #endregion
 
-    protected override RenderBase GetRenderType(ushort type) {
-        ObjectLibrary.TypeToObjectProps.TryGetValue(type, out var props);
-        if (props == null) {
-            return null;
-        }
+    private NameTag _nameTag;
+    private StatBar _mpBar;
+    
+    protected override void InitRenderState() {
+        base.InitRenderState();
 
-        if (props.RealSize != -1) {
-            Size = props.RealSize;
-        }
+        _nameTag = new NameTag(Name);
+        _mpBar = new StatBar(Color.RGB(0x6084E0));
+    }
 
-        if (props.MinSize != props.MaxSize) {
-            var maxSteps = (props.MaxSize - props.MinSize) / props.SizeStep;
-            Size = props.MinSize + (int) (Random.Shared.NextSingle() * maxSteps) * props.SizeStep;
-        }
+    protected override void OnNameChanged(string name) => _nameTag.SetName(name);
 
-        return new TypePlayer(this);
+    protected override void DrawEntityComponents(List<EntityVertexData> targets, double time, ref float heightOffset) {
+        var pos = RenderState.Position;
+        var info = RenderInfo.SortIdAlpha;
+        
+        if (this == Map.LocalPlayer) {
+            _nameTag.Draw(pos, info, heightOffset, targets, time);
+            heightOffset += _nameTag.Height;
+        }
+        
+        base.DrawEntityComponents(targets, time, ref heightOffset);
+        
+        if (MaxMp != 0) {
+            _mpBar.SetFill(1f * Mp / MaxMp);
+            _mpBar.Draw(pos, info, heightOffset, targets, time);
+            heightOffset += _mpBar.Height;
+        }
+    }
+
+    public override void Draw(List<EntityVertexData> targets, double time) {
+        DrawEntity(targets, time);
+
+        var offset = 0.1f;
+        
+        DrawEntityComponents(targets, time, ref offset);
     }
 
     private void HandleRelativeMovement(double time, double dt) {
@@ -168,7 +190,7 @@ public class Player : Entity {
             }
 
             WalkTo((float) (Position.X + dt * MovementVector.X), (float) (Position.Y + dt * MovementVector.Y));
-            RenderBaseType.SetPosition(Position.X, Position.Y, Z);
+            //SetDrawPosition(Position.X, Position.Y, Z);
         
     }
 
@@ -316,8 +338,8 @@ public class Player : Entity {
         if (skin == 0) return;
 
         TextureData = ObjectLibrary.TypeToTextureData[skin];
-        Texture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
-        RenderBaseType.SetTexture(Texture, false);
+        CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
+        SetTexture(CurrentTexture, false);
     }
 
     private void WalkTo(float x, float y) {

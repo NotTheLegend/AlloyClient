@@ -124,4 +124,18 @@ public class ObjectProperties {
             }
         }
     }
+
+    public int GetSize() {
+        if (RealSize != -1) {
+            return RealSize;
+        }
+
+        if (MinSize == MaxSize) {
+            return 100;
+        }
+        
+        var maxSteps = (MaxSize - MinSize) / SizeStep;
+        return MinSize + (int)(Random.Shared.NextSingle() * maxSteps) * SizeStep;
+
+    }
 }

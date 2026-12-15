@@ -7,11 +7,11 @@ using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.ParticleEffects;
 using AlloyClient.Rendering;
-using AlloyClient.Rendering.Types;
 using Alloy.UiLib.Signals;
 using AlloyClient.Utils;
 using AlloyClient.Game.Objects.Components;
 using AlloyClient.Logging;
+using AlloyClient.Rendering.VertexData;
 using Microsoft.Extensions.Logging;
 
 namespace AlloyClient.Game.Objects;
@@ -91,81 +91,178 @@ public class Entity {
     public bool PortalUsable;
 
     #endregion
-
-    public RenderBase RenderBaseType;
-
-    public TextureData TextureData;
-
-    public AtlasData Texture;
     
     public bool Flipped;
 
     public float FacingAngle;
     
-    public float Jitter;
+    public float DepthOffset;
 
     public ParticleEffect Effect;
 
     public readonly Dictionary<ProjectileKey, double> MultiHitUsed = [];
+    
+    
+    
+    // properties
+    
+    public TextureData TextureData;
 
-    public void SetObjectId(int id) {
-        ObjectId = id;
-        Jitter = Random.Shared.NextSingle() * 0.00002f - 0.00001f;
-        Effect = ParticleEffect.FromProperties(Properties.Effect, this);
-        //Flash = new FlashDescription(0d, (uint)Random.Shared.Next(), 0.5f, 1000);
-    }
+    public AtlasData CurrentTexture;
 
-    public void SetType(ushort type) {
-        Type = type;
-        TextureData = ObjectLibrary.TypeToTextureData[type];
-        Texture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
-        RenderBaseType = GetRenderType(type);
-    }
 
-    public Color GetDominateColor() {
-        if (RenderBaseType is TypeWall) return TextureData.TopTexture.DominantColor;
-        return TextureData.DominantColor;
-    }
-
-    protected virtual RenderBase GetRenderType(ushort type) {
-        ObjectLibrary.TypeToObjectProps.TryGetValue(type, out var props);
-
-        if (props == null) {
-            return new TypeNullObject();
-        }
-
-        if (props.RealSize != -1) {
-            Size = props.RealSize;
-        }
-
-        if (props.MinSize != props.MaxSize) {
-            var maxSteps = (props.MaxSize - props.MinSize) / props.SizeStep;
-            Size = props.MinSize + (int)(Random.Shared.NextSingle() * maxSteps) * props.SizeStep;
+    // render related stuff
+    
+    public bool Visible { get; protected set; }
+    
+    public virtual ModelType ModelType => ModelType.PbObject;
+    
+    protected EntityVertexData RenderState;
+    protected EntityVertexInfo RenderInfo;
+    
+    protected HpBar HpBar;
+    protected EffectIcons EffectIcons;
+    
+    // functions
+    
+    public static Entity Create(ObjectProperties props) {
+        if (props.IsPlayer) {
+            return new Player();
         }
 
         if (!string.IsNullOrEmpty(props.Model)) {
-            return new TypeModel3D(props.Model, this);
+            return new ModelObject();
         }
-        
+
         if (props.DrawOnGround) {
-            return new TypeGroundObject(this);
+            return new GroundObject();
         }
 
         return props.Class switch {
-            "Wall" => new TypeWall(this),
-            "DoubleWall" => new TypeWall(this, ModelType.PbDoubleWall),
-            "DoubleWall2" => new TypeWall(this, ModelType.PbDoubleWall), // ModelType.PbDoubleWall2
-            "TripleWall" => new TypeWall(this, ModelType.PbDoubleWall), // ModelType.PbTripleWall
-            _ => new TypeGameObject(this)
+            "Wall" => new Wall(1),
+            "DoubleWall" => new Wall(2),
+            "DoubleWall2" => new Wall(2),
+            "TripleWall" => new Wall(3),
+            _ => new Entity()
         };
     }
+
+    public void Init(int id, ushort type, ObjectProperties properties) {
+        ObjectId = id;
+        Type = type;
+        Properties = properties;
+        
+        DepthOffset = Random.Shared.NextSingle() * 0.00002f - 0.00001f;
+        Effect = ParticleEffect.FromProperties(Properties.Effect, this);
+        //Flash = new FlashDescription(0d, (uint)Random.Shared.Next(), 0.5f, 1000);
+        Size = Properties.GetSize();
+        TextureData = ObjectLibrary.TypeToTextureData[type];
+        CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
+        InitRenderState();
+    }
+
+    protected virtual void InitRenderState() {
+        RenderInfo = new EntityVertexInfo(EntityVertexType.GameObject, true);
+        RenderState.SetColor(Color.Black);
+        
+        SetTexture(CurrentTexture, false);
+
+        HpBar = new HpBar();
+        EffectIcons = new EffectIcons(this);
+    }
+
+    protected virtual void OnNameChanged(string name) { }
+
+    public virtual Color GetDominateColor() => TextureData.DominantColor;
+    
+    public virtual void SetTexture(AtlasData texture, bool attackFrame) {
+        RenderState.SetTexture(texture);
+
+        var frameMult = attackFrame ? 2f : 1f;
+        var w = texture.RawW() - SpriteAtlasData.Padding * 2;
+        var h = texture.RawH() - SpriteAtlasData.Padding * 2;
+        
+        // this should be padding * 2 but the attack frame doesnt line up unless its 3 for some fucking reason
+        var padW = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawW();
+        var padH = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawH();
+        
+        var ratio = w / h / frameMult * MathF.Max(w / frameMult / 8, h / 8);
+
+        var widthScale = 0.75f * ratio * frameMult * padW;
+        var heightScale = 0.75f * ratio * padH;
+        
+        var padX = attackFrame ? widthScale * (0.5f - (SpriteAtlasData.Padding + w / 4) / texture.RawW()) : 0f;
+        var padY = heightScale * (0.5f - SpriteAtlasData.Padding / texture.RawH());
+
+        RenderState.SetScale(new Vector4(widthScale, heightScale, padX, -padY));
+    }
+
+    public virtual void UpdateVisibility(in Matrix4 matrix) {
+        /*var dx = Position.X - Camera.Position.X;
+        var dy = Position.Y + Camera.Position.Y;
+        var distanceSquared = dx * dx + dy * dy;
+        const int playerSightRadiusSquared = Map.TileRenderDistance * Map.TileRenderDistance;
+        Visible = distanceSquared <= playerSightRadiusSquared;*/
+        Visible = true;
+        
+        Vector3.TransformPerspective(new Vector3(Position.X, Position.Y, 0), matrix, out var pos);
+        RenderInfo.SortId = 0.5f + 0.4f * pos.Y + DepthOffset;
+    }
+    
+    public virtual void DrawShadow() {
+        if (Size == 0) {
+            return;
+        }
+        
+        Render.DrawShadow(new ShadowData(RenderState.Position.Xy, 1f, Color.Black));
+    }
+
+    protected void DrawEntity(List<EntityVertexData> targets, double time) {
+        var scale = Size / 100f;
+        HeightOffset = RenderState.GetHeightOffset(-1f, scale);
+        
+        RenderState.SetPosition(new Vector3(Position, Z));
+        RenderState.SetRotation(new Vector4(MathF.Sin(-Rotation), MathF.Cos(-Rotation), scale, Flipped ? 1f : -1f));
+        RenderState.SetInfo(RenderInfo);
+        RenderState.SetFlash(GetFlashColor(time));
+        
+        targets.Add(RenderState);
+    }
+
+    protected virtual void DrawEntityComponents(List<EntityVertexData> targets, double time, ref float heightOffset) {
+        if (MaxHp != 0) {
+            HpBar.SetFill(1f * Hp / MaxHp);
+            HpBar.Draw(RenderState.Position, (Vector2)RenderInfo, heightOffset, targets, time);
+            heightOffset += HpBar.Height;
+        }
+        
+        EffectIcons.Draw(RenderState.Position, (Vector2)RenderInfo, HeightOffset, targets, time);
+    }
+
+    public virtual void Draw(List<EntityVertexData> targets, double time) {
+        DrawEntity(targets, time);
+        
+        if (Properties.Static) {
+            return;
+        }
+
+        var offset = 0.1f;
+
+        DrawEntityComponents(targets, time, ref offset);
+    }
+    
+    
+    
+    
+    
+    
+    
 
     public void SetPos(float x, float y) {
         Position.X = x;
         Position.Y = y;
 
         Rotation = Properties.Rotation;
-        RenderBaseType.SetPosition(x, y);
         Effect?.SetEntityPosition(Position);
     }
 
@@ -235,21 +332,21 @@ public class Entity {
 
         Effect?.Update(time, dt);
 
-        RenderBaseType.SetPosition(Position.X, Position.Y, Z);
+        //SetDrawPosition(Position.X, Position.Y, Z);
         return true;
     }
 
-    public void UpdateVisibility(ref Matrix4 matrix) {
+    /*public void UpdateVisibilityOld(ref Matrix4 matrix) {
         /*var dx = Position.X - Camera.Position.X;
         var dy = Position.Y + Camera.Position.Y;
         var distanceSquared = dx * dx + dy * dy;
         const int playerSightRadiusSquared = Map.TileRenderDistance * Map.TileRenderDistance;
-        RenderBaseType.SetVisibility(distanceSquared <= playerSightRadiusSquared);*/
-        RenderBaseType.SetVisibility(true);
+        Visible = distanceSquared <= playerSightRadiusSquared;/
+        Visible = true;
         
         var sort = Vector3.TransformPerspective(new Vector3(Position.X, Position.Y, 0), matrix).Y;
-        RenderBaseType.SetDepth(0.5f + 0.4f * sort + Jitter);
-    }
+        SetDepth(0.5f + 0.4f * sort + DepthOffset);
+    }*/
 
     public bool MoveTo(float x, float y) {
         var tile = Map.LookupTile((int)x, (int)y);
@@ -333,12 +430,12 @@ public class Entity {
                     break;
                 case StatsType.Condition1: // TODO: implement same thing server side
                     EffectBuckets.SetBucket(0, stat.Value);
-                    RenderBaseType.Extra.Alpha = HasConditionEffect(ConditionEffect.Invisible) ? 0.5f : 1;
+                    //DrawState.Extra.Alpha = HasConditionEffect(ConditionEffect.Invisible) ? 0.5f : 1;
                     break;
                 case StatsType.Name:
                     if (Name != stat.Text) {
                         Name = string.Intern(stat.Text);
-                        RenderBaseType.SetName(stat.Text);
+                        OnNameChanged(Name);
                     }
                     break;
                 case StatsType.Texture1:
@@ -391,10 +488,6 @@ public class Entity {
         }
     }
 
-    //public virtual void Draw() {
-    //    Renderer?.Render();
-    //}
-
     public virtual void Reset() {
         ObjectId = 0;
 
@@ -409,7 +502,7 @@ public class Entity {
     }
 
     public AtlasData GetTexture() {
-        return Texture;
+        return CurrentTexture;
     }
 
     public void SetAttack(int containerType, float attackAngle) {
@@ -454,8 +547,8 @@ public class Entity {
 
     // we should move this shit somewhere else too
     public void AnimateCharacter(double time) {
-        Texture = GetTexture(time, out var attackFrame, out Flipped);
-        RenderBaseType.SetTexture(Texture, attackFrame);
+        CurrentTexture = GetTexture(time, out var attackFrame, out Flipped);
+        SetTexture(CurrentTexture, attackFrame);
     }
 
     private void SetAltTexture(int index) {

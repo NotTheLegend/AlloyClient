@@ -5,11 +5,11 @@ using OpenTK.Graphics.OpenGL;
 namespace AlloyClient.Rendering.VertexData;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
-public struct VertexModel(Vector3 position, Vector4 uv, int uvLayer, Vector3 extra) : IVertexData<VertexModel> {
+public struct VertexModel(Vector3 position, AtlasData atlasData, Vector3 extra) : IVertexData<VertexModel> {
     public Vector3 Position = position;
-    public Vector4 UV = uv;
+    public Vector4 UV = atlasData.ToVector4();
     public Vector3 Extra = extra;
-    public int UVLayer = uvLayer;
+    public int UVLayer = atlasData.Index;
     
     public static VertexStride VertexStride { get; } = new([
         new ElementFormat(2, VertexAttribType.Float, FormatType.Vector3),

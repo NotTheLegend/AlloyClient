@@ -8,7 +8,7 @@ public static class Extensions {
             writer.Write(data.V);
             writer.Write(data.W);
             writer.Write(data.H);
-            writer.Write(data.Layer);
+            writer.Write(data.Index);
         }
         
         public void Write(GlyphData glyph) {
@@ -25,7 +25,7 @@ public static class Extensions {
             V = reader.ReadSingle(),
             W = reader.ReadSingle(),
             H = reader.ReadSingle(),
-            Layer = reader.ReadInt32()
+            Index = reader.ReadInt32()
         };
         
         public GlyphData ReadGlyphData() => new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());

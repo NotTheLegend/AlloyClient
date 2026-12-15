@@ -27,28 +27,27 @@ const vec2 objUV[6] = vec2[6](
     vec2(1.0, 0.0)
 );
 
-struct extra {
-    float Type;
-    float SortId;
-    float Shade;
-    float Alpha;
-};
+// Wall faces, corners TL TR BR BL in a unit cube
+const vec3 wallFaces[20] = vec3[20](
+    vec3(0, 1, 1), vec3(1, 1, 1), vec3(1, 1, 0), vec3(0, 1, 0), // Front
+    vec3(1, 0, 1), vec3(0, 0, 1), vec3(0, 0, 0), vec3(1, 0, 0), // Back
+    vec3(0, 0, 1), vec3(0, 1, 1), vec3(0, 1, 0), vec3(0, 0, 0), // Left
+    vec3(1, 1, 1), vec3(1, 0, 1), vec3(1, 0, 0), vec3(1, 1, 0), // Right
+    vec3(0, 0, 0), vec3(1, 0, 0), vec3(1, 1, 0), vec3(0, 1, 0)  // Top, flat at the instance's z
+);
 
-struct InstanceExtra {
-    float Type;
-    float SortId;
-    float Shade;
-    float Alpha;
-};
+const vec2 wallUV[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 1));
 
-// Matches VertexObject
+const int wallCorner[6] = int[6](0, 1, 2, 0, 2, 3);
+
+// Matches EntityVertexData
 struct InstanceData {
-    vec4 Position;
+    vec4 Position;    // w is padding
     vec4 Scale;
     vec4 Rotation;
-    InstanceExtra Extra;
+    vec4 Info;        // EntityVertexInfo: x = type, y = shade, z = sort id, w = alpha
     vec4 UV;
-    uvec4 Data;       // x = UV's atlas layer, y = color, z = flash color (packed RGBA, R in the low byte)
+    uvec4 TextureInfo; // x = UV's atlas layer, y = color, z = flash color (packed RGBA, R in the low byte), w = padding
     vec4 Mask;        // not used yet
     vec4 MaskFill1;
     vec4 MaskFill2;
@@ -63,13 +62,15 @@ layout(std140, binding = 0) readonly buffer InstanceBuffer {
 out OBJECT_OUT {
     vec2 BaseUV;
     vec4 UV;
-    extra Extra;
+    flat vec4 Info; // x = type, y = shade, z = sort id, w = alpha
     flat vec4 Color;
     flat vec4 Flash; // rgb = flash color, a = how far towards it
     flat int UVLayer;
+    float Zed; // world z, walls shade their lower half with it
 } vsOutput;
 
 const float TypeGameObject = 0.0;
+const float TypeWall = 2.0;
 const float TypeText = 3.0;
 const float TypeBar = 4.0;
 const float TypeEffect = 5.0;
@@ -103,14 +104,56 @@ vec2 GetUV(vec2 uv, float flip) {
     return uv;
 }
 
+vec4 WallCorner(int face, int corner, vec3 origin) {
+    vec3 p = wallFaces[face * 4 + corner];
+    p.xy = (p.xy - 0.5) * 1.005 + 0.5; // slight overlap to hide the seams between walls
+    return vec4(p + origin, 1) * FullMatrix;
+}
+
+// Faces share the wall's sort depth, so faces turned away have to be culled here.
+// Main culls GL front faces, so a face we can see is clockwise on screen
+bool WallFaceVisible(int face, vec3 origin) {
+    vec4 a = WallCorner(face, 0, origin);
+    vec4 b = WallCorner(face, 1, origin);
+    vec4 c = WallCorner(face, 2, origin);
+    vec2 ab = b.xy / b.w - a.xy / a.w;
+    vec2 ac = c.xy / c.w - a.xy / a.w;
+    return ab.x * ac.y - ab.y * ac.x < 0.0;
+}
+
 void main() {
     int instanceId = gl_VertexID / 6;
     int verId = gl_VertexID % 6;
 
     InstanceData data = instanceBuffer.data[instanceId];
 
-    if (RenderPass == OutlineGlowPass && data.Extra.Type != TypeGameObject){
+    // Text only draws in the blended pass so its edges are smooth, everything else but sprites is opaque only
+    bool isText = data.Info.x == TypeText;
+    if (RenderPass == OutlineGlowPass ? !isText && data.Info.x != TypeGameObject : isText) {
         gl_Position = vec4(2, 0, 0, 0); // Discard vertex
+        return;
+    }
+
+    vsOutput.UV = data.UV;
+    vsOutput.Info = data.Info;
+    vsOutput.Color = unpackUnorm4x8(data.TextureInfo.y);
+    vsOutput.Flash = unpackUnorm4x8(data.TextureInfo.z);
+    vsOutput.UVLayer = int(data.TextureInfo.x);
+
+    if (data.Info.x == TypeWall) {
+        int face = int(data.Scale.x); // Front, Back, Left, Right, Top
+        if (!WallFaceVisible(face, data.Position.xyz)) {
+            gl_Position = vec4(2, 0, 0, 0); // Discard vertex
+            return;
+        }
+
+        int corner = wallCorner[verId];
+        vec4 wallPos = WallCorner(face, corner, data.Position.xyz);
+        wallPos.z = data.Info.z;
+        gl_Position = wallPos;
+
+        vsOutput.BaseUV = wallUV[corner];
+        vsOutput.Zed = wallFaces[face * 4 + corner].z + data.Position.z;
         return;
     }
 
@@ -127,13 +170,9 @@ void main() {
     position = position * rotate * BillMatrix;
     position.xyz += data.Position.xyz;
     position = position * FullMatrix;
-    position.z = data.Extra.SortId;
+    position.z = data.Info.z;
     gl_Position = position;
     
     vsOutput.BaseUV = GetUV(objUV[verId], data.Rotation.w);
-    vsOutput.UV = data.UV;
-    vsOutput.Extra = extra(data.Extra.Type, data.Extra.SortId, data.Extra.Shade, data.Extra.Alpha);
-    vsOutput.Color = unpackUnorm4x8(data.Data.y);
-    vsOutput.Flash = unpackUnorm4x8(data.Data.z);
-    vsOutput.UVLayer = int(data.Data.x);
+    vsOutput.Zed = data.Position.z;
 }

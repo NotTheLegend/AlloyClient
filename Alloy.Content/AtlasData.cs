@@ -10,23 +10,23 @@ public struct AtlasData : IEquatable<AtlasData> {
     public float V;
     public float W;
     public float H;
-    public int Layer;
+    public int Index;
 
-    private AtlasData(float u, float v, float w, float h, int layer) {
+    private AtlasData(float u, float v, float w, float h, int index) {
         U = u;
         V = v;
         W = w;
         H = h;
-        Layer = layer;
+        Index = index;
     }
 
-    public static AtlasData FromRaw(int u, int v, int w, int h, int layer) {
+    public static AtlasData FromRaw(int u, int v, int w, int h, int index) {
         return new AtlasData {
             U = u / SpriteAtlasData.AtlasSize,
             V = v / SpriteAtlasData.AtlasSize,
             W = w / SpriteAtlasData.AtlasSize,
             H = h / SpriteAtlasData.AtlasSize,
-            Layer = layer
+            Index = index
         };
     }
 
@@ -48,11 +48,11 @@ public struct AtlasData : IEquatable<AtlasData> {
     public AtlasData Rotate(int steps) {
         steps = (steps % 4 + 4) % 4;
         return steps switch {
-            0 => new AtlasData(U, V, W, H, Layer),
-            1 => new AtlasData(V + H, U, -H, W, Layer),
-            2 => new AtlasData(U + W, V + H, -W, -H, Layer),
-            3 => new AtlasData(V, U + W, H, -W, Layer),
-            _ => new AtlasData(U, V, W, H, Layer)
+            0 => new AtlasData(U, V, W, H, Index),
+            1 => new AtlasData(V + H, U, -H, W, Index),
+            2 => new AtlasData(U + W, V + H, -W, -H, Index),
+            3 => new AtlasData(V, U + W, H, -W, Index),
+            _ => new AtlasData(U, V, W, H, Index)
         };
     }
     
@@ -68,13 +68,13 @@ public struct AtlasData : IEquatable<AtlasData> {
 
     public static bool operator !=(AtlasData left, AtlasData right) => !(left == right);
 
-    public bool Equals(AtlasData other) => U.Equals(other.U) && V.Equals(other.V) && W.Equals(other.W) && H.Equals(other.H) && Layer == other.Layer;
+    public bool Equals(AtlasData other) => U.Equals(other.U) && V.Equals(other.V) && W.Equals(other.W) && H.Equals(other.H) && Index == other.Index;
 
     public override bool Equals(object obj) => obj is AtlasData other && Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(U, V, W, H, Layer);
+    public override int GetHashCode() => HashCode.Combine(U, V, W, H, Index);
 
-    public override string ToString() => $"U: {U}, V: {V}, W: {W}, H: {H}, Layer: {Layer}";
+    public override string ToString() => $"U: {U}, V: {V}, W: {W}, H: {H}, Index: {Index}";
 }
 
 public struct AnimationAtlasData {

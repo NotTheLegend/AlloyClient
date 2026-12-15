@@ -123,7 +123,7 @@ public static partial class Render {
     /// Keys are packed <c>ulong</c>s: high 32 bits the depth, low 32 bits the index. Only the depth bytes are sorted on,
     /// the index just rides along (depth jitter already separates equal depths).
     /// </summary>
-    private static ReadOnlySpan<ulong> SortDepthKeys(ReadOnlySpan<VertexObject> targets) {
+    private static ReadOnlySpan<ulong> SortDepthKeys(ReadOnlySpan<EntityVertexData> targets) {
         var n = targets.Length;
         if (_depthKeys.Length < n) {
             var size = Math.Max(n, _depthKeys.Length * 2);
@@ -139,7 +139,7 @@ public static partial class Render {
 
         for (var i = 0; i < n; i++) {
             // + 0f turns -0 into +0 so both zeros compare equal
-            var bits = BitConverter.SingleToUInt32Bits(targets[i].Extra.Y + 0f);
+            var bits = BitConverter.SingleToUInt32Bits(targets[i].SortId + 0f);
             // flip so unsigned order matches float order, then invert for descending
             var depth = ~((bits & 0x8000_0000u) != 0 ? ~bits : bits | 0x8000_0000u);
             keys[i] = ((ulong)depth << 32) | (uint)i;
@@ -178,7 +178,7 @@ public static partial class Render {
         return keys;
     }
 
-    public static void FlushBufferEntity(List<VertexObject> targets) {
+    public static void FlushBufferEntity(List<EntityVertexData> targets) {
         if (targets.Count < 1) return;
 
         var span = CollectionsMarshal.AsSpan(targets);

@@ -6,7 +6,6 @@ using AlloyClient.Game.Objects;
 using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.ParticleEffects;
 using AlloyClient.Rendering;
-using AlloyClient.Rendering.Types;
 using AlloyClient.Rendering.VertexData;
 using Alloy.UiLib.Signals;
 using Alloy.Engine;
@@ -162,7 +161,7 @@ public static class Map {
     private static int _particleCount;
     private static readonly ParticleData[] Particles = new ParticleData[30000];
 
-    private static readonly List<VertexObject> RenderTargets = [];
+    private static readonly List<EntityVertexData> RenderTargets = [];
 
     private static readonly HashSet<Vector2i> SightCircle = [];
 
@@ -208,7 +207,7 @@ public static class Map {
                 //Entities.Remove(objectId);
             }
 
-            entity.UpdateVisibility(ref fullMatrix);
+            entity.UpdateVisibility(in fullMatrix);
         }
 
         for (var i = ParticleGenCount - 1; i >= 0; i--) {
@@ -272,8 +271,8 @@ public static class Map {
 
         Render.StartDrawShadow();
 
-        foreach (var type in EntityStorage[ModelType.PbObject]) {
-            type.DrawShadow();
+        foreach (var entity in EntityStorage[ModelType.PbObject]) {
+            entity.DrawShadow();
         }
 
         foreach (var projectile in Projectiles) {
@@ -322,9 +321,9 @@ public static class Map {
         
         Render.StartDrawEntity();
         
-        foreach (var type in EntityStorage[ModelType.PbObject]) {
-            if (type.Visible) {
-                type.Draw(RenderTargets, gameTime.TotalMs);
+        foreach (var entity in EntityStorage[ModelType.PbObject]) {
+            if (entity.Visible) {
+                entity.Draw(RenderTargets, gameTime.TotalMs);
             }
         }
 
@@ -489,13 +488,13 @@ public static class Map {
 }
 
 public class RenderStorage {
-    public readonly HashSet<RenderBase>[] Types = new HashSet<RenderBase>[(int)ModelType.Count];
+    public readonly HashSet<Entity>[] Types = new HashSet<Entity>[(int)ModelType.Count];
 
-    public HashSet<RenderBase> this[ModelType modelType] => Types[(int)modelType];
+    public HashSet<Entity> this[ModelType modelType] => Types[(int)modelType];
     
     public RenderStorage() {
         for (var i = 0; i < Types.Length; i++)
-            Types[i] = new HashSet<RenderBase>();
+            Types[i] = new HashSet<Entity>();
     }
 
     public void Clear() {
@@ -503,41 +502,7 @@ public class RenderStorage {
             Types[i].Clear();
     }
     
-    public void Add(Entity entity) {
-        var type = entity.RenderBaseType;
-        var list = Types[(int)type.ModelType];
-        list.Add(type);
+    public void Add(Entity entity) => Types[(int)entity.ModelType].Add(entity);
 
-        switch (type) {
-            case TypeWall w:
-                Add(w.Top);
-                break;
-        }
-    }
-
-    private void Add(RenderBase type) {
-        if (type == null) {
-            return;
-        }
-
-        var list = Types[(int)type.ModelType];
-        list.Add(type);
-    }
-
-    public void Remove(Entity entity) {
-        var type = entity.RenderBaseType;
-        var list = Types[(int)type.ModelType];
-
-        list.Remove(type);
-
-        if (type is TypeWall w) {
-            Remove(w.Top);
-        }
-    }
-
-    private void Remove(RenderBase type) {
-        var list = Types[(int)type.ModelType];
-
-        list.Remove(type);
-    }
+    public void Remove(Entity entity) => Types[(int)entity.ModelType].Remove(entity);
 }

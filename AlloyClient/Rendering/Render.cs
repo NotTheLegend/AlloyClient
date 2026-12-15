@@ -44,8 +44,8 @@ public static partial class Render {
     private static VertexModel[] _modelData;
     private static VertexBuffer<VertexModel> _modelDataBuffer;
     
-    private static VertexObject[] _entityData;
-    private static StorageBuffer<VertexObject> _entityDataBuffer;
+    private static EntityVertexData[] _entityData;
+    private static StorageBuffer<EntityVertexData> _entityDataBuffer;
     
     /// <param name="fontAtlas">The UI's font texture array, names are drawn with <paramref name="font"/>'s glyphs from it</param>
     public static void FirstTimeInit(Sampler atlas, Sampler fontAtlas, FontFamily font) {
@@ -62,6 +62,7 @@ public static partial class Render {
         _shaderObject.SetValue("GameTexture", atlas);
         
         _shaderObject.SetValue("PixelRange", font.PixelRange);
+        _shaderObject.SetValue("EmSize", font.EmSize);
         var fontTextures = Main.FontAtlas.Textures;
         _shaderObject.SetValue("TextTextureSize", new Vector2(fontTextures.Width, fontTextures.Height));
         _shaderObject.SetValue("TextTexture", fontAtlas);
@@ -90,8 +91,8 @@ public static partial class Render {
         _modelDataBuffer.BindTo(_modelVao, 1);
         
         
-        _entityData = new VertexObject[BufferSize];
-        _entityDataBuffer = new StorageBuffer<VertexObject>(BufferSize);
+        _entityData = new EntityVertexData[BufferSize];
+        _entityDataBuffer = new StorageBuffer<EntityVertexData>(BufferSize);
         
         BuildParticleBuffers();
     }
