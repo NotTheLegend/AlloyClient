@@ -9,6 +9,8 @@ namespace AlloyClient.Game.Components.Hud.Panels;
 
 public class PortalPanel : Panel {
 
+    private const int ButtonY = 76; // leaves room for a name on two lines
+
     private readonly Entity _portal;
 
     private readonly bool _locked;
@@ -28,33 +30,32 @@ public class PortalPanel : Panel {
         }
 
         var name = new SimpleText(new TextConfig {
-            X = Width / 2,
             Y = 16,
+            MaxWidth = InteractPanel.PanelWidth,
+            Layout = new TextLayout(TextAlign.Center),
             Text = txt,
             FontSize = 22,
-            FontType = FontType.Bold,
-            Anchor = UiAnchor.TopMiddle
+            FontType = FontType.Bold
         });
         AddChild(name);
         
         _fullText = new SimpleText(new TextConfig {
-            X = Width / 2,
-            Y = name.Height + 50,
+            X = InteractPanel.PanelWidth / 2,
+            Y = ButtonY,
             Text = _locked ? "Locked" : "Full",
             FontSize = 20,
             FontType = FontType.Bold,
             Color = Color.RGB(0xFF0000),
             Anchor = UiAnchor.TopMiddle
         });
-        _fullText.Y = name.Height + 10;
 
         _enterButton = new TextButton(new TextButtonConfig {
             Text = "Enter",
             FontSize = 20,
             OnClicked = OnInteractKey,
             FontType = FontType.Bold,
-            X = Width / 2,
-            Y = name.Height + 50,
+            X = InteractPanel.PanelWidth / 2,
+            Y = ButtonY,
             Anchor = UiAnchor.TopMiddle
         });
         AddChild(_enterButton);

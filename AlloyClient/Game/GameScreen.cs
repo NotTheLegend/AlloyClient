@@ -53,7 +53,7 @@ public sealed class GameScreen : Screen {
         var player = Map.LocalPlayer; // player needs ticked before camera update
         player.Update(gameTime.TotalMs, gameTime.ElapsedMs);
         
-        _camera = Camera.Update(player.Position, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.Width), Settings.CameraAngle, Settings.CameraZoom, player.Rotate == 0);
+        _camera = Camera.Update(player.Position, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.ScaledHudWidth), Settings.CameraAngle, Settings.CameraZoom, player.Rotate == 0);
         player.LocalPositionOffset = _camera.Position - player.Position;
         
         _userInput.Update(gameTime, _camera);

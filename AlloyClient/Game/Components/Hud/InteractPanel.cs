@@ -8,6 +8,9 @@ namespace AlloyClient.Game.Components.Hud;
 
 public sealed class InteractPanel : Sprite {
 
+    public const int Margin = 8;
+    public const int PanelWidth = HudView.HudWidth - Margin * 2;
+
     public static readonly SingleSignal<Panel> AddOverride = new();
 
     private Entity _currentObject;

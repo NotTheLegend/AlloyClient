@@ -7,6 +7,7 @@ namespace AlloyClient.Game.Components.Hud;
 public sealed class HudView : Sprite {
     public const int HudWidth = 240;
 
+    public int ScaledHudWidth => (int)(HudWidth * Stage.ScreenScale.X);
 
     private Minimap _minimap;
     private CharacterDetails _details;
@@ -57,7 +58,7 @@ public sealed class HudView : Sprite {
         AddChild(_tabStrip);
 
         _interactPanel = new InteractPanel();
-        _interactPanel.X = 8;
+        _interactPanel.X = InteractPanel.Margin;
         _interactPanel.Y = Settings.DefaultScreenHeight - 115;
         AddChild(_interactPanel);
     }
