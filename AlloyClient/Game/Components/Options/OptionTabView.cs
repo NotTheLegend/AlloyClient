@@ -163,7 +163,7 @@ public class OptionTabView : Container {
     }
 
     private void AddExtraOptions() {
-
+        _options.Add(new ChoiceOption<bool>(Settings.DynamicLighting, OnOffLabels, OnOffValues, "Dynamic Lighting", "This toggles whether the light on walls and objects turns with the camera. When off, it always comes from the same side of the map."));
     }
     
     private void OnPlayMasterChange() {

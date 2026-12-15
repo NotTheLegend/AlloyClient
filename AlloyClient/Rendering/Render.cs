@@ -116,11 +116,14 @@ public static partial class Render {
         _shaderShadow.SetValue("BillMatrix", camera.BillboardMatrix);
         
         _shaderModel.SetValue("FullMatrix", camera.Matrix);
+        _shaderModel.SetValue("LightDirection", camera.LightDirection);
         
         _shaderConnected.SetValue("FullMatrix", camera.Matrix);
+        _shaderConnected.SetValue("LightDirection", camera.LightDirection);
         
         _shaderObject.SetValue("FullMatrix", camera.Matrix);
         _shaderObject.SetValue("BillMatrix", camera.BillboardMatrix);
+        _shaderObject.SetValue("LightDirection", camera.LightDirection);
         _shaderObject.SetValue("Zoom", Settings.CameraZoom);
         _shaderObject.SetValue("ScreenSize", (Vector2)Settings.ScreenSize);
         

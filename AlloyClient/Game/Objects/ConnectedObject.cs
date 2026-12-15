@@ -1,12 +1,10 @@
 ﻿using System.Collections.Generic;
 using AlloyClient.Assets;
-using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.Rendering.VertexData;
 
 namespace AlloyClient.Game.Objects;
 
-/// <summary> Which sides of the tile connect, before rotating </summary>
 public enum ConnectedShape {
     Dot,
     ShortLine, // north
@@ -16,10 +14,6 @@ public enum ConnectedShape {
     Cross
 }
 
-/// <summary>
-/// Object that joins up with the same object on the tiles next to it. They never move, so the vertices (a plain triangle list in
-/// world space) are only built when its connections change. <see cref="Map"/> draws all of them at once
-/// </summary>
 public abstract class ConnectedObject : Entity {
 
     private const int North = 1;
@@ -27,13 +21,12 @@ public abstract class ConnectedObject : Entity {
     private const int South = 4;
     private const int West = 8;
 
-    private const float AmbientLight = 0.75f;
-    private static readonly Vector3 LightDirection = Vector3.Normalize(new Vector3(1, 3, 2));
+    private const float LightContrast = 0.25f;
 
     private static readonly (ConnectedShape Shape, int Rotation)[] Shapes = BuildShapes();
 
     private readonly List<VertexConnected> _vertices = [];
-    private int _builtSides = -1;
+    private int _builtConnections = -1;
 
     protected ConnectedShape Shape;
     protected int QuarterTurns; // clockwise
@@ -82,13 +75,22 @@ public abstract class ConnectedObject : Entity {
     #region Connections
 
     private int GetConnectedSides() {
-        // The server sends a byte per side, north in the highest one and then clockwise. 1 = connected, 2 = not
         if (ConnectType != 0) {
             return IsConnected(24, North) | IsConnected(16, East) | IsConnected(8, South) | IsConnected(0, West);
         }
 
-        return HasNeighbor(0, -1, North) | HasNeighbor(1, 0, East) | HasNeighbor(0, 1, South) | HasNeighbor(-1, 0, West);
+        return GetNeighborSides();
     }
+
+    private int GetNeighborSides() => HasNeighbor(0, -1, North) | HasNeighbor(1, 0, East) | HasNeighbor(0, 1, South) | HasNeighbor(-1, 0, West);
+    
+    private int GetEnclosedCorners() {
+        var sides = GetNeighborSides();
+        var diagonals = HasNeighbor(1, -1, 1) | HasNeighbor(1, 1, 2) | HasNeighbor(-1, 1, 4) | HasNeighbor(-1, -1, 8);
+        return sides & (sides >> 1 | sides << 3) & diagonals;
+    }
+    
+    protected bool IsCornerEnclosed(int side) => (_builtConnections >> 4 + (side + QuarterTurns) % 4 & 1) != 0;
 
     private int IsConnected(int shift, int side) => (ConnectType >> shift & 15) == 1 ? side : 0;
 
@@ -101,8 +103,9 @@ public abstract class ConnectedObject : Entity {
 
     public void AddVertices(List<VertexConnected> targets) {
         var sides = GetConnectedSides();
-        if (sides != _builtSides) {
-            _builtSides = sides;
+        var connections = sides | GetEnclosedCorners() << 4;
+        if (connections != _builtConnections) {
+            _builtConnections = connections;
             (Shape, QuarterTurns) = Shapes[sides];
             _vertices.Clear();
             Build();
@@ -110,46 +113,37 @@ public abstract class ConnectedObject : Entity {
 
         targets.AddRange(_vertices);
     }
-
-    /// <summary> Adds the faces of <see cref="Shape"/>, around the middle of the tile and not rotated </summary>
+    
     protected abstract void Build();
 
-    private Vector3 ToWorld(Vector3 p) {
+    protected Vector3 ToWorld(Vector3 p) {
         var turned = QuarterTurns switch {
             1 => new Vector2(-p.Y, p.X),
             2 => new Vector2(-p.X, -p.Y),
             3 => new Vector2(p.Y, -p.X),
             _ => p.Xy
         };
-
-        // Spawned ones can be anywhere on their tile, they only line up from the middle of it
+        
         var center = new Vector2((int)X + 0.5f, (int)Y + 0.5f);
         return new Vector3(turned + center, p.Z + Z);
     }
-
-    /// <summary> Points go clockwise, seen from outside </summary>
-    protected void AddTriangle(Vector3 p0, Vector3 p1, Vector3 p2, Vector2 uv0, Vector2 uv1, Vector2 uv2, AtlasData texture, bool repeat) {
+    
+    protected void AddTriangle(Vector3 p0, Vector3 p1, Vector3 p2, Vector2 uv0, Vector2 uv1, Vector2 uv2, AtlasData texture, bool repeat, bool vary = false, float contrast = LightContrast) {
         p0 = ToWorld(p0);
         p1 = ToWorld(p1);
         p2 = ToWorld(p2);
 
         var normal = Vector3.Cross(p1 - p0, p2 - p0);
-        if (normal.LengthSquared < 1e-10f) { // indents of 0 leave some without any area
+        if (normal.LengthSquared < 1e-10f) {
             return;
         }
 
-        var light = MathF.Max(0, Vector3.Dot(Vector3.Normalize(normal), LightDirection));
-        var shade = AmbientLight + (1 - AmbientLight) * light;
-        _vertices.Add(new VertexConnected(p0, uv0, texture, shade, repeat));
-        _vertices.Add(new VertexConnected(p1, uv1, texture, shade, repeat));
-        _vertices.Add(new VertexConnected(p2, uv2, texture, shade, repeat));
+        normal.Normalize();
+        _vertices.Add(new VertexConnected(p0, uv0, texture, normal, contrast, repeat, vary));
+        _vertices.Add(new VertexConnected(p1, uv1, texture, normal, contrast, repeat, vary));
+        _vertices.Add(new VertexConnected(p2, uv2, texture, normal, contrast, repeat, vary));
     }
-
-    /// <summary>
-    /// Flat face with any number of points. The first, second and last point get <paramref name="uv0"/>, <paramref name="uv1"/> and
-    /// <paramref name="uvLast"/>, the texture continues from those over the rest
-    /// </summary>
-    /// <param name="center">Any point on the face that sees all the others, the triangles fan out from it</param>
+    
     protected void AddFace(ReadOnlySpan<Vector3> points, Vector3 center, Vector2 uv0, Vector2 uv1, Vector2 uvLast, AtlasData texture, bool repeat) {
         var origin = points[0];
         var u = points[1] - origin;

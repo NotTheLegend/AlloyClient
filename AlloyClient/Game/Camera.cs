@@ -12,11 +12,14 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
     
     public static float EntityUiScale => EntityPixel * PixelsPerTile * Settings.CameraZoom; // for ui elements attached to entities, ei chat bubbles and notifications
     
+    private static readonly Vector3 DefaultLight = Vector3.Normalize(new Vector3(1, 3, 2)); // same as AS3
+
     public readonly Vector2 Position = pos;
     public readonly int WidthOffset = widthOffset;
     public readonly Matrix4 Matrix = matrix;
     public readonly DepthMatrix DepthMatrix = new (in matrix);
     public readonly Matrix4 BillboardMatrix = billboard;
+    public readonly Vector3 LightDirection = Settings.DynamicLighting ? Vector3.TransformVector(DefaultLight, billboard) : DefaultLight; // dynamic turns with the camera
     public readonly Vector2 VisibleTileRadius = visibleTiles;
     
     public static Camera Update(Vector2 pos, Vector3i viewport, float cameraAngle, float cameraZoom, bool snap) {

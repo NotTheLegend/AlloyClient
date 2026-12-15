@@ -1,6 +1,7 @@
 ﻿#version 460 core
 
 uniform mat4 FullMatrix;
+uniform vec3 LightDirection;
 
 layout (location = 0) in vec3 Position;
 layout (location = 1) in vec2 BaseUV;
@@ -19,9 +20,6 @@ out MODEL_OUT {
     float FaceShade;
     flat int UVLayer;
 } output1;
-
-// Same light as ConnectedObject and the walls in Object.vert
-const vec3 LightDirection = normalize(vec3(1, 3, 2));
 
 void main() {
     float s = sin(iExtra.x);

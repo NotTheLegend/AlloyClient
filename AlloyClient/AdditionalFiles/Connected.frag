@@ -12,9 +12,23 @@ in CONNECTED_OUT {
 
 out vec4 FragColor;
 
+// Where in the texture to start, different for each time it repeats
+vec2 randomOffset(vec2 cell) {
+    uvec2 p = uvec2(ivec2(cell));
+    uint hash = p.x * 374761393u + p.y * 668265263u;
+    hash = (hash ^ (hash >> 13)) * 1274126177u;
+    return vec2((hash >> 8) & 255u, (hash >> 20) & 255u) / 256.0;
+}
+
 void main() {
-    // Done by hand, the texture is only a part of the atlas
-    vec2 base = vsInput.Extra.y > 0.5 ? fract(vsInput.BaseUV) : clamp(vsInput.BaseUV, 0.0, 0.999);
+    vec2 base = clamp(vsInput.Extra.y > 0.5 ? fract(vsInput.BaseUV) : vsInput.BaseUV, 0.0, 0.999);
+
+    if (vsInput.Extra.y > 1.5) { // in whole pixels, so none get cut off
+        vec2 size = round(vsInput.UV.zw * textureSize(GameTexture, 0).xy);
+        vec2 pixel = floor(base * size) + floor(randomOffset(floor(vsInput.BaseUV)) * size);
+        base = (mod(pixel, size) + 0.5) / size;
+    }
+
     vec4 color = texture(GameTexture, vec3(vsInput.UV.xy + base * vsInput.UV.zw, vsInput.UVLayer));
 
     if (color.a < 0.5) {

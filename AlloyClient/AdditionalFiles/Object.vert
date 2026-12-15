@@ -4,6 +4,7 @@
 
 uniform mat4 FullMatrix;
 uniform mat4 BillMatrix;
+uniform vec3 LightDirection;
 uniform vec2 ScreenSize; // px
 uniform int RenderPass;
 
@@ -67,8 +68,7 @@ const vec3 WallFaces[20] = vec3[20](
     vec3(0, 0, 0), vec3(1, 0, 0), vec3(1, 1, 0), vec3(0, 1, 0)  // Top, flat at the instance's z
 );
 
-// How bright each face is, with the same light as ConnectedObject: 0.75 + 0.25 * max(dot(normal, normalize(1, 3, 2)), 0)
-const float WallShades[5] = float[5](0.95, 0.75, 0.75, 0.817, 0.884);
+const vec3 WallNormals[5] = vec3[5](vec3(0, 1, 0), vec3(0, -1, 0), vec3(-1, 0, 0), vec3(1, 0, 0), vec3(0, 0, 1));
 
 const vec2 WallUVs[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 1));
 
@@ -100,7 +100,7 @@ void DrawWall(int vertex, int face, vec3 origin, float sortId) {
 
     vsOutput.BaseUV = WallUVs[corner];
     vsOutput.Zed = WallFaces[face * 4 + corner].z + origin.z;
-    vsOutput.FaceShade = WallShades[face];
+    vsOutput.FaceShade = 0.75 + 0.25 * max(dot(WallNormals[face], LightDirection), 0.0); // same as Model.vert and Connected.vert
 }
 
 // ---- Quads facing the camera: everything else ----
