@@ -1,5 +1,4 @@
-﻿using System.Runtime.InteropServices;
-using AlloyClient.Assets.Libraries;
+﻿using AlloyClient.Assets.Libraries;
 using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game.Objects.ProjectilePaths;
 using AlloyClient.Game.Objects.Util;
@@ -18,53 +17,6 @@ public readonly struct ProjectileKey(int entityId, uint id) {
     public readonly ulong Key = ((ulong)entityId << 32) | id;
     public int EntityId => (int)(Key >> 32);
     public uint Id => (uint)Key;
-}
-
-[StructLayout(LayoutKind.Sequential, Pack = 1)]
-public readonly struct EntityTexture(AtlasData uv, Vector4 scale) { // TODO: move this elsewhere
-    public readonly AtlasData UV = uv;
-    public readonly Vector4 Scale = scale;
-    
-    // TODO: redo this logic, tis a jank unreadable mess
-
-    public static EntityTexture Create(AtlasData texture, bool attackFrame = false) {
-        var frameMult = attackFrame ? 2f : 1f;
-        var w = texture.RawW() - SpriteAtlasData.Padding * 2;
-        var h = texture.RawH() - SpriteAtlasData.Padding * 2;
-        
-        // this should be padding * 2 but the attack frame doesnt line up unless its 3 for some fucking reason
-        var padW = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawW();
-        var padH = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawH();
-        
-        var ratio = w / h / frameMult * MathF.Max(w / frameMult / 8, h / 8);
-
-        var widthScale = 0.75f * ratio * frameMult * padW;
-        var heightScale = 0.75f * ratio * padH;
-        
-        var padX = attackFrame ? widthScale * (0.5f - (SpriteAtlasData.Padding + w / 4) / texture.RawW()) : 0f;
-        var padY = heightScale * (0.5f - SpriteAtlasData.Padding / texture.RawH());
-
-        var scale = new Vector4(widthScale, heightScale, padX, -padY);
-        return new EntityTexture(texture, scale);
-    }
-    
-    public static EntityTexture CreateCentered(AtlasData texture, bool attackFrame = false) {
-        var frameMult = attackFrame ? 2f : 1f;
-        var w = texture.RawW() - SpriteAtlasData.Padding * 2;
-        var h = texture.RawH() - SpriteAtlasData.Padding * 2;
-        
-        // this should be padding * 2 but the attack frame doesnt line up unless its 3 for some fucking reason
-        var padW = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawW();
-        var padH = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawH();
-        
-        var ratio = w / h / frameMult * MathF.Max(w / frameMult / 8, h / 8);
-
-        var widthScale = 0.75f * ratio * frameMult * padW;
-        var heightScale = 0.75f * ratio * padH;
-
-        var scale = new Vector4(widthScale, heightScale, 0, 0);
-        return new EntityTexture(texture, scale);
-    }
 }
 
 public sealed class Projectile : IResettable { // TODO: make struct
@@ -103,8 +55,8 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _key = new ProjectileKey(entity.ObjectId, id);
         _damage = dmg;
         _damagePlayers = entity is not Player;
-        _texture = EntityTexture.CreateCentered(GetTexture(objDesc.ObjectType));
-        _size = (projDesc.Size > 0 ? projDesc.Size : 100) / 100f;
+        _texture = EntityTexture.CreateProjectile(GetTexture(objDesc.ObjectType));
+        _size = (projDesc.Size >= 0 ? projDesc.Size : 100) / 100f; // 0 is invisible
         _angleCorrection = objDesc.AngleCorrection * MathHelper.PiOver4;
         _rotationSpeed = objDesc.Rotation;
         _multiHit = projDesc.MultiHit;

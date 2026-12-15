@@ -36,10 +36,9 @@ public class ObjectProperties {
     public readonly bool NoMiniMap;
     public readonly bool DrawOnGround;
 
-    public readonly int RealSize;
     public readonly int MinSize;
     public readonly int MaxSize;
-    public readonly int SizeStep = 5;
+    public readonly int SizeStep;
     
     public readonly string Description;
     
@@ -60,8 +59,9 @@ public class ObjectProperties {
         DisplayName = string.IsNullOrWhiteSpace(DisplayId) ? ObjectId : DisplayId;
         
         Projectiles = [];
+        var size = e.GetValue("Size", 100);
         foreach (var proj in e.Elements("Projectile")) {
-            var props = new ProjectileProperties(proj);
+            var props = new ProjectileProperties(proj, size);
             Projectiles.TryAdd((byte)props.BulletType, props);
         }
         NumProjectiles = e.GetValue("NumProjectiles", 1);
@@ -92,10 +92,13 @@ public class ObjectProperties {
         Static = e.GetValue<bool>("Static");
         NoMiniMap = e.GetValue<bool>("NoMiniMap");
         DrawOnGround = e.GetValue<bool>("DrawOnGround");
-
-        RealSize = e.GetValue<int>("RealSize", -1);
-        MinSize = e.GetValue<int>("MinSize");
-        MaxSize = e.GetValue<int>("MaxSize");
+        
+        if (e.HasElement("Size")) {
+            MinSize = MaxSize = size;
+        } else {
+            MinSize = e.GetValue("MinSize", 100);
+            MaxSize = e.GetValue("MaxSize", 100);
+        }
         SizeStep = e.GetValue("SizeStep", 5);
         
         Description = e.GetValue<string>("Description");
@@ -131,16 +134,11 @@ public class ObjectProperties {
     }
 
     public int GetSize() {
-        if (RealSize != -1) {
-            return RealSize;
-        }
-
         if (MinSize == MaxSize) {
-            return 100;
+            return MinSize;
         }
         
         var maxSteps = (MaxSize - MinSize) / SizeStep;
         return MinSize + (int)(Random.Shared.NextSingle() * maxSteps) * SizeStep;
-
     }
 }

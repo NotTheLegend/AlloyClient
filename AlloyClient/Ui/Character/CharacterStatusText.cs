@@ -41,7 +41,7 @@ public class CharacterStatusText : Sprite {
         }
 
         Visible = _startTime < gameTime.TotalMs;
-        Scale = new Vector2(Settings.CameraZoom);
+        Scale = new Vector2(Camera.EntityUiScale);
         
         var pos = camera.WorldToScreen(new Vector3(_owner.Position, _owner.Z - _owner.HeightOffset) + _owner.GetScreenPosOffset(), Stage.Dimensions);
         var elapsed = (gameTime.TotalMs - _startTime) / _lifetime;

@@ -26,7 +26,7 @@ public class NameTag : EntityPart {
         if (string.IsNullOrEmpty(name))
             name = "Default";
 
-        const float size = 0.25f; // world units per em
+        const float size = 12.5f * Camera.EntityPixel; // tiles per em
         
         var font = UiRender.GetFont(FontType.Bold);
         _glyphs = new GlyphQuad[name.Length];

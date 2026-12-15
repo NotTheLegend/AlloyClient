@@ -10,7 +10,7 @@ public class EffectIcons : EntityPart {
         get => 0.12f * 2;
     }
 
-    public const float Size = 0.32f;
+    public const float Size = 16 * Camera.EntityPixel;
     private const float SizeDouble = Size * 2;
 
     private readonly Entity _entity;

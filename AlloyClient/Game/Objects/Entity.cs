@@ -179,24 +179,7 @@ public class Entity {
     
     public virtual void SetTexture(AtlasData texture, bool attackFrame) {
         RenderState.SetTexture(texture);
-
-        var frameMult = attackFrame ? 2f : 1f;
-        var w = texture.RawW() - SpriteAtlasData.Padding * 2;
-        var h = texture.RawH() - SpriteAtlasData.Padding * 2;
-        
-        // this should be padding * 2 but the attack frame doesnt line up unless its 3 for some fucking reason
-        var padW = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawW();
-        var padH = 1.0f + SpriteAtlasData.Padding * 3 / texture.RawH();
-        
-        var ratio = w / h / frameMult * MathF.Max(w / frameMult / 8, h / 8);
-
-        var widthScale = 0.75f * ratio * frameMult * padW;
-        var heightScale = 0.75f * ratio * padH;
-        
-        var padX = attackFrame ? widthScale * (0.5f - (SpriteAtlasData.Padding + w / 4) / texture.RawW()) : 0f;
-        var padY = heightScale * (0.5f - SpriteAtlasData.Padding / texture.RawH());
-
-        RenderState.SetScale(new Vector4(widthScale, heightScale, padX, -padY));
+        RenderState.SetScale(EntityTexture.Create(texture, attackFrame).Scale);
     }
 
     public virtual void UpdateVisibility(in Matrix4 matrix) {
@@ -212,7 +195,7 @@ public class Entity {
     }
     
     public virtual void DrawShadow() {
-        if (Size == 0) {
+        if (Size <= 0) {
             return;
         }
         
@@ -250,7 +233,7 @@ public class Entity {
             return;
         }
 
-        var offset = 0.1f;
+        var offset = 5 * Camera.EntityPixel;
 
         DrawEntityComponents(targets, time, ref offset);
     }

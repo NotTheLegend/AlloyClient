@@ -7,7 +7,7 @@ namespace AlloyClient.Game.Objects.Components;
 public class StatBar : EntityPart {
 
     public override float Height {
-        get => 0.12f + 0.03f; // bar + gap below it
+        get => (6 + 2) * Camera.EntityPixel; // bar + gap below it
     }
 
     public Color Background;
@@ -18,7 +18,7 @@ public class StatBar : EntityPart {
         Color = color;
         Background = background;
 
-        Scale = new Vector4(0.72f, 0.12f, 0, 0);
+        Scale = new Vector4(36, 6, 0, 0) * Camera.EntityPixel;
         Rotation = new Vector4(0, 1, 1, -1);
         Extra = new EntityVertexInfo(EntityVertexType.Bar, false);
     }

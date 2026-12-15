@@ -137,7 +137,7 @@ public class Player : Entity {
     public override void Draw(List<EntityVertexData> targets, double time) {
         DrawEntity(targets, time);
 
-        var offset = 0.1f;
+        var offset = 5 * Camera.EntityPixel;
         
         DrawEntityComponents(targets, time, ref offset);
     }

@@ -34,14 +34,14 @@ public sealed class ProjectileProperties {
     public ProjectilePath Path { get; private set; }
 
     private ProjectileProperties() {}
-    public ProjectileProperties(XElement e) {
+    public ProjectileProperties(XElement e, int defSize) {
         Root = e;
         BulletType = e.GetAttribute<int>("id");
         ObjectId = e.GetValue<string>("ObjectId");
         LifetimeMs = e.GetValue<float>("LifetimeMS");
         RealSpeed = e.GetValue<float>("Speed");
         Speed = RealSpeed / 10;
-        Size = e.GetValue<int>("Size", -1);
+        Size = e.GetValue("Size", defSize);
         MinDamage = e.HasElement("Damage") ? e.GetValue<int>("Damage") : e.GetValue<int>("MinDamage");
         MaxDamage = e.HasElement("Damage") ? e.GetValue<int>("Damage") : e.GetValue<int>("MaxDamage");
         Effects = e.Elements("ConditionEffect").Select(x => (ConditionEffect.FromName(x.Value), (int)(x.GetAttribute<float>("duration") * 1000))).ToArray();

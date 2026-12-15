@@ -111,7 +111,7 @@ public sealed class SpeechBubble : Sprite {
         var z = _owner.Z - _owner.HeightOffset + EffectIcons.Size / 2f;
         var pos = camera.WorldToScreen(new Vector3(_owner.Position, z) + _owner.GetScreenPosOffset(), Stage.Dimensions);
         
-        Scale = new Vector2(Settings.CameraZoom);
+        Scale = new Vector2(Camera.EntityUiScale);
         X = pos.X;
         Y = pos.Y;
         return true;
