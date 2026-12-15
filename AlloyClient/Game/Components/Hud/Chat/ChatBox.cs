@@ -5,6 +5,7 @@ using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
 using Alloy.UiLib.Signals;
 using Alloy.Common.Collections;
+using OpenTK.Platform;
 
 namespace AlloyClient.Game.Components.Hud.Chat;
 
@@ -26,8 +27,11 @@ public class ChatBox : DisplayContainer {
     private readonly TextInput _chatInput;
     private bool _inFocus;
     private string _recentTeller = string.Empty;
-    
-    
+
+    private readonly RollingList<string> _sentMessages = new(25);
+    private int _sentIndex; // how many messages back the input is showing, 0 = what the user typed
+    private string _typedText = string.Empty;
+
     private readonly Timer _timer = new(1000);
 
     private int _lineOffset;
@@ -129,6 +133,9 @@ public class ChatBox : DisplayContainer {
                 var textPacket = PlayerText.CreatePacket();
                 textPacket.Text = _chatInput.Text;
                 Client.QueuePacket(textPacket);
+
+                _sentMessages.Add(_chatInput.Text);
+                _sentIndex = 0;
             }
             
             OnKeyUnfocus(hasText);
@@ -180,6 +187,25 @@ public class ChatBox : DisplayContainer {
     private void OnKeyDown(KeyboardEvent args) {
         if (args.Code == Settings.Chat.Key) {
             HandleChatKey();
+        } else if (args.Code == Scancode.UpArrow) {
+            ScrollSentMessages(1);
+        } else if (args.Code == Scancode.DownArrow) {
+            ScrollSentMessages(-1);
         }
+    }
+
+    private void ScrollSentMessages(int direction) {
+        if (_sentIndex == 0 || _chatInput.Text != _sentMessages[^_sentIndex]) {
+            _typedText = _chatInput.Text;
+            _sentIndex = 0;
+        }
+
+        var index = Math.Clamp(_sentIndex + direction, 0, _sentMessages.Count);
+        if (index == _sentIndex) {
+            return;
+        }
+
+        _sentIndex = index;
+        _chatInput.SetText(index == 0 ? _typedText : _sentMessages[^index]);
     }
 }

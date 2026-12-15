@@ -489,6 +489,7 @@ public sealed class TextInput : CompositeShape {
     public void SetText(string text) {
         if (text == string.Empty) {
             SetDefault();
+            FillData();
             return;
         }
         
