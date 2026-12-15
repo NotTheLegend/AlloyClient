@@ -59,14 +59,24 @@ public sealed class TextInput : CompositeShape {
 
     private readonly NineSliceRect _textBox;
     private readonly SimpleText _caret;
-    private int _caretIndex = -1;
+    private int _caretIndex;
     private bool _isCaretActive = false;
     private double _lastCaretUpdateTime;
     private int _startIndex;
     private readonly float[] _caretStops;
     private int _caretStopCount;
 
-    private Vector2i _mousePosition;
+    private const double DragScrollDelay = 33; // ms per character while dragging at the edge of the box
+    private const double DragScrollStart = 250; // ms the mouse has to be held first, so a click there doesn't scroll
+
+    private readonly ColorRect _selection;
+    private int _selectionAnchor; // selection goes from here to the caret, same as the caret = nothing selected
+    private bool _isSelecting; // mouse is held
+    private double _nextDragScrollTime;
+
+    private bool HasSelection => _selectionAnchor != _caretIndex;
+    private int SelectionStart => Math.Min(_selectionAnchor, _caretIndex);
+    private int SelectionEnd => Math.Max(_selectionAnchor, _caretIndex);
 
     private readonly int _maxVertexCount;
     private int _vertexCount;
@@ -96,6 +106,10 @@ public sealed class TextInput : CompositeShape {
 
         _inputText.Append(config.DefaultText);
         
+        var selectionConfig = new ColorRectConfig { Y = CutY, Color = Color.RGB(0x3399FF), Alpha = 0.4f, MouseEnabled = false };
+        _selection = new ColorRect(selectionConfig);
+        AddChild(_selection);
+
         var caretConfig = new TextConfig { Text = "|", FontSize = config.FontSize, FontType = config.FontType, Font = config.Font, Color = config.Color, OutlineStyle = config.OutlineStyle, GlowStyle = config.GlowStyle };
         _caret = new SimpleText(caretConfig);
         _caret.Visible = false;
@@ -108,7 +122,7 @@ public sealed class TextInput : CompositeShape {
         
         HitboxType = CollisionType.Custom;
         
-        AddEventListener(MouseEvent.LeftClick, OnMouseClick);
+        AddEventListener(MouseEvent.LeftDown, OnMouseDown);
 
         _maxVertexCount = (_maxCharacters + 1) * 6;
         _caretStops = new float[_maxCharacters + 1]; // one per character plus the end of text
@@ -168,6 +182,10 @@ public sealed class TextInput : CompositeShape {
     
     private void OnFrameEnter() {
         if (!_isCaretActive) return;
+        if (_isSelecting) {
+            UpdateMouseSelection();
+        }
+
         var gameTime = Stage.GameTime;
         if (gameTime.TotalMs - _lastCaretUpdateTime < 500) return;
 
@@ -247,6 +265,12 @@ public sealed class TextInput : CompositeShape {
         _caret.X = (int)(caretX - _caret.Width * 0.5f);
         _caret.Y = CutY * 3;
 
+        var selectionX = (int)_caretStops[Math.Clamp(SelectionStart - start, 0, end - start)];
+        var selectionEndX = (int)_caretStops[Math.Clamp(SelectionEnd - start, 0, end - start)];
+        _selection.Visible = HasSelection;
+        _selection.X = selectionX;
+        _selection.Resize(selectionEndX - selectionX, _textBox.Height - CutY * 2);
+
         EnsureBufferLength(_vertexCount = charCount * 6);
         SetGraphicsBuffer();
         
@@ -261,7 +285,7 @@ public sealed class TextInput : CompositeShape {
             return (0, 0);
         }
 
-        var caret = _caretIndex == -1 ? len : _caretIndex;
+        var caret = _caretIndex;
         var start = Math.Clamp(_startIndex, 0, len);
 
         // Caret moved left of the window
@@ -308,97 +332,132 @@ public sealed class TextInput : CompositeShape {
         return _font.GetCharWidth(_fontScale, c, next);
     }
 
-    protected override bool CustomHitbox(Vector2i pos) {
-        _mousePosition = pos;
-        return pos.X > 0 && pos.X < _textBox.Width && pos.Y > 0 && pos.Y < _textBox.Height;
-    }
+    protected override bool CustomHitbox(Vector2i pos) => pos.X > 0 && pos.X < _textBox.Width && pos.Y > 0 && pos.Y < _textBox.Height;
 
-    private void OnMouseClick(MouseEvent args) {
-        if (ActiveInput != this && _clickActivate) {
-            ActiveInput?.UnFocus();
+    private void OnMouseDown(MouseEvent args) {
+        if (ActiveInput != this) {
+            if (!_clickActivate) {
+                return;
+            }
+
             Focus();
         }
-        
-        SetCaretIndex();
+
+        MoveCaret(GetMouseIndex(), args.ShiftKey);
+        _isSelecting = true;
+        _nextDragScrollTime = Stage.GameTime.TotalMs + DragScrollStart;
     }
 
-    private void SetCaretIndex() {
-        if (_caretStopCount == 0) {
+    private void UpdateMouseSelection() {
+        if (Stage is null || Stage.Mouse.IsButtonUp(MouseButton.Button1)) {
+            _isSelecting = false;
             return;
         }
-        
-        var mouseX = _mousePosition.X;
+
+        var index = GetMouseIndex();
+        var mouseX = GetRelativeMousePosition().X;
+        var time = Stage.GameTime.TotalMs;
+
+        // Held at an edge, scroll towards the hidden text. Starts inside the box, it can be against the edge of the screen
+        var atLeft = mouseX < CutX * 3;
+        var atRight = mouseX > _width - CutX * 3;
+        if ((atLeft || atRight) && time >= _nextDragScrollTime) {
+            index = Math.Clamp(index + (atLeft ? -1 : 1), 0, _inputText.Length);
+            _nextDragScrollTime = time + DragScrollDelay;
+        }
+
+        if (index != _caretIndex) {
+            MoveCaret(index, true);
+        }
+    }
+
+    /// <summary> Closest caret position to the mouse, out of the visible ones </summary>
+    private int GetMouseIndex() {
+        var mouseX = GetRelativeMousePosition().X;
         var stop = 0;
         while (stop + 1 < _caretStopCount && mouseX > (_caretStops[stop] + _caretStops[stop + 1]) * 0.5f) {
             stop++;
         }
 
-        var index = _startIndex + stop;
-        _caretIndex = index >= _inputText.Length ? -1 : index; // -1 means end of text
+        return _startIndex + stop;
+    }
+
+    private void MoveCaret(int index, bool select) {
+        _caretIndex = index;
+        if (!select) {
+            _selectionAnchor = index;
+        }
 
         FillData();
     }
+
+    private bool DeleteSelection() {
+        if (!HasSelection) {
+            return false;
+        }
+
+        DeleteRange(SelectionStart, SelectionEnd);
+        return true;
+    }
+
+    private void DeleteRange(int start, int end) {
+        _inputText.Remove(start, end - start);
+        _caretIndex = _selectionAnchor = start;
+    }
+
+    private void CopySelection() {
+        if (HasSelection && !_password) {
+            Toolkit.Clipboard.SetClipboardText(_inputText.ToString(SelectionStart, SelectionEnd - SelectionStart));
+        }
+    }
     
     internal void OnManualTextInput(Key key) {
+        var ctrl = Stage.Keyboard.IsOnlyCtrlDown();
+        var shift = Stage.Keyboard.IsShiftDown();
+
         switch (key) {
-            case Key.Backspace when _inputText.Length > 0:
-                if (_caretIndex == -1) {
-                    _inputText.Remove(_inputText.Length - 1, 1);
-                } else if (_caretIndex > 0) {
-                    _caretIndex--;
-                    _inputText.Remove(_caretIndex, 1);
+            case Key.Backspace:
+                if (!DeleteSelection() && _caretIndex > 0) {
+                    DeleteRange(_caretIndex - 1, _caretIndex);
                 }
                 FillData();
                 break;
-            case Key.Delete when _caretIndex < _inputText.Length && _caretIndex >= 0:
-                _inputText.Remove(_caretIndex, 1);
-                if (_caretIndex == _inputText.Length) {
-                    _caretIndex = -1;
+            case Key.Delete:
+                if (!DeleteSelection() && _caretIndex < _inputText.Length) {
+                    DeleteRange(_caretIndex, _caretIndex + 1);
                 }
                 FillData();
                 break;
-            case Key.C when Stage.Keyboard.IsOnlyCtrlDown() && Toolkit.Clipboard.GetClipboardFormat() == ClipboardFormat.Text:
-                //todo
-                //Toolkit.Clipboard.SetClipboardText();
+            case Key.C when ctrl:
+                CopySelection();
                 break;
-            case Key.V when Stage.Keyboard.IsOnlyCtrlDown() && Toolkit.Clipboard.GetClipboardFormat() == ClipboardFormat.Text:
+            case Key.X when ctrl && !_password:
+                CopySelection();
+                DeleteSelection();
+                FillData();
+                break;
+            case Key.V when ctrl && Toolkit.Clipboard.GetClipboardFormat() == ClipboardFormat.Text:
                 var text = Toolkit.Clipboard.GetClipboardText();
 
                 if (string.IsNullOrEmpty(text)) {
                     return;
                 }
-                
-                var span = text.AsSpan(0, Math.Min(text.Length, _maxCharacters - _inputText.Length));
-                
-                foreach (var input in span) { // Not ideal for long pastes but need to filter for invalid characters
+
+                foreach (var input in text) { // Not ideal for long pastes but need to filter for invalid characters
                     AddChar(input);
                 }
                 
                 FillData();
                 break;
-            case Key.A when Stage.Keyboard.IsOnlyCtrlDown():
-                //todo
+            case Key.A when ctrl:
+                _selectionAnchor = 0;
+                MoveCaret(_inputText.Length, true);
                 break;
             case Key.LeftArrow:
-                if (_caretIndex > 0) {
-                    _caretIndex--;
-                    FillData();
-                }
-
-                if (_caretIndex == -1) {
-                    _caretIndex = _inputText.Length - 1;
-                    FillData();
-                }
+                MoveCaret(HasSelection && !shift ? SelectionStart : Math.Max(_caretIndex - 1, 0), shift);
                 break;
             case Key.RightArrow:
-                if (_caretIndex != -1) {
-                    _caretIndex++;
-
-                    if (_caretIndex == _inputText.Length) {
-                        _caretIndex = -1;
-                    }
-                    FillData();
-                }
+                MoveCaret(HasSelection && !shift ? SelectionEnd : Math.Min(_caretIndex + 1, _inputText.Length), shift);
                 break;
         }
     }
@@ -417,14 +476,12 @@ public sealed class TextInput : CompositeShape {
         if (char.IsControl(input)) return;
         if (char.IsWhiteSpace(input) && input != ' ') return;
         if (!_font.Glyphs.ContainsKey(input)) return;
+
+        DeleteSelection();
         if (_inputText.Length == _maxCharacters) return;
         
-        if (_caretIndex == -1) {
-            _inputText.Append(input);
-        } else {
-            _inputText.Insert(_caretIndex, input);
-            _caretIndex++;
-        }
+        _inputText.Insert(_caretIndex, input);
+        _selectionAnchor = ++_caretIndex;
     }
 
     public bool HasText(bool ignoreWhitespace) {
@@ -442,20 +499,19 @@ public sealed class TextInput : CompositeShape {
         }
         
         _isCaretActive = true;
-        _caretIndex = -1;
         _onFocus?.Invoke(); // caret is shown and its blink reset by FillData below
 
         ClearIfDefault();
         
         AddEventListener(Event.EnterFrame, OnFrameEnter);
         
-        FillData();
+        MoveCaret(_inputText.Length, false);
     }
 
     public void UnFocus(bool clearText = false) {
         ActiveInput = null;
         _isCaretActive = false;
-        _caretIndex = -1;
+        _isSelecting = false;
         _caret.Visible = false;
         _onUnfocus?.Invoke();
 
@@ -468,36 +524,29 @@ public sealed class TextInput : CompositeShape {
         
         RemoveEventListener(Event.EnterFrame, OnFrameEnter);
         
-        FillData();
+        MoveCaret(_inputText.Length, false);
     }
     
     public void InsertText(string text) {
         ClearIfDefault();
+        DeleteSelection();
         
         var count = Math.Clamp(text.Length, 0, _maxCharacters - _inputText.Length);
-
-        if (_caretIndex == -1) {
-            _inputText.Append(text, 0, count);
-        } else {
-            _inputText.Insert(_caretIndex, text.AsSpan(0, count));
-            _caretIndex += count;
-        }
-
-        FillData();
+        _inputText.Insert(_caretIndex, text.AsSpan(0, count));
+        MoveCaret(_caretIndex + count, false);
     }
 
     public void SetText(string text) {
         if (text == string.Empty) {
             SetDefault();
-            FillData();
+            MoveCaret(_inputText.Length, false);
             return;
         }
         
         _inputText.Clear();
         _isDefaultText = false;
-        _caretIndex = -1;
         _inputText.Append(text, 0, Math.Min(text.Length, _maxCharacters));
-        FillData();
+        MoveCaret(_inputText.Length, false);
     }
 
     private void ClearIfDefault() {
@@ -506,11 +555,11 @@ public sealed class TextInput : CompositeShape {
         }
         
         _inputText.Clear();
+        _caretIndex = _selectionAnchor = 0;
         _isDefaultText = false;
     }
 
     private void SetDefault() {
-        _caretIndex = -1;
         _inputText.Clear();
         _inputText.Append(_defaultText);
         _isDefaultText = true;
