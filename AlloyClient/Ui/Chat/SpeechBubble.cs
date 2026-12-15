@@ -74,8 +74,7 @@ public sealed class SpeechBubble : Sprite {
         MouseEnabled = false; // the bubble is drawn on this sprite, it shouldn't block clicks
         Anchor = UiAnchor.BottomMiddle; // the tail's tip
     }
-
-    /// <summary> Cut edge box with room for width x height inside its padding, and a tail pointing down from the middle </summary>
+    
     private void DrawBubble(int width, int height, uint background, uint outline) {
         var right = width + Padding * 2;
         var bottom = height + Padding * 2;

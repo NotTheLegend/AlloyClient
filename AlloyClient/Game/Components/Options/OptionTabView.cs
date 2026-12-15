@@ -21,10 +21,7 @@ public class OptionTabView : Container {
 
     private readonly Container _container;
     private readonly List<Option> _options = [];
-    /// <summary>
-    /// Null when the content fits. Added to OptionsView (not this view) so scrolling anywhere on the screen moves it,
-    /// OptionsView shows/hides it with the tab
-    /// </summary>
+    
     public readonly VerticalScrollBar ScrollBar;
     
     public OptionTabView(string name) {

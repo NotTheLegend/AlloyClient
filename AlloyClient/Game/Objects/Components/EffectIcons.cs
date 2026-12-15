@@ -1,11 +1,9 @@
 ﻿using System.Collections.Generic;
-using AlloyClient.Game.Objects;
 using AlloyClient.Rendering;
 using AlloyClient.Rendering.VertexData;
 
 namespace AlloyClient.Game.Objects.Components;
 
-/// <summary> The entity's condition effect icons, in a row facing the camera </summary>
 public class EffectIcons : EntityPart {
 
     public override float Height {
@@ -29,9 +27,6 @@ public class EffectIcons : EntityPart {
     public override void Draw(Vector3 position, Vector2 info, float yOffset, List<EntityVertexData> targets, double time) {
         Extra.SortId = info.X;
         Extra.Alpha = info.Y;
-        
-        
-        _entity.EffectBuckets.SetBucket(0, int.MaxValue);
         
         var total = _entity.EffectBuckets.TotalIcons;
         if (total < 1) {

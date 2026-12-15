@@ -16,7 +16,7 @@ public unsafe struct ConditionEffectBucket {
     public readonly void GetEffectsData(Span<AtlasData> span, int index) {
         var idx = 0;
         for (var i = 0; i < ConditionEffects.MaxEffectBuckets; i++) {
-            var bits = (uint) (_buckets[i] & ~ConditionEffects.IconlessEffects[i]);
+            var bits = (uint) (_buckets[i] & ConditionEffects.EffectsWithIcons[i]);
 
             if (bits == 0) {
                 continue;
@@ -45,7 +45,7 @@ public unsafe struct ConditionEffectBucket {
         var count = 0;
 
         for (var i = 0; i < ConditionEffects.MaxEffectBuckets; i++) {
-            count += System.Numerics.BitOperations.PopCount((uint)(_buckets[i] & ~ConditionEffects.IconlessEffects[i]));
+            count += System.Numerics.BitOperations.PopCount((uint)(_buckets[i] & ConditionEffects.EffectsWithIcons[i]));
         }
 
         TotalIcons =  count;
@@ -102,8 +102,8 @@ public static class ConditionEffects {
         new("Darkness", ConditionEffect.Darkness, null),
         new("Exposed", ConditionEffect.Exposed, null),
     ];
-
-    public static Span<BucketType> IconlessEffects => new BucketType[MaxEffectBuckets];
+    
+    public static readonly BucketType[] EffectsWithIcons = new BucketType[MaxEffectBuckets];
 
     public static readonly Dictionary<ConditionEffect, AtlasData[]> EffectIcons = [];
 
@@ -113,8 +113,7 @@ public static class ConditionEffects {
         foreach (var effect in EffectTable) {
             if (effect.IconLookup != null) {
                 EffectIcons[effect.Index] = effect.IconLookup.Select(i => Main.Atlas.GetAtlasData("lofiInterface2", i)).ToArray();
-            } else {
-                IconlessEffects[(EffectType) effect.Index / MaxBucketSize] |= (1 << ((EffectType) effect.Index % MaxBucketSize));
+                EffectsWithIcons[(EffectType) effect.Index / MaxBucketSize] |= (1 << ((EffectType) effect.Index % MaxBucketSize));
             }
 
             NameToEffect[effect.Name] = effect.Index;

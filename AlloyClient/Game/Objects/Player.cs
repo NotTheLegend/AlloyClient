@@ -120,7 +120,7 @@ public class Player : Entity {
         var pos = RenderState.Position;
         var info = RenderInfo.SortIdAlpha;
         
-        if (this == Map.LocalPlayer) {
+        if (this != Map.LocalPlayer) {
             _nameTag.Draw(pos, info, heightOffset, targets, time);
             heightOffset += _nameTag.Height;
         }

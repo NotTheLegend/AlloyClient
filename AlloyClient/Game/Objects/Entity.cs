@@ -216,8 +216,7 @@ public class Entity {
         
         Render.DrawShadow(new ShadowData(RenderState.Position.Xy, 1f, Color.Black));
     }
-
-    /// <summary> Added to the position for anything drawn at the entity, in world units </summary>
+    
     public virtual Vector3 GetScreenPosOffset() => Vector3.Zero;
 
     protected void DrawEntity(List<EntityVertexData> targets, double time) {
