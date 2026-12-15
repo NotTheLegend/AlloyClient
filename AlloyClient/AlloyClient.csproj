@@ -55,6 +55,10 @@
       <EmbeddedResource Include="AdditionalFiles\Object.vert" />
       <None Remove="AdditionalFiles\Object.frag" />
       <EmbeddedResource Include="AdditionalFiles\Object.frag" />
+      <None Remove="AdditionalFiles\Connected.vert" />
+      <EmbeddedResource Include="AdditionalFiles\Connected.vert" />
+      <None Remove="AdditionalFiles\Connected.frag" />
+      <EmbeddedResource Include="AdditionalFiles\Connected.frag" />
       <None Remove="AdditionalFiles\Model.vert" />
       <EmbeddedResource Include="AdditionalFiles\Model.vert" />
       <None Remove="AdditionalFiles\Model.frag" />

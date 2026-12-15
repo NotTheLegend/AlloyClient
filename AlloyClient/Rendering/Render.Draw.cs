@@ -2,8 +2,10 @@
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Alloy.Engine.Graphics.Buffers;
 using AlloyClient.Assets;
 using AlloyClient.Rendering.VertexData;
+using AlloyClient.Utils;
 using OpenTK.Graphics.OpenGL;
 
 namespace AlloyClient.Rendering;
@@ -104,13 +106,40 @@ public static partial class Render {
     }
 
     #endregion
-    
+
+    #region Render Connected
+
+    /// <summary> Stays on the GPU, only needed again when a connected object changed </summary>
+    public static void SetConnectedData(List<VertexConnected> vertices) {
+        _connectedCount = vertices.Count;
+
+        if (_connectedCount > _connectedBuffer.Length) {
+            _connectedBuffer.Delete();
+            _connectedBuffer = new VertexBuffer<VertexConnected>(VertexConnected.VertexStride, _connectedCount * 2);
+            _connectedBuffer.BindTo(_connectedVao);
+        }
+
+        _connectedBuffer.SetData(vertices.AsReadOnlySpan());
+    }
+
+    public static void DrawConnected() {
+        if (_connectedCount < 1) {
+            return;
+        }
+
+        _shaderConnected.Apply();
+        _connectedVao.Bind();
+        GL.DrawArrays(PrimitiveType.Triangles, 0, _connectedCount);
+    }
+
+    #endregion
     
     #region Render Entity
 
     public static void StartDrawEntity() {
         LastDrawCountEntities = 0;
         
+        _defaultVao.Bind();
         _shaderObject.Apply();
         _entityDataBuffer.BindToIndex(0);
     }

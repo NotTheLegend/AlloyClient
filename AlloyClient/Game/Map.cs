@@ -163,6 +163,9 @@ public static class Map {
 
     private static readonly List<EntityVertexData> RenderTargets = [];
 
+    public static bool ConnectedObjectsChanged;
+    private static readonly List<VertexConnected> ConnectedVertices = [];
+
     private static readonly HashSet<Vector2i> SightCircle = [];
 
     static Map() {
@@ -299,7 +302,7 @@ public static class Map {
         for (var i = 0; i < EntityStorage.Types.Length; i++) {
             var type = (ModelType)i;
             var list = EntityStorage.Types[i];
-            if (type == ModelType.Null || type == ModelType.PbObject) continue;
+            if (type is ModelType.Null or ModelType.PbObject or ModelType.Connected) continue;
 
             Render.SetEntityModel(type);
 
@@ -313,6 +316,12 @@ public static class Map {
 
             Render.FlushBufferModel();
         }
+
+        if (ConnectedObjectsChanged) {
+            UpdateConnectedObjects();
+        }
+
+        Render.DrawConnected();
         
         GL.Disable(EnableCap.CullFace);
         
@@ -332,6 +341,17 @@ public static class Map {
         Render.LastDrawCountEntities += RenderTargets.Count;
 
         #endregion
+    }
+
+    private static void UpdateConnectedObjects() {
+        ConnectedObjectsChanged = false;
+        ConnectedVertices.Clear();
+
+        foreach (var entity in EntityStorage[ModelType.Connected]) {
+            ((ConnectedObject)entity).AddVertices(ConnectedVertices);
+        }
+
+        Render.SetConnectedData(ConnectedVertices);
     }
 
     public static MapTile LookupTile(Vector2 position) => LookupTile((int)position.X, (int)position.Y);
@@ -393,6 +413,7 @@ public static class Map {
             return;
 
         EntityStorage.Add(en);
+        ConnectedObjectsChanged |= en is ConnectedObject;
 
         if (en is Player p) {
             Players.TryAdd(p.ObjectId, p);
@@ -415,6 +436,7 @@ public static class Map {
         InteractiveObjects.Remove(id);
 
         EntityStorage.Remove(en);
+        ConnectedObjectsChanged |= en is ConnectedObject;
         en.OnRemovedFromMap();
     }
 
@@ -455,6 +477,7 @@ public static class Map {
         Players.Clear();
         InteractiveObjects.Clear();
         EntityStorage.Clear();
+        ConnectedObjectsChanged = true;
         
         Projectiles.Clear();
 

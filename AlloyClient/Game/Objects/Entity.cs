@@ -143,6 +143,8 @@ public class Entity {
             "DoubleWall" => new Wall(2),
             "DoubleWall2" => new Wall(2),
             "TripleWall" => new Wall(3),
+            "ConnectedWall" => new ConnectedWall(),
+            "CaveWall" => new CaveWall(),
             _ => new Entity()
         };
     }
@@ -433,6 +435,9 @@ public class Entity {
                 case StatsType.Condition1: // TODO: implement same thing server side
                     EffectBuckets.SetBucket(0, stat.Value);
                     //DrawState.Extra.Alpha = HasConditionEffect(ConditionEffect.Invisible) ? 0.5f : 1;
+                    break;
+                case StatsType.Connect:
+                    ConnectType = stat.Value;
                     break;
                 case StatsType.Name:
                     if (Name != stat.Text) {

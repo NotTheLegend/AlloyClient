@@ -14,6 +14,7 @@ public class ObjectProperties {
     public readonly Dictionary<byte, ProjectileProperties> Projectiles;
     
     public readonly PlayerProperties PlayerProperties;
+    public readonly ConnectedProperties ConnectedProperties;
 
     public readonly string Class;
     public readonly string Model;
@@ -78,6 +79,10 @@ public class ObjectProperties {
         
         if (IsPlayer) {
             PlayerProperties = new PlayerProperties(e);
+        }
+
+        if (Class == "ConnectedWall") {
+            ConnectedProperties = new ConnectedProperties(e);
         }
         
         EnemyOccupySquare = e.GetValue<bool>("EnemyOccupySquare");

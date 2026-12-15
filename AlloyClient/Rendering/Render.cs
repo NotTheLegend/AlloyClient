@@ -24,12 +24,14 @@ public static partial class Render {
     private static Shader _shaderGround;
     private static Shader _shaderShadow;
     private static Shader _shaderModel;
+    private static Shader _shaderConnected;
     private static Shader _shaderObject;
     private static Shader _shaderParticle;
     
     // Vertex Objects
     private static VertexArrayObject _defaultVao;
     private static VertexArrayObject _modelVao;
+    private static VertexArrayObject _connectedVao;
 
     // Buffers
     private static IndexBuffer _modelIndexBuffer;
@@ -44,6 +46,9 @@ public static partial class Render {
     private static VertexModel[] _modelData;
     private static VertexBuffer<VertexModel> _modelDataBuffer;
     
+    private static VertexBuffer<VertexConnected> _connectedBuffer;
+    private static int _connectedCount;
+    
     private static EntityVertexData[] _entityData;
     private static StorageBuffer<EntityVertexData> _entityDataBuffer;
     
@@ -57,6 +62,9 @@ public static partial class Render {
         
         _shaderModel = Shader.FromSource(Shaders["model"]);
         _shaderModel.SetValue("GameTexture", atlas);
+        
+        _shaderConnected = Shader.FromSource(Shaders["connected"]);
+        _shaderConnected.SetValue("GameTexture", atlas);
         
         _shaderObject = Shader.FromSource(Shaders["object"], ObjectDefines);
         _shaderObject.SetValue("GameTexture", atlas);
@@ -90,6 +98,9 @@ public static partial class Render {
         _modelVertexBuffer.BindTo(_modelVao);
         _modelDataBuffer.BindTo(_modelVao, 1);
         
+        _connectedVao = new VertexArrayObject();
+        _connectedBuffer = new VertexBuffer<VertexConnected>(VertexConnected.VertexStride, BufferSize);
+        _connectedBuffer.BindTo(_connectedVao);
         
         _entityData = new EntityVertexData[BufferSize];
         _entityDataBuffer = new StorageBuffer<EntityVertexData>(BufferSize);
@@ -105,6 +116,8 @@ public static partial class Render {
         _shaderShadow.SetValue("BillMatrix", camera.BillboardMatrix);
         
         _shaderModel.SetValue("FullMatrix", camera.Matrix);
+        
+        _shaderConnected.SetValue("FullMatrix", camera.Matrix);
         
         _shaderObject.SetValue("FullMatrix", camera.Matrix);
         _shaderObject.SetValue("BillMatrix", camera.BillboardMatrix);

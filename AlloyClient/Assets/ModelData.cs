@@ -57,6 +57,7 @@ public enum ModelType {
     PbDoubleWall,
     PbDoubleWall2,
     PbTripleWall,
+    Connected,
     
     Count
 }
