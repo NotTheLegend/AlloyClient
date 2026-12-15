@@ -12,6 +12,8 @@ public struct AtlasData : IEquatable<AtlasData> {
     public float H;
     public int Index;
 
+    public readonly bool HasArea => W != 0 && H != 0; // rotated ones can be negative
+
     private AtlasData(float u, float v, float w, float h, int index) {
         U = u;
         V = v;

@@ -22,6 +22,7 @@ public readonly struct ProjectileKey(int entityId, uint id) {
 public sealed class Projectile : IResettable { // TODO: make struct
 
     private const double HitTestDelayMs = 16;
+    private const float ShadowScale = 0.7f; // base size of shadow compared to a 8 width sprite (does not scale with texture size)
     
     // TODO: do something about proj paths
     public ProjectilePath Path;
@@ -34,6 +35,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     private bool _damagePlayers; // readonly
     private EntityTexture _texture; // readonly
     private float _size; // readonly
+    private float _shadowSize; // readonly
     private float _angleCorrection; // readonly
     private float _rotationSpeed; // readonly
     private bool _multiHit; // readonly
@@ -57,6 +59,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _damagePlayers = entity is not Player;
         _texture = EntityTexture.CreateProjectile(GetTexture(objDesc.ObjectType));
         _size = (projDesc.Size >= 0 ? projDesc.Size : 100) / 100f; // 0 is invisible
+        _shadowSize = ShadowScale * Camera.EntityScale * (objDesc.ShadowSize / 100f);
         _angleCorrection = objDesc.AngleCorrection * MathHelper.PiOver4;
         _rotationSpeed = objDesc.Rotation;
         _multiHit = projDesc.MultiHit;
@@ -127,7 +130,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         return new EntityVertexData(new Vector3(_position, 0.5f), _texture.UV, _texture.Scale, new Vector4(s, c, _size, -1f), info, Color.Black);
     }
 
-    public ShadowData DrawShadow() => new (_position, 0.5f, Color.Black);
+    public ShadowData DrawShadow() => new (_position, _shadowSize, Color.Black);
     
     private bool MoveTo(Vector2 pos) {
         if (Vector2.Truncate(pos) != Vector2.Truncate(_position)) {

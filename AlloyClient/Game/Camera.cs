@@ -7,11 +7,10 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
     public const float PixelsPerTile = 56f; // tile size in pixels, effects base zoom
     public const float BaseCameraZoom = PixelsPerTile * 2; // the projection is twice as big as the screen
 
-    public const float SpriteScale = 0.7143f; // an 8x8 sprite covers 71.43% of a tile, bars, icons and names scale with it
-    public const float EntityPixel = SpriteScale / 40; // unit for bar, icon and name sizes, an 8x8 sprite is 40 of them
-
-    /// <summary>Screen px per EntityPixel, for ui attached to entities like damage text and speech bubbles</summary>
-    public static float EntityUiScale => EntityPixel * PixelsPerTile * Settings.CameraZoom;
+    public const float EntityScale = 5f / 7f; // an 8x8 sprite covers 5/7 of a tile, bars, icons, names and shadows scale with it
+    public const float EntityPixel = EntityScale / 40; // unit for bar, icon and name sizes, an 8x8 sprite is 40 of them
+    
+    public static float EntityUiScale => EntityPixel * PixelsPerTile * Settings.CameraZoom; // for ui elements attached to entities, ei chat bubbles and notifications
     
     public readonly Vector2 Position = pos;
     public readonly int WidthOffset = widthOffset;

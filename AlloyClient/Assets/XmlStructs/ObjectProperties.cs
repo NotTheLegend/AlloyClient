@@ -39,6 +39,7 @@ public class ObjectProperties {
     public readonly int MinSize;
     public readonly int MaxSize;
     public readonly int SizeStep;
+    public readonly int ShadowSize;
     
     public readonly string Description;
     
@@ -100,6 +101,7 @@ public class ObjectProperties {
             MaxSize = e.GetValue("MaxSize", 100);
         }
         SizeStep = e.GetValue("SizeStep", 5);
+        ShadowSize = e.GetValue("ShadowSize", 100);
         
         Description = e.GetValue<string>("Description");
         

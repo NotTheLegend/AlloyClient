@@ -195,11 +195,14 @@ public class Entity {
     }
     
     public virtual void DrawShadow() {
-        if (Size <= 0) {
+        if (Size <= 0 || Properties.ShadowSize <= 0 || !CurrentTexture.HasArea) {
             return;
         }
+
+        const float scale = 1.0f; // base size of shadow compared to an 8 width sprite (does not scale with texture size)
         
-        Render.DrawShadow(new ShadowData(RenderState.Position.Xy, 1f, Color.Black));
+        var width = scale * Camera.EntityScale * (Size / 100f) * (Properties.ShadowSize / 100f);
+        Render.DrawShadow(new ShadowData(RenderState.Position.Xy, width, Color.Black));
     }
     
     public virtual Vector3 GetScreenPosOffset() => Vector3.Zero;

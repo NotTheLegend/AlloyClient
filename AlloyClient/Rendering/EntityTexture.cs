@@ -17,11 +17,11 @@ public readonly struct EntityTexture(AtlasData uv, Vector4 scale) {
         // Attack frames are twice as wide, with the body in the left half and the weapon in the right one.
         // Moving them right by a quarter keeps the body where it is in the other frames
         var offsetX = attackFrame ? width / 4 : 0;
-        return new EntityTexture(texture, new Vector4(texture.RawW(), texture.RawH(), offsetX, -height / 2) * (Camera.SpriteScale / 8));
+        return new EntityTexture(texture, new Vector4(texture.RawW(), texture.RawH(), offsetX, -height / 2) * (Camera.EntityScale / 8));
     }
     
     public static EntityTexture CreateProjectile(AtlasData texture) {
         var longestSide = Math.Max(texture.RawW(), texture.RawH()) - SpriteAtlasData.Padding * 2;
-        return new EntityTexture(texture, new Vector4(texture.RawW(), texture.RawH(), 0, 0) * (Camera.SpriteScale / longestSide));
+        return new EntityTexture(texture, new Vector4(texture.RawW(), texture.RawH(), 0, 0) * (Camera.EntityScale / longestSide));
     }
 }
