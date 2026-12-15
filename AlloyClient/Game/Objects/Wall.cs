@@ -12,6 +12,9 @@ public sealed class Wall(int height) : Entity {
     private const int FaceTop = 4;
 
     private AtlasData _topTexture;
+
+    // Spawned ones can be anywhere on their tile, walls always fill the whole tile
+    private Vector2 TileCorner => new((int)X, (int)Y);
     
     public override void SetTexture(AtlasData texture, bool attackFrame) {
         texture.RemovePadding();
@@ -29,8 +32,15 @@ public sealed class Wall(int height) : Entity {
         _topTexture.RemovePadding();
     }
 
+    public override void UpdateVisibility(in Matrix4 matrix) {
+        Visible = true;
+
+        Vector3.TransformPerspective(new Vector3(TileCorner + new Vector2(0.5f), 0), matrix, out var pos);
+        RenderInfo.SortId = 0.5f + 0.4f * pos.Y + DepthOffset;
+    }
+
     public override void Draw(List<EntityVertexData> targets, double time) {
-        var corner = new Vector3(X - 0.5f, Y - 0.5f, Z); // the shader builds the faces from the tile's corner
+        var corner = new Vector3(TileCorner, Z); // the shader builds the faces from the tile's corner
 
         RenderState.SetInfo(RenderInfo);
         

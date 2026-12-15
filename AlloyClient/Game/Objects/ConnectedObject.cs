@@ -121,7 +121,10 @@ public abstract class ConnectedObject : Entity {
             3 => new Vector2(p.Y, -p.X),
             _ => p.Xy
         };
-        return new Vector3(turned + Position, p.Z + Z);
+
+        // Spawned ones can be anywhere on their tile, they only line up from the middle of it
+        var center = new Vector2((int)X + 0.5f, (int)Y + 0.5f);
+        return new Vector3(turned + center, p.Z + Z);
     }
 
     /// <summary> Points go clockwise, seen from outside </summary>
