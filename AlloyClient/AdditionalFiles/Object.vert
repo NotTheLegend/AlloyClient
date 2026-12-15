@@ -127,9 +127,12 @@ void main() {
 
     InstanceData data = instanceBuffer.data[instanceId];
 
-    // Text only draws in the blended pass so its edges are smooth, everything else but sprites is opaque only
-    bool isText = data.Info.x == TypeText;
-    if (RenderPass == OutlineGlowPass ? !isText && data.Info.x != TypeGameObject : isText) {
+    // Sprites and effect icons draw in both passes, text only in the blended one so its edges are smooth, the rest only in the opaque one
+    float type = data.Info.x;
+    bool skip = RenderPass == OutlineGlowPass
+        ? type != TypeGameObject && type != TypeEffect && type != TypeText
+        : type == TypeText;
+    if (skip) {
         gl_Position = vec4(2, 0, 0, 0); // Discard vertex
         return;
     }

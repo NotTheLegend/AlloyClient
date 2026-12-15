@@ -12,7 +12,7 @@ public class EffectIcons : EntityPart {
         get => 0.12f * 2;
     }
 
-    private const float Size = 0.32f;
+    public const float Size = 0.32f;
     private const float SizeDouble = Size * 2;
 
     private readonly Entity _entity;
@@ -20,13 +20,13 @@ public class EffectIcons : EntityPart {
     public EffectIcons(Entity entity) {
         _entity = entity;
         
-        Scale = new Vector4(Size, Size, 0, -0.5f);
+        Scale = new Vector4(Size, Size, 0, -Size / 2f); // bottom edge sits on yOffset
         Rotation = new Vector4(0, 1, 1f, -1);
         Extra = new EntityVertexInfo(EntityVertexType.Effect, true);
+        Color = Color.Black; // outline
     }
     
     public override void Draw(Vector3 position, Vector2 info, float yOffset, List<EntityVertexData> targets, double time) {
-        Scale.W = -0.5f;
         Extra.SortId = info.X;
         Extra.Alpha = info.Y;
         
@@ -41,7 +41,7 @@ public class EffectIcons : EntityPart {
         Span<AtlasData> effects = stackalloc AtlasData[total];
         _entity.EffectBuckets.GetEffectsData(effects, (int)(time / 500));
         
-        var num = (total - 1) * Size;
+        var num = (total - 1) * Size / 2f;
         
         var s = MathF.Sin(-Settings.CameraAngle);
         var c = MathF.Cos(-Settings.CameraAngle);
@@ -53,7 +53,7 @@ public class EffectIcons : EntityPart {
             var p = new Vector3(position.X - x, position.Y + y, position.Z);
             
             targets.Add(new EntityVertexData(p, effects[i], Scale, Rotation, Extra, Color));
-            num -= Size * 2;
+            num -= Size;
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Alloy.Engine;
 using AlloyClient.Game;
 using AlloyClient.Game.Objects;
+using AlloyClient.Game.Objects.Components;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 
@@ -11,6 +12,18 @@ public record struct SpeechData(Entity Owner, string Text, string Recipient);
 public sealed class SpeechBubble : Sprite {
 
     private const double DefaultLifetimeMs = 5000;
+
+    private const int Padding = 6; // between the text and the bubble's edge
+    private const int Cut = 4;
+    private const int OutlineWidth = 2;
+    private const int TailWidth = 16;
+    private const int TailHeight = 12;
+    private const int MinWidth = TailWidth; // keeps the tail between the bottom corners on short messages
+
+    // Closest match to flash's DropShadowFilter(0, 0, 0, 1, 16, 16), which fades linearly from half alpha over 8px.
+    // The vector glow fades with a square falloff, so it's wider to add up to the same amount of shadow
+    private const int GlowWidth = 6;
+    private const float GlowAlpha = 0.5f;
 
     private readonly double _lifetime;
     private readonly Entity _owner;
@@ -48,21 +61,47 @@ public sealed class SpeechBubble : Sprite {
             _ => (0xE1DFDCu, 0xFFFFFFu, 0x545454u)
         };
         
-        const int cut = 10;
-        const int outline = 2;
+        var txt = new RichText(new TextConfig { Text = RichText.Escape(data.Text, ChatSymbols.Allowed), FontSize = 15, Color = Color.RGB(colors.Item3), MaxWidth = 120 });
+        var width = Math.Max(txt.Width, MinWidth);
+        width += width % 2; // even, so the tail is exactly in the middle
         
-        var txt = new RichText(new TextConfig { Text = RichText.Escape(data.Text, ChatSymbols.Allowed), FontSize = 15, X = cut, Y = cut, Color = Color.RGB(colors.Item3), MaxWidth = 120 });
-        var rect = new CutEdgeRect(new CutEdgeConfig { Width = cut * 2 + txt.Width, Height = cut * 2 + txt.Height, CutX = cut, CutY = cut, Color = Color.RGB(colors.Item1) });
-        var outlineRect = new CutEdgeRect(new CutEdgeConfig { Width = (cut + outline) * 2 + txt.Width, Height = (cut + outline) * 2 + txt.Height, CutX = cut + outline / 2, CutY = cut + outline / 2, Color = Color.RGB(colors.Item2) }) {
-            X = -outline,
-            Y = -outline
-        };
+        // The tail's tip is at (0, 0), an anchor would count the glow as part of the bubble
+        txt.X = -txt.Width / 2;
+        txt.Y = -(txt.Height + Padding + TailHeight);
         
-        AddChild(outlineRect);
-        AddChild(rect);
+        DrawBubble(width, txt.Height, colors.Item1, colors.Item2);
         AddChild(txt);
+
+        MouseEnabled = false; // the bubble is drawn on this sprite, it shouldn't block clicks
+    }
+
+    /// <summary> Cut edge box with room for width x height inside its padding, and a tail pointing down to (0, 0) </summary>
+    private void DrawBubble(int width, int height, uint background, uint outline) {
+        const int bottom = -TailHeight;
+        var top = bottom - height - Padding * 2;
+        var right = width / 2 + Padding;
+        var left = -right;
         
-        Anchor = UiAnchor.BottomMiddle;
+        Graphics.SetGlow(GlowWidth, 0x000000, GlowAlpha);
+        Graphics.SetOutline(OutlineWidth, outline);
+        Graphics.BeginFill(background);
+        
+        Graphics.MoveTo(left, top + Cut);
+        Graphics.LineTo(left + Cut, top);
+        Graphics.LineTo(right - Cut, top);
+        Graphics.LineTo(right, top + Cut);
+        Graphics.LineTo(right, bottom - Cut);
+        Graphics.LineTo(right - Cut, bottom);
+        
+        Graphics.LineTo(TailWidth / 2f, bottom);
+        Graphics.LineTo(0, 0);
+        Graphics.LineTo(-TailWidth / 2f, bottom);
+        
+        Graphics.LineTo(left + Cut, bottom);
+        Graphics.LineTo(left, bottom - Cut);
+        Graphics.LineTo(left, top + Cut);
+        
+        Graphics.EndFill();
     }
 
     public bool Update(in GameTime gameTime, in Camera camera) {
@@ -70,7 +109,9 @@ public sealed class SpeechBubble : Sprite {
             return false;
         }
         
-        var pos = camera.WorldToScreen(new Vector3(_owner.X, _owner.Y, _owner.Z - _owner.HeightOffset), Stage.Dimensions);
+        // The tail points at the middle of the effect icons' row
+        var z = _owner.Z - _owner.HeightOffset + EffectIcons.Size / 2f;
+        var pos = camera.WorldToScreen(new Vector3(_owner.X, _owner.Y, z), Stage.Dimensions);
         
         Scale = new Vector2(Settings.CameraZoom);
         X = pos.X;

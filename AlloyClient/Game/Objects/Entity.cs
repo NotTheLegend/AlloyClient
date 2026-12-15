@@ -219,7 +219,7 @@ public class Entity {
 
     protected void DrawEntity(List<EntityVertexData> targets, double time) {
         var scale = Size / 100f;
-        HeightOffset = RenderState.GetHeightOffset(-1f, scale);
+        HeightOffset = RenderState.GetHeightOffset(-0.5f, scale); // top of the sprite, its quad goes half its height up from the center
         
         RenderState.SetPosition(new Vector3(Position, Z));
         RenderState.SetRotation(new Vector4(MathF.Sin(-Rotation), MathF.Cos(-Rotation), scale, Flipped ? 1f : -1f));
