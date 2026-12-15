@@ -17,7 +17,7 @@ public class Sprite : DisplayContainer {
     /// ignoring TextureId/Extra1/Extra2.
     /// Protected like the other render internals, subclasses can make it public (see <see cref="Extra.Polygon"/>)
     /// </summary>
-    protected Graphics Graphics => _graphics ??= new Graphics(_renderData, SetGraphicsBuffer);
+    protected Graphics Graphics => _graphics ??= new Graphics(_renderData, DoBoundsUpdate);
     private Graphics _graphics;
 
     protected TextureType TextureId;
@@ -165,7 +165,8 @@ public class Sprite : DisplayContainer {
 
     private protected sealed override bool HitboxEllipse(Vector2i position) => RenderData.HitboxEllipse(Radii, position);
 
-    private protected sealed override bool HitboxComplex(Vector2i position) => _renderData.HitboxComplex(position);
+    private protected sealed override bool HitboxComplex(Vector2i position) =>
+        _graphics is null ? _renderData.HitboxComplex(position) : _renderData.HitboxVector(position);
     
     #endregion
 

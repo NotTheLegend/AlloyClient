@@ -156,9 +156,11 @@ public struct Color : IEquatable<Color> {
         YellowGreen = new Color(0xff32cd9a);
     }
     
-    public static implicit operator uint(Color color) => color.PackedValue;
+    // Explicit, packed is ABGR with alpha while most uints are 0xRRGGBB (use RGB for those). Implicit ones also make C# pick
+    // the wrong overload when a method takes either a Color or an rgb uint
+    public static explicit operator uint(Color color) => color.PackedValue;
 
-    public static implicit operator Color(uint packed) => new(packed);
+    public static explicit operator Color(uint packed) => new(packed);
 
     public static Color RGB(uint rgb, float alpha = 1.0f) {
         var r = (byte)(rgb >> 16);

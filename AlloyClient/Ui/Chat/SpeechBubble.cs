@@ -65,41 +65,40 @@ public sealed class SpeechBubble : Sprite {
         var width = Math.Max(txt.Width, MinWidth);
         width += width % 2; // even, so the tail is exactly in the middle
         
-        // The tail's tip is at (0, 0), an anchor would count the glow as part of the bubble
-        txt.X = -txt.Width / 2;
-        txt.Y = -(txt.Height + Padding + TailHeight);
+        txt.X = Padding + (width - txt.Width) / 2;
+        txt.Y = Padding;
         
         DrawBubble(width, txt.Height, colors.Item1, colors.Item2);
         AddChild(txt);
 
         MouseEnabled = false; // the bubble is drawn on this sprite, it shouldn't block clicks
+        Anchor = UiAnchor.BottomMiddle; // the tail's tip
     }
 
-    /// <summary> Cut edge box with room for width x height inside its padding, and a tail pointing down to (0, 0) </summary>
+    /// <summary> Cut edge box with room for width x height inside its padding, and a tail pointing down from the middle </summary>
     private void DrawBubble(int width, int height, uint background, uint outline) {
-        const int bottom = -TailHeight;
-        var top = bottom - height - Padding * 2;
-        var right = width / 2 + Padding;
-        var left = -right;
+        var right = width + Padding * 2;
+        var bottom = height + Padding * 2;
+        var middle = right / 2f;
         
         Graphics.SetGlow(GlowWidth, 0x000000, GlowAlpha);
         Graphics.SetOutline(OutlineWidth, outline);
         Graphics.BeginFill(background);
         
-        Graphics.MoveTo(left, top + Cut);
-        Graphics.LineTo(left + Cut, top);
-        Graphics.LineTo(right - Cut, top);
-        Graphics.LineTo(right, top + Cut);
+        Graphics.MoveTo(0, Cut);
+        Graphics.LineTo(Cut, 0);
+        Graphics.LineTo(right - Cut, 0);
+        Graphics.LineTo(right, Cut);
         Graphics.LineTo(right, bottom - Cut);
         Graphics.LineTo(right - Cut, bottom);
         
-        Graphics.LineTo(TailWidth / 2f, bottom);
-        Graphics.LineTo(0, 0);
-        Graphics.LineTo(-TailWidth / 2f, bottom);
+        Graphics.LineTo(middle + TailWidth / 2f, bottom);
+        Graphics.LineTo(middle, bottom + TailHeight);
+        Graphics.LineTo(middle - TailWidth / 2f, bottom);
         
-        Graphics.LineTo(left + Cut, bottom);
-        Graphics.LineTo(left, bottom - Cut);
-        Graphics.LineTo(left, top + Cut);
+        Graphics.LineTo(Cut, bottom);
+        Graphics.LineTo(0, bottom - Cut);
+        Graphics.LineTo(0, Cut);
         
         Graphics.EndFill();
     }

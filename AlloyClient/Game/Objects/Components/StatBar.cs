@@ -7,7 +7,7 @@ namespace AlloyClient.Game.Objects.Components;
 public class StatBar : EntityPart {
 
     public override float Height {
-        get => 0.12f * 2;
+        get => 0.12f + 0.03f; // bar + gap below it
     }
 
     private Color _bgColor = Color.RGB(0x111111);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alloy.Common;
 using Alloy.UiLib.Rendering;
+using Alloy.UiLib.Utils;
 using Microsoft.Extensions.Logging;
 using OpenTK.Mathematics;
 
@@ -20,6 +21,7 @@ namespace Alloy.UiLib.Extra;
 /// good while the band width is well under the curve's radius. Features thinner than about twice the outline width can't render cleanly</item>
 /// <item>Outline width and glow are per object (like a Flash filter), set them before or after drawing. Outline colour can be set per fill, outline and glow colours per edge</item>
 /// <item>Lines are one quad per segment with butt ends and no anti-aliasing, translucent lines double blend where segments meet. Curved lines are short segments</item>
+/// <item>Glow doesn't count towards the object's size, anchor or hit area, like a Flash filter</item>
 /// <item>No gradients yet</item>
 /// </list>
 /// </summary>
@@ -32,6 +34,7 @@ public sealed class Graphics {
     private const float BandMargin = 1.5f; // px past the outline the edge bands reach, room for its inner anti-aliasing
     private const float MaxMiter = 8f; // max corner miter length (1 = straight on), sharp corners' bands reach far along the bisector
     private const float CurveSegmentLength = 6f; // px per segment when a curve is drawn as lines
+    private const float BoundsSlack = 1e-3f;
     private const float SamePointEpsilonSq = 1e-6f; // points closer than this are one point, float paths rarely land exactly
 
     // Vertex Extra.y, must match Ui.frag RenderVector
@@ -97,6 +100,9 @@ public sealed class Graphics {
     private Color _glowColor;
 
     private Vector2 _pen;
+
+    private Vector2 _boundsMin; // of everything drawn, without glow
+    private Vector2 _boundsMax;
 
     internal Graphics(RenderData renderData, Action onChanged) {
         _renderData = renderData;
@@ -178,8 +184,8 @@ public sealed class Graphics {
     }
 
     /// <summary>
-    /// Glow fading out over <paramref name="width"/> px outside every fill's edge, fills grow by the width to make room for it.
-    /// Applies to the whole object, 0 width removes it
+    /// Glow fading out over <paramref name="width"/> px outside every fill's edge. Applies to the whole object, 0 width removes it.
+    /// Only visual, it doesn't change the object's bounds or hit area
     /// </summary>
     public void SetGlow(float width, uint rgb = 0, float alpha = 1f) {
         _glowWidth = MathF.Max(width, 0f);
@@ -297,7 +303,7 @@ public sealed class Graphics {
     public void DrawCircle(float x, float y, float radius) => DrawEllipse(x - radius, y - radius, radius * 2f, radius * 2f);
 
     /// <summary>
-    /// Ellipse inside the given box, like Flash's drawEllipse. 8 quadratic curves (off from a true ellipse by &lt; 0.03% of the radius)
+    /// Ellipse inside the given box, like Flash's drawEllipse. 8 quadratic curves (off from a true ellipse by up to 0.32% of the radius)
     /// </summary>
     public void DrawEllipse(float x, float y, float width, float height) {
         const int curves = 8;
@@ -368,15 +374,17 @@ public sealed class Graphics {
     }
 
     /// <summary>
-    /// Rebuilds all items into the owner's buffer and refreshes its bounds
+    /// Rebuilds all items into the owner's buffer and measures its bounds
     /// </summary>
     private void Commit() {
         _vertices.Clear();
+        _boundsMin = _boundsMax = Vector2.Zero; // always includes the origin, like RenderData.UpdateBounds
 
         var items = CollectionsMarshal.AsSpan(_items);
         for (var i = 0; i < items.Length; i++) {
             if (items[i].Kind == ItemKind.Fill) {
                 BuildFill(items[i]);
+                MeasureFill(items[i]);
                 continue;
             }
 
@@ -385,13 +393,54 @@ public sealed class Graphics {
             while (i + run < items.Length && ContinuesLine(items[i + run - 1], items[i + run])) {
                 run++;
             }
+            var start = _vertices.Count;
             BuildPolyline(items.Slice(i, run));
+            for (var k = start; k < _vertices.Count; k++) { // lines have no glow, so their vertices are their size
+                Measure(_vertices[k].Position);
+            }
             i += run - 1;
         }
 
         _renderData.EnsureLength(_vertices.Count);
         _vertices.CopyTo(_renderData.Buffer);
+
+        // Whole pixels, with some slack so rounding errors (39.99999) don't lose one
+        _renderData.SelfBounds = new Bounds((int)(_boundsMin.X - BoundsSlack), (int)(_boundsMin.Y - BoundsSlack),
+            (int)(_boundsMax.X + BoundsSlack), (int)(_boundsMax.Y + BoundsSlack));
         _onChanged();
+    }
+
+    private void Measure(Vector2 point) {
+        _boundsMin = Vector2.ComponentMin(_boundsMin, point);
+        _boundsMax = Vector2.ComponentMax(_boundsMax, point);
+    }
+
+    /// <summary>
+    /// Adds a fill's path to the bounds. Uses the path instead of the vertices, those also cover the glow and curve control points
+    /// </summary>
+    private void MeasureFill(in DrawItem item) {
+        for (var i = 0; i < item.Count; i++) {
+            var a = _fillPoints[item.Start + i];
+            Measure(a);
+
+            var edge = _fillEdges[item.Start + i];
+            if (!edge.Curved) {
+                continue;
+            }
+
+            // Furthest the curve gets on each axis, where its derivative is 0
+            var b = _fillPoints[item.Start + (i + 1) % item.Count];
+            var bend = a - 2f * edge.Control + b;
+            MeasureCurve(a, edge.Control, b, (a.X - edge.Control.X) / bend.X);
+            MeasureCurve(a, edge.Control, b, (a.Y - edge.Control.Y) / bend.Y);
+        }
+    }
+
+    private void MeasureCurve(Vector2 a, Vector2 control, Vector2 b, float t) {
+        if (t is > 0f and < 1f) { // false for NaN/infinity, no turning point on that axis
+            var u = 1f - t;
+            Measure(u * u * a + 2f * u * t * control + t * t * b);
+        }
     }
 
     /// <summary>

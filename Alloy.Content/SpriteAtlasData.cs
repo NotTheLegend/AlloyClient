@@ -34,7 +34,7 @@ public sealed record SpriteAtlasData(Dictionary<string, AtlasData[]> Static, Dic
             writer.Write(key);
             writer.Write(value.Length);
             foreach (var color in value) {
-                writer.Write(color);
+                writer.Write(color.PackedValue);
             }
         }
     }
@@ -70,7 +70,7 @@ public sealed record SpriteAtlasData(Dictionary<string, AtlasData[]> Static, Dic
             var key = reader.ReadString();
             var value = new Color[reader.ReadInt32()];
             for (var j = 0; j < value.Length; j++) {
-                value[j] = reader.ReadUInt32();
+                value[j] = new Color(reader.ReadUInt32());
             }
 
             colors[key] = value;

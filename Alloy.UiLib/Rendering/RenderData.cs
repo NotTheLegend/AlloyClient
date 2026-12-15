@@ -16,7 +16,10 @@ internal sealed class RenderData {
 
     public bool HasData => _vertexCount > 0;
 
-    public Bounds SelfBounds { get; private set; } = Bounds.Zero;
+    /// <summary>
+    /// Set by <see cref="UpdateBounds"/>, or by <see cref="Extra.Graphics"/> which measures its own drawing
+    /// </summary>
+    public Bounds SelfBounds { get; set; } = Bounds.Zero;
 
     public Span<VertexUi> Buffer => _vertexData.AsSpan(0, _vertexCount);
 
@@ -106,6 +109,51 @@ internal sealed class RenderData {
             var d3 = (position.X - t1.X) * (t3.Y - t1.Y) - (t3.X - t1.X) * (position.Y - t1.Y);
 
             if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Hit test for <see cref="Extra.Graphics"/> drawing. Its triangles also cover the glow and the outside of curves, so this
+    /// checks which side of the edge the position is on, with the same values RenderVector in Ui.frag uses
+    /// </summary>
+    public bool HitboxVector(Vector2i position) {
+        var point = new Vector2(position.X, position.Y);
+        for (var i = 0; i < _vertexCount; i += 3) {
+            ref readonly var a = ref _vertexData[i + 0];
+            ref readonly var b = ref _vertexData[i + 1];
+            ref readonly var c = ref _vertexData[i + 2];
+
+            var ab = b.Position - a.Position;
+            var ac = c.Position - a.Position;
+            var ap = point - a.Position;
+            var area = ab.X * ac.Y - ab.Y * ac.X;
+            if (area == 0f) {
+                continue;
+            }
+
+            // Barycentric weights
+            var wb = (ap.X * ac.Y - ap.Y * ac.X) / area;
+            var wc = (ab.X * ap.Y - ab.Y * ap.X) / area;
+            var wa = 1f - wb - wc;
+            const float seam = -1e-4f; // a point right between two triangles shouldn't miss both
+            if (wa < seam || wb < seam || wc < seam) {
+                continue;
+            }
+
+            var mode = a.Extra.Y; // same for the whole triangle
+            float inside;
+            if (mode == 0f) {
+                inside = wa * a.Extra.X + wb * b.Extra.X + wc * c.Extra.X; // distance to a straight edge
+            } else {
+                var uv = wa * a.Uv + wb * b.Uv + wc * c.Uv;
+                inside = -mode * (uv.X * uv.X - uv.Y); // side of the curve
+            }
+
+            if (inside >= 0f) {
                 return true;
             }
         }
