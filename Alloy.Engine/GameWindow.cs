@@ -84,19 +84,21 @@ public abstract class GameWindow {
         _previousTicks = Stopwatch.GetTimestamp();
         _totalMs = 0d;
 
-        while (true) {
-            Toolkit.Window.ProcessEvents(false);
-            _systemConfig.GetPendingException()?.Throw();
+        try {
+            while (true) {
+                Toolkit.Window.ProcessEvents(false);
+                _systemConfig.GetPendingException()?.Throw();
 
-            if (_exitFlag) {
-                break;
+                if (_exitFlag) {
+                    break;
+                }
+
+                Tick();
             }
-
-            Tick();
+        } finally {
+            _systemConfig.Dispose();
         }
 
-        _systemConfig.Dispose();
-        
         Stop();
         
         Toolkit.OpenGL.DestroyContext(Context);

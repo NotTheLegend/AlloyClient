@@ -17,7 +17,6 @@ public static class Emotes {
         Add("bluebag", "lofiObj4", 147);
         Add("whitebag", "lofiObj4", 148);
         Add("rip", "lofiChar216x16", 39);
-        Add("thumpsup", 0);
         // Add("</3", 113);
         // Add(":)", 700);
         // Add(":D", 702);

@@ -156,7 +156,6 @@ public class Entity {
         
         DepthOffset = Random.Shared.NextSingle() * 0.00002f - 0.00001f;
         Effect = ParticleEffect.FromProperties(Properties.Effect, this);
-        //Flash = new FlashDescription(0d, (uint)Random.Shared.Next(), 0.5f, 1000);
         Size = Properties.GetSize();
         TextureData = ObjectLibrary.TypeToTextureData[type];
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
