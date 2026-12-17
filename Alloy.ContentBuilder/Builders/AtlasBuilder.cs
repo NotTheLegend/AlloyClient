@@ -193,11 +193,11 @@ public static class AtlasBuilder {
         }
 
         if (image.Width % cutWidth != 0) {
-            throw new Exception($"Skipping image <{sheet.Lookup}>, cutWidth <{cutWidth}> not a multiple of {image.Width}");
+            throw new Exception($"Skipping image <{sheet.Lookup}>, width <{image.Width}> not a multiple of cutWidth <{cutWidth}>");
         }
 
         if (image.Height % cutHeight != 0) {
-            throw new Exception($"Skipping image <{sheet.Lookup}>, cutHeight <{cutHeight}> not a multiple of {image.Height}");
+            throw new Exception($"Skipping image <{sheet.Lookup}>, height <{image.Height}> not a multiple of cutHeight <{cutHeight}>");
         }
 
         var cutSize = cutWidth * cutHeight;
@@ -290,11 +290,11 @@ public static class AtlasBuilder {
         }
         
         if (image.Width % cutWidth != 0) {
-            throw new Exception($"Skipping image <{sheet.Lookup}>, cutWidth <{cutWidth}> not a multiple of {image.Width}");
+            throw new Exception($"Skipping image <{sheet.Lookup}>, width <{image.Width}> not a multiple of cutWidth <{cutWidth}>");
         }
 
         if (image.Height % cutHeight != 0) {
-            throw new Exception($"Skipping image <{sheet.Lookup}>, cutHeight <{cutHeight}> not a multiple of {image.Height}");
+            throw new Exception($"Skipping image <{sheet.Lookup}>, height <{image.Height}> not a multiple of cutHeight <{cutHeight}>");
         }
 
         var framesPerRow = image.Width / cutWidth - 1;

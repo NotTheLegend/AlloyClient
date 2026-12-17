@@ -104,7 +104,7 @@ public static class FontBuilder {
 
         foreach (var font in fonts) {
             foreach (var (type, fontPath) in font.FontPaths) {
-                allSame = allSame && HashManager.CheckFileHash(fontPath, paths);
+                allSame = HashManager.CheckFileHash(fontPath, paths) && allSame;
             }
         }
         
