@@ -9,23 +9,23 @@ public static class Builder {
 
     public static bool Verbose;
 
-    public static void Run(Paths paths) {
+    public static void Run() {
         var timer = Stopwatch.StartNew();
         Console.WriteLine("===== Content Builder Starting =====\n");
         
         
-        var content = Path.CombineAlt(paths.Content, "Content.xml");
+        var content = Path.Combine(ContentPaths.Content, "Content.xml");
 
         if (!File.Exists(content)) {
-            throw new Exception($"Missing file 'Content.xml' at {paths.Content}");
+            throw new Exception($"Missing file 'Content.xml' at {ContentPaths.Content}");
         }
         
-        ParseBuilder(content, paths);
+        ParseBuilder(content);
         
         Console.WriteLine($"\n===== Content Builder Finished in {timer.Elapsed} =====");
     }
 
-    private static void ParseBuilder(string content, Paths paths) {
+    private static void ParseBuilder(string content) {
         var data = File.ReadAllText(content);
         var fullXml = XElement.Parse(data);
         Verbose = fullXml.GetAttribute<bool>("Verbose");
@@ -43,11 +43,11 @@ public static class Builder {
             foreach (var loc in build.Elements()) {
                 switch (loc.Name.LocalName) {
                     case "File":
-                        RunBuilder(type, paths, new FileSettings(Path.CombineAlt(paths.Content, loc.Value)));
+                        RunBuilder(type, new FileSettings(Path.Combine(ContentPaths.Content, loc.Value)));
                         break;
                     case "Folder":
                         var ext = loc.GetAttribute("ext", "*.*");
-                        RunBuilder(type, paths, new FolderSettings(Path.CombineAlt(paths.Content, loc.Value), ext));
+                        RunBuilder(type, new FolderSettings(Path.Combine(ContentPaths.Content, loc.Value), ext));
                         break;
                     default:
                         Console.WriteLine($"Unknown location type of '{loc.Name.LocalName}'. Must be 'File' or 'Folder' ");
@@ -57,19 +57,19 @@ public static class Builder {
         }
     }
 
-    private static void RunBuilder(Type type, Paths paths, FileSettings settings) {
+    private static void RunBuilder(Type type, FileSettings settings) {
         switch (type) {
             case Type.Copy:
-                CopyBuilder.Process(settings, paths);
+                CopyBuilder.Process(settings);
                 break;
             case Type.Font:
-                FontBuilder.Process(settings, paths);
+                FontBuilder.Process(settings);
                 break;
             case Type.Fbx:
-                FbxBuilder.Process(settings, paths);
+                FbxBuilder.Process(settings);
                 break;
             case Type.Atlas:
-                AtlasBuilder.Process(settings, paths);
+                AtlasBuilder.Process(settings);
                 break;
             default:
                 Console.WriteLine($"Unsupported builder setting: 'File' for {type}");
@@ -77,13 +77,13 @@ public static class Builder {
         }
     }
 
-    private static void RunBuilder(Type type, Paths paths, FolderSettings settings) {
+    private static void RunBuilder(Type type, FolderSettings settings) {
         switch (type) {
             case Type.Copy:
-                CopyBuilder.Process(settings, paths);
+                CopyBuilder.Process(settings);
                 break;
             case Type.Fbx:
-                FbxBuilder.Process(settings, paths);
+                FbxBuilder.Process(settings);
                 break;
             default:
                 Console.WriteLine($"Unsupported builder setting: 'Folder' for {type}");
@@ -91,13 +91,21 @@ public static class Builder {
         }
     }
 
-    public static void Copy(Paths paths) {
-        var files = Directory.GetFiles(paths.Content, "*.*", SearchOption.AllDirectories);
+    // mirrors the built content into the client's output
+    public static void Copy(string from, string to) {
+        var files = Directory.GetFiles(from, "*.*", SearchOption.AllDirectories);
 
         foreach (var file in files) {
-            var newPath = file.Replace(paths.Content, paths.Output);
+            var newPath = file.Replace(from, to);
             Directory.CreateDirectory(Path.GetDirectoryName(newPath)!);
             File.Copy(file, newPath, true);
+        }
+
+        // mirror deletes too, so removed content doesn't linger in the client's folder
+        foreach (var file in Directory.GetFiles(to, "*", SearchOption.AllDirectories)) {
+            if (!File.Exists(file.Replace(to, from))) {
+                File.Delete(file);
+            }
         }
     }
 }

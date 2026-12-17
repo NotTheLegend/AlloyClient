@@ -10,7 +10,7 @@ public static class FbxBuilder {
 
     private static readonly AssimpContext Importer = new ();
     
-    public static void Process(FolderSettings settings, Paths paths) {
+    public static void Process(FolderSettings settings) {
         var files = Directory.GetFiles(settings.Folder, settings.Ext, SearchOption.AllDirectories);
         
         var count = 0;
@@ -22,9 +22,7 @@ public static class FbxBuilder {
         foreach (var file in files) {
             var name = Path.GetFileName(file);
         
-            var isSame = HashManager.CheckFileHash(file, paths);
-            
-            if (isSame) {
+            if (!ContentState.NeedsBuild(file, ContentPaths.ToOutput(file, ".bin"))) {
                 if (Builder.Verbose) Console.WriteLine($"Skipping model: {name}");
                 continue;
             }
@@ -37,12 +35,13 @@ public static class FbxBuilder {
 
             if (scene == null) {
                 Console.WriteLine($"Error importing fbx: {file}");
-                return;
+                ContentState.Invalidate(file);
+                continue;
             }
         
             var data = ProcessScene(scene);
         
-            Write(data, file, paths);
+            Write(data, file);
             
             count++;
         }
@@ -50,12 +49,10 @@ public static class FbxBuilder {
         Console.WriteLine($"Updated {count}/{files.Length} from {settings.Folder}");
     }
     
-    public static void Process(FileSettings settings, Paths paths) {
+    public static void Process(FileSettings settings) {
         var name = Path.GetFileName(settings.File);
         
-        var isSame = HashManager.CheckFileHash(settings.File, paths);
-
-        if (isSame) {
+        if (!ContentState.NeedsBuild(settings.File, ContentPaths.ToOutput(settings.File, ".bin"))) {
             Console.WriteLine($"Skipping file: {name}");
             return;
         }
@@ -64,12 +61,13 @@ public static class FbxBuilder {
 
         if (scene == null) {
             Console.WriteLine($"Error importing fbx: {settings.File}");
+            ContentState.Invalidate(settings.File);
             return;
         }
         
         var data = ProcessScene(scene);
         
-        Write(data, settings.File, paths);
+        Write(data, settings.File);
 
         Console.WriteLine($"Copying file: {name}");
     }
@@ -121,8 +119,8 @@ public static class FbxBuilder {
         return new ModelData(ind, vert, norm, uv, hasUV);
     }
 
-    private static void Write(ModelData data, string file, Paths paths) {
-        var newFile = Path.ChangeExtension(file.Replace(paths.Content, paths.Output), ".bin");
+    private static void Write(ModelData data, string file) {
+        var newFile = ContentPaths.ToOutput(file, ".bin");
         Directory.CreateDirectory(Path.GetDirectoryName(newFile)!);
 
         using var stream = File.Create(newFile);

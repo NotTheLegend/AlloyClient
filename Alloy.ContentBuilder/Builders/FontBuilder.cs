@@ -33,7 +33,7 @@ public static class FontBuilder {
                     ThrowException($"Font family '{group}' has more than one {type} FontPath ('{i.Value}')");
                 }
 
-                return (type, Path.CombineAlt(readFolder, i.Value));
+                return (type, Path.Combine(readFolder, i.Value));
             }).ToList();
 
             if (fontPaths.All(i => i.type != FontType.Normal)) {
@@ -56,24 +56,21 @@ public static class FontBuilder {
         }
     }
     
-    private static string _workPath;
     private static string _genPath;
 
-    public static void Process(FileSettings settings, Paths paths) {
+    public static void Process(FileSettings settings) {
         Init();
         
         var name = Path.GetFileName(settings.File);
         var mainXml = XElement.Parse(File.ReadAllText(settings.File!));
-        var readFolder = Path.CombineAlt(paths.Content, mainXml.GetAttribute("source", ""));
+        var readFolder = Path.Combine(ContentPaths.Content, mainXml.GetAttribute("source", ""));
         var fonts = new List<FontFamily>();
 
         foreach (var xml in mainXml.Elements("Family")) {
             fonts.Add(FontFamily.Parse(xml, readFolder));
         }
 
-        var isSame = CheckHash(settings.File, fonts, paths);
-
-        if (isSame) {
+        if (!NeedsBuild(settings.File, fonts)) {
             Console.WriteLine($"Skipping: {name}");
             return;
         }
@@ -81,38 +78,35 @@ public static class FontBuilder {
         GenerateFonts(fonts);
         var atlas = GenerateAtlas(fonts);
         
-        Write(atlas, fonts, settings.File, paths);
+        Write(atlas, fonts, settings.File);
 
         Console.WriteLine($"Building: {name}");
     }
     
     private static void Init() {
-        _workPath = Path.CombineAlt(AppDomain.CurrentDomain.BaseDirectory, "temp");
-        _genPath = Path.CombineAlt(AppDomain.CurrentDomain.BaseDirectory, "msdf-atlas-gen-w64.exe");
+        _genPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "msdf-atlas-gen-w64.exe");
 
         if (!File.Exists(_genPath)) {
             throw new Exception($"Missing atlas gen at {_genPath}");
         }
-        
-        if (!Directory.Exists(_workPath)) {
-            Directory.CreateDirectory(_workPath);
-        }
     }
     
-    private static bool CheckHash(string mainFile, List<FontFamily> fonts, Paths paths) {
-        var allSame = HashManager.CheckFileHash(mainFile, paths);
+    private static bool NeedsBuild(string mainFile, List<FontFamily> fonts) {
+        var output = ContentPaths.ToOutput(mainFile, ".msdf");
+        var needsBuild = false;
+        ContentState.NeedsBuild(mainFile, output, ref needsBuild);
 
         foreach (var font in fonts) {
             foreach (var (type, fontPath) in font.FontPaths) {
-                allSame = HashManager.CheckFileHash(fontPath, paths) && allSame;
+                ContentState.NeedsBuild(fontPath, output, ref needsBuild);
             }
         }
         
-        return allSame;
+        return needsBuild;
     }
     
-    private static void Write(AtlasResult atlas, List<FontFamily> fonts, string file, Paths paths) {
-        var newFile = Path.ChangeExtension(file.Replace(paths.Content, paths.Output), ".msdf");
+    private static void Write(AtlasResult atlas, List<FontFamily> fonts, string file) {
+        var newFile = ContentPaths.ToOutput(file, ".msdf");
         Directory.CreateDirectory(Path.GetDirectoryName(newFile)!);
 
         var fontFile = new FontAtlasData([..fonts.Select(font => BuildFamily(font, atlas.Placements[font.Group]))]);
@@ -124,7 +118,7 @@ public static class FontBuilder {
     }
     
     private static FontFamilyData BuildFamily(FontFamily font, Dictionary<(int Variant, int Glyph), GlyphPlacement> placements) {
-        using var doc = JsonDocument.Parse(File.ReadAllText(Path.CombineAlt(_workPath, $"{font.Group}-layout.json")));
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(ContentPaths.Temp, $"{font.Group}-layout.json")));
         var root = doc.RootElement;
         var info = root.GetProperty("atlas");
         var variants = Variants(root);
@@ -173,9 +167,9 @@ public static class FontBuilder {
 
     private static void GenerateFonts(List<FontFamily> fonts) {
         foreach (var font in fonts) {
-            var charsetPath = Path.CombineAlt(_workPath, $"{font.Group}-charset.txt");
-            var jsonPath = Path.CombineAlt(_workPath, $"{font.Group}-layout.json");
-            var atlasPath = Path.CombineAlt(_workPath, $"{font.Group}-atlas.png");
+            var charsetPath = Path.Combine(ContentPaths.Temp, $"{font.Group}-charset.txt");
+            var jsonPath = Path.Combine(ContentPaths.Temp, $"{font.Group}-layout.json");
+            var atlasPath = Path.Combine(ContentPaths.Temp, $"{font.Group}-atlas.png");
             
             File.WriteAllText(charsetPath, font.CharacterSet);
             
@@ -233,7 +227,7 @@ public static class FontBuilder {
         var sheetUsed = false;
 
         foreach (var font in fonts) {
-            using var png = StbImage.Load(File.ReadAllBytes(Path.CombineAlt(_workPath, $"{font.Group}-atlas.png")), StbiImageFormat.Rgba);
+            using var png = StbImage.Load(File.ReadAllBytes(Path.Combine(ContentPaths.Temp, $"{font.Group}-atlas.png")), StbiImageFormat.Rgba);
             var source = png.AsSpan<byte>();
             var pending = BuildCuts(font.Group);
             var familyPlacements = new Dictionary<(int, int), GlyphPlacement>(pending.Count);
@@ -301,7 +295,7 @@ public static class FontBuilder {
     private static List<JsonElement> Variants(JsonElement root) => root.TryGetProperty("variants", out var variants) ? [.. variants.EnumerateArray()] : [root];
     
     private static List<GlyphCut> BuildCuts(string group) {
-        var jsonPath = Path.CombineAlt(_workPath, $"{group}-layout.json");
+        var jsonPath = Path.Combine(ContentPaths.Temp, $"{group}-layout.json");
         using var doc = JsonDocument.Parse(File.ReadAllText(jsonPath));
 
         var cuts = new List<GlyphCut>();

@@ -2,7 +2,7 @@
 
 public static class CopyBuilder {
 
-    public static void Process(FolderSettings settings, Paths paths) {
+    public static void Process(FolderSettings settings) {
         var files = Directory.GetFiles(settings.Folder, settings.Ext, SearchOption.AllDirectories);
 
         var count = 0;
@@ -14,9 +14,7 @@ public static class CopyBuilder {
         foreach (var file in files) {
             var name = Path.GetFileName(file);
 
-            var isSame = HashManager.CheckFileHash(file, paths);
-
-            if (isSame) {
+            if (!ContentState.NeedsBuild(file, ContentPaths.ToOutput(file))) {
                 if (Builder.Verbose) Console.WriteLine($"Skipping file: {name}");
                 continue;
             }
@@ -25,7 +23,7 @@ public static class CopyBuilder {
                 Console.WriteLine($"Copying file: {name}");
             }
 
-            Write(file, paths);
+            Write(file);
             
             count++;
         }
@@ -33,24 +31,22 @@ public static class CopyBuilder {
         Console.WriteLine($"Updated {count}/{files.Length} from {settings.Folder}");
     }
     
-    public static void Process(FileSettings settings, Paths paths) {
+    public static void Process(FileSettings settings) {
         var name = Path.GetFileName(settings.File);
         var file = settings.File;
         
-        var isSame = HashManager.CheckFileHash(settings.File, paths);
-
-        if (isSame) {
+        if (!ContentState.NeedsBuild(settings.File, ContentPaths.ToOutput(file))) {
             Console.WriteLine($"Skipping file: {name}");
             return;
         }
         
-        Write(file, paths);
+        Write(file);
 
         Console.WriteLine($"Copying file: {name}");
     }
 
-    private static void Write(string file, Paths paths) {
-        var newPath = file.Replace(paths.Content, paths.Output);
+    private static void Write(string file) {
+        var newPath = ContentPaths.ToOutput(file);
 
         Directory.CreateDirectory(Path.GetDirectoryName(newPath)!);
         

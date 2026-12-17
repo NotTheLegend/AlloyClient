@@ -13,11 +13,13 @@ public static class AtlasBuilder {
     private const int AtlasHeight = (int) SpriteAtlasData.AtlasSize;
     private const int Padding = (int) SpriteAtlasData.Padding;
 
-    public static void Process(FileSettings settings, Paths paths) {
+    public static bool WriteLayerPngs; // set by the ATLAS_PNGS define in Program
+
+    public static void Process(FileSettings settings) {
         var name = Path.GetFileName(settings.File);
         
         var mainXml = XElement.Parse(File.ReadAllText(settings.File!));
-        var folder = Path.CombineAlt(paths.Content, mainXml.GetAttribute("source", ""));
+        var folder = Path.Combine(ContentPaths.Content, mainXml.GetAttribute("source", ""));
 
         var staticSheets = new List<StaticSheet>();
         var animatedSheets = new List<AnimatedSheet>();
@@ -36,32 +38,36 @@ public static class AtlasBuilder {
             }
         }
 
-        var isSame = CheckHash(settings.File, staticSheets, animatedSheets, paths);
-
-        if (isSame) {
+        if (!NeedsBuild(settings.File, staticSheets, animatedSheets)) {
             Console.WriteLine($"Skipping: {name}");
             return;
         }
         
-        var atlas = BuildAtlas(staticSheets, animatedSheets, name!.Split('.')[0]);
+        var atlasName = name!.Split('.')[0];
+        var atlas = BuildAtlas(staticSheets, animatedSheets, atlasName);
         
-        Write(atlas, settings.File, paths);
+        Write(atlas, settings.File);
+        if (WriteLayerPngs) {
+            WritePngs(atlas, atlasName);
+        }
 
         Console.WriteLine($"Building: {name}");
     }
     
-    private static bool CheckHash(string mainFile, List<StaticSheet> sheets1, List<AnimatedSheet> sheets2, Paths paths) {
-        var allSame = HashManager.CheckFileHash(mainFile, paths);
+    private static bool NeedsBuild(string mainFile, List<StaticSheet> sheets1, List<AnimatedSheet> sheets2) {
+        var output = ContentPaths.ToOutput(mainFile, ".atlas");
+        var needsBuild = false;
+        ContentState.NeedsBuild(mainFile, output, ref needsBuild);
 
         foreach (var sheet in sheets1) {
-            allSame = HashManager.CheckFileHash(sheet.File, paths) && allSame;
+            ContentState.NeedsBuild(sheet.File, output, ref needsBuild);
         }
         
         foreach (var sheet in sheets2) {
-            allSame = HashManager.CheckFileHash(sheet.File, paths) && allSame;
+            ContentState.NeedsBuild(sheet.File, output, ref needsBuild);
         }
         
-        return allSame;
+        return needsBuild;
     }
     
     [SuppressMessage("ReSharper.DPA", "DPA0001: Memory allocation issues")]
@@ -77,6 +83,7 @@ public static class AtlasBuilder {
                 ParseSheet(&stbContext, layers, sheet, atlas);
             } catch (Exception e) {
                 Console.WriteLine($"Failed to add image <{sheet.Lookup}>: {e}");
+                ContentState.Invalidate(sheet.File); // retry next build
             }
         }
         
@@ -85,6 +92,7 @@ public static class AtlasBuilder {
                 ParseAnimated(&stbContext, layers, sheet, atlas);
             } catch (Exception e) {
                 Console.WriteLine($"Failed to add image <{sheet.Lookup}>: {e}");
+                ContentState.Invalidate(sheet.File); // retry next build
             }
         }
         
@@ -157,13 +165,25 @@ public static class AtlasBuilder {
         return layerOf;
     }
 
-    private static void Write(Atlas atlas, string file, Paths paths) {
-        var newFile = Path.ChangeExtension(file.Replace(paths.Content, paths.Output), ".atlas");
+    private static void Write(Atlas atlas, string file) {
+        var newFile = ContentPaths.ToOutput(file, ".atlas");
         Directory.CreateDirectory(Path.GetDirectoryName(newFile)!);
 
         using var stream = File.Create(newFile);
         using var writer = new BinaryWriter(stream);
         atlas.Write(writer);
+    }
+
+    // each layer as a png in the temp folder, to look at what got packed
+    private static void WritePngs(Atlas atlas, string name) {
+        foreach (var old in Directory.GetFiles(ContentPaths.Temp, $"{name}-layer*.png")) {
+            File.Delete(old); // the atlas may have had more layers before
+        }
+
+        for (var i = 0; i < atlas.Layers.Count; i++) {
+            using var stream = File.Create(Path.Combine(ContentPaths.Temp, $"{name}-layer{i}.png"));
+            StbImage.WritePng(new ReadOnlySpan<byte>(atlas.Layers[i]), AtlasWidth, AtlasHeight, StbiImageFormat.Rgba, stream, false);
+        }
     }
 
     private static bool CutHaveData(ReadOnlySpan<byte> pixels, int imageWidth, int startX, int startY, int width, int height) {
