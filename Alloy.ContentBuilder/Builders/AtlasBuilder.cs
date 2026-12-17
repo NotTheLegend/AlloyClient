@@ -70,7 +70,7 @@ public static class AtlasBuilder {
         StbRectPack.stbrp_init_target(&stbContext, AtlasWidth, AtlasHeight, stbContext.all_nodes, AtlasWidth);
 
         var layers = new LayerState();
-        var atlas = new Atlas(layers.Layers, new Dictionary<string, AtlasData[]>(), new Dictionary<string, AnimationAtlasData[]>(), new Dictionary<string, Color[]>());
+        var atlas = new Atlas(layers.Layers, new Dictionary<string, AtlasData[]>(), new Dictionary<string, AnimationAtlasData[]>(), new Dictionary<AtlasData, Color>());
 
         foreach (var sheet in statics) {
             try {
@@ -226,7 +226,6 @@ public static class AtlasBuilder {
 
         atlas.AtlasMapStatic[sheet.Lookup] = adList;
 
-        var dominantColors = new Color[len];
         for (var i = 0; i < len; i++) {
             var rect = rectList[i];
 
@@ -239,7 +238,6 @@ public static class AtlasBuilder {
             var curAtlasY = rect.y + Padding;
             var curSrcX = i * cutWidth % image.Width;
             var curSrcY = i * cutWidth / image.Width * cutHeight;
-            var colorCounts = new Dictionary<Color, int>();
 
             for (var j = 0; j < cutSize; j++) {
                 var rowCount = j / cutWidth;
@@ -247,32 +245,35 @@ public static class AtlasBuilder {
                 var atlasIdx = ((curAtlasY + rowCount) * AtlasWidth + curAtlasX + rowIdx) * 4;
                 var srcIdx = ((curSrcY + rowCount) * image.Width + curSrcX + rowIdx) * 4;
                 pixels.Slice(srcIdx, 4).CopyTo(layer.AsSpan(atlasIdx));
-
-                if (pixels[srcIdx + 3] <= 0) {
-                    continue;
-                }
-
-                var rgba = new Color(pixels[srcIdx], pixels[srcIdx + 1], pixels[srcIdx + 2], (byte) 255);
-
-                if (colorCounts.TryGetValue(rgba, out var value)) {
-                    colorCounts[rgba] = ++value;
-                } else {
-                    colorCounts[rgba] = 1;
-                }
             }
 
-            var max = 0;
-            foreach (var (key, value) in colorCounts) {
-                if (value <= max) {
+            AddDominantColor(atlas, adList[i], layer, curAtlasX, curAtlasY, cutWidth, cutHeight);
+        }
+    }
+
+    // Most common opaque color of a packed texture, read back from its atlas layer
+    private static void AddDominantColor(Atlas atlas, AtlasData data, byte[] layer, int x, int y, int width, int height) {
+        var counts = new Dictionary<Color, int>();
+        var max = 0;
+        var dominant = Color.Transparent;
+
+        for (var py = y; py < y + height; py++) {
+            for (var px = x; px < x + width; px++) {
+                var idx = (py * AtlasWidth + px) * 4;
+                if (layer[idx + 3] == 0) {
                     continue;
                 }
 
-                dominantColors[i] = key;
-                max = value;
+                var color = new Color(layer[idx], layer[idx + 1], layer[idx + 2], (byte) 255);
+                var count = counts[color] = counts.GetValueOrDefault(color) + 1;
+                if (count > max) {
+                    max = count;
+                    dominant = color;
+                }
             }
         }
 
-        atlas.DominantColors[sheet.Lookup] = dominantColors;
+        atlas.DominantColors[data] = dominant;
     }
 
     private static unsafe void ParseAnimated(StbRectPack.stbrp_context* contextPtr, LayerState layers, AnimatedSheet sheet, Atlas atlas) {
@@ -353,6 +354,8 @@ public static class AtlasBuilder {
                 var atlasIdx = ((atlasY + py) * AtlasWidth + atlasX + px) * 4;
                 pixels.Slice(imgIdx, 4).CopyTo(layer.AsSpan(atlasIdx));
             }
+
+            AddDominantColor(atlas, AtlasData.FromRaw(rect.x, rect.y, rect.w, rect.h, layerOf[i]), layer, atlasX, atlasY, recW, recH);
         }
 
         var data = new AnimationAtlasData[rowsPerSheet / group];

@@ -2,7 +2,7 @@ using Alloy.Common;
 
 namespace Alloy.Content;
 
-public sealed record SpriteAtlasData(Dictionary<string, AtlasData[]> Static, Dictionary<string, AnimationAtlasData[]> Animated, Dictionary<string, Color[]> DominantColors) {
+public sealed record SpriteAtlasData(Dictionary<string, AtlasData[]> Static, Dictionary<string, AnimationAtlasData[]> Animated, Dictionary<AtlasData, Color> DominantColors) {
     
     public const float AtlasSize = 2048f;
     public const float Padding = 1f;
@@ -32,10 +32,7 @@ public sealed record SpriteAtlasData(Dictionary<string, AtlasData[]> Static, Dic
         writer.Write(DominantColors.Count);
         foreach (var (key, value) in DominantColors) {
             writer.Write(key);
-            writer.Write(value.Length);
-            foreach (var color in value) {
-                writer.Write(color.PackedValue);
-            }
+            writer.Write(value.PackedValue);
         }
     }
 
@@ -65,15 +62,9 @@ public sealed record SpriteAtlasData(Dictionary<string, AtlasData[]> Static, Dic
         }
 
         count = reader.ReadInt32();
-        var colors = new Dictionary<string, Color[]>(count);
+        var colors = new Dictionary<AtlasData, Color>(count);
         for (var i = 0; i < count; i++) {
-            var key = reader.ReadString();
-            var value = new Color[reader.ReadInt32()];
-            for (var j = 0; j < value.Length; j++) {
-                value[j] = new Color(reader.ReadUInt32());
-            }
-
-            colors[key] = value;
+            colors[reader.ReadAtlasData()] = new Color(reader.ReadUInt32());
         }
 
         return new SpriteAtlasData(statics, animated, colors);

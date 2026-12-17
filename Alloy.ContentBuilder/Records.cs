@@ -62,8 +62,7 @@ public record AnimatedSheet(string File, string Lookup, int Width, int Height, G
     }
 }
 
-/// <summary> An atlas being built, written out as an <see cref="SpriteAtlasData"/> </summary>
-public record Atlas(List<byte[]> Layers, Dictionary<string, AtlasData[]> AtlasMapStatic, Dictionary<string, AnimationAtlasData[]> AtlasMapAnimation, Dictionary<string, Color[]> DominantColors) {
+public record Atlas(List<byte[]> Layers, Dictionary<string, AtlasData[]> AtlasMapStatic, Dictionary<string, AnimationAtlasData[]> AtlasMapAnimation, Dictionary<AtlasData, Color> DominantColors) {
 
     public void Write(BinaryWriter writer) {
         var layers = new TextureLayers((int) SpriteAtlasData.AtlasSize, (int) SpriteAtlasData.AtlasSize, Layers);

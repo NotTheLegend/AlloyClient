@@ -91,7 +91,7 @@ public sealed class TextureData {
     public TextureData(XElement xml) {
         if (xml.GetElement("Texture", out var elem)) {
             Texture = Main.Atlas.GetAtlasData(elem.GetValue<string>("File"), (int) elem.GetValue<uint>("Index"));
-            DominantColor = Main.Atlas.GetDominantColor(elem.GetValue<string>("File"), elem.GetValue<int>("Index"));
+            DominantColor = Main.Atlas.GetDominantColor(Texture);
         }
 
         if (xml.GetElement("Top", out elem)) {
@@ -102,6 +102,10 @@ public sealed class TextureData {
             var (file, index) = (elem.GetValue<string>("File"), elem.GetValue<int>("Index"));
             AnimatedTextures = Main.Atlas.GetAnimationAtlasData(file, index);
             HasAnimationData = true;
+
+            if (AnimatedTextures.FaceRight is { Length: > 0 } frames) {
+                DominantColor = Main.Atlas.GetDominantColor(frames[0]);
+            }
 
             if (Main.Atlas.HasAnimationAtlasData($"{file}Mask")) {
                 MaskTextures = Main.Atlas.GetAnimationAtlasData($"{file}Mask", index);
