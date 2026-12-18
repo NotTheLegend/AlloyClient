@@ -82,6 +82,11 @@ public static class ContentState {
             Console.WriteLine($"Warning: '{name}' can't be cached (named '{AssemblyKey}' or has a ';'), it will rebuild every time");
             return true;
         }
+
+        if (!File.Exists(filePath)) {
+            Console.WriteLine($"Warning: '{name}' is missing, it will be retried next build");
+            return true;
+        }
         
         var data = File.ReadAllBytes(filePath);
         var md5 = MD5.HashData(data);
