@@ -155,25 +155,25 @@ public static class TileBuilder {
         if (!sig[7]) { // bottom
             data[count++] = self.CloneWithEdge(edge.Rotate(3), true);
         }
-
+        
         var cornerTexture = texture.CornerTexture;
         if (cornerTexture != null) {
             var corner = cornerTexture.GetTexture();
             corner.RemovePadding();
             
-            if (!sig[3] && !sig[1] && !sig[0]) {
+            if (sig[3] && sig[1] && !sig[0]) {
                 data[count++] = self.CloneWithEdge(corner.Rotate(0));
             }
 
-            if (!sig[1] && !sig[5] && !sig[2]) {
+            if (sig[1] && sig[5] && !sig[2]) {
                 data[count++] = self.CloneWithEdge(corner.Rotate(1), true);
             }
 
-            if (!sig[5] && !sig[7] && !sig[8]) {
+            if (sig[5] && sig[7] && !sig[8]) {
                 data[count++] = self.CloneWithEdge(corner.Rotate(2));
             }
 
-            if (!sig[3] && !sig[7] && !sig[6]) {
+            if (sig[3] && sig[7] && !sig[6]) {
                 data[count++] = self.CloneWithEdge(corner.Rotate(3), true);
             }
         }
