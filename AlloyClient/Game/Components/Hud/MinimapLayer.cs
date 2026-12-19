@@ -1,5 +1,5 @@
-﻿using AlloyClient.Game.Objects;
-using Alloy.UiLib.BuiltIn;
+﻿using System.Collections.Generic;
+using AlloyClient.Game.Objects;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Rendering;
 
@@ -9,78 +9,111 @@ public sealed class MinimapLayer : Sprite {
 
     private const int MaxEntities = 1000;
     private const int VertexSize = MaxEntities * 6;
+    private const float DotSize = 3.25f;
 
-    private int _count = 0;
-    private float _size;
+    private int _count;
+
+    private readonly List<(Player Player, Vector2 Position)> _playerDots = [];
 
     private static Entity _focus;
 
     public MinimapLayer() {
         TextureId = TextureType.SolidColor;
-        
-        AddEventListener(Event.EnterFrame, OnFrameEnter);
-        
+        MouseEnabled = false;
         GetGraphicsBuffer(VertexSize);
     }
 
     public static void SetFocus(Entity entity) => _focus = entity;
 
-    public void SetSize(float size) => _size = size;
+    public void Clear() {
+        EnsureBufferLength(_count = 0);
+        _playerDots.Clear();
+    }
 
-    private void OnFrameEnter() {
-        if (Map.LocalPlayer == null) {
-            return;
+    // players whose dot is within distance of a point, in minimap pixels
+    public void GetPlayersNear(Vector2 point, float distance, List<Player> result) {
+        foreach (var (player, position) in _playerDots) {
+            if (Vector2.DistanceSquared(point, position) < distance * distance) {
+                result.Add(player);
+            }
         }
-        
+    }
+    
+    public void Draw(Vector2 center, float size) {
         var data = GetGraphicsBuffer(VertexSize);
         _count = 0;
+        _playerDots.Clear();
 
-        foreach (var kvp in Map.Entities) {
+        // players go last so they're drawn on top and always have room
+        var maxOthers = MaxEntities - Map.Players.Count;
+        foreach (var entity in Map.Entities.Values) {
+            if (_count >= maxOthers) {
+                break;
+            }
+
+            if (entity is not Player && GetColor(entity, out var color)) {
+                AddDot(data, (entity.Position - center) / size, color);
+            }
+        }
+
+        foreach (var player in Map.Players.Values) {
             if (_count >= MaxEntities) {
                 break;
             }
-            
-            var entity = kvp.Value;
-            if (entity.Properties.Static || entity.Properties.NoMiniMap || entity.ObjectId == _focus.ObjectId) {
+
+            if (player == _focus) {
                 continue;
             }
 
-            var fillColor = 0u;
-            
-            if (entity is Player player) {
-                if (false) {// todo: paused
-                    fillColor = 0x7F7F7F;
-                } else if (player.IsFellowGuild) {
-                    fillColor = 0x00FF00;
-                } else {
-                    fillColor = 0xFFFF00;
-                }
-            } else {
-                if (entity.Properties.IsEnemy) {
-                    fillColor = 0xFF0000;
-                } else if (entity.Properties.Class is "Portal" or "GuildHallPortal") {
-                    fillColor = 0x0000FF;
-                } else {
-                    continue;
-                }
-            }
-
-            var ratio = (entity.Position - Map.LocalPlayer.Position) / _size;
-            var pos = new Vector2(Minimap.MapSize / 2f) + new Vector2(Minimap.MapSize / 2f) * ratio;
-            var color = Color.RGB(fillColor);
-            const float size = 3.25f;
-            
-            data[_count * 6 + 0] = new VertexUi(new Vector2(pos.X - size, pos.Y - size), color);
-            data[_count * 6 + 1] = new VertexUi(new Vector2(pos.X + size, pos.Y - size), color);
-            data[_count * 6 + 2] = new VertexUi(new Vector2(pos.X + size, pos.Y + size), color);
-            data[_count * 6 + 3] = new VertexUi(new Vector2(pos.X - size, pos.Y - size), color);
-            data[_count * 6 + 4] = new VertexUi(new Vector2(pos.X + size, pos.Y + size), color);
-            data[_count * 6 + 5] = new VertexUi(new Vector2(pos.X - size, pos.Y + size), color);
-
-            _count++;
+            // todo: paused 0x7F7F7F
+            var position = AddDot(data, (player.Position - center) / size, Color.RGB(player.IsFellowGuild ? 0x00FF00u : 0xFFFF00u));
+            _playerDots.Add((player, position));
         }
 
         EnsureBufferLength(_count * 6);
+    }
 
+    private static bool GetColor(Entity entity, out Color color) {
+        var props = entity.Properties;
+        if (props.NoMiniMap) {
+            color = default;
+            return false;
+        }
+
+        if (props.Class is "Portal" or "GuildHallPortal") {
+            color = Color.RGB(0x0000FF);
+        } else if (props.Static) {
+            color = default;
+        } else if (props.IsEnemy) {
+            color = Color.RGB(0xFF0000);
+        } else if (props.Class == "Character") {
+            color = entity.GetDominateColor();
+        } else {
+            color = default;
+        }
+
+        return color.A != 0;
+    }
+
+    // ratio is -1 to 1 inside the minimap, anything further gets pinned to the edge
+    private Vector2 AddDot(Span<VertexUi> data, Vector2 ratio, Color color) {
+        var edge = Math.Max(Math.Abs(ratio.X), Math.Abs(ratio.Y));
+        if (edge > 1) {
+            ratio /= edge;
+        }
+
+        const float half = Minimap.MapSize / 2f;
+        var pos = Vector2.Clamp(new Vector2(half) + ratio * half, new Vector2(DotSize), new Vector2(Minimap.MapSize - DotSize));
+        var i = _count * 6;
+
+        data[i + 0] = new VertexUi(new Vector2(pos.X - DotSize, pos.Y - DotSize), color);
+        data[i + 1] = new VertexUi(new Vector2(pos.X + DotSize, pos.Y - DotSize), color);
+        data[i + 2] = new VertexUi(new Vector2(pos.X + DotSize, pos.Y + DotSize), color);
+        data[i + 3] = new VertexUi(new Vector2(pos.X - DotSize, pos.Y - DotSize), color);
+        data[i + 4] = new VertexUi(new Vector2(pos.X + DotSize, pos.Y + DotSize), color);
+        data[i + 5] = new VertexUi(new Vector2(pos.X - DotSize, pos.Y + DotSize), color);
+
+        _count++;
+        return pos;
     }
 }

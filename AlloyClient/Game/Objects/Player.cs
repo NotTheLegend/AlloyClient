@@ -10,12 +10,16 @@ using AlloyClient.Game.Objects.Components;
 using AlloyClient.Rendering.VertexData;
 using AlloyClient.Utils;
 using Alloy.Engine;
+using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
 
 namespace AlloyClient.Game.Objects;
 
 public class Player : Entity {
+    
+    public const int TeleportCooldownMs = 10 * 1000;
+    
     private const int MaxProjectiles = 2000;
     private const float MoveThreshold = 0.4f;
     private const int FocusedSpeed = 15;
@@ -103,7 +107,11 @@ public class Player : Entity {
     public bool IsFellowGuild;
 
     #endregion
+    
+    private double _nextTeleportAt;
 
+    public double MsUntilTeleport => Math.Max(0, _nextTeleportAt - Main.GetTime());
+    
     private NameTag _nameTag;
     private StatBar _mpBar;
     
@@ -687,4 +695,28 @@ public class Player : Entity {
             MovementMultiplier = tile.GroundProperties.Speed;
         }
     }
+    
+    public bool CanTeleportTo(Player target) => target != this && !target.HasConditionEffect(ConditionEffect.Invisible);
+    
+    public bool TeleportTo(Player target) {
+        if (MsUntilTeleport > 0) {
+            AddErrorLine($"You can not teleport for another {(int)(MsUntilTeleport / 1000) + 1} seconds.");
+            return false;
+        }
+
+        if (!CanTeleportTo(target)) {
+            AddErrorLine(target.HasConditionEffect(ConditionEffect.Invisible) ? $"Can not teleport to {target.Name} while they are invisible." : $"Can not teleport to {target.Name}");
+            return false;
+        }
+
+        var packet = Teleport.CreatePacket();
+        packet.ObjectId = target.ObjectId;
+        Client.QueuePacket(packet);
+
+        _nextTeleportAt = Main.GetTime() + TeleportCooldownMs;
+        return true;
+    }
+
+    public static void AddErrorLine(string text) => ChatBox.AddChatLine.Dispatch(new ChatBoxLineData(Main.GetTime(), ChatBoxLine.ErrorChatName, -1, "", text));
+
 }

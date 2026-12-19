@@ -18,6 +18,7 @@ public static class DisplayManager {
         _stage.AddChild(new ScreenManager());
         _stage.AddChild(new OverlayManager());
         _stage.AddChild(new DialogManager());
+        _stage.AddChild(new MenuManager());
         _stage.AddChild(new TooltipManager());
     }
     

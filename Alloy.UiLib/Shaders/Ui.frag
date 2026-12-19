@@ -257,12 +257,7 @@ vec4 RenderNoOutline(sampler2DArray tex) {
 }
 
 vec4 RenderMinimap() {
-    vec2 coords = inp.UVCoords;
-    if (coords.x < 0 || coords.x > 1 || coords.y < 0 || coords.y > 1) {
-        return vec4(0, 0, 0, 1);
-    }
-
-    return texture(MinimapTexture, coords);
+    return texture(MinimapTexture, inp.UVCoords); // texture repeats, coords can go past 0-1
 }
 
 vec4 RenderEllipse() {

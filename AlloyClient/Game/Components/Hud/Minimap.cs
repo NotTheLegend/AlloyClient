@@ -6,11 +6,17 @@ using Alloy.UiLib.Signals;
 using AlloyClient.Utils;
 using Alloy.UiLib.Utils;
 using AlloyClient.Ui;
+using AlloyClient.Ui.Components;
 using AlloyClient.Ui.Components.Buttons;
+using AlloyClient.Ui.Components.Menus;
+using AlloyClient.Ui.Components.Tooltips;
+using AlloyClient.Display;
+using AlloyClient.Game.Objects;
+using System.Collections.Generic;
 
 namespace AlloyClient.Game.Components.Hud;
 
-public sealed class Minimap : Sprite {
+public sealed class Minimap : UiElement {
 
     public static readonly SingleSignal<int> OnZoom = new();
     public static readonly SingleSignal<int, int> OnNewMap = new();
@@ -19,6 +25,7 @@ public sealed class Minimap : Sprite {
     private static readonly ColorTransform FadeCt = new (0.5f, 0.5f, 0.5f, 1f);
     
     public const int MapSize = 230;
+    private const float MouseDistance = 5; // how close to a player dot the mouse has to be
     
     private float _zoom = 4.0f;
     private float _maxZoom;
@@ -32,6 +39,9 @@ public sealed class Minimap : Sprite {
     private readonly IconButton _zoomIn;
     private readonly IconButton _zoomOut;
     private readonly ObjectRect _arrow;
+
+    private readonly List<Player> _hovered = [];
+    private PlayerGroupTooltip _tooltip;
 
     public Minimap() {
         TextureId = TextureType.Minimap;
@@ -77,12 +87,59 @@ public sealed class Minimap : Sprite {
         });
         _arrow.ColorTransformation = new ColorTransform(0f, 0f, 1f, 1f);
         AddChild(_arrow);
-        
+
+        AddEventListener(MouseEvent.MouseOver, OnMouseOver);
+        AddEventListener(MouseEvent.MouseOut, OnMouseOut);
+        AddEventListener(MouseEvent.LeftClick, OnClick);
+    }
+
+    protected override void OnAddedToStage() {
         AddEventListener(Event.EnterFrame, OnFrameEnter);
-        
-        // :smallbrain: not valid callbacks, doesnt support lambdas /shrug >:
-        //AddEventListener(MouseEventId.MouseOver, () => _mouseOver = true);
-        //AddEventListener(MouseEventId.MouseOut, () => _mouseOver = false);
+    }
+
+    protected override void OnRemovedFromStage() {
+        RemoveEventListener(Event.EnterFrame, OnFrameEnter);
+        RemoveTooltip();
+    }
+
+    private void OnMouseOver() => _mouseOver = true;
+
+    private void OnMouseOut() => _mouseOver = false;
+    
+    private void OnClick() {
+        if (_tooltip == null) {
+            return;
+        }
+
+        var players = _tooltip.Players;
+        MenuManager.Open(new PlayerGroupMenu(players));
+        RemoveTooltip();
+    }
+
+    private void UpdateTooltip() {
+        _hovered.Clear();
+        if (_mouseOver && !MenuManager.IsOpen) {
+            var mouse = GetRelativeMousePosition();
+            _layer.GetPlayersNear(new Vector2(mouse.X, mouse.Y), MouseDistance, _hovered);
+        }
+
+        if (_hovered.Count == 0) {
+            RemoveTooltip();
+        } else if (_tooltip == null) {
+            _tooltip = new PlayerGroupTooltip(_hovered);
+            TooltipManager.AddTooltip(_tooltip);
+        } else if (!_tooltip.HasSamePlayers(_hovered)) {
+            _tooltip.SetPlayers(_hovered);
+        }
+    }
+
+    private void RemoveTooltip() {
+        if (_tooltip == null) {
+            return;
+        }
+
+        TooltipManager.RemoveTooltip(_tooltip);
+        _tooltip = null;
     }
 
     private void UpdateButtons() {
@@ -118,15 +175,21 @@ public sealed class Minimap : Sprite {
     }
     
     private void OnMapEnter(int w, int h) {
-        var size = (float)Math.Max(w, h);
-        _maxZoom = size / 32;
+        var size = (float)Math.Min(Math.Max(w, h), MinimapTexture.MaxView);
+        _maxZoom = Math.Max(1, size / 32);
         _zoomStep = size / Settings.DefaultScreenWidth ;
         _size = size;
+        ZoomHandle(0); // clamp zoom to the new map
         MinimapTexture.ClearData();
+        MenuManager.Close();
     }
     
     private void OnFrameEnter() {
-        if (Map.LocalPlayer == null) return;
+        if (Map.LocalPlayer == null) {
+            _layer.Clear();
+            RemoveTooltip();
+            return;
+        }
 
         _arrow.Rotation = Settings.CameraAngle;
 
@@ -137,15 +200,18 @@ public sealed class Minimap : Sprite {
         var x2 = pos.X + size;
         var y1 = pos.Y - size;
         var y2 = pos.Y + size;
+        const float tex = MinimapTexture.Size;
         var data = GetGraphicsBuffer(6);
         
-        data[0].Uv = new Vector2(x1 / 4096, y1 / 4096);
-        data[1].Uv = new Vector2(x2 / 4096, y1 / 4096);
-        data[2].Uv = new Vector2(x2 / 4096, y2 / 4096);
-        data[3].Uv = new Vector2(x1 / 4096, y1 / 4096);
-        data[4].Uv = new Vector2(x2 / 4096, y2 / 4096);
-        data[5].Uv = new Vector2(x1 / 4096, y2 / 4096);
+        data[0].Uv = new Vector2(x1 / tex, y1 / tex);
+        data[1].Uv = new Vector2(x2 / tex, y1 / tex);
+        data[2].Uv = new Vector2(x2 / tex, y2 / tex);
+        data[3].Uv = new Vector2(x1 / tex, y1 / tex);
+        data[4].Uv = new Vector2(x2 / tex, y2 / tex);
+        data[5].Uv = new Vector2(x1 / tex, y2 / tex);
         
-        _layer.SetSize(size);
+        MinimapTexture.SetView(pos, size);
+        _layer.Draw(pos, size);
+        UpdateTooltip();
     }
 }

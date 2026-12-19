@@ -12,6 +12,7 @@ public sealed class TooltipManager : UiContainer {
 
     public TooltipManager() {
         _instance = this;
+        MouseEnabled = false;
     }
 
     public static void AddTooltip(Tooltip tooltip) {

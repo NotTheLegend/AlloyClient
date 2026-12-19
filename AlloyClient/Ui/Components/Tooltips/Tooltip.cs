@@ -48,6 +48,10 @@ public abstract class Tooltip : UiElement {
         RemoveEventListener(Event.EnterFrame, OnEnterFrame);
     }
 
+    protected override void OnResize(ResizeEvent args) {
+        Scale = Stage.ScreenScale;
+    }
+
     private void OnEnterFrame() {
         (X, Y) = Stage.Mouse.GetMousePosition();
         Anchor = AnchorFromQuadrants(X < Stage.StageWidth / 2, Y < Stage.StageHeight / 2);

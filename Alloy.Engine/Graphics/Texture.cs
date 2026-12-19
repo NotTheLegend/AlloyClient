@@ -1,5 +1,4 @@
 ﻿using Alloy.Common;
-using ReFuel.Stb;
 
 namespace Alloy.Engine.Graphics;
 
@@ -19,8 +18,17 @@ public sealed class Texture {
         GL.TextureStorage2D(Handle, 1, SizedInternalFormat.Rgba8, width, height);
         GL.TextureSubImage2D(Handle, 0, 0, 0, width, height, PixelFormat.Rgba, PixelType.UnsignedByte, data);
     }
+    
+    public Texture(int width, int height) {
+        Width = width;
+        Height = height;
+        Handle = GL.CreateTexture(TextureTarget.Texture2D);
+        GL.TextureStorage2D(Handle, 1, SizedInternalFormat.Rgba8, width, height);
+    }
 
     public void SetData(ReadOnlySpan<Color> data, Vector4i rect) => GL.TextureSubImage2D(Handle, 0, rect.X, rect.Y, rect.Z, rect.W, PixelFormat.Rgba, PixelType.UnsignedByte, data);
+
+    public void Clear(Color color) => GL.ClearTexImage(Handle, 0, PixelFormat.Rgba, PixelType.UnsignedByte, new ReadOnlySpan<Color>(in color));
 
     public void SetData(ReadOnlySpan<Color> data, int width, int height) => GL.TextureSubImage2D(Handle, 0, 0, 0, width, height, PixelFormat.Rgba, PixelType.UnsignedByte, data);
 }

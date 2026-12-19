@@ -31,13 +31,13 @@ public class ChatBoxLineData {
 
 public class ChatBoxLine : Container {
 
-    private const string ServerChatName = "";
-    private const string ClientChatName = "*Client*";
-    private const string ErrorChatName = "*Error*";
-    private const string HelpChatName = "*Help*";
-    private const string GuildChatName = "*Guild*";
-    private const char EnemyNameChar = '#';
-    private const char AdminNameChar = '@';
+    public const string ServerChatName = "";
+    public const string ClientChatName = "*Client*";
+    public const string ErrorChatName = "*Error*";
+    public const string HelpChatName = "*Help*";
+    public const string GuildChatName = "*Guild*";
+    public const char EnemyNameChar = '#';
+    public const char AdminNameChar = '@';
 
     private const uint DefaultColor = 0xFFFFFF;
     private const uint PlayerColor = 0x00FF00;
