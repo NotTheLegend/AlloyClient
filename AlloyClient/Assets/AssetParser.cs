@@ -119,6 +119,10 @@ public sealed class TextureData {
             for (var i = 0; i < elems.Length; i++) {
                 RandomTextures[i] = new TextureData(elems[i]);
             }
+
+            if (DominantColor == Color.Transparent) {
+                DominantColor = RandomTextures[0].DominantColor;
+            }
         }
 
         if (xml.GetElements("AltTexture", out elems)) {

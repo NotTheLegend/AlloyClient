@@ -187,7 +187,7 @@ public static class FontBuilder {
                 startInfo = new ProcessStartInfo("wine") {
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
-                    Arguments = _genPath + " " + args
+                    Arguments = $"\"{_genPath}\" {args}"
                 };
             } else {
                 startInfo = new ProcessStartInfo(_genPath) {
@@ -197,11 +197,12 @@ public static class FontBuilder {
                 };
             }
 
-            var process = System.Diagnostics.Process.Start(startInfo);
+            using var process = System.Diagnostics.Process.Start(startInfo);
             if (process == null) {
                 throw new InvalidOperationException("Could not start msdf-atlas-gen.exe");
             }
 
+            process.StandardOutput.ReadToEnd();
             process.WaitForExit();
             if (process.ExitCode != 0) {
                 ThrowException($"msdf-atlas-gen failed for font group {font.Group} (exit code {process.ExitCode})");
