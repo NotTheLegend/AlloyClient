@@ -20,7 +20,12 @@ public class TileMap {
     
     public const int ChunkSize = 16;
     public const int ChunkArea = ChunkSize * ChunkSize;
-    public const int ChunkRenderData = ChunkArea * MapTile.MaxTileData;
+    public const int ChunkDataSize = ChunkArea *  MapTile.MaxTileData;
+    public const int ChunkRenderSize = ChunkArea * 5;
+    
+    private static readonly ILogger Logger = ILogger.CreateLogger(nameof(TileMap));
+
+    private static int _nextVersion; // unique across chunks, so a render slot can tell when its chunk changed
 
     private int _width;
     private int _height;
@@ -44,13 +49,23 @@ public class TileMap {
         chunk.SetDirty();
     }
 
-    public bool GetChunkData(Vector2i chunkCoords, out ReadOnlySpan<TileData> data) {
+    // version changes whenever the data does
+    public bool GetChunkData(Vector2i chunkCoords, out ReadOnlySpan<TileData> data, out int version) {
         if (!_chunks.TryGetValue(chunkCoords, out var chunk)) {
             data = default;
+            version = 0;
             return false;
         }
 
         data = chunk.GetTileData();
+
+        // this should never trigger
+        if (data.Length > ChunkRenderSize) {
+            Logger.Error($"Chunk data exceeds expected maximum length {data.Length}/{ChunkRenderSize}");
+            data = data[..ChunkRenderSize];
+        }
+        
+        version = chunk.Version;
         return true;
     }
     
@@ -74,11 +89,13 @@ public class TileMap {
         
         private readonly MapTile[] _tiles = new MapTile[ChunkArea];
         
-        private readonly TileData[] _data = new TileData[ChunkRenderData];
+        private readonly TileData[] _data = new TileData[ChunkDataSize];
 
         private bool _dirty;
 
         private int _renderCount;
+
+        public int Version { get; private set; } = ++_nextVersion;
 
         public MapTile Get(Vector2i coords) {
             var index = (coords.Y % ChunkSize) * ChunkSize + (coords.X % ChunkSize);
@@ -107,6 +124,7 @@ public class TileMap {
 
             _renderCount = count;
             _dirty = false;
+            Version = ++_nextVersion;
             
             return new ReadOnlySpan<TileData>(_data, 0, _renderCount);
         }
@@ -241,8 +259,9 @@ public static class Map {
         }
     }
     
-
-    private static readonly List<TileData> VisibleTiles = new (Render.TileBufferSize);
+    private static readonly int[] SlotVersions = new int[VisibleChunks];
+    private static readonly int[] DrawFirst = new int[VisibleChunks];
+    private static readonly int[] DrawCount = new int[VisibleChunks];
 
     private static Vector2i _cameraChunk;
 
@@ -253,6 +272,11 @@ public static class Map {
         return Math.Abs(offset.X) <= ViewRadiusX && Math.Abs(offset.Y) <= ViewRadiusY;
     }
 
+    private static int ChunkToSlot(Vector2i coords) {
+        return ChunkMod(coords.X, ViewDiameterX) + ChunkMod(coords.Y, ViewDiameterY) * ViewDiameterX;
+        static int ChunkMod(int value, int size) => (value % size + size) % size;
+    }
+
     public static void Draw(in GameTime gameTime, in Camera camera) {
         GL.Disable(EnableCap.DepthTest);
         GL.Disable(EnableCap.CullFace);
@@ -261,19 +285,29 @@ public static class Map {
 
         #region Tile
         
-        VisibleTiles.Clear();
-        
         var firstChunk = _cameraChunk - new Vector2i(ViewRadiusX, ViewRadiusY);
+        var draws = 0;
+        var tileCount = 0;
 
         for (var i = 0; i < VisibleChunks; i++) {
-            if (!Tiles.GetChunkData(firstChunk + new Vector2i(i % ViewDiameterX, i / ViewDiameterX), out var data)) {
+            var coords = firstChunk + new Vector2i(i % ViewDiameterX, i / ViewDiameterX);
+            if (!Tiles.GetChunkData(coords, out var data, out var version) || data.Length == 0) {
                 continue;
             }
-            
-            VisibleTiles.AddRange(data); // should probably not do this but cant be bothered currently
+
+            var slot = ChunkToSlot(coords);
+            if (SlotVersions[slot] != version) {
+                Render.UploadTileChunk(slot, data);
+                SlotVersions[slot] = version;
+            }
+
+            DrawFirst[draws] = slot * TileMap.ChunkRenderSize * 6;
+            DrawCount[draws] = data.Length * 6;
+            draws++;
+            tileCount += data.Length;
         }
-        
-        Render.DrawTiles(VisibleTiles.AsReadOnlySpan());
+
+        Render.DrawTileChunks(DrawFirst.AsSpan(0, draws), DrawCount.AsSpan(0, draws), tileCount);
         
         #endregion
 

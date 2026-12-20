@@ -22,6 +22,14 @@ public sealed unsafe class StorageBuffer<T> where T : unmanaged, IBufferData<T> 
         
         GL.NamedBufferSubData(Handle, 0, sizeof(T) * data.Length, data);
     }
+    
+    public void SetData(ReadOnlySpan<T> data, int offset) {
+        if (offset < 0 || offset + data.Length > Length) {
+            throw new Exception("Data outside of buffer");
+        }
+
+        GL.NamedBufferSubData(Handle, sizeof(T) * offset, sizeof(T) * data.Length, data);
+    }
 
     public void BindToIndex(uint index) => GL.BindBufferBase(BufferTarget.ShaderStorageBuffer, index, Handle);
 }

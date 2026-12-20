@@ -11,7 +11,7 @@ namespace AlloyClient.Rendering;
 public static partial class Render {
     
     private const int BufferSize = 10000;
-    public const int TileBufferSize = Map.VisibleChunks * TileMap.ChunkArea * 4;
+    public const int TileBufferSize = Map.VisibleChunks * TileMap.ChunkRenderSize;
     private const int ShadowBufferSize = 4096;
     
     private static readonly (string, string)[] TileDefines = [("TileBuffer", $"{TileBufferSize}")];
@@ -37,7 +37,6 @@ public static partial class Render {
     private static IndexBuffer _modelIndexBuffer;
     private static VertexBuffer<VertexBase> _modelVertexBuffer;
     
-    private static TileData[] _tileData;
     private static StorageBuffer<TileData> _tileBuffer;
     
     private static ShadowData[] _shadowData;
@@ -52,7 +51,6 @@ public static partial class Render {
     private static EntityVertexData[] _entityData;
     private static StorageBuffer<EntityVertexData> _entityDataBuffer;
     
-    /// <param name="fontAtlas">The UI's font texture array, names are drawn with <paramref name="font"/>'s glyphs from it</param>
     public static void FirstTimeInit(Sampler atlas, Sampler fontAtlas, FontFamily font) {
         // Shaders
         _shaderGround = Shader.FromSource(Shaders["ground"], TileDefines);
@@ -79,8 +77,7 @@ public static partial class Render {
         
         _defaultVao = new VertexArrayObject();
         
-        _tileData = new TileData[TileBufferSize];
-        _tileBuffer = new StorageBuffer<TileData>(_tileData.Length);
+        _tileBuffer = new StorageBuffer<TileData>(TileBufferSize);
 
         _shadowData = new ShadowData[ShadowBufferSize];
         _shadowBuffer = new UniformBuffer(_shadowData.Length * sizeof(ShadowData));

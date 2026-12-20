@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Alloy.Engine.Graphics.Buffers;
 using AlloyClient.Assets;
+using AlloyClient.Game;
 using AlloyClient.Rendering.VertexData;
 using AlloyClient.Utils;
 using OpenTK.Graphics.OpenGL;
@@ -21,15 +22,20 @@ public static partial class Render {
 
     #region Render Tile
 
-    public static void DrawTiles(ReadOnlySpan<TileData> span) {
-        LastDrawCountTiles = span.Length;
-        _tileBuffer.SetData(span);
-        
+    public static void UploadTileChunk(int slot, ReadOnlySpan<TileData> data) => _tileBuffer.SetData(data, slot * TileMap.ChunkRenderSize);
+
+    // first and count are in vertices, 6 per tile
+    public static void DrawTileChunks(ReadOnlySpan<int> first, ReadOnlySpan<int> count, int tileCount) {
+        LastDrawCountTiles = tileCount;
+        if (first.Length == 0) {
+            return;
+        }
+
         _defaultVao.Bind();
         _shaderGround.Apply();
         _tileBuffer.BindToIndex(0);
-        
-        GL.DrawArrays(PrimitiveType.Triangles, 0, span.Length * 6);
+
+        GL.MultiDrawArrays(PrimitiveType.Triangles, first, count, first.Length);
     }
 
     #endregion
