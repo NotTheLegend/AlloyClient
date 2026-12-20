@@ -16,7 +16,7 @@ public struct EntityVertexData : IBufferData<EntityVertexData>, IComparable<Enti
     private Vector4 Rotation;
     private Vector4 Info; // (type, shade, sort, alpha)
     private Vector4 UV; // uv
-    private Vector4i TextureInfo; // (uv texture index, color, flash, padding)
+    private Vector4i TextureInfo; // (uv texture index, color, flash, sink)
     private Vector4 Mask; // uv
     private Vector4 MaskFill1; // uv
     private Vector4 MaskFill2; // uv
@@ -36,6 +36,8 @@ public struct EntityVertexData : IBufferData<EntityVertexData>, IComparable<Enti
     public float GetHeightOffset(float idk, float size) => idk * Scale.Y * size + Scale.W * size;
 
     public void SetPosition(Vector3 position) => _position.Xyz = position;
+    
+    public void SetSink(float sinkTexels) => TextureInfo.W = BitConverter.SingleToInt32Bits(sinkTexels);
 
     public void SetScale(Vector4 data) => Scale = data;
     

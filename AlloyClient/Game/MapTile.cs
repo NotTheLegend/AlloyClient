@@ -19,6 +19,8 @@ public class MapTile(Vector2i position) {
     public ushort Type = Const.DefaultTile;
     public GroundProperties GroundProperties = GroundLibrary.TypeToGroundProps[Const.DefaultTile];
     public TextureData TextureData = GroundLibrary.TypeToTextureData[Const.DefaultTile];
+    
+    public int Sink => GroundProperties.Sink ? (_dataCount > 1 ? 6 : 12) : 0;
 
     public Entity OccupiedObject { 
         get;

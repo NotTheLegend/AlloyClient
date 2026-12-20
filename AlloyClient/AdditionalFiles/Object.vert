@@ -1,6 +1,7 @@
 ﻿#version 460 core
 
 #define ObjectBuffer
+#define SpritePaddingSize
 
 uniform mat4 FullMatrix;
 uniform mat4 BillMatrix;
@@ -23,7 +24,7 @@ struct InstanceData {
     vec4 Rotation;     // x = sin, y = cos, z = scale of the whole quad, w = 1 if flipped, otherwise -1
     vec4 Info;         // EntityVertexInfo: x = type, y = shade, z = sort id, w = alpha
     vec4 UV;           // Bars: x = how full, 0 to 1
-    uvec4 TextureInfo; // x = UV's atlas layer, y = color, z = flash color (packed RGBA, R in the low byte), w = padding
+    uvec4 TextureInfo; // x = UV's atlas layer, y = color, z = flash color (packed RGBA, R in the low byte), w = sink cut as float bits (how much to cut sprite bottom (includes padding)):
     vec4 Mask;         // UV of the mask, same frame and size as UV. zw = 0 if there's none
     vec4 MaskFill1;    // fill where the mask is red: UV of a textile without its padding, or the rgb of a plain color. w = 0 if there's none
     vec4 MaskFill2;    // green
@@ -139,9 +140,16 @@ vec2 SnapToPixels(vec2 clip, vec3 origin, vec4 scale, vec4 rotation, float minSi
     return (low + isHighSide * size) / toPx;
 }
 
-void DrawQuad(int vertex, float type, vec3 origin, vec4 scale, vec4 rotation, float sortId) {
+void DrawQuad(int vertex, float type, vec3 origin, vec4 scale, vec4 rotation, float sortId, float cut) {
     vec2 corner = QuadCorners[vertex];
     vec2 uv = rotation.w > 0.0 ? vec2(1.0 - corner.x, corner.y) : corner;
+
+    if (cut > 0.0) {
+        float sink = cut - SpritePaddingSize / scale.y;
+        uv.y *= 1.0 - cut;
+        scale.w += (2.0 * sink - cut) * scale.y * 0.5;
+        scale.y *= 1.0 - cut;
+    }
     vec4 position = QuadToClip(corner, origin, scale, rotation);
 
     // Rotated sprites have no edges to line up with the pixels, they keep moving smoothly. Text has its own AA
@@ -184,6 +192,6 @@ void main() {
     if (type == TypeWall) {
         DrawWall(vertex, int(data.Scale.x), data.Position.xyz, sortId);
     } else {
-        DrawQuad(vertex, type, data.Position.xyz, data.Scale, data.Rotation, sortId);
+        DrawQuad(vertex, type, data.Position.xyz, data.Scale, data.Rotation, sortId, uintBitsToFloat(data.TextureInfo.w));
     }
 }

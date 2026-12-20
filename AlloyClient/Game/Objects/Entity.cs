@@ -17,9 +17,14 @@ using Microsoft.Extensions.Logging;
 namespace AlloyClient.Game.Objects;
 
 public class Entity {
+    
+    public const float AttackPeriod = 300;
+    public const float DefaultScale = 100f;
+    
+    
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Entity));
 
-    public const float AttackPeriod = 300;
+    
 
     public int ObjectId;
     public ushort Type;
@@ -32,6 +37,7 @@ public class Entity {
     public float X => Position.X;
     public float Y => Position.Y;
     public float Z;
+    public bool Flying;
 
     public Vector2 MovementVector;
     public Vector2 TickPosition;
@@ -120,6 +126,9 @@ public class Entity {
     protected EntityVertexData RenderState;
     protected EntityVertexInfo RenderInfo;
     
+    protected float SpriteBottom => SpriteAtlasData.Padding * Camera.EntityScale / 8 * (Size / DefaultScale);
+    protected const float BarOffset = 5 * Camera.EntityPixel;
+    
     protected HpBar HpBar;
     protected EffectIcons EffectIcons;
     
@@ -157,6 +166,8 @@ public class Entity {
         DepthOffset = Random.Shared.NextSingle() * 0.00002f - 0.00001f;
         Effect = ParticleEffect.FromProperties(Properties.Effect, this);
         Size = Properties.GetSize();
+        Z = Properties.Z;
+        Flying = Properties.Flying;
         TextureData = ObjectLibrary.TypeToTextureData[type];
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
         InitRenderState();
@@ -201,17 +212,43 @@ public class Entity {
 
         const float scale = 1.0f; // base size of shadow compared to an 8 width sprite (does not scale with texture size)
         
-        var width = scale * Camera.EntityScale * (Size / 100f) * (Properties.ShadowSize / 100f);
+        var width = scale * Camera.EntityScale * (Size / DefaultScale) * (Properties.ShadowSize / DefaultScale);
         Render.DrawShadow(new ShadowData(RenderState.Position.Xy, width, Color.Black));
     }
     
     public virtual Vector3 GetScreenPosOffset() => Vector3.Zero;
 
+    protected virtual int GetSinkLevel() => 0;
+    
+    private int GetSinkPixels() {
+        if (Tile == null) {
+            return 0;
+        }
+
+        var sink = Tile.Sink + GetSinkLevel();
+        if (sink <= 0 || Flying || Tile.OccupiedObject is { Properties.ProtectFromSink: true }) {
+            return 0;
+        }
+
+        return sink;
+    }
+    
+    private float GetSink(float scale) {
+        var height = CurrentTexture.RawH();
+        var sink = scale <= 0 || height <= 0 ? 0 : GetSinkPixels() / (5f * scale) / height;
+        if (sink <= 0) {
+            return 0f;
+        }
+
+        return Math.Min(sink + SpriteAtlasData.Padding / height, 1);
+    }
+
     protected void DrawEntity(List<EntityVertexData> targets, double time) {
-        var scale = Size / 100f;
-        HeightOffset = RenderState.GetHeightOffset(-0.5f, scale); // top of the sprite, its quad goes half its height up from the center
+        var scale = Size / DefaultScale;
+        HeightOffset = RenderState.GetHeightOffset(-0.5f, scale);
         
         RenderState.SetPosition(new Vector3(Position, Z) + GetScreenPosOffset());
+        RenderState.SetSink(GetSink(scale));
         RenderState.SetRotation(new Vector4(MathF.Sin(-Rotation), MathF.Cos(-Rotation), scale, Flipped ? 1f : -1f));
         RenderState.SetInfo(RenderInfo);
         RenderState.SetFlash(GetFlashColor(time));
@@ -236,7 +273,7 @@ public class Entity {
             return;
         }
 
-        var offset = 5 * Camera.EntityPixel;
+        var offset = SpriteBottom + BarOffset;
 
         DrawEntityComponents(targets, time, ref offset);
     }
@@ -277,6 +314,7 @@ public class Entity {
     }
 
     public virtual bool Update(double time, double dt) {
+        var moving = false;
         if (Settings.MovementInterpolation) {
             var dx = TickPosition.X - Position.X;
             var dy = TickPosition.Y - Position.Y;
@@ -287,6 +325,7 @@ public class Entity {
                 var pX = tickDt * TickPosition.X + (1 - tickDt) * Position.X;
                 var pY = tickDt * TickPosition.Y + (1 - tickDt) * Position.Y;
                 MoveTo((float) pX, (float) pY);
+                moving = true;
             } else {
                 MovementVector.X = 0;
                 MovementVector.Y = 0;
@@ -298,6 +337,7 @@ public class Entity {
                     var pX = PositionAtTick.X + tickDt * MovementVector.X;
                     var pY = PositionAtTick.Y + tickDt * MovementVector.Y;
                     MoveTo((float) pX, (float) pY);
+                    moving = true;
                 } else {
                     MovementVector.X = 0;
                     MovementVector.Y = 0;
@@ -307,6 +347,12 @@ public class Entity {
                 MovementVector.X = 0;
                 MovementVector.Y = 0;
             }
+        }
+
+        var whileMoving = Properties.WhileMoving;
+        if (whileMoving != null) {
+            Z = moving ? whileMoving.Z : Properties.Z;
+            Flying = moving ? whileMoving.Flying : Properties.Flying;
         }
 
         // add wall support here at some point

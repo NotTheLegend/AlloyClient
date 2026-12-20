@@ -15,6 +15,7 @@ public class ObjectProperties {
     
     public readonly PlayerProperties PlayerProperties;
     public readonly ConnectedProperties ConnectedProperties;
+    public readonly WhileMovingProperties WhileMoving;
 
     public readonly string Class;
     public readonly string Model;
@@ -35,6 +36,9 @@ public class ObjectProperties {
     public readonly bool Static;
     public readonly bool NoMiniMap;
     public readonly bool DrawOnGround;
+    public readonly bool Flying;
+    public readonly float Z;
+    public readonly bool ProtectFromSink;
 
     public readonly int MinSize;
     public readonly int MaxSize;
@@ -93,6 +97,13 @@ public class ObjectProperties {
         Static = e.GetValue<bool>("Static");
         NoMiniMap = e.GetValue<bool>("NoMiniMap");
         DrawOnGround = e.GetValue<bool>("DrawOnGround");
+        Flying = e.HasElement("Flying");
+        ProtectFromSink = e.HasElement("ProtectFromSink");
+        Z = e.GetValue("Z", 0f);
+
+        if (e.GetElement("WhileMoving", out var whileMoving)) {
+            WhileMoving = new WhileMovingProperties(whileMoving);
+        }
         
         if (e.HasElement("Size")) {
             MinSize = MaxSize = size;

@@ -44,6 +44,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     private bool _hasTrail; // readonly
     private ParticleTrail _particleTrail; // readonly
 
+    private float _z;
     private float _rotation;
     private float _elapsed; // double
     private Vector2 _position;
@@ -58,8 +59,8 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _damage = dmg;
         _damagePlayers = entity is not Player;
         _texture = EntityTexture.CreateProjectile(GetTexture(objDesc.ObjectType));
-        _size = (projDesc.Size >= 0 ? projDesc.Size : 100) / 100f; // 0 is invisible
-        _shadowSize = ShadowScale * Camera.EntityScale * (objDesc.ShadowSize / 100f);
+        _size = (projDesc.Size >= 0 ? projDesc.Size : 100) / Entity.DefaultScale; // 0 is invisible
+        _shadowSize = ShadowScale * Camera.EntityScale * (objDesc.ShadowSize / Entity.DefaultScale);
         _angleCorrection = objDesc.AngleCorrection * MathHelper.PiOver4;
         _rotationSpeed = objDesc.Rotation;
         _multiHit = projDesc.MultiHit;
@@ -67,6 +68,20 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _noRotation = projDesc.NoRotation;
         _hasTrail = projDesc.HasParticleTrail;
         _particleTrail = projDesc.ParticleTrail;
+        _z = GetStartZ(entity, objDesc, startPos);
+    }
+    
+    private static float GetStartZ(Entity owner, ObjectProperties objDesc, Vector2 pos) {
+        var tile = Map.LookupTile((int)pos.X, (int)pos.Y);
+        if (!objDesc.Flying && tile is { Sink: > 0 }) {
+            return tile.OccupiedObject is { Properties.ProtectFromSink: true } ? 0.5f : 0.1f;
+        }
+
+        if (owner is Player { SinkLevel: > 0 } player) {
+            return 0.5f - 0.4f * (player.SinkLevel / Player.MaxSinkLevel);
+        }
+
+        return 0.5f;
     }
 
     public bool IsInPool { get; set; }
@@ -127,7 +142,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         info.SortId = sort;
         info.Alpha = 1f;
         
-        return new EntityVertexData(new Vector3(_position, 0.5f), _texture.UV, _texture.Scale, new Vector4(s, c, _size, -1f), info, Color.Black);
+        return new EntityVertexData(new Vector3(_position, _z), _texture.UV, _texture.Scale, new Vector4(s, c, _size, -1f), info, Color.Black);
     }
 
     public ShadowData DrawShadow() => new (_position, _shadowSize, Color.Black);

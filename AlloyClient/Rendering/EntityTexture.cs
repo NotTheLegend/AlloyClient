@@ -17,7 +17,8 @@ public readonly struct EntityTexture(AtlasData uv, Vector4 scale) {
         // Attack frames are twice as wide, with the body in the left half and the weapon in the right one.
         // Moving them right by a quarter keeps the body where it is in the other frames
         var offsetX = attackFrame ? width / 4 : 0;
-        return new EntityTexture(texture, new Vector4(texture.RawW(), texture.RawH(), offsetX, -height / 2) * (Camera.EntityScale / 8));
+        var offsetY = -height / 2 + SpriteAtlasData.Padding; // down by the padding, so the sprite sits on its position
+        return new EntityTexture(texture, new Vector4(texture.RawW(), texture.RawH(), offsetX, offsetY) * (Camera.EntityScale / 8));
     }
     
     public static EntityTexture CreateProjectile(AtlasData texture) {

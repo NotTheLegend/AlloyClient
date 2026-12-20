@@ -19,6 +19,7 @@ namespace AlloyClient.Game.Objects;
 public class Player : Entity {
     
     public const int TeleportCooldownMs = 10 * 1000;
+    public const float MaxSinkLevel = 18;
     
     private const int MaxProjectiles = 2000;
     private const float MoveThreshold = 0.4f;
@@ -127,14 +128,17 @@ public class Player : Entity {
     }
 
     protected override void OnNameChanged(string name) => _nameTag.SetName(name);
+    
+    protected override int GetSinkLevel() => SinkLevel;
 
     protected override void DrawEntityComponents(List<EntityVertexData> targets, double time, ref float heightOffset) {
         var pos = RenderState.Position;
         var info = RenderInfo.SortIdAlpha;
         
         if (this != Map.LocalPlayer) {
-            _nameTag.Draw(pos, info, heightOffset, targets, time);
-            heightOffset += _nameTag.Height;
+            const float gap = 2 * Camera.EntityPixel;
+            _nameTag.Draw(pos, info, heightOffset + gap, targets, time);
+            heightOffset += gap + _nameTag.Height;
         }
         
         base.DrawEntityComponents(targets, time, ref heightOffset);
@@ -149,7 +153,7 @@ public class Player : Entity {
     public override void Draw(List<EntityVertexData> targets, double time) {
         DrawEntity(targets, time);
 
-        var offset = 5 * Camera.EntityPixel;
+        var offset = SpriteBottom + (this == Map.LocalPlayer ? BarOffset : 0);
         
         DrawEntityComponents(targets, time, ref offset);
     }
@@ -669,26 +673,9 @@ public class Player : Entity {
             return;
         }
 
-        // if (tile.GroundProperties.Interactive) {
-        //     var activateGround = ActivateGround.CreatePacket();
-        //     activateGround.X = tile.X;
-        //     activateGround.Y = tile.Y;
-        //     Client.QueuePacket(activateGround);
-        // }
-        //
-        // var interactiveObject = Map.GetInteractiveObject((int) Position.X, (int) Position.Y);
-        // if (interactiveObject != null) {
-        //     var objectInteract = ObjectInteract.CreatePacket();
-        //     objectInteract.ObjectId = interactiveObject.ObjectId;
-        //     Client.QueuePacket(objectInteract);
-        // }
-
-        const float maxSinkLevel = 18;
-
         if (tile.GroundProperties is { Sinking: true }) {
-            // TODO: IMPORTANT! PHARAOH"S CURSE FORCE SINK NEEDS TO BE IMPLEMENTED
-            SinkLevel = (int) MathF.Min(SinkLevel + 1, maxSinkLevel);
-            MovementMultiplier = 0.1f + (1 - SinkLevel / maxSinkLevel) * (tile.GroundProperties.Speed - 0.1f);
+            SinkLevel = (int) MathF.Min(SinkLevel + 1, MaxSinkLevel);
+            MovementMultiplier = 0.1f + (1 - SinkLevel / MaxSinkLevel) * (tile.GroundProperties.Speed - 0.1f);
         }
         else {
             SinkLevel = 0;

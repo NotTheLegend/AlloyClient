@@ -1,4 +1,5 @@
-﻿using Alloy.Engine.Graphics;
+﻿using System.Globalization;
+using Alloy.Engine.Graphics;
 using Alloy.Engine.Graphics.Buffers;
 using AlloyClient.Assets;
 using AlloyClient.Game;
@@ -16,7 +17,10 @@ public static partial class Render {
     
     private static readonly (string, string)[] TileDefines = [("TileBuffer", $"{TileBufferSize}")];
     private static readonly (string, string)[] ShadowDefines = [("ShadowBuffer", $"{ShadowBufferSize}")];
-    private static readonly (string, string)[] ObjectDefines = [("ObjectBuffer", $"{BufferSize}")];
+    private static readonly (string, string)[] ObjectDefines = [
+        ("ObjectBuffer", $"{BufferSize}"),
+        ("SpritePaddingSize", (SpriteAtlasData.Padding * Camera.EntityScale / 8).ToString(CultureInfo.InvariantCulture))
+    ];
 
     private static readonly EmbeddedShaders Shaders = EmbeddedShaders.Init<Main>();
     
