@@ -683,7 +683,7 @@ public class Player : Entity {
         }
     }
     
-    public bool CanTeleportTo(Player target) => target != this && !target.HasConditionEffect(ConditionEffect.Invisible);
+    public bool CanTeleportTo(Player target) => target != this && Map.Players.ContainsKey(target.ObjectId) && !target.HasConditionEffect(ConditionEffect.Invisible);
     
     public bool TeleportTo(Player target) {
         if (MsUntilTeleport > 0) {

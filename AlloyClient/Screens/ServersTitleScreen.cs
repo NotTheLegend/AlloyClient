@@ -4,6 +4,7 @@ using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Screens.Components;
 using AlloyClient.Ui.Components.Buttons;
+using AlloyClient.Ui.Components.Dialogs;
 using AlloyClient.Ui.Components.Scrollbars;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
@@ -95,7 +96,7 @@ public class ServersTitleScreen : TitleScreenBase {
 
         var selected = AddRect(new ServerRect(), GridWidth / 2 - ServerRect.RectWidth / 2, 0); // best server, unless the saved one is listed
         var i = 2;
-        foreach (var server in GlobalData.Get<ServerListData>().ServerList) {
+        foreach (var server in ServerListData.GetAvailable()) {
             var rect = AddRect(new ServerRect(server), i % 2 * (ServerRect.RectWidth + Gap), i / 2 * (ServerRect.RectHeight + Gap));
             if (server.Port == Settings.SelectedGameServerPort) {
                 selected = rect;
@@ -127,7 +128,11 @@ public class ServersTitleScreen : TitleScreenBase {
         AddEventListener(AppRequests.GetCharList(), response => {
             if (response.Success) {
                 LoadServers();
+                return;
             }
+
+            GlobalData.Remove<AppRequestFailedFlag>();
+            DialogManager.Enqueue(new Dialog("Refresh Error", response.Message, new DialogOption("Ok")));
         });
     }
 

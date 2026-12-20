@@ -105,8 +105,9 @@ public class EventManager {
     
     public void AddEventListener<T>(Task<T> task, Action<T> callback) {
         task.ContinueWith(t => {
-            if (task.IsFaulted) {
+            if (!task.IsCompletedSuccessfully) {
                 Logger.Log(LogLevel.Error, task.Exception, "Task Failed");
+                return;
             }
             QueueTaskFinish(() => callback(t.Result));
         });
