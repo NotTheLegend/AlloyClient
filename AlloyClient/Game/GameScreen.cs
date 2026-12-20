@@ -1,4 +1,5 @@
-﻿using AlloyClient.Display;
+﻿using AlloyClient.Data;
+using AlloyClient.Display;
 using AlloyClient.Game.Components;
 using AlloyClient.Networking;
 using Alloy.Engine;
@@ -29,7 +30,7 @@ public sealed class GameScreen : Screen {
     private Camera _camera;
 
     public GameScreen() {
-        Client.Connect(Settings.GameServerAddress, Settings.SelectedGameServerPort);
+        Client.Connect(Settings.GameServerAddress, ServerListData.GetSelectedPort());
         
         AddChild(_userInput = new UserInput()); // add map as param
         AddChild(_chatLayer = new ChatLayer());

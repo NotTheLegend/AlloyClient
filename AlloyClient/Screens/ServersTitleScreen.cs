@@ -1,8 +1,10 @@
-﻿using System.Linq;
+﻿using AlloyClient.AppEngine;
+using AlloyClient.Utils;
 using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Screens.Components;
 using AlloyClient.Ui.Components.Buttons;
+using AlloyClient.Ui.Components.Scrollbars;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
@@ -12,163 +14,153 @@ namespace AlloyClient.Screens;
 
 public class ServersTitleScreen : TitleScreenBase {
 
-    #region Config
+    private const int LineY = 100;
+    private const int LineHeight = 3;
+    private const int ContentY = LineY + LineHeight;
+    private const int ContentHeight = Settings.DefaultScreenHeight - ContentY - 95;
+    private const int Gap = 5;
+    private const int GridWidth = ServerRect.RectWidth * 2 + Gap;
+    private const double RefreshCooldown = 10000;
 
-    /// <summary>
-    /// Don't think it's of any use for now because CharacterList should already be loaded
-    /// by the previous (title) screen but added it in case we need it for some reason
-    /// </summary>
-    private const bool RequestNewCharList = false;
-
-    #endregion
-    
     private readonly Container _container;
-    private readonly Container _centerContainer;
-    private readonly Container _mainBar;
-    private readonly ColorRect _lineDivider;
-    private readonly Container _selectedServerContainer;
-    private readonly Container _serverListContainer;
-    
-    private ServerRect _selectedServerRect;
+    private readonly Container _servers;
+    private ServerRect _selected;
+    private readonly Container _content;
+    private VerticalScrollBar _scrollBar;
+    private readonly IconButton _refreshButton;
+    private readonly Timer _refreshTimer = new(RefreshCooldown, 1); 
 
     public ServersTitleScreen() {
         _container = new Container();
         AddChild(_container);
 
-        _centerContainer = new Container();
-        _container.AddChild(_centerContainer);
-
-        #region Title
-
-        var serverTitle = new SimpleText(new TextConfig() {
-            Text = "Server Selection",
-            FontSize = 32,
+        var title = new SimpleText(new TextConfig {
+            Text = "Select Server",
+            FontSize = 24,
             FontType = FontType.Bold,
-            X = Settings.DefaultScreenWidth / 2,
-            Y = 50,
-            Anchor = UiAnchor.Middle,
+            Color = Color.RGB(0xB3B3B3),
+            GlowStyle = new GlowStyle(Color.Black, 3),
+            Anchor = UiAnchor.BottomLeft,
+            X = 15,
+            Y = LineY - 8,
         });
-        _centerContainer.AddChild(serverTitle);
+        _container.AddChild(title);
 
-        _lineDivider = new ColorRect(new ColorRectConfig {
-            Y = 100,
+        var lineDivider = new ColorRect(new ColorRectConfig {
+            Y = LineY,
             Width = Settings.DefaultScreenWidth,
-            Height = 5,
-            Color = Color.RGB(0x404040),
+            Height = LineHeight,
+            Color = Color.RGB(0x545454),
         });
-        _container.AddChild(_lineDivider);
-        
-        #endregion
+        _container.AddChild(lineDivider);
 
-        #region Selected Server
-        
-        var selectedServerText = new SimpleText(new TextConfig() {
-            Anchor = UiAnchor.TopMiddle,
-            Y = _lineDivider.Y + _lineDivider.Height + 10,
-            X = Settings.DefaultScreenWidth / 2,
-            Text = "Selected Server:",
-            FontSize = 22,
+        _refreshButton = new IconButton(new IconButtonConfig {
+            Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 44, false),
+            X = Settings.DefaultScreenWidth - 15,
+            Y = LineY - 6,
+            Width = 32,
+            Height = 32,
+            Anchor = UiAnchor.BottomRight,
+            OnClick = Refresh,
         });
-        _centerContainer.AddChild(selectedServerText);
+        _container.AddChild(_refreshButton);
+        _refreshTimer.AddEventListener(TimerEvent.TimerComplete, () => SetRefreshEnabled(true));
 
-        _selectedServerContainer = new Container(new ContainerConfig() {
-            Anchor = UiAnchor.TopMiddle,
-            X = Settings.DefaultScreenWidth / 2,
-            Y = selectedServerText.Y + selectedServerText.Height,
-        });
-        _centerContainer.AddChild(_selectedServerContainer);
-        
-        #endregion
+        _content = new Container(new ContainerConfig { Y = ContentY });
+        _content.Scissor = new ScissorRect(0, 0, Settings.DefaultScreenWidth, ContentHeight);
+        _container.AddChild(_content);
 
-        #region Server List
-        
-        _serverListContainer = new Container(new ContainerConfig() {
-            Anchor = UiAnchor.TopMiddle,
-            X = Settings.DefaultScreenWidth / 2,
-            Y = _selectedServerContainer.Y + _selectedServerContainer.Height,
-        });
-        _serverListContainer.Scissor = new ScissorRect(0, 0, Settings.DefaultScreenWidth / 2 + 20, Settings.DefaultScreenHeight 
-                                                                                                   - 100 // Title
-                                                                                                   - _lineDivider.Height
-                                                                                                   - 22 // Selected Server Text
-                                                                                                   - _selectedServerContainer.Height 
-                                                                                                   - 100 // Bottom Menu Bar
-            );
-        _centerContainer.AddChild(_serverListContainer);
+        _servers = new Container(new ContainerConfig { X = (Settings.DefaultScreenWidth - GridWidth) / 2 });
+        _content.AddChild(_servers);
 
-        #endregion
+        LoadServers();
 
-        #region Menu Bar
-
-        _mainBar = new Container();
-        _container.AddChild(_mainBar);
-
-        var backButton = new MenuBarButton("back", TitleScreen.FontSize, () => {
+        var doneButton = new MenuBarButton("done", 55, () => {
             ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 1000);
         });
-        backButton.Anchor = UiAnchor.Middle;
-        backButton.X = Settings.DefaultScreenWidth / 2;
-        backButton.Y = Settings.DefaultScreenHeight - 50;
-        _mainBar.AddChild(backButton);
-
-        #endregion
-
-        BuildServerListUI(GlobalData.Get<ServerListData>());
+        doneButton.Anchor = UiAnchor.Middle;
+        doneButton.X = Settings.DefaultScreenWidth / 2;
+        doneButton.Y = Settings.DefaultScreenHeight - 50;
+        _container.AddChild(doneButton);
     }
+    
+    private void LoadServers() {
+        _servers.RemoveChildren();
+        _servers.Y = 10;
+        _selected = null;
+        if (_scrollBar != null) {
+            _content.RemoveChild(_scrollBar);
+            _scrollBar = null;
+        }
 
-    protected override void OnResize(ResizeEvent args) {
-        var screenWidth = (int) (args.Width / Stage.ScreenScale.X);
-        var screenHeight = (int) (args.Height / Stage.ScreenScale.Y);
-
-        _container.Scale = Stage.ScreenScale;
-        _centerContainer.X = (screenWidth - Settings.DefaultScreenWidth) / 2;
-        _mainBar.X = (screenWidth - Settings.DefaultScreenWidth) / 2;
-        _mainBar.Y = screenHeight - Settings.DefaultScreenHeight;
-        _lineDivider.Resize(screenWidth, _lineDivider.Height);
-
-        base.OnResize(args);
-    }
-
-    private void BuildServerListUI(ServerListData data) {
-        var selectedServer = data.ServerList.FirstOrDefault(s => s.Port == Settings.SelectedGameServerPort);
-        SelectServer(selectedServer ?? data.ServerList[0]);
-
-        int leftX = _serverListContainer.Width / 4;
-        int rightX = _serverListContainer.Width * 3 / 4;
-        int startY = 10;
-
-        int i = 0;
-        foreach (var server in data.ServerList) {
-            var serverRect = new ServerRect(server);
-            
-            serverRect.X = i % 2 == 0 ? leftX : rightX;
-            serverRect.Y = startY + (serverRect.Height + 10) * (i / 2);
-            _serverListContainer.AddChild(serverRect);
-
-            serverRect.Clicked += () => {
-                SelectServer(server);
-            };
+        var selected = AddRect(new ServerRect(), GridWidth / 2 - ServerRect.RectWidth / 2, 0); // best server, unless the saved one is listed
+        var i = 2;
+        foreach (var server in GlobalData.Get<ServerListData>().ServerList) {
+            var rect = AddRect(new ServerRect(server), i % 2 * (ServerRect.RectWidth + Gap), i / 2 * (ServerRect.RectHeight + Gap));
+            if (server.Port == Settings.SelectedGameServerPort) {
+                selected = rect;
+            }
 
             i++;
         }
+
+        Select(selected);
+
+        var contentHeight = (i + 1) / 2 * (ServerRect.RectHeight + Gap) + 10;
+        if (contentHeight > ContentHeight) {
+            _scrollBar = new VerticalScrollBar(new VerticalScrollBarConfig {
+                X = Settings.DefaultScreenWidth - 10,
+                Width = 10,
+                Height = ContentHeight,
+                TotalContentHeight = contentHeight,
+                VisibleContentHeight = ContentHeight,
+                OnValueChanged = value => _servers.Y = 10 - value,
+            });
+            _content.AddChild(_scrollBar);
+        }
     }
     
-    private void SelectServer(ServerItem server) {
-        // All GameServers would be hosted on the same IP because there's no
-        // address property on ServerListItem(?) so only Port matters
-        Settings.SelectedGameServerPort.Set((ushort)server.Port);
+    private void Refresh() {
+        SetRefreshEnabled(false);
+        _refreshTimer.Reset();
+        _refreshTimer.Start();
+        AddEventListener(AppRequests.GetCharList(), response => {
+            if (response.Success) {
+                LoadServers();
+            }
+        });
+    }
 
-        if (_selectedServerRect is not null) {
-            _selectedServerRect.SetServer(server);
+    private void SetRefreshEnabled(bool enabled) { // TODO: give IconButton the same hover/enable/disable color stuff as TextButton
+        _refreshButton.MouseEnabled = enabled;
+        _refreshButton.Alpha = enabled ? 1f : 0.5f;
+    }
+
+    private ServerRect AddRect(ServerRect rect, int x, int y) {
+        rect.X = x;
+        rect.Y = y;
+        rect.AddEventListener(MouseEvent.LeftClick, () => {
+            Select(rect);
+            Settings.SelectedGameServerPort.Set(rect.Port);
+        });
+        return _servers.AddChild(rect);
+    }
+    
+    private void Select(ServerRect rect) {
+        if (rect == _selected) {
             return;
         }
-        
-        var selectedRect = new ServerRect(server);
-        selectedRect.Anchor = UiAnchor.Middle;
-        selectedRect.X = _selectedServerContainer.Width / 2;
-        selectedRect.Y = _selectedServerContainer.Height / 2;
-        _selectedServerContainer.AddChild(selectedRect);
-        
-        _selectedServerRect = selectedRect;
+
+        _selected?.SetSelected(false);
+        _selected = rect;
+        rect.SetSelected(true);
+    }
+
+    protected override void OnResize(ResizeEvent args) {
+        var scale = Stage.ScreenScale;
+        _container.Scale = scale;
+        _container.X = (int)((args.Width - Settings.DefaultScreenWidth * scale.X) / 2);
+        _container.Y = (int)((args.Height - Settings.DefaultScreenHeight * scale.Y) / 2);
+        base.OnResize(args);
     }
 }

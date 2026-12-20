@@ -7,6 +7,23 @@ public sealed class ServerListData(XElement xml) : IGlobalData {
 
     public readonly ServerItem[] ServerList = xml.Elements("Server").Select(s => new ServerItem(s)).ToArray();
     
+    public static ushort GetSelectedPort() {
+        ushort port = Settings.SelectedGameServerPort;
+        var fallback = port == 0 ? Settings.GameServerPort : port;
+        if (!GlobalData.TryGet<ServerListData>(out var data)) {
+            return fallback;
+        }
+
+        var admin = GlobalData.TryGet<AccountData>(out var account) && account.Admin;
+        var servers = data.ServerList.Where(s => admin || !s.AdminOnly).ToArray();
+        if (servers.Any(s => s.Port == port)) {
+            return port; // the saved server is listed
+        }
+
+        var best = servers.MinBy(s => s.IsCrowded ? 1 : 0); // best server
+        return best == null ? fallback : (ushort)best.Port;
+    }
+    
 }
 
 public sealed class ServerItem(XElement xml) {
@@ -22,4 +39,8 @@ public sealed class ServerItem(XElement xml) {
     public readonly int MaxPlayers = xml.GetValue("MaxPlayers", 0);
 
     public readonly bool AdminOnly = xml.GetValue("AdminOnly", false);
+
+    public bool IsFull => Players >= MaxPlayers;
+
+    public bool IsCrowded => Players >= MaxPlayers * 0.66f;
 }
