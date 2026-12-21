@@ -15,7 +15,8 @@ It is built from scratch on top of OpenTK, with its own audio engine, content pi
 > **Very unfinished**\
 **Use at your own risk, I can & will push breaking changes at anytime**
 
-### [Modules](./README_MODULES.md) (`Alloy.*`)
+### Modules (`Alloy.*`)
+- info can be found [Here](./README_MODULES.md)
 
 ### Build Requirements
 - All platforms
@@ -37,7 +38,7 @@ It is built from scratch on top of OpenTK, with its own audio engine, content pi
 #### With minor contributions from
 * [Cuckson](https://github.com/Cuckson)
 * [patpot](https://github.com/patpot)
-* [NekoT](https://github.com/EtichBruh)
+* [xWass](https://github.com/xWass)
 * runes
 * [minuie](https://github.com/minuie)
 #### Special thanks to
