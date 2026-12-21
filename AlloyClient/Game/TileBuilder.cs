@@ -287,7 +287,7 @@ public static class TileBuilder {
             } else if (self != tile1 && self != tile3) {
                 if (tile1.Type != tile3.Type) {
                     data[count++] = tile1.CloneWithBlend(self.X, self.Y, GetMask(93));
-                    data[count++] = tile3.CloneWithBlend(self.X, self.Y, GetMask(96));
+                    data[count++] = tile3.CloneWithBlend(self.X, self.Y, GetMask(97));
                 } else {
                     data[count++] = tile1.CloneWithBlend(self.X, self.Y, GetMask(87));
                 }

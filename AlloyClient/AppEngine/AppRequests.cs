@@ -92,6 +92,10 @@ public static class AppRequests {
         
         var xml = XElement.Parse(response);
         
+        if (xml.Name == "Error") {
+            return new AppResponse { Success = false, Message = xml.Value };
+        }
+
         GlobalData.Add(new AccountData(xml.Element("Account")));
         GlobalData.Add(new CharacterListData(xml));
         GlobalData.Add(new NewsData(xml.Elements("NewsItem")));
