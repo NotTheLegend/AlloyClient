@@ -12,6 +12,9 @@ public struct IconButtonConfig {
     public int Width = 0;
     public int Height = 0;
     public float Alpha = 1.0f;
+    public uint ActiveColor = 0xFFFFFF;
+    public uint HoverColor = 0xFFDC85;
+    public uint InactiveColor = 0x363636;
     public bool GameObjectShade = true;
     public UiAnchor Anchor = UiAnchor.None;
     public Action OnClick = null;
@@ -22,19 +25,24 @@ public struct IconButtonConfig {
 public sealed class IconButton : Sprite {
     private TextureInfo _texture;
 
-    private uint _activeColor;
-    private uint _hoverColor;
+    private readonly uint _activeColor;
+    private readonly uint _onHoverColor;
+    private readonly uint _inactive;
 
     private int _width;
     private int _height;
     
     private bool _leftDown;
 
-    private readonly Action _onClick;
+    private readonly Action _onClicked;
 
     private readonly bool _gameObjectShade;
 
     public IconButton(IconButtonConfig config) {
+        _activeColor = config.ActiveColor;
+        _onHoverColor = config.HoverColor;
+        _inactive = config.InactiveColor;
+        
         _texture = config.Texture;
         TextureId = config.Texture.TextureType;
         X = config.X;
@@ -43,14 +51,14 @@ public sealed class IconButton : Sprite {
         _height = config.Height;
         Alpha = config.Alpha;
         Anchor = config.Anchor;
-        _onClick = config.OnClick;
+        _onClicked = config.OnClick;
         _gameObjectShade = config.GameObjectShade;
 
         MouseEnabled = true;
-        AddEventListener(MouseEvent.LeftDown, OnLeftDown);
-        AddEventListener(MouseEvent.LeftUp, OnLeftUp);
+        
         
         FillData();
+        Activate();
     }
 
     private void FillData() {
@@ -72,16 +80,39 @@ public sealed class IconButton : Sprite {
         
         SetGraphicsBuffer();
     }
+    
+    public void Activate() {
+        SetColor(Color.RGB(_activeColor));
+        AddEventListener(MouseEvent.MouseOver, OnMouseOver);
+        AddEventListener(MouseEvent.MouseOut, OnMouseOut);
+        AddEventListener(MouseEvent.LeftClick, OnLeftClick);
+    }
 
-    private void OnLeftDown() {
-        _leftDown = true;
+    public void Deactivate() {
+        SetColor(Color.RGB(_inactive));
+        RemoveEventListener(MouseEvent.MouseOver, OnMouseOver);
+        RemoveEventListener(MouseEvent.MouseOut, OnMouseOut);
+        RemoveEventListener(MouseEvent.LeftClick, OnLeftClick);
     }
     
-    private void OnLeftUp() {
-        if (_leftDown) {
-            _onClick?.Invoke();
+    public void SetState(bool state) {
+        if (state) {
+            Activate();
+        } else {
+            Deactivate();
         }
-        _leftDown = false;
+    }
+
+    private void OnMouseOver() {
+        SetColor(Color.RGB(_onHoverColor));
+    }
+
+    private void OnMouseOut() {
+        SetColor(Color.RGB(_activeColor));
+    }
+
+    private void OnLeftClick() {
+        _onClicked?.Invoke();
     }
 
     public void ChangeTexture(TextureInfo info) {

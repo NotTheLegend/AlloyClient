@@ -9,6 +9,13 @@ using OpenTK.Mathematics;
 
 namespace Alloy.UiLib.Extra;
 
+public enum InvalidGraphicsBehavior {
+    ThrowError,
+    LogError,
+    LogWarning,
+    Nothing
+}
+
 /// <summary>
 /// Flash style vector drawing (beginFill, moveTo, lineTo, curveTo, drawRect...) into a Shape/Sprite's vertex buffer.
 /// Fills render with <see cref="Core.TextureType.Vector"/>: anti-aliased edges plus an optional outline and glow,
@@ -41,6 +48,8 @@ public sealed class Graphics {
     private const float CurveNone = 0f; // Extra.x is the distance, used for anything rendered as plain fill
     private const float CurveConvex = 1f;  // bulges away from the centre, keeps the chord side of the curve
     private const float CurveConcave = -1f; // dips towards the centre, keeps the control point side
+
+    public static InvalidGraphicsBehavior InvalidBehavior = InvalidGraphicsBehavior.ThrowError;
 
     private enum ItemKind : byte { Fill, Line }
 
@@ -492,7 +501,17 @@ public sealed class Graphics {
 
         var center = FindFanCenter(points, edges);
         if (!CheckFan(points, edges, center)) {
-            Logger.LogWarning("Fill path is not star shaped around its centre, its triangles will overlap");
+            const string invalidMessage = "Fill path is not star shaped around its centre, its triangles will overlap";
+            switch (InvalidBehavior) {
+                case InvalidGraphicsBehavior.ThrowError:
+                    throw new InvalidOperationException(invalidMessage);
+                case InvalidGraphicsBehavior.LogError when Logger.IsEnabled(LogLevel.Error):
+                    Logger.LogError("{Message}{NewLine}{Location}", invalidMessage, Environment.NewLine, ErrorUtils.GetCallerStackTrace());
+                    break;
+                case InvalidGraphicsBehavior.LogWarning when Logger.IsEnabled(LogLevel.Warning):
+                    Logger.LogWarning("{Message}{NewLine}at {Location}", invalidMessage, Environment.NewLine, ErrorUtils.GetCallerLocation());
+                    break;
+            }
         }
 
         // Corner i sits between edge i - 1's end and edge i's start

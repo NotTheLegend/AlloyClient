@@ -324,6 +324,8 @@ public sealed class GraphicsTestView : Overlay {
             g.EndFill();
         });
 
+        Graphics.InvalidBehavior = InvalidGraphicsBehavior.LogWarning;
+
         // C shape: no point sees inside both arms, so it can't be fanned. Should log a warning and show overlapping (darker) triangles
         var invalid = Cell(i++, "Invalid C (warns)");
         invalid.Graphics.BeginFill(0xFF0000, 0.5f);
@@ -336,6 +338,8 @@ public sealed class GraphicsTestView : Overlay {
         invalid.Graphics.LineTo(100, 100);
         invalid.Graphics.LineTo(0, 100);
         invalid.Graphics.EndFill();
+        
+        Graphics.InvalidBehavior = InvalidGraphicsBehavior.ThrowError;
 
         var closeButton = new TextButton(new TextButtonConfig {
             Text = "close",

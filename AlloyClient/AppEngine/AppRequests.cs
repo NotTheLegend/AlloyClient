@@ -11,6 +11,8 @@ public struct AppResponse {
 }
 
 public static class AppRequests {
+    
+    private static readonly AppResponse ServerOfflineResponse = new AppResponse { Success = false, Message = "Failed to contact server." };
 
     public static async Task Startup() {
         await VerifyAsync();
@@ -26,7 +28,7 @@ public static class AppRequests {
         var response = await AppEngineClient.SendRequest("/account/verify", BuildAccountRequestData(username, password), 3);
         
         if (response == null) {
-            return new AppResponse { Success = false, Message = "Failed to contact server." };
+            return ServerOfflineResponse;
         }
 
         if (response.Contains("Invalid")) {
@@ -46,13 +48,13 @@ public static class AppRequests {
     
     public static async Task<AppResponse> Register(string username, string password) {
         var data = new Dictionary<string, string> {{"newUsername", username}, {"newPassword", password}};
-        var request = await AppEngineClient.SendRequest("/account/register", data, 3);
+        var response = await AppEngineClient.SendRequest("/account/register", data, 3);
         
-        if (request == null) {
-            return new AppResponse { Success = false, Message = "Failed to contact server." };
+        if (response == null) {
+            return ServerOfflineResponse;
         }
 
-        var result = XElement.Parse(request).Value;
+        var result = XElement.Parse(response).Value;
 
         if (result != string.Empty) {
             return new AppResponse { Success = false, Message = result };
@@ -70,7 +72,7 @@ public static class AppRequests {
         var response = await AppEngineClient.SendRequest("/account/purchaseCharSlot", BuildAccountRequestData(login.Username, login.Password), 3);
         
         if (response == null) {
-            return new AppResponse { Success = false, Message = "Failed to contact server." };
+            return ServerOfflineResponse;
         }
 
         var result = XElement.Parse(response).Value;
@@ -87,7 +89,7 @@ public static class AppRequests {
         var response = await AppEngineClient.SendRequest("/char/list", BuildAccountRequestData(login.Username, login.Password), 3);
         
         if (response == null) {
-            return new AppResponse { Success = false, Message = "Failed to contact server." };
+            return ServerOfflineResponse;
         }
         
         var xml = XElement.Parse(response);

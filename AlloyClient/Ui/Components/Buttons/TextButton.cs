@@ -28,8 +28,6 @@ public class TextButton : Sprite {
     private readonly SimpleText _text;
     private readonly Action _onClicked;
     
-    private bool _leftDown;
-    
     public string Name {
         get => _text.Text;
     }
@@ -53,24 +51,25 @@ public class TextButton : Sprite {
     }
 
     public void SetState(bool state) {
-        if (state) Activate();
-        else Deactivate();
+        if (state) {
+            Activate();
+        } else {
+            Deactivate();
+        }
     }
 
     public void Activate() {
         _text.SetColor(Color.RGB(_activeColor));
         AddEventListener(MouseEvent.MouseOver, OnMouseOver);
         AddEventListener(MouseEvent.MouseOut, OnMouseOut);
-        AddEventListener(MouseEvent.LeftDown, OnLeftDown);
-        AddEventListener(MouseEvent.LeftUp, OnLeftUp);
+        AddEventListener(MouseEvent.LeftClick, OnLeftClick);
     }
 
     public void Deactivate() {
         _text.SetColor(Color.RGB(_inactive));
         RemoveEventListener(MouseEvent.MouseOver, OnMouseOver);
         RemoveEventListener(MouseEvent.MouseOut, OnMouseOut);
-        RemoveEventListener(MouseEvent.LeftDown, OnLeftDown);
-        RemoveEventListener(MouseEvent.LeftUp, OnLeftUp);
+        RemoveEventListener(MouseEvent.LeftClick, OnLeftClick);
     }
 
     private void OnMouseOver() {
@@ -80,16 +79,8 @@ public class TextButton : Sprite {
     private void OnMouseOut() {
         _text.SetColor(Color.RGB(_activeColor));
     }
-    
-    private void OnLeftDown() {
-        _leftDown = true;
-    }
 
-    private void OnLeftUp() {
-        if (_leftDown) {
-            _onClicked?.Invoke();
-        }
-        
-        _leftDown = false;
+    private void OnLeftClick() {
+        _onClicked?.Invoke();
     }
 }

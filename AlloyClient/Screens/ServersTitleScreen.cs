@@ -136,9 +136,8 @@ public class ServersTitleScreen : TitleScreenBase {
         });
     }
 
-    private void SetRefreshEnabled(bool enabled) { // TODO: give IconButton the same hover/enable/disable color stuff as TextButton
-        _refreshButton.MouseEnabled = enabled;
-        _refreshButton.Alpha = enabled ? 1f : 0.5f;
+    private void SetRefreshEnabled(bool enabled) {
+        _refreshButton.SetState(enabled);
     }
 
     private ServerRect AddRect(ServerRect rect, int x, int y) {
