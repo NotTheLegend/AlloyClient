@@ -12,7 +12,6 @@ using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
 using Alloy.UiLib.Utils;
 using AlloyClient.Ui.Components.Dialogs;
-using AlloyClient.Ui.Components.Graphics;
 using AlloyClient.Ui.Screens;
 using AlloyClient.Utils;
 
@@ -345,8 +344,6 @@ public class CharacterListScreen : ScreenBase {
             return;
         }
 
-        AddChild(new DarkenOverlay());
-        
         DialogManager.Enqueue(new RetryLoadDialog(data.Message));
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using AlloyClient.Ui.Components.Buttons;
+using AlloyClient.Ui.Components.Elements;
 
 namespace AlloyClient.Ui.Components.Dialogs;
 
@@ -14,53 +15,45 @@ public enum DialogState {
 
 public class Dialog : UiElement {
 
-    private const int BoxWidth = 300;
+    private const int BoxWidth = 400;
+    private const int ButtonWidth = 160;
 
     public DialogState State = DialogState.Active;
 
     public Dialog(string title, string message, DialogOption confirm, DialogOption cancel = null) {
-        X = Settings.DefaultScreenWidth / 2;
-        Y = Settings.DefaultScreenHeight / 2;
         Anchor = UiAnchor.Middle;
+        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, 12));
 
-        var boxConfig = new ColorRectConfig { Width = BoxWidth, Height = 75, Color = Color.RGB(0x1C1C1C), Alpha = 0.8f, Anchor = UiAnchor.None};
-        var box = new ColorRect(boxConfig);
-        AddChild(box);
+        var titleText = AddText(title, 9, 24, FontType.Bold, 0x57AD62);
+        var messageText = AddText(message, Math.Max(51, titleText.Y + titleText.Height + 14), 19, FontType.Normal, 0xB3B3B3);
 
-        var titleConfig = new TextConfig { Text = title, FontSize = 24, FontType = FontType.Bold, Color = Color.RGB(0xFFFFFF), Anchor = UiAnchor.TopMiddle};
-        var titleText = new SimpleText(titleConfig);
-        AddChild(titleText);
-
-        var messageConfig = new TextConfig {Text = message, FontSize = 20, Color = Color.RGB(0xFFFFFF), Anchor = UiAnchor.TopMiddle, MaxWidth = BoxWidth - 20, Layout = new TextLayout(TextAlign.Center)};
-        var messageText = new SimpleText(messageConfig);
-        box.AddChild(messageText);
-
-        var confirmConfig = new TextButtonConfig { Text = confirm.Text, FontSize = 22, OnClicked = () => { confirm.Callback?.Invoke(); State = DialogState.Closed; }, Anchor = UiAnchor.BottomMiddle};
-        var confirmButton = new TextButton(confirmConfig);
-        box.AddChild(confirmButton);
-
-        var boxHeight = titleText.Height + 10 + messageText.Height + 20 + confirmButton.Height + 10;
-        box.Resize(BoxWidth, boxHeight);
-
-        titleText.X = BoxWidth / 2;
-        titleText.Y = 10;
-
-        messageText.X = BoxWidth / 2;
-        messageText.Y = titleText.Height + 20;
-
-        confirmButton.Y = boxHeight - 10;
-        if (cancel != null) {
-            confirmButton.X = 3 * BoxWidth / 4;
-
-            var cancelConfig = new TextButtonConfig { Text = cancel.Text, FontSize = 22, OnClicked = () => {cancel.Callback?.Invoke(); State = DialogState.Closed; }, Anchor = UiAnchor.BottomMiddle };
-            var cancelButton = new TextButton(cancelConfig);
-            box.AddChild(cancelButton);
-
-            cancelButton.Y = boxHeight - 10;
-            cancelButton.X = BoxWidth / 4;
+        var buttonY = messageText.Y + messageText.Height + 18;
+        if (cancel == null) {
+            AddButton(confirm, BoxWidth / 2, buttonY);
         } else {
-            confirmButton.X = BoxWidth / 2;
+            AddButton(cancel, BoxWidth / 4, buttonY);
+            AddButton(confirm, BoxWidth * 3 / 4, buttonY);
         }
+
+        background.Resize(BoxWidth, buttonY + CutEdgeButton.ButtonHeight + 11);
+    }
+
+    private SimpleText AddText(string text, int y, int fontSize, FontType fontType, uint color) => AddChild(new SimpleText(new TextConfig {
+        Text = text, X = 27, Y = y, FontSize = fontSize, FontType = fontType, Color = Color.RGB(color), GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = BoxWidth - 54, Layout = new TextLayout(TextAlign.Center)
+    }));
+
+    private void AddButton(DialogOption option, int x, int y) {
+        var button = AddChild(new CutEdgeButton(option.Text, ButtonWidth));
+        button.X = x - ButtonWidth / 2;
+        button.Y = y;
+        button.AddEventListener(MouseEvent.LeftClick, () => {
+            if (State != DialogState.Active) {
+                return;
+            }
+
+            State = DialogState.Closed;
+            option.Callback?.Invoke();
+        });
     }
 
     protected override void OnResize(ResizeEvent args) {

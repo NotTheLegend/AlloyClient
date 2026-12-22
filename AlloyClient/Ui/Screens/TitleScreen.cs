@@ -5,7 +5,6 @@ using AlloyClient.Display;
 using AlloyClient.Screens;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Dialogs;
-using AlloyClient.Ui.Components.Graphics;
 
 namespace AlloyClient.Ui.Screens;
 
@@ -17,7 +16,6 @@ public class TitleScreen : ScreenBase {
     private const int TextY = -14;
     
     private readonly Container _container = new();
-    private readonly DarkenOverlay _darkenOverlay = new();
 
     private readonly int _playX;
     
@@ -58,7 +56,6 @@ public class TitleScreen : ScreenBase {
         _container.Scale = Stage.ScreenScale;
         _container.X = Stage.StageWidth / 2 - (int)(_playX * Stage.ScreenScale.X);
         _container.Y = Stage.StageHeight - (int)(ButtonsY * Stage.ScreenScale.Y);
-        _darkenOverlay.OnResize(args);
         base.OnResize(args);
     }
 
@@ -75,8 +72,6 @@ public class TitleScreen : ScreenBase {
             return;
         }
 
-        AddChild(_darkenOverlay);
-        
         DialogManager.Enqueue(new RetryLoadDialog(data.Message)); 
     }
 }
