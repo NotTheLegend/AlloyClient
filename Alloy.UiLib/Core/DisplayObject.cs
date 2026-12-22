@@ -62,7 +62,7 @@ public abstract class DisplayObject : EventManager {
         field = value;
         DirtyInstance = true;
 
-        DoBoundsUpdate();
+        Parent?.DoBoundsUpdate();
     }
     
     private void IsInstanceChange<T>(ref T field, T value) where T : struct, IEquatable<T> {
