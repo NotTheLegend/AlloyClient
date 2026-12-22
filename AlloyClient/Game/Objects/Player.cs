@@ -5,6 +5,7 @@ using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.Networking.Structs.DataObjects;
 using System.Collections.Generic;
+using System.Linq;
 using AlloyClient.Rendering;
 using AlloyClient.Game.Objects.Components;
 using AlloyClient.Rendering.VertexData;
@@ -118,9 +119,11 @@ public class Player : Entity {
     private NameTag _nameTag;
     private StatBar _mpBar;
     
-    private AtlasData _dyeTextureR;
-    private AtlasData _dyeTextureG;
-    private AtlasData _dyeTextureB;
+    public AtlasData DyeTextureR { get; private set; }
+    public AtlasData DyeTextureG { get; private set; }
+    public AtlasData DyeTextureB { get; private set; }
+
+    private double _nextRandomDyes;
     
     protected override void InitRenderState() {
         base.InitRenderState();
@@ -218,11 +221,23 @@ public class Player : Entity {
     public override bool Update(double time, double dt) {
         if (ObjectId == Map.LocalPlayerId) {
             HandleRelativeMovement(time, dt);
+            if (Settings.RandomizeDyes && Main.GetTime() >= _nextRandomDyes) {
+                RandomizeDyes();
+            }
         } else if (!base.Update(time, dt)) {
             return false;
         }
         Effect?.Update(time, dt);
         return true;
+    }
+
+    private void RandomizeDyes() {
+        _nextRandomDyes = Main.GetTime() + 1000;
+
+        var dyes = ObjectLibrary.TypeToItem.Values.Where(item => item.Texture1 != 0).ToArray(); // dyes and cloths
+        DyeTextureR = ObjectLibrary.GetDye(dyes[Random.Shared.Next(dyes.Length)].Texture1);
+        DyeTextureG = ObjectLibrary.GetDye(dyes[Random.Shared.Next(dyes.Length)].Texture1);
+        RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
     }
 
     public override void UpdateStats(StatData[] statData, int offset, int count) {
@@ -325,12 +340,12 @@ public class Player : Entity {
                     SetPlayerSkinTemplate(Skin);
                     break;
                 case StatsType.Texture1:
-                    _dyeTextureR = ObjectLibrary.GetDye(stat.Value);
-                    RenderState.SetDyes(_dyeTextureR, _dyeTextureG, _dyeTextureB);
+                    DyeTextureR = ObjectLibrary.GetDye(stat.Value);
+                    RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
                     break;
                 case StatsType.Texture2:
-                    _dyeTextureG = ObjectLibrary.GetDye(stat.Value);
-                    RenderState.SetDyes(_dyeTextureR, _dyeTextureG, _dyeTextureB);
+                    DyeTextureG = ObjectLibrary.GetDye(stat.Value);
+                    RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
                     break;
                 case StatsType.HasBackpack:
                     HasBackPack = stat.Value != 0;

@@ -15,7 +15,7 @@ public struct IconButtonConfig {
     public uint ActiveColor = 0xFFFFFF;
     public uint HoverColor = 0xFFDC85;
     public uint InactiveColor = 0x363636;
-    public bool GameObjectShade = true;
+    public bool GameObjectShade = false;
     public UiAnchor Anchor = UiAnchor.None;
     public Action OnClick = null;
     
@@ -71,12 +71,9 @@ public class IconButton : Sprite {
         data[4].SetPositionUv(new Vector2(_width, _height), _texture.BottomRight);
         data[5].SetPositionUv(new Vector2(0, _height), _texture.BottomLeft);
 
-        if (_gameObjectShade) {
-            var pos = _texture.AtlasPosition;
-            Extra1 = new Vector4(pos.V + pos.H * 0.4f, pos.V + pos.H, -1f, -1f);
-        } else {
-            Extra1 = new Vector4(1f, -1f, -1f, -1f);
-        }
+        // Same as ObjectRect: (V, H, outline, glow)
+        var pos = _texture.AtlasPosition;
+        Extra1 = _gameObjectShade ? new Vector4(pos.V, pos.H, 0f, 1f) : new Vector4(1f, 1f, 0f, 1f);
         
         SetGraphicsBuffer();
     }

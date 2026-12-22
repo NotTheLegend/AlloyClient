@@ -1,4 +1,5 @@
-﻿using Alloy.Common;
+﻿using System;
+using Alloy.Common;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
 using OpenTK.Mathematics;
@@ -23,6 +24,8 @@ public struct ObjectRectConfig {
     public ObjectRectConfig() { }
 }
 
+// Extra1 = (V, H, outline, glow), Extra2 = (height, red dye, green dye, blue dye)
+// Vertex Extra = (sprite x, mask x, mask y, mask layer) in atlas pixels, layer -1 = no mask
 public class ObjectRect : Sprite {
     
     private bool _outline;
@@ -53,10 +56,13 @@ public class ObjectRect : Sprite {
         
         SetGraphicsBuffer();
         
-        Extra2 = new Vector4(width, height, _glow ? 1f : -1f, 0);
+        Extra2.X = height;
     }
 
-    public void SetTexture(TextureInfo info) {
+    public void SetTexture(TextureInfo info) => SetTexture(info, new AtlasData());
+
+    // The mask says where the dyes go, it has the same size and padding as the texture
+    public void SetTexture(TextureInfo info, AtlasData mask) {
         TextureId = info.TextureType;
         
         var data = GetGraphicsBuffer(6);
@@ -66,8 +72,27 @@ public class ObjectRect : Sprite {
         data[3].SetUv(info.TopLeft);
         data[4].SetUv(info.BottomRight);
         data[5].SetUv(info.BottomLeft);
+
+        var maskInfo = new Vector4(info.AtlasPosition.RawU(), mask.RawU(), mask.RawV(), mask.HasArea ? mask.Index : -1);
+        for (var i = 0; i < 6; i++) {
+            data[i].Extra = maskInfo;
+        }
         
-        Extra1 = new Vector4(info.AtlasPosition.V + info.AtlasPosition.H * 0.4f, info.AtlasPosition.V, info.AtlasPosition.H, _outline ? 1f : -1f);
+        Extra1 = new Vector4(info.AtlasPosition.V, info.AtlasPosition.H, _outline ? 1f : 0f, _glow ? 1f : 0f);
+    }
+
+    // What to put where the mask is red, green and blue
+    public void SetDyes(AtlasData red, AtlasData green, AtlasData blue) => Extra2.Yzw = new Vector3(PackDye(red), PackDye(green), PackDye(blue));
+
+    // Color: 1 (4 bits), 0 (4), rgb (24). Textile: its size (4), atlas layer (4), x (12), y (12). 0 = no dye
+    private static float PackDye(AtlasData dye) {
+        uint packed = 0;
+        if (dye.Index == AtlasData.SolidColor) {
+            packed = 1u << 28 | new Color(dye.U, dye.V, dye.W).PackedValue & 0xFFFFFF;
+        } else if (dye.HasArea) {
+            packed = (uint)dye.RawW() << 28 | (uint)dye.Index << 24 | (uint)dye.RawU() << 12 | (uint)dye.RawV();
+        }
+        return BitConverter.UInt32BitsToSingle(packed);
     }
 
     public void SetOutline(Color color) => SetColorChannel2(color);

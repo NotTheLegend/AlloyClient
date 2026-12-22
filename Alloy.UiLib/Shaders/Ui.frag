@@ -169,29 +169,66 @@ vec4 RenderText(Font font) {
 }
 
 
+const float TextileScale = 5.0; // textile pixels per sprite pixel, same as Object.frag
+
+// See ObjectRect for the layout of Extra and the dyes
+vec3 ApplyDyes(vec3 color, vec2 atlasPos) {
+    uvec3 dyes = floatBitsToUint(inp.Extra2.yzw);
+    ivec4 maskInfo = ivec4(round(inp.Extra));
+    if (dyes == uvec3(0) || maskInfo.w < 0) {
+        return color;
+    }
+
+    vec2 pos = atlasPos - vec2(maskInfo.x, inp.Extra1.x * textureSize(GameAtlasTexture, 0).y); // in sprite pixels
+    vec4 mask = texelFetch(GameAtlasTexture, ivec3(maskInfo.yz + ivec2(pos), maskInfo.w), 0);
+
+    for (int i = 0; i < 3; i++) {
+        uint dye = dyes[i];
+        if (mask[i] == 0.0 || dye == 0u) {
+            continue;
+        }
+
+        vec3 fill = unpackUnorm4x8(dye).rgb;
+        uint size = dye >> 28;
+        if (size > 1u) { // a textile, it repeats
+            vec2 start = vec2(dye >> 12 & 0xFFFu, dye & 0xFFFu);
+            vec2 textilePos = mod((pos - AtlasPadding) * TextileScale, float(size));
+            fill = texelFetch(GameAtlasTexture, ivec3(start + textilePos, dye >> 24 & 0xFu), 0).rgb;
+        }
+        color = fill * mask[i]; // the mask has the shading
+    }
+    return color;
+}
+
+// Extra1 = (V, H, outline, glow), Extra2 = (height, dyes). V and H are the sprite's place in the atlas
 vec4 RenderOutline() {
+    bool hasOutline = inp.Extra1.z > 0.0;
+    bool hasGlow = inp.Extra1.w > 0.0;
+
     vec2 uv = inp.UVCoords;
     vec2 dx = dFdx(uv);
     vec2 dy = dFdy(uv);
     int layer = inp.TextureSlot;
+    vec2 texSize = vec2(textureSize(GameAtlasTexture, 0).xy);
     vec4 color = textureGrad(GameAtlasTexture, vec3(uv, layer), dx, dy);
+    color.rgb = ApplyDyes(color.rgb, uv * texSize);
 
-    if (inp.UVCoords.y > inp.Extra1.x) {
-        color.rgb -= 0.241 * (((inp.UVCoords.y - inp.Extra1.y) / inp.Extra1.z) - 0.4);
+    float shade = (uv.y - inp.Extra1.x) / inp.Extra1.y - 0.4; // gets darker below 40%
+    if (shade > 0.0) {
+        color.rgb -= 0.241 * shade;
     }
 
     if (color.a > 0) {
         return color;
     }
 
-    if (inp.Extra1.w == -1 && inp.Extra2.z == -1){ // Outline and glow disabled
+    if (!hasOutline && !hasGlow) {
         discard;
     }
 
     vec4 outlineColor = inp.ColorChannel2;
-    float scale = min(4, inp.Extra2.y / 60.0); // Extra2.y is the texture height 
+    float scale = min(4, inp.Extra2.x / 60.0);
     
-    vec2 texSize = vec2(textureSize(GameAtlasTexture, 0).xy);
     ivec2 currentTexel = ivec2(uv * texSize);
     
     vec2 maxOffset = vec2(2.0 * AtlasPadding - 0.001) / texSize;
@@ -237,11 +274,11 @@ vec4 RenderOutline() {
         }
     }
 
-    if (inp.Extra1.w != -1 && outlineAlpha > 0.0){
+    if (hasOutline && outlineAlpha > 0.0){
         return vec4(outlineColor.rgb, 1.0);
     }
 
-    if (inp.Extra2.z != -1 && nearestDist < 999.0) {
+    if (hasGlow && nearestDist < 999.0) {
         float normalized = nearestDist / glowSize;
         float glowAlpha = 0.8 * exp(-normalized * 4) * (1.0 - smoothstep(0.8, 1.0, normalized));
         if (glowAlpha > 0.0){

@@ -7,7 +7,6 @@ using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.ParticleEffects;
 using AlloyClient.Rendering;
 using AlloyClient.Rendering.VertexData;
-using Alloy.UiLib.Signals;
 using Alloy.Engine;
 using AlloyClient.Logging;
 using AlloyClient.Utils;
@@ -173,8 +172,6 @@ public static class Map {
     public static Player LocalPlayer;
 
     public static int LastTickId;
-
-    public static readonly Signal<Player> OnPlayerUpdate = new();
 
     private static int _particleCount;
     private static readonly ParticleData[] Particles = new ParticleData[30000];
@@ -550,7 +547,6 @@ public static class Map {
         LocalPlayer = player;
         MinimapLayer.SetFocus(player);
         GameScreen.GameSprite.CreatePlayerDependentAssets();
-        OnPlayerUpdate.Dispatch(player);
     }
 }
 

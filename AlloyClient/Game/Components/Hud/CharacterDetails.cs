@@ -1,4 +1,3 @@
-using AlloyClient.Game.Objects;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using AlloyClient.Utils;
@@ -25,12 +24,16 @@ public sealed class CharacterDetails : Sprite {
             Anchor = UiAnchor.MiddleLeft
         });
         AddChild(_name);
-        
-        Map.OnPlayerUpdate.Add(OnPlayerUpdate);
     }
 
-    private void OnPlayerUpdate(Player player) {
+    public void Update() {
+        var player = Map.LocalPlayer;
+        var textures = player.TextureData;
+        var skin = textures.HasAnimationData ? textures.AnimatedTextures.FaceRight[0] : textures.GetTexture();
+        var mask = textures.HasMaskData ? textures.MaskTextures.FaceRight[0] : new AtlasData();
+
         _name.SetText(player.Name);
-        _skin.SetTexture(TextureHelper.Create(player.TextureData.AnimatedTextures.FaceRight[0], TextureType.GameAtlas));
+        _skin.SetTexture(TextureHelper.Create(skin, TextureType.GameAtlas), mask);
+        _skin.SetDyes(player.DyeTextureR, player.DyeTextureG, player.DyeTextureB);
     }
 }

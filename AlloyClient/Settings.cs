@@ -35,8 +35,9 @@ public static class Settings {
     public const string GameServerAddress = "127.0.0.1";
     public const ushort GameServerPort = 2050;
 
-    public const bool ShowAllSkins = false; // also the ones with NoSkinSelect
-    public const bool UnlockAllSkins = false; // shows and unlocks all of them, but the server still checks if they're owned
+    public const bool ShowAllSkins = true; // also the ones with NoSkinSelect
+    public const bool UnlockAllSkins = true; // shows and unlocks all of them, but the server still checks if they're owned
+    public const bool RandomizeDyes = true; // for testing, your player gets new dyes every second
 
     public const int DefaultScreenWidth = 1280;
     public const int DefaultScreenHeight = 720;
