@@ -4,12 +4,15 @@ using Alloy.Common;
 using Microsoft.Extensions.Logging;
 using OpenTK.Audio.OpenAL;
 using OpenTK.Audio.OpenAL.ALC;
+using GetPNameIV = OpenTK.Audio.OpenAL.ALC.GetPNameIV;
 using StbVorbisSharp;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace Alloy.Audio;
 
 public class AudioEngine {
+    
+    public readonly bool IsOpenAlSoft;
 
     private readonly ILogger _log;
 
@@ -21,9 +24,10 @@ public class AudioEngine {
 
     public AudioEngine(ILoggerFactory logFactory, string localPath) {
         OpenALLibraryNameContainer.OverridePath = InternalUtils.GetAudioBinaryPath();
+        IsOpenAlSoft = ALC.IsExtensionPresent(ALCDevice.Null, "ALC_SOFT_reopen_device");
         
         _log = logFactory.CreateLogger("Alloy.Audio.Engine");
-        _audioEngine = new InternalAudioEngine(_log, localPath, _cancelToken.Token);
+        _audioEngine = new InternalAudioEngine(_log, localPath, IsOpenAlSoft, _cancelToken.Token);
         _audioThread = new Thread(_audioEngine.Run) {
             IsBackground = true,
             Name = "Alloy.Audio.Engine",
@@ -31,8 +35,8 @@ public class AudioEngine {
         };
     }
     
-    public void Start() {
-        _audioThread.Start();
+    public void Start(string device = "") {
+        _audioThread.Start(device);
     }
     
     public void StopAndDispose() {
@@ -42,6 +46,10 @@ public class AudioEngine {
         }
         _cancelToken.Dispose();
     }
+    
+    public string[] Devices => _audioEngine.Devices;
+    
+    public void SetDevice(string device) => _audioEngine.EnqueueCommand(EngineCommand.CreateDevice(device));
 
     public void RegisterChannel(AudioChannel channel) {
         channel.Register(_audioEngine, _channelIdGenerator++);
@@ -64,8 +72,14 @@ public class AudioEngine {
 
 internal class InternalAudioEngine {
 
+    private const double DeviceCheckMs = 1000d;
+    private const EnableCap StopSourcesOnDisconnect = (EnableCap)0x19AB; // OpenTK doesn't have it
+
+    public volatile string[] Devices = [];
+
     private readonly ILogger _log;
     private readonly string _localContentPath;
+    private readonly bool _isOpenAlSoft;
     
     private readonly CancellationToken _cancelToken;
     private readonly Lock _commandLock = new();
@@ -73,15 +87,22 @@ internal class InternalAudioEngine {
     
     private ALCDevice _currentDevice = ALCDevice.Null;
     private ALCContext _currentContext = ALCContext.Null;
+    private string _device;
+    private string _nextDevice;
+    private bool _isUnplugged;
+    private bool _canDisconnect;
+    private double _nextDeviceCheck;
+    private float _masterVolume = 1f;
 
     private readonly Dictionary<int, float> _channelVolumes = [];
     private readonly Dictionary<TrackLookup, Track> _tracks = [];
     private readonly Dictionary<string, StaticBuffer> _staticBuffers = [];
     private readonly Dictionary<string, StreamBuffer> _vorbisBuffer = [];
 
-    public InternalAudioEngine(ILogger log, string localContentPath, CancellationToken cancelToken) {
+    public InternalAudioEngine(ILogger log, string localContentPath, bool isOpenAlSoft, CancellationToken cancelToken) {
         _log = log;
         _localContentPath = localContentPath;
+        _isOpenAlSoft = isOpenAlSoft;
         _cancelToken = cancelToken;
     }
     
@@ -95,17 +116,8 @@ internal class InternalAudioEngine {
         token.Cancel();
     }
 
-    public void Run() {
-        //TODO: load/save device to settings
-        var defaultDevice = ALC.GetDefaultDevice();
-
-        _currentDevice = ALC.OpenDevice(defaultDevice);
-        _currentContext = ALC.CreateContext(_currentDevice, []);
-        ALC.MakeContextCurrent(_currentContext);
-        
-        for (var i = 0; i < Pools.Sources.Capacity; i++) {
-            Pools.Sources.Push(AL.GenSource());
-        }
+    public void Run(object device) {
+        _nextDevice = (string)device;
         
         var stopwatch = Stopwatch.StartNew();
         var totalMs = 0d;
@@ -116,13 +128,119 @@ internal class InternalAudioEngine {
             totalMs += stopwatch.Elapsed.TotalMilliseconds;
             stopwatch.Restart();
             
+            if (_nextDevice != null) { // outside of the command lock, opening a device can take a while
+                if (!ChangeDevice(_nextDevice)) {
+                    _log.LogWarning($"Failed to open audio device [{_nextDevice}]");
+                }
+                _nextDevice = null;
+            } else if (totalMs > _nextDeviceCheck) {
+                CheckDevice();
+                _nextDeviceCheck = totalMs + DeviceCheckMs;
+            }
+
             HandleCommands(totalMs);
             Tick(totalMs);
             
             Thread.Sleep(16);
         }
         
-        // Cleanup
+        CloseDevice();
+    }
+
+    private bool IsConnected() => _currentDevice != ALCDevice.Null && (!_canDisconnect || ALC.GetInteger(_currentDevice, GetPNameIV.Connected) != 0);
+
+    private void CheckDevice() {
+        var devices = ALC.GetAllDevices().Select(InternalUtils.TrimDeviceName).ToArray();
+        if (!devices.SequenceEqual(Devices)) {
+            Devices = devices;
+        }
+
+        var isPluggedIn = _isUnplugged && devices.Contains(_device);
+        if (IsConnected() && !isPluggedIn) {
+            return;
+        }
+
+        ChangeDevice(_device);
+        if (IsConnected()) {
+            _log.LogInformation($"Moved audio to {(_isUnplugged || _device == "" ? "the default device" : $"[{_device}]")}");
+        }
+    }
+
+    private bool ChangeDevice(string name) {
+        _device = name;
+        _isUnplugged = !InternalUtils.TryGetFullDeviceName(name, out var fullName);
+
+        if (!_isUnplugged && OpenDevice(fullName)) {
+            return true;
+        }
+
+        if (!IsConnected()) {
+            OpenDevice("");
+        }
+        return false;
+    }
+
+    private bool OpenDevice(string fullName) {
+        var name = fullName == "" ? null : fullName; // null opens the system's default
+
+        if (_isOpenAlSoft && _currentDevice != ALCDevice.Null) {
+            ALC.SOFT.DevicePauseSOFT(_currentDevice); // streams could run out of buffers while it opens
+            var isOpen = ALC.SOFT.ReopenDeviceSOFT(_currentDevice, name!, []);
+            ALC.SOFT.DeviceResumeSOFT(_currentDevice);
+            return isOpen && IsConnected();
+        }
+
+        var device = ALC.OpenDevice(name!);
+        if (device == ALCDevice.Null) {
+            return false;
+        }
+
+        var context = ALC.CreateContext(device, []);
+        if (context == ALCContext.Null) {
+            ALC.CloseDevice(device);
+            return false;
+        }
+
+        CloseDevice();
+
+        _currentDevice = device;
+        _currentContext = context;
+        _canDisconnect = ALC.IsExtensionPresent(_currentDevice, "ALC_EXT_disconnect");
+        ALC.MakeContextCurrent(_currentContext);
+        AL.Listenerf(ListenerPNameF.Gain, _masterVolume);
+        if (_isOpenAlSoft) {
+            AL.Disable(StopSourcesOnDisconnect);
+        }
+
+        for (var i = 0; i < Pools.Sources.Capacity; i++) {
+            Pools.Sources.Push(AL.GenSource());
+        }
+
+        return true;
+    }
+
+    private void CloseDevice() {
+        if (_currentDevice == ALCDevice.Null) {
+            return;
+        }
+
+        foreach (var (key, track) in _tracks) {
+            RemoveTrack(key, track);
+        }
+
+        while (Pools.StreamTracks.TryPop(out var track)) {
+            track.DeleteBuffers();
+        }
+
+        foreach (var buffer in _staticBuffers.Values) {
+            AL.DeleteBuffer(buffer.Id);
+        }
+        _staticBuffers.Clear();
+
+        while (Pools.Sources.TryPop(out var source)) {
+            AL.DeleteSource(source);
+        }
+
         ALC.MakeContextCurrent(ALCContext.Null);
         ALC.DestroyContext(_currentContext);
         ALC.CloseDevice(_currentDevice);
@@ -133,13 +251,14 @@ internal class InternalAudioEngine {
 
         while (_commandQueue.TryDequeue(out var command)) {
             switch (command.Type) {
-                case AudioAll.GainMaster: AL.Listenerf(ListenerPNameF.Gain, InternalUtils.GetLogVolume(command.Volume)); break;
+                case AudioAll.GainMaster: AL.Listenerf(ListenerPNameF.Gain, _masterVolume = InternalUtils.GetLogVolume(command.Volume)); break;
                 case AudioAll.GainChannel: _channelVolumes[command.ChannelId] = InternalUtils.GetLogVolume(command.Volume); break;
                 case AudioAll.GainTrack: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.SetVolume(InternalUtils.GetLogVolume(command.Volume)); break;
                 case AudioAll.Play: AddTrack(command, time); break;
                 case AudioAll.Stop: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.Stop(time + command.DurationMs); break;
                 case AudioAll.Fade: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.SetFadeState(command.Fade, time); break;
                 case AudioAll.ClearCache: ClearCache(); break;
+                case AudioAll.Device: _nextDevice = command.Device; break;
                 default: throw new ArgumentOutOfRangeException(nameof(command), command.Type, "Not a valid engine command"); 
             }
         }
@@ -148,32 +267,38 @@ internal class InternalAudioEngine {
     private void Tick(double time) {
         foreach (var (key, track) in _tracks) {
             _channelVolumes.TryGetValue(key.ChannelId, out var channelVolume);
-            if (track.Update(time, channelVolume)) {
-                continue;
+            if (!track.Update(time, channelVolume)) {
+                RemoveTrack(key, track);
             }
-            
-            track.Clear();
-            switch (track) {
-                case StreamTrack streamTrack: {
-                    var vorbis = streamTrack.ClearVorbis();
-
-                    if (!_vorbisBuffer.TryAdd(vorbis.FilePath, vorbis)) {
-                        vorbis.Vorbis.Dispose();
-                    }
-                
-                    Pools.StreamTracks.Push(streamTrack);
-                    break;
-                }
-                case StaticTrack staticTrack:
-                    Pools.StaticTracks.Push(staticTrack);
-                    break;
-            }
-
-            _tracks.Remove(key);
         }
     }
 
+    private void RemoveTrack(TrackLookup key, Track track) {
+        track.Clear();
+        switch (track) {
+            case StreamTrack streamTrack: {
+                var vorbis = streamTrack.ClearVorbis();
+
+                if (!_vorbisBuffer.TryAdd(vorbis.FilePath, vorbis)) {
+                    vorbis.Vorbis.Dispose();
+                }
+            
+                Pools.StreamTracks.Push(streamTrack);
+                break;
+            }
+            case StaticTrack staticTrack:
+                Pools.StaticTracks.Push(staticTrack);
+                break;
+        }
+
+        _tracks.Remove(key);
+    }
+
     private void AddTrack(EngineCommand command, double time) {
+        if (command.State == AudioState.FireAndForget && !IsConnected()) { // they would all play at once when a device is back
+            return;
+        }
+
         if (!Pools.Sources.TryPop(out var source)) {
             _log.Log(LogLevel.Information, $"Failed to play [{command.FilePath}], no available sources");
             return;

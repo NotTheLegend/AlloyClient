@@ -32,17 +32,33 @@ public sealed class OverlayManager : UiContainer {
             AddChild(_current = sprite);
             _current.AddAlphaTween(0f, 1f, 250);
         } else {
-            _current.AddAlphaTween(1f, 0f, 150, onFinish: () => {
-                RemoveChild(_current);
-                AddChild(_current = sprite);
-                _current.AddAlphaTween(0f, 1f, 150);
+            var previous = _current;
+            _current = sprite;
+            previous.AddAlphaTween(1f, 0f, 150, onFinish: () => {
+                RemoveChild(previous);
+                if (_current != sprite) { // closed or replaced in the meantime
+                    return;
+                }
+
+                AddChild(sprite);
+                sprite.AddAlphaTween(0f, 1f, 150);
             });
         }
     }
 
     private void PrivateClear() {
-        Overlay.AddAlphaTween(0.8f, 0f, 250, onFinish: () => { RemoveChild(Overlay);});
-        _current.AddAlphaTween(1f, 0f, 175, onFinish: () => { RemoveChild(_current); _current = null; });
+        if (_current is null) {
+            return;
+        }
+
+        var closing = _current;
+        _current = null;
+        closing.AddAlphaTween(1f, 0f, 175, onFinish: () => RemoveChild(closing));
+        Overlay.AddAlphaTween(0.8f, 0f, 250, onFinish: () => {
+            if (_current is null) {
+                RemoveChild(Overlay);
+            }
+        });
     }
 
     private void OnStageEnter() {
@@ -54,14 +70,6 @@ public sealed class OverlayManager : UiContainer {
         Stage.RemoveEventListener(ResizeEvent.Resize, OnResize);
     }
 
-    private void OnResize(ResizeEvent args) {
-        if (_current is not null) {
-            _current.X = Stage.StageWidth / 2;
-            _current.Y = Stage.StageHeight / 2;
-            _current.Scale = Stage.ScreenScale;
-        }
-
-        Overlay.Resize(args.Width, args.Height);
-    }
+    private void OnResize(ResizeEvent args) => Overlay.Resize(args.Width, args.Height);
     
 }

@@ -6,6 +6,8 @@ using AlloyClient.Ui.Components.Panels;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Signals;
+using AlloyClient.Game.Components.Options.Ui;
+using OpenTK.Platform;
 
 namespace AlloyClient.Game.Components.Options;
 
@@ -80,8 +82,21 @@ public sealed class OptionsView : Overlay {
         AddTabs();
     }
 
+    protected override void OnAddedToStage() => Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
+
+    protected override void OnRemovedFromStage() => Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
+
     protected override void OnResize(ResizeEvent args) {
         Scale = Stage.ScreenScale;
+    }
+
+    private void OnKeyDown(KeyboardEvent args) {
+        if (KeyCodeBox.IsListening || (args.Code != Scancode.Escape && !Settings.Options.Equals(args.Code))) {
+            return;
+        }
+
+        args.StopImmediatePropagation(); // the same key opens the menu
+        OnContinue();
     }
 
     private void AddTabs() {
@@ -158,6 +173,7 @@ public sealed class OptionsView : Overlay {
     }
 
     private void OnContinue() {
+        Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         CloseOverlay();
         UserInput.SetManualFocus(true);
     }

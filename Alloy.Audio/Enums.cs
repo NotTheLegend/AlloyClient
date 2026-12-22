@@ -8,6 +8,7 @@ internal enum AudioAll {
     Stop,
     Fade,
     ClearCache,
+    Device,
 }
 
 public enum AudioMode {

@@ -7,6 +7,7 @@ public static class Audio {
 
     public static SingleTrackChannel MusicChannel { get; private set; }
     public static SfxChannel SfxChannel { get; private set; }
+    public static string[] Devices => _audioEngine.Devices;
 
     private static AudioEngine _audioEngine;
 
@@ -16,9 +17,11 @@ public static class Audio {
         SfxChannel = _audioEngine.CreateSfxChannel();
     }
 
-    public static void Start() => _audioEngine.Start();
+    public static void Start() => _audioEngine.Start(Settings.AudioDevice);
 
     public static void Stop() => _audioEngine.StopAndDispose();
+
+    public static void SetDevice(string name) => _audioEngine.SetDevice(name);
 
     public static void SetMasterVolume(float volume) => _audioEngine.SetMasterVolume(volume);
 }

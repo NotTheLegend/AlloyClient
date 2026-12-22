@@ -17,6 +17,8 @@ public class KeyCodeBox : Sprite {
         "Mute", "Vol Up", "Vol Down"
     ];
 
+    public static bool IsListening { get; private set; }
+
     public InputSetting Value;
 
     private readonly ColorRect _background;
@@ -79,7 +81,7 @@ public class KeyCodeBox : Sprite {
             return;
         }
 
-        _inputMode = true;
+        _inputMode = IsListening = true;
         _char.SetText("[Hit Key]");
         Stage.AddEventListener(KeyboardEvent.KeyUp, OnKeyPress);
     }
@@ -104,7 +106,7 @@ public class KeyCodeBox : Sprite {
         _char.Visible = true;
         _char.SetText(CharCodes[(int)_keyCode]);
         _elapsed = 0;
-        _inputMode = false;
+        _inputMode = IsListening = false;
     }
 
     public void SetValue(InputSetting setting) {

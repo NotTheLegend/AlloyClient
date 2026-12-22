@@ -126,6 +126,7 @@ public static class Settings {
     public static readonly ValueSetting<bool> FullscreenState = new(false);
 
     // Audio
+    public static readonly ValueSetting<string> AudioDevice = new(""); // empty = the system's default
     public static readonly ValueSetting<float> MasterVolume = new(0.5f);
     public static readonly ValueSetting<float> MusicVolume = new(1f);
     public static readonly ValueSetting<float> SfxVolume = new(1f);

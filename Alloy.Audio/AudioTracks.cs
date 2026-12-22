@@ -119,6 +119,8 @@ internal class StreamTrack : Track {
     public StreamTrack() {
         AL.GenBuffers(4, _buffers);
     }
+
+    public void DeleteBuffers() => AL.DeleteBuffers(NumBuffers, _buffers);
     
     public void Setup(int source, StreamBuffer stream) {
         Source = source;

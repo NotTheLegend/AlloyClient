@@ -9,6 +9,8 @@ namespace Alloy.Audio.Utils;
 
 internal static class InternalUtils {
 
+    private const string SoftDevicePrefix = "OpenAL Soft on ";
+
     internal static string GetAudioBinaryPath() {
         var is64 = Environment.Is64BitProcess;
 
@@ -37,17 +39,21 @@ internal static class InternalUtils {
 
     internal static float GetLogVolume(float volume) => volume <= 0f ? 0f : MathF.Pow(10f, (-24f * (1f - Math.Clamp(volume, 0f, 1f))) / 20f);
 
-    extension(ALC) {
-        internal static string GetDefaultDevice() {
-            return ALC.GetString(ALCDevice.Null, StringName.DefaultAllDevicesSpecifier);
-        }
+    internal static string TrimDeviceName(string fullName) => fullName.StartsWith(SoftDevicePrefix) ? fullName[SoftDevicePrefix.Length..] : fullName;
 
+    // Some drivers can't open a device by its trimmed name
+    internal static bool TryGetFullDeviceName(string name, out string fullName) {
+        fullName = name == "" ? "" : ALC.GetAllDevices().FirstOrDefault(device => TrimDeviceName(device) == name);
+        return fullName != null;
+    }
+
+    extension(ALC) {
         internal static unsafe string[] GetAllDevices() {
             var devices = new List<string>();
             var position = ALC.GetString_(ALCDevice.Null, StringName.AllDevicesSpecifier);
 
             while (true) {
-                var currentString = Marshal.PtrToStringAnsi(new IntPtr(position));
+                var currentString = Marshal.PtrToStringUTF8(new IntPtr(position));
                 if (string.IsNullOrEmpty(currentString)) {
                     break;
                 }

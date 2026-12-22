@@ -2,6 +2,7 @@
 using AlloyClient.Game.Components.Options.OptionTypes;
 using AlloyClient.Ui.Components.Scrollbars;
 using Alloy.UiLib.BuiltIn;
+using Alloy.UiLib.Core;
 using Alloy.UiLib.Utils;
 using OpenTK.Platform;
 
@@ -21,6 +22,9 @@ public class OptionTabView : Container {
 
     private readonly Container _container;
     private readonly List<Option> _options = [];
+
+    private DropDownOption<string> _audioDeviceOption;
+    private string[] _audioDevices;
     
     public readonly OldVerticalScrollBar ScrollBar;
     
@@ -65,18 +69,16 @@ public class OptionTabView : Container {
     }
 
     private void PositionChildren() {
-        var i = 0f;
-        foreach (var option in _options) {
+        for (var i = 0; i < _options.Count; i++) {
+            var option = _options[i];
             if (option == null) {
                 continue;
             }
 
             option.X += i % 2 == 0 ? 32 : 664;
-            option.Y += (int) (i / 2) * 70 + 22;
+            option.Y += i / 2 * 70 + 22;
 
             _container.AddChild(option);
-
-            i++;
         }
     }
 
@@ -154,6 +156,11 @@ public class OptionTabView : Container {
     }
 
     private void AddSoundOptions() {
+        _audioDevices = Audio.Devices;
+        _audioDeviceOption = new DropDownOption<string>(Settings.AudioDevice, ["System Default", .._audioDevices], ["", .._audioDevices], 400, "Audio Device", "This allows you to choose where sound is played", OnAudioDeviceChange);
+        _options.Add(_audioDeviceOption);
+        AddEventListener(Event.EnterFrame, RefreshAudioDevices);
+        _options.Add(null);
         _options.Add(new ChoiceOption<bool>(Settings.PlayMaster, OnOffLabels, OnOffValues, "Play Master", "This toggles whether all sound is played", OnPlayMasterChange));
         _options.Add(new SliderOption(Settings.MasterVolume, "Master Volume", OnMasterVolumeChange));
         _options.Add(new ChoiceOption<bool>(Settings.PlayMusic, OnOffLabels, OnOffValues, "Play Music", "This toggles whether music is played", OnPlayMusicChange));
@@ -166,6 +173,19 @@ public class OptionTabView : Container {
         _options.Add(new ChoiceOption<bool>(Settings.DynamicLighting, OnOffLabels, OnOffValues, "Dynamic Lighting", "This toggles whether the light on walls and objects turns with the camera. When off, it always comes from the same side of the map."));
     }
     
+    private void RefreshAudioDevices() {
+        if (_audioDevices == Audio.Devices) {
+            return;
+        }
+
+        _audioDevices = Audio.Devices;
+        _audioDeviceOption.SetOptions(["System Default", .._audioDevices], ["", .._audioDevices]);
+    }
+
+    private void OnAudioDeviceChange() {
+        Audio.SetDevice(Settings.AudioDevice);
+    }
+
     private void OnPlayMasterChange() {
         Audio.SetMasterVolume(Settings.GetMasterVolume());
     }

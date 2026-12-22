@@ -14,6 +14,7 @@ public readonly record struct FadeState(AudioFade Fade, double DurationMs) {
 internal struct EngineCommand {
     public AudioAll Type;
     public string FilePath;
+    public string Device;
     public FadeState Fade;
     public int ChannelId;
     public int TrackId;
@@ -22,6 +23,13 @@ internal struct EngineCommand {
     public AudioMode Mode;
     public AudioState State;
     
+    internal static EngineCommand CreateDevice(string device) {
+        return new EngineCommand {
+            Type = AudioAll.Device,
+            Device = device
+        };
+    }
+
     internal static EngineCommand CreateMasterVolume(float volume) {
         return new EngineCommand {
             Type = AudioAll.GainMaster,

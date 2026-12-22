@@ -38,13 +38,20 @@ internal class TrackPool<T>(int initialCapacity) where T : IPoolable, new() {
     }
 
     public void Pop(out T track) {
-        if (_index < 0) {
+        if (!TryPop(out track)) {
             track = new T();
-            return;
+        }
+    }
+
+    public bool TryPop(out T track) {
+        if (_index < 0) {
+            track = default;
+            return false;
         }
 
         track = _buffer[_index];
         _buffer.RemoveAt(_index--);
+        return true;
     }
 
     public void Push(T item) {

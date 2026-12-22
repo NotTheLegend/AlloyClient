@@ -14,13 +14,17 @@ public sealed class DropDownList : UiElement {
     public int Index { get; private set; }
     public string Value => _options[Index];
 
-    private readonly string[] _options;
+    private readonly int _width;
+    private readonly int _height;
     private readonly Option _selected;
     private readonly Container _list = new();
 
+    private string[] _options;
+
     public DropDownList(string[] options, int width, int height, string label = "") {
-        _options = options;
-        _selected = AddChild(new Option(Value, width, height));
+        _width = width;
+        _height = height;
+        _selected = AddChild(new Option(options[0], width, height));
         _selected.AddEventListener(MouseEvent.LeftClick, Open);
         _selected.AddChild(CreateArrow(height, 0));
 
@@ -31,17 +35,7 @@ public sealed class DropDownList : UiElement {
             _selected.X = labelText.Width + LabelGap;
         }
 
-        for (var i = 0; i < options.Length; i++) {
-            var index = i;
-            var option = _list.AddChild(new Option(options[i], width, height));
-            option.Y = i * (height - OutlineSize);
-            option.AddEventListener(MouseEvent.LeftClick, () => {
-                Close();
-                SetIndex(index);
-            });
-        }
-
-        _list.AddChild(CreateArrow(height, 90));
+        SetOptions(options, 0);
     }
 
     private static SimpleText CreateArrow(int height, float rotation) {
@@ -51,6 +45,28 @@ public sealed class DropDownList : UiElement {
         arrow.Rotation = rotation;
         arrow.MouseEnabled = false;
         return arrow;
+    }
+    
+    public void SetOptions(string[] options, int index) {
+        _options = options;
+        Index = index;
+        _selected.SetText(Value);
+
+        _list.RemoveChildren();
+        for (var i = 0; i < options.Length; i++) {
+            var optionIndex = i;
+            var option = _list.AddChild(new Option(options[i], _width, _height));
+            option.Y = i * (_height - OutlineSize);
+            option.AddEventListener(MouseEvent.LeftClick, () => {
+                Close();
+                SetIndex(optionIndex);
+            });
+        }
+        _list.AddChild(CreateArrow(_height, 90));
+
+        if (_list.Parent != null) {
+            PlaceList();
+        }
     }
 
     public void SetIndex(int index) {
@@ -70,7 +86,7 @@ public sealed class DropDownList : UiElement {
         }
     }
     
-    private static int TextY(int height) => (height - FontSize) / 2;
+    private static int TextY(int height, float fontSize = FontSize) => (int)(height - fontSize) / 2;
 
     protected override void OnRemovedFromStage() => Close();
 
@@ -82,12 +98,16 @@ public sealed class DropDownList : UiElement {
             return;
         }
 
+        PlaceList();
+        Stage.AddChild(_list);
+        AddEventListener(Event.EnterFrame, CloseWhenMouseLeaves);
+    }
+
+    private void PlaceList() {
         var position = LocalToGlobal(new Vector2i(_selected.X, 0));
         _list.Scale = Stage.ScreenScale;
         _list.X = position.X;
         _list.Y = Math.Max(0, Math.Min(position.Y, Stage.StageHeight - _list.Height));
-        Stage.AddChild(_list);
-        AddEventListener(Event.EnterFrame, CloseWhenMouseLeaves);
     }
 
     private void Close() {
@@ -124,14 +144,23 @@ public sealed class DropDownList : UiElement {
             DrawBackground(BackgroundColor);
 
             _text = AddChild(new SimpleText(new TextConfig {
-                Text = text, Y = TextY(height), FontSize = FontSize, FontType = FontType.Bold, Color = Color.RGB(TextColor), GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = width, Layout = new TextLayout(TextAlign.Center, false)
+                FontSize = FontSize, FontType = FontType.Bold, Color = Color.RGB(TextColor), GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = width, Layout = new TextLayout(TextAlign.Center, false)
             }));
+            SetText(text);
 
             AddEventListener(MouseEvent.MouseOver, () => DrawBackground(BackgroundHoverColor));
             AddEventListener(MouseEvent.MouseOut, () => DrawBackground(BackgroundColor));
         }
 
-        public void SetText(string text) => _text.SetText(text);
+        public void SetText(string text) {
+            _text.SetText(text);
+            _text.SetFontSize(FontSize);
+
+            var room = _width - ArrowMargin * 4;
+            var fontSize = Math.Min(FontSize, FontSize * room / _text.TextWidth);
+            _text.SetFontSize(fontSize);
+            _text.Y = TextY(_height, fontSize);
+        }
 
         private void DrawBackground(uint color) {
             var g = Graphics;
