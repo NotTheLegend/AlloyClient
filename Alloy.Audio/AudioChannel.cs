@@ -11,7 +11,7 @@ public abstract class AudioChannel {
     private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
     private readonly Dictionary<string, double> _lastPlayed = [];
 
-    private int _audioIdGenerator = 1;
+    private int _trackIdGenerator = 1;
     private InternalAudioEngine _audioEngine;
     private int _channelId;
 
@@ -25,61 +25,43 @@ public abstract class AudioChannel {
     }
 
     public void SetVolume(float volume) => _audioEngine.EnqueueCommand(EngineCommand.CreateChannelVolume(_channelId, Math.Clamp(volume, 0f, 1f)));
-    
-    public void SetVolumeTrack(float volume, int trackId) => _audioEngine.EnqueueCommand(EngineCommand.CreateTrackVolume(_channelId, trackId, Math.Clamp(volume, 0f, 1f)));
 
-    public void PlayTrack(string name, AudioMode mode, AudioState state, out int trackId) => trackId = PlayTrack(name, mode, state);
-    
-    public void PlayTrack(string name, AudioMode mode, AudioState state, FadeState fade, out int trackId) => trackId = PlayTrack(name, mode, state, fade);
-
-    public int PlayTrack(string name, AudioMode mode, AudioState state) => PlayTrack(name, mode, state, FadeState.Default);
-    
-    public int PlayTrack(string name, AudioMode mode, AudioState state, FadeState fade) {
-        _lastPlayed.TryGetValue(name, out var time);
-        
-        if (time + MiniumRepeatDelayMs > _stopwatch.Elapsed.TotalMilliseconds) {
-            return -1;
+    public AudioTrack PlayTrack(string name, AudioMode mode, AudioState state, FadeState fade = default, float volume = 1f) {
+        var time = _stopwatch.Elapsed.TotalMilliseconds;
+        if (_lastPlayed.TryGetValue(name, out var lastPlayed) && lastPlayed + MiniumRepeatDelayMs > time) {
+            return default;
         }
 
-        var id = _audioIdGenerator++;
-        _lastPlayed[name] = _stopwatch.Elapsed.TotalMilliseconds;
-        _audioEngine.EnqueueCommand(EngineCommand.CreatePlay(name, _channelId, id, mode, state, fade));
-        return id;
+        var id = _trackIdGenerator++;
+        _lastPlayed[name] = time;
+        _audioEngine.EnqueueCommand(EngineCommand.CreatePlay(name, _channelId, id, mode, state, fade, Math.Clamp(volume, 0f, 1f)));
+        return new AudioTrack(_audioEngine, _channelId, id);
     }
-
-    public void StopTrack(int trackId) => _audioEngine.EnqueueCommand(EngineCommand.CreateStop(_channelId, trackId, 0));
-    
-    public void StopTrackIn(int trackId, double durationMs) => _audioEngine.EnqueueCommand(EngineCommand.CreateStop(_channelId, trackId, durationMs));
-    
-    public void SetFadeTrack(int trackId, FadeState fade) => _audioEngine.EnqueueCommand(EngineCommand.CreateFade(_channelId, trackId, fade));
 }
 
 public class SingleTrackChannel : AudioChannel {
 
-    private int _lastPlayedTrack;
+    private AudioTrack _currentTrack;
+
+    public SingleTrackChannel() {
+        MiniumRepeatDelayMs = 0d; // a refused song would leave the channel silent
+    }
     
     public void Play(string name) {
-        StopTrack(_lastPlayedTrack);
-        PlayTrack(name, AudioMode.Stream, AudioState.Loop, out _lastPlayedTrack);
+        _currentTrack.Stop();
+        _currentTrack = PlayTrack(name, AudioMode.Stream, AudioState.Loop);
     }
 
-    public void FadeTo(string name, float durationSeconds) {
-        var durationMs = durationSeconds * 1000d;
-        SetFadeTrack(_lastPlayedTrack, FadeState.Out(durationMs));
-        StopTrackIn(_lastPlayedTrack, durationMs);
-        PlayTrack(name, AudioMode.Stream, AudioState.Loop, FadeState.In(durationMs), out _lastPlayedTrack);
-    }
-
+    public void FadeTo(string name, float durationSeconds) => FadeTo(name, durationSeconds, durationSeconds);
 
     public void FadeTo(string name, float fadeOutDurationSeconds, float fadeInDurationSeconds) {
-        SetFadeTrack(_lastPlayedTrack, FadeState.Out(fadeOutDurationSeconds * 1000d));
-        StopTrackIn(_lastPlayedTrack, fadeInDurationSeconds * 1000d);
-        PlayTrack(name, AudioMode.Stream, AudioState.Loop, FadeState.In(fadeInDurationSeconds * 1000d), out _lastPlayedTrack);
+        _currentTrack.FadeOut(fadeOutDurationSeconds * 1000d);
+        _currentTrack = PlayTrack(name, AudioMode.Stream, AudioState.Loop, FadeState.In(fadeInDurationSeconds * 1000d));
     }
 }
 
 public class SfxChannel : AudioChannel {
 
-    public void Play(string name) => PlayTrack(name, AudioMode.Static, AudioState.FireAndForget);
+    public AudioTrack Play(string name, float volume = 1f) => PlayTrack(name, AudioMode.Static, AudioState.FireAndForget, volume: volume);
 }
 

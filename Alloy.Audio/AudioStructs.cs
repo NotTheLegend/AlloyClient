@@ -3,9 +3,33 @@ using StbVorbisSharp;
 
 namespace Alloy.Audio;
 
-public readonly record struct FadeState(AudioFade Fade, double DurationMs) {
-    public static readonly FadeState Default = new(AudioFade.In, 0f);
+public readonly struct AudioTrack {
 
+    private readonly InternalAudioEngine _audioEngine;
+    private readonly int _channelId;
+    private readonly int _trackId;
+
+    internal AudioTrack(InternalAudioEngine audioEngine, int channelId, int trackId) {
+        _audioEngine = audioEngine;
+        _channelId = channelId;
+        _trackId = trackId;
+    }
+
+    public void SetVolume(float volume) => _audioEngine?.EnqueueCommand(EngineCommand.CreateTrackVolume(_channelId, _trackId, Math.Clamp(volume, 0f, 1f)));
+
+    public void SetFade(FadeState fade) => _audioEngine?.EnqueueCommand(EngineCommand.CreateFade(_channelId, _trackId, fade));
+
+    public void FadeOut(double durationMs) {
+        SetFade(FadeState.Out(durationMs));
+        StopIn(durationMs);
+    }
+
+    public void Stop() => StopIn(0d);
+
+    public void StopIn(double durationMs) => _audioEngine?.EnqueueCommand(EngineCommand.CreateStop(_channelId, _trackId, durationMs));
+}
+
+public readonly record struct FadeState(AudioFade Fade, double DurationMs) {
     public static FadeState Out(double durationMs) => new FadeState(AudioFade.Out, durationMs);
     
     public static FadeState In(double durationMs) => new FadeState(AudioFade.In, durationMs);
@@ -27,6 +51,12 @@ internal struct EngineCommand {
         return new EngineCommand {
             Type = AudioAll.Device,
             Device = device
+        };
+    }
+
+    internal static EngineCommand CreateClearCache() {
+        return new EngineCommand {
+            Type = AudioAll.ClearCache
         };
     }
 
@@ -54,7 +84,7 @@ internal struct EngineCommand {
         };
     }
 
-    internal static EngineCommand CreatePlay(string name, int channelId, int trackId, AudioMode mode, AudioState state, FadeState fade) {
+    internal static EngineCommand CreatePlay(string name, int channelId, int trackId, AudioMode mode, AudioState state, FadeState fade, float volume) {
         return new EngineCommand {
             Type = AudioAll.Play,
             ChannelId = channelId,
@@ -62,7 +92,8 @@ internal struct EngineCommand {
             FilePath = name,
             Mode = mode,
             State = state,
-            Fade = fade
+            Fade = fade,
+            Volume = volume
         };
     }
 

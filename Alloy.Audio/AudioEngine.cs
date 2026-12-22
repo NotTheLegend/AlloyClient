@@ -68,6 +68,8 @@ public class AudioEngine {
     }
 
     public void SetMasterVolume(float volume) => _audioEngine.EnqueueCommand(EngineCommand.CreateMasterVolume(Math.Clamp(volume, 0f, 1f)));
+
+    public void ClearCache() => _audioEngine.EnqueueCommand(EngineCommand.CreateClearCache());
 }
 
 internal class InternalAudioEngine {
@@ -145,6 +147,7 @@ internal class InternalAudioEngine {
         }
         
         CloseDevice();
+        ClearCache();
     }
 
     private bool IsConnected() => _currentDevice != ALCDevice.Null && (!_canDisconnect || ALC.GetInteger(_currentDevice, GetPNameIV.Connected) != 0);
@@ -321,8 +324,9 @@ internal class InternalAudioEngine {
             default: throw new ArgumentOutOfRangeException(nameof(command.Mode), command.Mode, "Not a valid track mode"); 
         }
 
-        track.SetAudioState(command.State);
         track.SetFadeState(command.Fade, time);
+        track.SetVolume(InternalUtils.GetLogVolume(command.Volume));
+        track.UpdateGain(time, _channelVolumes.GetValueOrDefault(command.ChannelId)); // sources keep the gain of their last track
         track.Play();
 
         _tracks[new TrackLookup(command.ChannelId, command.TrackId)] = track;
@@ -353,7 +357,9 @@ internal class InternalAudioEngine {
             if (mode == AudioMode.Static) {
                 _staticBuffers[filePath] = LoadStaticBuffer(fileData);
             } else {
-                _vorbisBuffer[filePath] = new StreamBuffer(filePath, Vorbis.FromMemory(fileData));
+                var pinnedData = GC.AllocateUninitializedArray<byte>(fileData.Length, true); // the decoder keeps a pointer to it
+                fileData.CopyTo(pinnedData, 0);
+                _vorbisBuffer[filePath] = new StreamBuffer(filePath, Vorbis.FromMemory(pinnedData));
             }
             return true;
         } catch (Exception e) { // the decoder throws when it can't read something
@@ -375,14 +381,14 @@ internal class InternalAudioEngine {
 
     private StaticTrack CreateStaticTrack(EngineCommand command, int source) {
         Pools.StaticTracks.Pop(out var track);
-        track.Setup(source, _staticBuffers[command.FilePath]);
+        track.Setup(source, _staticBuffers[command.FilePath], command.State);
         return track;
     }
 
     private StreamTrack CreateStreamTrack(EngineCommand command, int source) {
         Pools.StreamTracks.Pop(out var track);
         _vorbisBuffer.Remove(command.FilePath, out var vorbis); // it can only be used by one track at a time
-        track.Setup(source, vorbis);
+        track.Setup(source, vorbis, command.State);
         return track;
     }
 
@@ -392,6 +398,7 @@ internal class InternalAudioEngine {
                 continue;
             }
 
+            AL.DeleteBuffer(buffer.Id);
             _staticBuffers.Remove(key);
         }
 

@@ -11,9 +11,10 @@ internal abstract class Track : IPoolable {
     protected float Volume = 1f;
     protected float LastVolume = -1f;
 
-    private AudioFade _fadeState = AudioFade.In;
-    private double _fadeStart = -1d;
-    private double _fadeDuration = -1d;
+    private float _fadeFrom;
+    private float _fadeTo;
+    private double _fadeStart;
+    private double _fadeDuration;
     
     public void Play() => AL.SourcePlay(Source);
 
@@ -22,40 +23,37 @@ internal abstract class Track : IPoolable {
     public void Stop(double time) => StopTime = time;
 
     public void SetFadeState(FadeState state, double time) {
-        _fadeState = state.Fade;
-        _fadeDuration = state.DurationMs;
+        _fadeFrom = GetFadeGain(time);
+        _fadeTo = state.Fade == AudioFade.In ? 1f : 0f;
         _fadeStart = time;
+        _fadeDuration = state.DurationMs;
     }
 
-    protected float GetFadeGain(double time) {
-        if (_fadeStart <= 0d || _fadeDuration <= 0d) {
-            return _fadeState == AudioFade.In ? 1f : 0f;
-        }
-        
-        var gain = (time - _fadeStart) / _fadeDuration;
-
-        if (gain < 0d || gain > 1f) {
-            gain = Math.Clamp(gain, 0d, 1d);
-            _fadeStart = _fadeDuration = -1d;
+    private float GetFadeGain(double time) {
+        if (_fadeDuration <= 0d) {
+            return _fadeTo;
         }
 
-        if (_fadeState == AudioFade.Out) {
-            gain = 1 - gain;
-        }
+        var progress = Math.Clamp((time - _fadeStart) / _fadeDuration, 0d, 1d);
+        return float.Lerp(_fadeFrom, _fadeTo, (float)progress);
+    }
 
-        return (float)gain;
+    public void UpdateGain(double time, float channelVolume) {
+        var volume = Volume * channelVolume * GetFadeGain(time);
+        if (!volume.Equals(LastVolume)) {
+            LastVolume = volume;
+            AL.Sourcef(Source, SourcePNameF.Gain, volume);
+        }
     }
     
     public void SetVolume(float volume) => Volume = volume;
-
-    public abstract void SetAudioState(AudioState state);
 
     public virtual void Clear() {
         StopTime = -1d;
         Volume = 1f;
         LastVolume = -1f;
-        _fadeState = AudioFade.In;
-        _fadeStart = _fadeDuration = -1d;
+        _fadeTo = 0f;
+        _fadeDuration = 0d;
     }
 }
 
@@ -65,11 +63,12 @@ internal class StaticTrack : Track {
 
     public StaticTrack() : base() { }
     
-    public void Setup(int source, StaticBuffer buffer) {
+    public void Setup(int source, StaticBuffer buffer, AudioState state) {
         Source = source;
         _buffer = buffer;
         _buffer.ActiveCount++;
         AL.Sourcei(Source, SourcePNameI.Buffer, _buffer.Id);
+        AL.Sourcei(Source, SourcePNameI.Looping, (int)state);
     }
 
     public override bool Update(double time, float channelVolume) {
@@ -77,11 +76,7 @@ internal class StaticTrack : Track {
             return false;
         }
 
-        var volume = Volume * channelVolume * GetFadeGain(time);
-        if (!volume.Equals(LastVolume)) {
-            LastVolume = volume;
-            AL.Sourcef(Source, SourcePNameF.Gain, volume);
-        }
+        UpdateGain(time, channelVolume);
         
         var state = (SourceState)AL.GetSourcei(Source, SourceGetPNameI.SourceState);
         if (state == SourceState.Stopped) {
@@ -91,8 +86,6 @@ internal class StaticTrack : Track {
         return true;
     }
 
-    public override void SetAudioState(AudioState state) => AL.Sourcei(Source, SourcePNameI.Looping, (int)state);
-    
     public override void Clear() {
         AL.SourceStop(Source);
         AL.Sourcei(Source, SourcePNameI.Buffer, 0);
@@ -122,19 +115,18 @@ internal class StreamTrack : Track {
 
     public void DeleteBuffers() => AL.DeleteBuffers(NumBuffers, _buffers);
     
-    public void Setup(int source, StreamBuffer stream) {
+    public void Setup(int source, StreamBuffer stream, AudioState state) {
         Source = source;
         _stream = stream;
+        _loop = state == AudioState.Loop;
         
         _bytesPerFrame = _stream.Vorbis.Channels * sizeof(short);
         _format = InternalUtils.GetChannelFormat(_stream.Vorbis.Channels);
         
-        for (var i = 0; i < NumBuffers; i++) { // TODO: should probably check for data so we dont buffer 0 bytes
-            _stream.Vorbis.SubmitBuffer();
-            AL.BufferData(_buffers[i], _format, ref _stream.Vorbis.SongBuffer[0], _stream.Vorbis.Decoded * _bytesPerFrame, _stream.Vorbis.SampleRate);
+        _stream.Vorbis.Restart(); // cached ones are still where their last track stopped
+        foreach (var buffer in _buffers) {
+            QueueBuffer(buffer);
         }
-        
-        AL.SourceQueueBuffers(Source, NumBuffers, _buffers);
     }
     
     public override bool Update(double time, float channelVolume) {
@@ -142,11 +134,7 @@ internal class StreamTrack : Track {
             return false;
         }
         
-        var volume = Volume * channelVolume * GetFadeGain(time);
-        if (!volume.Equals(LastVolume)) {
-            LastVolume = volume;
-            AL.Sourcef(Source, SourcePNameF.Gain, volume);
-        }
+        UpdateGain(time, channelVolume);
         
         var state = (SourceState)AL.GetSourcei(Source, SourceGetPNameI.SourceState);
         if (state == SourceState.Stopped) {
@@ -158,11 +146,9 @@ internal class StreamTrack : Track {
         return true;
     }
     
-    public override void SetAudioState(AudioState state) => _loop = state == AudioState.Loop;
-    
     public override void Clear() {
         AL.SourceStop(Source);
-        AL.SourceUnqueueBuffers(Source, NumBuffers, _buffers);
+        AL.Sourcei(Source, SourcePNameI.Buffer, 0);
         
         Pools.Sources.Push(Source);
         base.Clear();
@@ -177,22 +163,26 @@ internal class StreamTrack : Track {
     private void FillBuffers() {
         AL.GetSourcei(Source, SourceGetPNameI.BuffersProcessed, out var processed);
 
-        var index = 0;
-
         while (processed-- > 0) {
-            AL.SourceUnqueueBuffers(Source, 1, ref _buffers[index]);
-
-            _stream.Vorbis.SubmitBuffer();
-                
-            if (_stream.Vorbis.Decoded == 0 && _loop) {
-                _stream.Vorbis.Restart();
-                _stream.Vorbis.SubmitBuffer();
-            }
-
-            AL.BufferData(_buffers[index], _format, ref _stream.Vorbis.SongBuffer[0], _stream.Vorbis.Decoded * _bytesPerFrame, _stream.Vorbis.SampleRate);
-            AL.SourceQueueBuffers(Source, 1, ref _buffers[index]);
-            index++;
-            index %= NumBuffers;
+            var buffer = 0;
+            AL.SourceUnqueueBuffers(Source, 1, ref buffer);
+            QueueBuffer(buffer);
         }
+    }
+
+    private void QueueBuffer(int buffer) {
+        _stream.Vorbis.SubmitBuffer();
+
+        if (_stream.Vorbis.Decoded == 0 && _loop) {
+            _stream.Vorbis.Restart();
+            _stream.Vorbis.SubmitBuffer();
+        }
+
+        if (_stream.Vorbis.Decoded == 0) {
+            return;
+        }
+
+        AL.BufferData(buffer, _format, ref _stream.Vorbis.SongBuffer[0], _stream.Vorbis.Decoded * _bytesPerFrame, _stream.Vorbis.SampleRate);
+        AL.SourceQueueBuffers(Source, 1, ref buffer);
     }
 }

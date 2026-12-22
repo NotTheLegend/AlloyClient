@@ -24,4 +24,6 @@ public static class Audio {
     public static void SetDevice(string name) => _audioEngine.SetDevice(name);
 
     public static void SetMasterVolume(float volume) => _audioEngine.SetMasterVolume(volume);
+
+    public static void ClearCache() => _audioEngine.ClearCache();
 }
