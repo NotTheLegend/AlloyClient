@@ -116,8 +116,8 @@ public class Sprite : DisplayContainer {
     private static Sprite _dragSprite; // move to stage?
     
     public DisplayObject DropTarget { get; private set; }
-
-    public void StartDrag() {
+    
+    public void StartDrag(bool updatePosition = true) {
         if (Stage is null) { // flash lets you start a drag with an object not on stage, i'm not going to copy that behavior
             Logger.LogWarning("Aborting drag, sprite is not attached to stage!");
             return;
@@ -127,11 +127,19 @@ public class Sprite : DisplayContainer {
         _dragOffset = GetRelativeMousePosition();
         _dragSprite = this;
         _isDragging = true;
+        _dragUpdatesPosition = updatePosition;
+    }
+    
+    public void StartDrag(Box2i bounds, bool updatePosition = true) {
+        StartDrag(updatePosition);
+        _hasDragBounds = _isDragging;
+        _dragBounds = bounds;
     }
 
     private void ClearDrag() {
         _isDragging = false;
         _dragOffset = Vector2i.Zero;
+        _hasDragBounds = false;
         _dragSprite = null;
     }
 

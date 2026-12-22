@@ -258,7 +258,7 @@ public sealed class ItemTile : Sprite {
         RemoveChild(_tierText);
         
         _sprite.Scale = Stage.ScreenScale;
-        _sprite.StartDrag();
+        _sprite.StartDrag(false);
         _sprite.AddEventListener(MouseEvent.LeftUp, OnEndDrag);
         GameScreen.GameSprite.AddChild(_sprite);
     }

@@ -130,6 +130,9 @@ public abstract class DisplayObject : EventManager {
 
     private protected bool _isDragging;
     private protected Vector2i _dragOffset;
+    private protected bool _dragUpdatesPosition;
+    private protected bool _hasDragBounds;
+    private protected Box2i _dragBounds;
     
     internal bool TweenActive; // TODO: remove & rework tween functionality
 
@@ -172,7 +175,7 @@ public abstract class DisplayObject : EventManager {
     }
 
     // move tooltip mode out into client rather than built in feature
-    private Vector2i GetPositionWithAnchor() => _isDragging ? Stage.Mouse.GetMousePosition() - _dragOffset : GetSelfPosition();
+    private Vector2i GetPositionWithAnchor() => _isDragging && !_dragUpdatesPosition ? Stage.Mouse.GetMousePosition() - _dragOffset : GetSelfPosition();
 
     internal virtual void SetStageReference(Stage stage) => Stage = stage;
     
@@ -203,9 +206,27 @@ public abstract class DisplayObject : EventManager {
             State.Position = Vector2i.ClampMaxMin(State.Position, new Vector2i((int)(Stage.StageWidth - State.Scale.X * ContentSizeWidth), (int)(Stage.StageHeight - State.Scale.Y * ContentSizeHeight)), Vector2i.Zero);
         }
 
-        if (_isDragging) { // override position if dragging
-            State.Position = Stage.Mouse.GetMousePosition() - (_dragOffset * Scale).AsInt();
+        if (_isDragging) {
+            State.Position = Stage.Mouse.GetMousePosition() - (_dragOffset * State.Scale).AsInt();
+            if (_dragUpdatesPosition) {
+                var local = (State.Position - state.Position) / state.Scale + AnchorOffset * Scale;
+                var position = new Vector2i((int)MathF.Round(local.X), (int)MathF.Round(local.Y));
+                if (_hasDragBounds) {
+                    position = Vector2i.Clamp(position, _dragBounds.Min, _dragBounds.Max);
+                }
+
+                X = position.X;
+                Y = position.Y;
+                State.Position = GetGlobalPosition(state, position);
+            } else if (_hasDragBounds) {
+                State.Position = Vector2i.Clamp(State.Position, GetGlobalPosition(state, _dragBounds.Min), GetGlobalPosition(state, _dragBounds.Max));
+            }
         }
+    }
+    
+    private Vector2i GetGlobalPosition(in ObjectState parent, Vector2i position) {
+        var local = (position.ToVector2() - AnchorOffset * Scale).AsInt();
+        return (local * parent.Scale).AsInt() + parent.Position;
     }
 
     internal virtual void Draw() { }
