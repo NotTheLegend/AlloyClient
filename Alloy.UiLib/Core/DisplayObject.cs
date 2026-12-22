@@ -242,6 +242,8 @@ public abstract class DisplayObject : EventManager {
         
         return GetLocalPosition(Stage.Mouse.GetMousePosition());
     }
+    
+    public Vector2i LocalToGlobal(Vector2i position) => (position * State.Scale).AsInt() + State.Position;
 
     private Vector2i GetLocalPosition(Vector2i position) => ((position - State.Position) / State.Scale).AsInt();
 
