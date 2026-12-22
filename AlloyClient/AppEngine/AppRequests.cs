@@ -12,6 +12,9 @@ public struct AppResponse {
 
 public static class AppRequests {
     
+    public const int MaxUsernameLength = 10;
+    public const int MinPasswordLength = 9;
+    
     private static readonly AppResponse ServerOfflineResponse = new AppResponse { Success = false, Message = "Failed to contact server." };
 
     public static async Task Startup() {
@@ -61,6 +64,37 @@ public static class AppRequests {
         }
 
         return await VerifyAsync(username, password, true);
+    }
+    
+    public static async Task<AppResponse> ChangePassword(string password, string newPassword) {
+        var login = GlobalData.Get<LoginData>();
+
+        if (login is null) {
+            return new AppResponse { Success = false, Message = "Not logged in" };
+        }
+
+        var data = BuildAccountRequestData(login.Username, password);
+        data.Add("newPassword", newPassword);
+        var response = await AppEngineClient.SendRequest("/account/changePassword", data);
+
+        if (response == null) {
+            return ServerOfflineResponse;
+        }
+
+        if (response == string.Empty) {
+            return new AppResponse { Success = false, Message = "The server doesn't support this yet." };
+        }
+
+        var xml = XElement.Parse(response);
+
+        if (xml.Name == "Error") {
+            return new AppResponse { Success = false, Message = xml.Value };
+        }
+
+        GlobalData.Add(new LoginData(login.Username, newPassword));
+        Settings.SaveLocalAccount();
+
+        return new AppResponse { Success = true };
     }
     
     public static async Task<AppResponse> PurchaseCharSlot() {

@@ -41,6 +41,7 @@ public sealed class TextInput : CompositeShape {
 
     internal static TextInput ActiveInput;
     
+    public bool IsFocused => ActiveInput == this;
     public string Text => _inputText.ToString();
     private readonly StringBuilder _inputText = new();
     private bool _isDefaultText = true;
@@ -123,6 +124,7 @@ public sealed class TextInput : CompositeShape {
         HitboxType = CollisionType.Custom;
         
         AddEventListener(MouseEvent.LeftDown, OnMouseDown);
+        AddEventListener(Event.RemovedFromStage, OnRemovedFromStage);
 
         _maxVertexCount = (_maxCharacters + 1) * 6;
         _caretStops = new float[_maxCharacters + 1]; // one per character plus the end of text
@@ -131,6 +133,14 @@ public sealed class TextInput : CompositeShape {
         ApplyEffects();
         
         FillData();
+    }
+
+    private void OnRemovedFromStage() {
+        if (ActiveInput != this) {
+            return;
+        }
+        
+        ActiveInput.UnFocus();
     }
     
     public void SetColor(Color color) {

@@ -1,7 +1,6 @@
 ﻿using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Screens.Components;
-using AlloyClient.Screens.Components.Containers;
 using AlloyClient.Ui.Components.Buttons;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
@@ -21,6 +20,8 @@ public class TitleScreen : ScreenBase {
     private readonly int _center;
     
     public TitleScreen() : base(ScreenBaseType.Title) {
+        Overlay.EnableManagement(true);
+        
         var editor = new MenuBarButton("editor", FontSize, () => { });
         editor.Anchor = UiAnchor.MiddleLeft;
         _container.AddChild(editor);
@@ -64,9 +65,7 @@ public class TitleScreen : ScreenBase {
         if (GlobalData.Contains<LoginData>()) {
             ScreenManager.FadeTo(new CharacterListScreen());
         } else {
-            var login = new LoginContainer();
-            login.AddEventListener(LoginContainer.LoginEvent, Overlay.OnLogin);
-            OverlayManager.Set(login);
+            Overlay.OpenLogin();
         }
     }
 

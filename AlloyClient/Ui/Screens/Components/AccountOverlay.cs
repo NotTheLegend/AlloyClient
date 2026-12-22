@@ -4,14 +4,17 @@ using Alloy.UiLib.Extra;
 using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Screens;
-using AlloyClient.Screens.Components.Containers;
 using AlloyClient.Ui.Components.Buttons;
+using AlloyClient.Ui.Components.Frames;
 
 namespace AlloyClient.Ui.Screens.Components;
 
 public class AccountOverlay : Sprite {
     
+    private const int Spacing = 2;
+    
     private readonly bool _isTitle;
+    private bool _canManage;
     
     private readonly Container _container = new();
 
@@ -19,7 +22,15 @@ public class AccountOverlay : Sprite {
         _isTitle = title;
         
         AddChild(_container);
-        
+        Create();
+    }
+
+    public void EnableManagement(bool enabled) {
+        _canManage = enabled;
+        Create();
+    }
+
+    private void Create() {
         if (GlobalData.Contains<LoginData>()) {
             CreateLogout();
         } else {
@@ -27,7 +38,7 @@ public class AccountOverlay : Sprite {
         }
     }
     
-    public void OnLogin() {
+    private void OnLogin() {
         GTween.Add(Tween.New(_container, Easing.SineInOut, 150, 0f, EaseType.Alpha, onFinish: () => {
             CreateLogout();
             GTween.Add(Tween.New(_container, Easing.SineInOut, 150, 1f, EaseType.Alpha));
@@ -37,25 +48,10 @@ public class AccountOverlay : Sprite {
     private void CreateLogin() {
         _container.RemoveChildren();
 
-        var newConfig = new TextConfig { Text = "new account - ", FontSize = 24, FontType = FontType.Normal, Color = Color.RGB(0xB3B3B3) };
-        var newText = new SimpleText(newConfig);
-        _container.AddChild(newText);
-
-        var registerConfig = new TextButtonConfig { Text = "register", FontSize = 24, OnClicked = () => OverlayManager.Set(new RegisterContainer()), FontType = FontType.Bold, X = newText.Width };
-        var registerButton = new TextButton(registerConfig);
-        _container.AddChild(registerButton);
-
-        var dashConfig = new TextConfig { Text = " - ", FontSize = 24, X = registerButton.X + registerButton.Width, Color = Color.RGB(0xB3B3B3) };
-        var dashText = new SimpleText(dashConfig);
-        _container.AddChild(dashText);
-
-        var loginConfig = new TextButtonConfig { Text = "login", FontSize = 24, OnClicked = () => {
-            var login = new LoginContainer();
-            login.AddEventListener(LoginContainer.LoginEvent, OnLogin);
-            OverlayManager.Set(login);
-        }, FontType = FontType.Bold, X = dashText.X + dashText.Width };
-        var loginButton = new TextButton(loginConfig);
-        _container.AddChild(loginButton);
+        AddText("new account -", 0xB3B3B3);
+        AddButton("register", () => OverlayManager.Set(new RegisterFrame(CreateLoginFrame())));
+        AddText("-", 0xB3B3B3);
+        AddButton("login", OpenLogin);
     }
 
     private void CreateLogout() {
@@ -67,13 +63,38 @@ public class AccountOverlay : Sprite {
             return;
         }
         
-        var nameConfig = new TextConfig { Text = $"logged in as {account.Name} - ", FontSize = 24 };
-        var nameText = new SimpleText(nameConfig);
-        _container.AddChild(nameText);
-        
-        var logoutConfig = new TextButtonConfig { Text = "logout", FontSize = 24, OnClicked = OnLogout, X = nameText.Width };
-        var logoutButton = new TextButton(logoutConfig);
-        _container.AddChild(logoutButton);
+        AddText($"logged in as {account.Name} -", 0xFFFFFF);
+        if (_canManage) {
+            AddButton("manage", () => OpenDetails(account));
+            AddText("-", 0xFFFFFF);
+        }
+        AddButton("logout", OnLogout);
+    }
+
+    private void AddText(string text, uint color) => AddNext(new SimpleText(new TextConfig { Text = text, FontSize = 24, Color = Color.RGB(color) }));
+
+    private void AddButton(string text, Action onClicked) => AddNext(new TextButton(new TextButtonConfig { Text = text, FontSize = 24, OnClicked = onClicked }));
+
+    private void AddNext(DisplayObject child) {
+        child.X = _container.NumChildren == 0 ? 0 : _container.Width + Spacing;
+        _container.AddChild(child);
+    }
+
+    public void OpenLogin() => OverlayManager.Set(CreateLoginFrame());
+
+    private LoginFrame CreateLoginFrame() {
+        var login = new LoginFrame();
+        login.AddEventListener(LoginFrame.LoginEvent, OnLogin);
+        return login;
+    }
+
+    private void OpenDetails(AccountData account) {
+        var details = new AccountDetailsFrame(account);
+        details.AddEventListener(AccountDetailsFrame.LogoutEvent, () => {
+            OnLogout();
+            OpenLogin();
+        });
+        OverlayManager.Set(details);
     }
     
     private void OnLogout() {
