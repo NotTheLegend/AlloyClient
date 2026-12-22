@@ -122,14 +122,23 @@ namespace AlloyClient.Game.Components.Hud.Inventory
         {
             _inventoryGrid = new InventoryGrid(Map.LocalPlayer, 4, false);
             AddChild(_inventoryGrid);
+            AddPotionSlots(_inventoryGrid);
 
             _statsPanel = new StatsPanel();
             AddChild(_statsPanel);
 
             _backpackPanel = new InventoryGrid(Map.LocalPlayer, 12, false, true);
             AddChild(_backpackPanel);
+            AddPotionSlots(_backpackPanel);
 
             SetTabVisibility(currentTabIndex);
+        }
+
+        private static void AddPotionSlots(InventoryGrid grid)
+        {
+            var slots = grid.AddChild(new PotionSlots(Map.LocalPlayer));
+            slots.X = 8;
+            slots.Y = 114;
         }
 
         private void SetTabVisibility(int tabType)

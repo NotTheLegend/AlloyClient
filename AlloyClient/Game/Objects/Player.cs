@@ -10,6 +10,7 @@ using AlloyClient.Game.Objects.Components;
 using AlloyClient.Rendering.VertexData;
 using AlloyClient.Utils;
 using Alloy.Engine;
+using Alloy.UiLib.Signals;
 using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
@@ -93,6 +94,7 @@ public class Player : Entity {
 
     public int HealthStackCount;
     public int MagicStackCount;
+    public readonly Signal PotionUpdate = new();
 
     public ushort Skin;
 
@@ -312,9 +314,11 @@ public class Player : Entity {
                     break;
                 case StatsType.HealthPotionStack:
                     HealthStackCount = stat.Value;
+                    PotionUpdate.Dispatch();
                     break;
                 case StatsType.MagicPotionStack:
                     MagicStackCount = stat.Value;
+                    PotionUpdate.Dispatch();
                     break;
                 case StatsType.Skin:
                     Skin = (ushort)stat.Value;
