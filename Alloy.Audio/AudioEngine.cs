@@ -304,6 +304,11 @@ internal class InternalAudioEngine {
             return;
         }
         
+        if (!TryLoad(command.FilePath, command.Mode)) {
+            Pools.Sources.Push(source);
+            return;
+        }
+
         Track track;
 
         switch (command.Mode) {
@@ -316,10 +321,6 @@ internal class InternalAudioEngine {
             default: throw new ArgumentOutOfRangeException(nameof(command.Mode), command.Mode, "Not a valid track mode"); 
         }
 
-        if (track is null) {
-            return;
-        }
-        
         track.SetAudioState(command.State);
         track.SetFadeState(command.Fade, time);
         track.Play();
@@ -327,57 +328,60 @@ internal class InternalAudioEngine {
         _tracks[new TrackLookup(command.ChannelId, command.TrackId)] = track;
     }
 
-    private StaticTrack CreateStaticTrack(EngineCommand command, int source) {
-        Pools.StaticTracks.Pop(out var track);
-        
-        if (!_staticBuffers.TryGetValue(command.FilePath, out var buffer)) {
-            var path = Path.CombineAlt(_localContentPath, command.FilePath);
-            
-            if (Path.GetExtension(path) != ".ogg") {
-                _log.Log(LogLevel.Information, $"Failed to play song {path}, not an '.ogg' file");
-                return null;
-            }
-            
-            if (!File.Exists(path)) {
-                _log.Log(LogLevel.Information, $"Failed to find song at {path}");
-                return null;
-            }
-            
-            var fileData = File.ReadAllBytes(path);
-            var data = StbVorbis.decode_vorbis_from_memory(fileData, out var sampleRate, out var channels);
-
-            AL.GenBuffer(out var id);
-            AL.BufferData(id, InternalUtils.GetChannelFormat(channels), ref data[0], data.Length * sizeof(short), sampleRate);
-            _staticBuffers[command.FilePath] = buffer = new StaticBuffer(id);
+    private bool TryLoad(string filePath, AudioMode mode) {
+        if (mode == AudioMode.Static ? _staticBuffers.ContainsKey(filePath) : _vorbisBuffer.ContainsKey(filePath)) {
+            return true;
         }
 
+        var path = Path.CombineAlt(_localContentPath, filePath);
+        if (!File.Exists(path)) {
+            _log.LogWarning($"Failed to find song at {path}");
+            return false;
+        }
 
-        track.Setup(source, buffer);
+        try {
+            var fileData = File.ReadAllBytes(path);
+            if (!OggUtils.IsPlayableVorbis(fileData)) {
+                _log.LogWarning($"Failed to play {path}, not a mono or stereo Ogg Vorbis file");
+                return false;
+            }
+            if (!OggUtils.IsIntact(fileData)) {
+                _log.LogWarning($"Failed to play {path}, it's damaged");
+                return false;
+            }
+
+            if (mode == AudioMode.Static) {
+                _staticBuffers[filePath] = LoadStaticBuffer(fileData);
+            } else {
+                _vorbisBuffer[filePath] = new StreamBuffer(filePath, Vorbis.FromMemory(fileData));
+            }
+            return true;
+        } catch (Exception e) { // the decoder throws when it can't read something
+            _log.LogWarning($"Failed to load {path}, {e.Message}");
+            return false;
+        }
+    }
+
+    private static StaticBuffer LoadStaticBuffer(byte[] fileData) {
+        var data = StbVorbis.decode_vorbis_from_memory(fileData, out var sampleRate, out var channels);
+        if (data.Length == 0) {
+            throw new InvalidDataException("No sound in it");
+        }
+
+        AL.GenBuffer(out var id);
+        AL.BufferData(id, InternalUtils.GetChannelFormat(channels), ref data[0], data.Length * sizeof(short), sampleRate);
+        return new StaticBuffer(id);
+    }
+
+    private StaticTrack CreateStaticTrack(EngineCommand command, int source) {
+        Pools.StaticTracks.Pop(out var track);
+        track.Setup(source, _staticBuffers[command.FilePath]);
         return track;
     }
 
     private StreamTrack CreateStreamTrack(EngineCommand command, int source) {
         Pools.StreamTracks.Pop(out var track);
-        
-        if (!_vorbisBuffer.Remove(command.FilePath, out var vorbis)) {
-            var path = Path.CombineAlt(_localContentPath, command.FilePath);
-            
-            if (Path.GetExtension(path) != ".ogg") {
-                _log.Log(LogLevel.Information, $"Failed to play song {path}, not an '.ogg' file");
-                return null;
-            }
-            
-            if (!File.Exists(path)) {
-                _log.Log(LogLevel.Information, $"Failed to find song at {path}");
-                return null;
-            }
-            
-            var fileData = File.ReadAllBytes(path);
-
-            vorbis = new StreamBuffer(command.FilePath, Vorbis.FromMemory(fileData));
-        }
-
-
+        _vorbisBuffer.Remove(command.FilePath, out var vorbis); // it can only be used by one track at a time
         track.Setup(source, vorbis);
         return track;
     }
