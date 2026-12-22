@@ -32,9 +32,9 @@ public enum InvalidGraphicsBehavior {
 /// <item>No gradients yet</item>
 /// </list>
 /// </summary>
-public sealed class Graphics {
+public sealed class VectorGraphics {
 
-    private static readonly ILogger Logger = UiRender.LogFactory.CreateLogger(nameof(Graphics));
+    private static readonly ILogger Logger = UiRender.LogFactory.CreateLogger(nameof(VectorGraphics));
 
     private const float InsideDistance = 1e5f; // renders as solid fill, far "inside" any outline band
     private const float MiterLimit = 4f; // max corner offset in glow widths, stops sharp corners spiking
@@ -115,7 +115,7 @@ public sealed class Graphics {
     private Vector2 _boundsMin; // of everything drawn, without glow
     private Vector2 _boundsMax;
 
-    internal Graphics(RenderData renderData, Action onChanged) {
+    internal VectorGraphics(RenderData renderData, Action onChanged) {
         _renderData = renderData;
         _onChanged = onChanged;
     }

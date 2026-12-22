@@ -16,8 +16,8 @@ public class Shape : DisplayObject {
     /// ignoring TextureId/Extra1/Extra2.
     /// Protected like the other render internals, subclasses can make it public (see <see cref="Extra.Polygon"/>)
     /// </summary>
-    protected Graphics Graphics => _graphics ??= new Graphics(_renderData, DoBoundsUpdate);
-    private Graphics _graphics;
+    protected VectorGraphics Graphics => _graphics ??= new VectorGraphics(_renderData, DoBoundsUpdate);
+    private VectorGraphics _graphics;
 
     protected TextureType TextureId;
     protected Vector4 Extra1;

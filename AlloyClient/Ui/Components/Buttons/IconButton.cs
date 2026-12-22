@@ -22,7 +22,7 @@ public struct IconButtonConfig {
     public IconButtonConfig() { }
 }
 
-public sealed class IconButton : Sprite {
+public class IconButton : Sprite {
     private TextureInfo _texture;
 
     private readonly uint _activeColor;
@@ -111,7 +111,7 @@ public sealed class IconButton : Sprite {
         SetColor(Color.RGB(_activeColor));
     }
 
-    private void OnLeftClick() {
+    protected virtual void OnLeftClick() {
         _onClicked?.Invoke();
     }
 

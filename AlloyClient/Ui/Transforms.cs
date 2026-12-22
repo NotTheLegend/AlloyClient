@@ -17,4 +17,7 @@ public static class Transforms {
     public static readonly ColorTransform Red = new(193 / 255f,39 / 255f,45 / 255f, 1f);
     public static readonly ColorTransform Orange = new(247 / 255f,147 / 255f,30 / 255f, 1f);
     public static readonly ColorTransform Yellow = new(255 / 255f,255 / 255f,0 / 255f, 1f);
+    
+    // ui
+    public static readonly ColorTransform WhiteHover = new(1f, 220 / 255f, 133 / 255f, 1f);
 }

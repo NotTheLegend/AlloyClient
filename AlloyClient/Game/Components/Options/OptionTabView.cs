@@ -22,7 +22,7 @@ public class OptionTabView : Container {
     private readonly Container _container;
     private readonly List<Option> _options = [];
     
-    public readonly VerticalScrollBar ScrollBar;
+    public readonly OldVerticalScrollBar ScrollBar;
     
     public OptionTabView(string name) {
         Scissor = new ScissorRect(0, 0, ViewWidth, ViewHeight);
@@ -53,7 +53,7 @@ public class OptionTabView : Container {
         PositionChildren();
 
         if (_container.Height > ViewHeight) {
-            ScrollBar = new VerticalScrollBar(new VerticalScrollBarConfig {
+            ScrollBar = new OldVerticalScrollBar(new VerticalScrollBarConfig {
                 X = Settings.DefaultScreenWidth - 15,
                 Width = 15,
                 Height = ViewHeight,

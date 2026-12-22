@@ -92,6 +92,9 @@ public abstract class DisplayObject : EventManager {
     
     public float Alpha { get; set => IsInstanceChange(ref field, Math.Clamp(value, 0f, 1f)); } = 1f;
     
+    /// <summary>
+    /// In degrees
+    /// </summary>
     public float Rotation { get; set => IsInstanceChange(ref field, value); }
 
     public UiAnchor Anchor { get; set => IsBoundsChange(ref field, value); } = UiAnchor.None;
@@ -198,7 +201,7 @@ public abstract class DisplayObject : EventManager {
 
     private protected void UpdateState(bool dirty, ObjectState state, DisplayState displayState) {
         DirtyInstance = dirty || DirtyInstance;
-        State = state + new ObjectState(GetSelfPosition(), Scale, Alpha, Rotation, Scissor);
+        State = state + new ObjectState(GetSelfPosition(), Scale, Alpha, Rotation * MathHelper.DegToRad, Scissor);
         DisplayState = displayState + GetDisplayState();
         CanInteract = DisplayState.Visible && displayState.MouseChildren && MouseEnabled;
 

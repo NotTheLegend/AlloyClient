@@ -1,6 +1,7 @@
 ﻿using System;
 using Alloy.Common;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Extra;
 using Alloy.UiLib.Utils;
 using OpenTK.Mathematics;
 
@@ -17,7 +18,7 @@ internal sealed class RenderData {
     public bool HasData => _vertexCount > 0;
 
     /// <summary>
-    /// Set by <see cref="UpdateBounds"/>, or by <see cref="Extra.Graphics"/> which measures its own drawing
+    /// Set by <see cref="UpdateBounds"/>, or by <see cref="VectorGraphics"/> which measures its own drawing
     /// </summary>
     public Bounds SelfBounds { get; set; } = Bounds.Zero;
 
@@ -117,7 +118,7 @@ internal sealed class RenderData {
     }
 
     /// <summary>
-    /// Hit test for <see cref="Extra.Graphics"/> drawing. Its triangles also cover the glow and the outside of curves, so this
+    /// Hit test for <see cref="VectorGraphics"/> drawing. Its triangles also cover the glow and the outside of curves, so this
     /// checks which side of the edge the position is on, with the same values RenderVector in Ui.frag uses
     /// </summary>
     public bool HitboxVector(Vector2i position) {

@@ -7,10 +7,11 @@ using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using AlloyClient.Ui.Components.Dialogs;
 using AlloyClient.Ui.Components.Graphics;
+using AlloyClient.Ui.Screens;
 
 namespace AlloyClient.Screens;
 
-public class TitleScreen : TitleScreenBase {
+public class TitleScreen : ScreenBase {
     
     public const int PlayFontSize = 57;
     public const int FontSize = 35;
@@ -19,12 +20,12 @@ public class TitleScreen : TitleScreenBase {
 
     private readonly int _center;
     
-    public TitleScreen() : base(Components.ScreenType.Title) {
+    public TitleScreen() : base(ScreenBaseType.Title) {
         var editor = new MenuBarButton("editor", FontSize, () => { });
         editor.Anchor = UiAnchor.MiddleLeft;
         _container.AddChild(editor);
         
-        var servers = new MenuBarButton("servers", FontSize, () => ScreenManager.FadeTo(new ServersTitleScreen()));
+        var servers = new MenuBarButton("servers", FontSize, () => ScreenManager.FadeTo(new ServerSelectScreen()));
         servers.Anchor = UiAnchor.MiddleLeft;
         servers.X = editor.Width + 50;
         _container.AddChild(servers);
@@ -34,7 +35,7 @@ public class TitleScreen : TitleScreenBase {
         play.X = servers.X + servers.Width + play.Width / 2 + 50;
         _container.AddChild(play);
         
-        var legends = new MenuBarButton("legends", FontSize, () => ScreenManager.FadeTo(new LegendsTitleScreen()));
+        var legends = new MenuBarButton("legends", FontSize, () => ScreenManager.FadeTo(new LegendsScreen()));
         legends.Anchor = UiAnchor.MiddleLeft;
         legends.X = play.X + play.Width / 2 + 50;
         _container.AddChild(legends);

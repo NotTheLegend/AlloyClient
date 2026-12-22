@@ -6,27 +6,34 @@ using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
 using AlloyClient.Screens.Components;
+using AlloyClient.Ui.Screens;
 
 namespace AlloyClient.Screens;
 
-public class LoadingScreen : TitleScreenBase {
+public class LoadingScreen : ScreenBase {
 
     private const int MinLoadingTime = 2000;
 
-    private readonly SimpleText _text;
+    private readonly SimpleText _loadingText;
+    private readonly SimpleText _dotsText;
+    private readonly Timer _dotsTimer = new(400);
     
-    public LoadingScreen(bool isRetry = false) : base(Components.ScreenType.Loading) {
-        _text = new SimpleText(new TextConfig {
-            Text = "Loading...",
-            FontSize = 40,
-            FontType = FontType.Bold,
-            GlowStyle = new GlowStyle(Color.Black, 4),
-            X = Settings.DefaultScreenWidth / 2,
-            Y = Settings.DefaultScreenHeight - 90,
-            Color = Color.RGB(0xFFFFFF),
-            Anchor = UiAnchor.Middle
-        });
-        AddChild(_text);
+    public LoadingScreen(bool isRetry = false) : base(ScreenBaseType.Loading) {
+        _loadingText = CreateText("Loading");
+        _loadingText.Anchor = UiAnchor.Middle;
+        _loadingText.X = Settings.DefaultScreenWidth / 2;
+        _loadingText.Y = Settings.DefaultScreenHeight - 90;
+        AddChild(_loadingText);
+        
+        _dotsText = CreateText("");
+        _dotsText.Anchor = UiAnchor.MiddleLeft;
+        _dotsText.X = _loadingText.X - _loadingText.Width / 2 + (int)(_loadingText.TextWidth * _loadingText.ScaleX);
+        _dotsText.Y = Settings.DefaultScreenHeight - 90;
+        AddChild(_dotsText);
+
+        _dotsTimer.AddEventListener(TimerEvent.Timer, () => _dotsText.SetText(new string('.', _dotsTimer.CurrentCount % 4)));
+        _dotsTimer.Start();
+        AddEventListener(Event.RemovedFromStage, _dotsTimer.Stop);
         
         AddEventListener(Task.WhenAll(
             AppRequests.Startup(),
@@ -36,8 +43,24 @@ public class LoadingScreen : TitleScreenBase {
     }
 
     protected override void OnResize(ResizeEvent args) {
-        _text.Scale = Stage.ScreenScale;
-        _text.X = Stage.StageWidth / 2;
-        _text.Y = Stage.StageHeight - (int)(90 * Stage.ScreenScale.Y);
+        base.OnResize(args);
+        _loadingText.Scale = Stage.ScreenScale;
+        _loadingText.X = Stage.StageWidth / 2;
+        _loadingText.Y = Stage.StageHeight - (int)(90 * Stage.ScreenScale.Y);
+        
+        _dotsText.Scale = Stage.ScreenScale;
+        _dotsText.X = _loadingText.X - _loadingText.Width / 2 + (int)(_loadingText.TextWidth * _loadingText.ScaleX);
+        _dotsText.Y = Stage.StageHeight - (int)(90 * Stage.ScreenScale.Y);
+    }
+
+    private static SimpleText CreateText(string text) {
+        var txt = new SimpleText(new TextConfig {
+            Text = text,
+            FontSize = 40,
+            FontType = FontType.Bold,
+            GlowStyle = new GlowStyle(Color.Black, 4),
+            Color = Color.RGB(0xFFFFFF)
+        });
+        return txt;
     }
 }

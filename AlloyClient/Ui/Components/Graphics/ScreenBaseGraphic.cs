@@ -5,7 +5,7 @@ using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.Components.Graphics;
 
-public sealed class ScreenGraphic : UiElement {
+public sealed class ScreenGraphic : Sprite {
     
     private const int TexWidth = 1280;
     private const int TexHeight = 720;
@@ -19,7 +19,7 @@ public sealed class ScreenGraphic : UiElement {
         FillData(TexWidth, TexHeight);
     }
 
-    protected override void OnResize(ResizeEvent args) {
+    public void OnResize(ResizeEvent args) {
         var x = (float)args.Width / TexWidth;
         var y = (float)args.Height / TexHeight;
 

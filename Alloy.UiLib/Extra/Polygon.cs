@@ -17,7 +17,7 @@ public struct PolygonConfig {
 /// </summary>
 public sealed class Polygon : Shape {
 
-    public new Graphics Graphics => base.Graphics;
+    public new VectorGraphics Graphics => base.Graphics;
 
     public Polygon() : this(new PolygonConfig()) { }
 

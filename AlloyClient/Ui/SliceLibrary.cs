@@ -21,7 +21,7 @@ public static class SliceLibrary {
         CreateSlice(StatusBar, 7, 7, "bar3");
         
         CreateSlice(ScrollBarBg, 4, 4, "ScrollBar/ScrollBarBackground");
-        CreateSlice(ScrollBar, 7, 7, "ScrollBar/ScrollBarHandle");
+        CreateSlice(ScrollBar, 7, 7, "ScrollBar/ScrollBarHandle", false);
 
         CreateSlice(TooltipBackgroundLarge, 30, 30, "tooltipBackgroundLarge");
         CreateSlice(TooltipBackgroundMedium, 20, 20, "tooltipBackgroundMedium");

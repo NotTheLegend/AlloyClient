@@ -31,6 +31,8 @@ public sealed class SimpleText : Shape {
 
     public string Text { get; private set; }
     
+    public float TextWidth { get; private set; }
+    
     private float _fontScale;
     private readonly int _maxWidth;
     private readonly FontData _font;
@@ -126,14 +128,15 @@ public sealed class SimpleText : Shape {
         var scale = _fontScale;
         var lines = CollectionsMarshal.AsSpan(_lines);
 
-        // Lines align inside MaxWidth, or inside the widest line without one
-        var box = (float)_maxWidth;
-        if (_maxWidth < 0) {
-            box = 0f;
-            for (var line = 0; line < lines.Length; line++) {
-                box = MathF.Max(box, lines[line].Width);
-            }
+        var widest = 0f;
+        for (var line = 0; line < lines.Length; line++) {
+            widest = MathF.Max(widest, lines[line].Width);
         }
+
+        TextWidth = widest;
+
+        // Lines align inside MaxWidth, or inside the widest line without one
+        var box = _maxWidth < 0 ? widest : _maxWidth;
 
         var baseline = _font.Ascender * scale;
         var idx = 0;

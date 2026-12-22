@@ -1,134 +1,184 @@
-using Alloy.UiLib.BuiltIn;
+﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Extra;
 
 namespace AlloyClient.Ui.Components.Scrollbars;
 
-public struct VerticalScrollBarConfig {
-    public int X = 0;
-    public int Y = 0;
-    public int Width = 0;
-    public int Height = 0;
-    public int TotalContentHeight = 0;
-    public int VisibleContentHeight = 0;
-    public Action<int> OnValueChanged = null;
-    
-    // When set, scroll value will be incremented directly from this value.
-    // (e.g. when set to 32, value changes will be 32, 64, 96, etc.)
-    public int ScrollStep = -1;
-    
-    public VerticalScrollBarConfig() { }
-}
+public class VerticalScrollbar : UiElement {
 
-public class VerticalScrollBar : Sprite {
-    private readonly NineSliceRect _scrollBarHandleTexture;
+    private const int HeightOffset = 0;
 
-    private readonly Action<int> _onValueChanged;
-    
-    private int _dragOffset;
+    public float Position => (_indicator.Y - _background.Y) / (_background.Height - _indicator.Height * 1f);
 
-    private readonly int _scrollStep;
-    private readonly int _scrollHeight;
-    private readonly int _heightDifference;
-    private int _lastScrollY;
+    private int _width;
+    private int _height;
 
-    // Scroll input comes from whatever the bar is added to, so scrolling anywhere over the parent moves it
-    private DisplayContainer _scrollSource;
+    private readonly NineSliceRect _background;
+    private readonly NineSliceRect _indicator;
+    private readonly Sprite _upArrow;
+    private readonly Sprite _downArrow;
 
-    public VerticalScrollBar(VerticalScrollBarConfig config) {
-        X = config.X;
-        Y = config.Y;
-        _onValueChanged = config.OnValueChanged;
+    private float _jumpDistance = 0f;
+    private float _speed = 1f;
+    private float _change = 0f;
+    private double _lastUpdateTime = 0f;
 
-        _scrollStep = config.ScrollStep == -1 ? config.Height / 20 : config.ScrollStep;
-
-        var scrollBarTexture = new NineSliceRect(new NineSliceConfig {
-            SliceData = SliceLibrary.ScrollBarBg, Width = config.Width, Height = config.Height, Anchor = UiAnchor.TopMiddle, MouseEnabled = true
+    public VerticalScrollbar(int width, int height) {
+        _background = new NineSliceRect(new NineSliceConfig {
+            SliceData = SliceLibrary.ScrollBar, CutX = 4, CutY = 4, Width = width, Height = height, MouseEnabled = true
         });
-        AddChild(scrollBarTexture);
-
-        var handleHeight = CalculateHandleHeight(config.Height, config.TotalContentHeight, config.VisibleContentHeight);
-        _scrollBarHandleTexture = new NineSliceRect(new NineSliceConfig {
-            SliceData = SliceLibrary.ScrollBar, CutX = 4, CutY = 4, Width = config.Width, Height = handleHeight, Anchor = UiAnchor.TopMiddle, MouseEnabled = true
-        });
-        AddChild(_scrollBarHandleTexture);
-
-        _scrollHeight = config.Height - handleHeight;
-        _heightDifference = config.TotalContentHeight - config.VisibleContentHeight;
-
-        _scrollBarHandleTexture.AddEventListener(MouseEvent.LeftDown, OnHandleDown);
-        //todo mousemove?
-        //_scrollBarHandleTexture.AddEventListener(MouseEvent.MouseMove, OnMouseMove);
-        AddEventListener(Event.Added, OnAdded);
-        AddEventListener(Event.Removed, OnRemoved);
-
-        MouseEnabled = true;
-    }
-
-    private const int MinHandleHeight = 20;
-
-    private static int CalculateHandleHeight(int scrollBarHeight, int totalContentHeight, int visibleAreaHeight) {
-        if (totalContentHeight <= visibleAreaHeight || totalContentHeight <= 0) {
-            return scrollBarHeight; // nothing to scroll, handle fills the bar
-        }
-
-        var handleHeight = (int) (scrollBarHeight * (visibleAreaHeight / (float) totalContentHeight));
-        // Math.Clamp throws when min > max, so a bar shorter than the min handle just uses its own height
-        return Math.Min(Math.Max(handleHeight, MinHandleHeight), scrollBarHeight);
-    }
-
-    private void OnAdded() {
-        _scrollSource = Parent;
-        _scrollSource.AddEventListener(MouseEvent.ScrollVertical, Scroll);
-    }
-
-    private void OnRemoved() {
-        _scrollSource?.RemoveEventListener(MouseEvent.ScrollVertical, Scroll);
-        _scrollSource = null;
-    }
-
-    private void OnHandleDown(MouseEvent args) {
-        Stage.AddEventListener(MouseEvent.LeftUp, OnHandleUp, true);
-        Stage.AddEventListener(MouseEvent.MouseMove, OnMouseMove, true);
-        _dragOffset = args.Coords.Y - _scrollBarHandleTexture.Y;
-    }
-
-    private void OnHandleUp(MouseEvent args) {
-        args.StopImmediatePropagation();
-        Stage.RemoveEventListener(MouseEvent.LeftUp, OnHandleUp, true);
-        Stage.RemoveEventListener(MouseEvent.MouseMove, OnMouseMove, true);
-    }
-
-    private void UpdateScrollHandlePosition(float newY) {
-        if (_scrollHeight <= 0 || _heightDifference <= 0) { // handle fills the bar, nothing to scroll
-            return;
-        }
-
-        newY = Math.Clamp(newY, 0, _scrollHeight);
-        _scrollBarHandleTexture.Y = (int) newY;
-        var scrollY = (int) (newY / _scrollHeight * _heightDifference);
-        if (scrollY != _lastScrollY) {
-            _onValueChanged(scrollY);
-            _lastScrollY = scrollY;
-        }
-    }
-
-    private void OnMouseMove(MouseEvent args) {
-        args.StopImmediatePropagation();
-        var newY = args.Coords.Y - _dragOffset;
-        UpdateScrollHandlePosition(newY);
-    }
-
-    private void Scroll(MouseEvent args) {
-        if (_heightDifference <= 0 || !Visible) return; // several bars can share a parent, only the shown one scrolls
+        _background.Y = HeightOffset;
+        _background.SetColor(Color.Black);
+        _background.AddEventListener(MouseEvent.LeftDown, OnBackgroundDown);
+        AddChild(_background);
         
-        var newScrollY = _lastScrollY - args.VerticalDelta * _scrollStep;
-        newScrollY = Math.Clamp(newScrollY, 0, _heightDifference);
+        _indicator = new NineSliceRect(new NineSliceConfig {
+            SliceData = SliceLibrary.ScrollBar, CutX = 4, CutY = 4, Width = width, Height = height, MouseEnabled = true
+        });
+        _indicator.Y = HeightOffset;
+        _indicator.AddEventListener(MouseEvent.MouseOver, OnIndicatorOver);
+        _indicator.AddEventListener(MouseEvent.MouseOut, OnIndicatorOut);
+        _indicator.AddEventListener(MouseEvent.LeftDown, OnIndicatorDragStart);
+        AddChild(_indicator);
+
+        _upArrow = new Sprite();
+        _upArrow.AddEventListener(MouseEvent.MouseOver, OnIndicatorOver);
+        _upArrow.AddEventListener(MouseEvent.MouseOut, OnIndicatorOut);
+        _upArrow.AddEventListener(MouseEvent.LeftDown, OnUpArrowDown);
+        AddChild(_upArrow);
+
+        _downArrow = new Sprite();
+        _downArrow.AddEventListener(MouseEvent.MouseOver, OnIndicatorOver);
+        _downArrow.AddEventListener(MouseEvent.MouseOut, OnIndicatorOut);
+        _downArrow.AddEventListener(MouseEvent.LeftDown, OnDownArrowDown);
+        AddChild(_downArrow);
+        
+        Resize(width, height);
+    }
+
+    protected override void OnAddedToStage() {
+        Parent.AddEventListener(MouseEvent.ScrollVertical, OnMouseWheel);
+    }
+
+    protected override void OnRemovedFromStage() {
+        Parent.RemoveEventListener(MouseEvent.ScrollVertical, OnMouseWheel);
+    }
+
+    public void SetIndicatorSize(int scissorHeight, int totalHeight, bool zeroPos = true) {
+        var height = totalHeight == 0 ? _background.Height : (int)(1f * scissorHeight / totalHeight * _background.Height);
+        height = Math.Min(_background.Height, Math.Max(_width, height));
+        _indicator.Resize(_width, height);
+        _jumpDistance = 1f * scissorHeight / (totalHeight - scissorHeight);
+
+        if (zeroPos) {
+            SetPosition(0f);
+        }
+    }
+
+    public void Resize(int width, int height) {
+        _width = width;
+        _height = height;
+        var arrowHeight = (int)(width * 0.75f);
+
+        const int gap = 2;
+        
+        _background.Resize(width, height - arrowHeight * 2 - gap * 2);
+        _indicator.Resize(width, height - arrowHeight * 2 - gap * 2);
+        _background.Y = arrowHeight + gap;
+        _indicator.Y = arrowHeight + gap;
+        
+        DrawArrow(width, arrowHeight, true, _upArrow.Graphics);
+        DrawArrow(width, arrowHeight, false, _downArrow.Graphics);
+        _downArrow.Y = height - arrowHeight;
+        SetPosition(0f);
+    }
+
+    private void SendPosition() => DispatchEvent(new Event(Event.Changed));
+
+    public void SetPosition(float height) {
+        height = Math.Max(0, Math.Min(1, height));
+        _indicator.Y = (int)(height * (_background.Height - _indicator.Height) + _background.Y);
+        SendPosition();
+    }
+
+    public void JumpPosition(float mult) => SetPosition(Position + (_jumpDistance * mult));
+
+    private void OnBackgroundDown() {
+        var direction = GetRelativeMousePosition().Y < _indicator.Y;
+        JumpPosition(direction ? -1 : 1);
+    }
+
+    private void OnMouseWheel(MouseEvent args) {
+        switch (args.VerticalDelta) {
+            case >0:
+                JumpPosition(-0.2f);
+                break;
+            case <0:
+                JumpPosition(0.2f);
+                break;
+        }
+    }
+
+    private void OnIndicatorOver(MouseEvent args) => (args.CurrentTarget as Sprite)?.ColorTransformation = Transforms.WhiteHover;
     
-        _onValueChanged((int) newScrollY);
+    private void OnIndicatorOut(MouseEvent args) => (args.CurrentTarget as Sprite)?.ColorTransformation = Transforms.Default;
+
+    private void OnIndicatorDragStart() {
+        Stage.AddEventListener(MouseEvent.LeftUp, OnIndicatorDragStop);
+        Stage.AddEventListener(MouseEvent.MouseMove, OnIndicatorDragMove);
+        _indicator.StartDrag(new Box2i(0, _background.Y, 0, _background.Height - _indicator.Height + _background.Y));
+        SendPosition();
+    }
     
-        var handleY = newScrollY / _heightDifference * _scrollHeight;
-        UpdateScrollHandlePosition(handleY);
-    
-        _lastScrollY = (int) newScrollY;
+    private void OnIndicatorDragMove() => SendPosition();
+
+    private void OnIndicatorDragStop() {
+        Stage.RemoveEventListener(MouseEvent.LeftUp, OnIndicatorDragStop);
+        Stage.RemoveEventListener(MouseEvent.MouseMove, OnIndicatorDragMove);
+        _indicator.StopDrag();
+        SendPosition();
+    }
+
+    private void OnUpArrowDown() {
+        AddEventListener(Event.EnterFrame, OnArrowFrameEnter);
+        Stage.AddEventListener(MouseEvent.LeftUp, OnArrowUp);
+        _change = -_speed;
+        _lastUpdateTime = Stage.GameTime.TotalMs;
+    }
+
+    private void OnDownArrowDown() {
+        AddEventListener(Event.EnterFrame, OnArrowFrameEnter);
+        Stage.AddEventListener(MouseEvent.LeftUp, OnArrowUp);
+        _change = _speed;
+        _lastUpdateTime = Stage.GameTime.TotalMs;
+    }
+
+    private void OnArrowUp() {
+        RemoveEventListener(Event.EnterFrame, OnArrowFrameEnter);
+        RemoveEventListener(MouseEvent.LeftUp, OnArrowUp);
+    }
+
+    private void OnArrowFrameEnter() {
+        var time = Stage.GameTime.TotalMs;
+        var dt = (time - _lastUpdateTime) / 1000d;
+        var dist = (_height - _width * 3) * dt * _change;
+        SetPosition((float)((_indicator.Y + dist - _background.Y) / (_background.Height - _indicator.Height)));
+        _lastUpdateTime = time;
+    }
+
+    // from the top left, not rotated around its center like as3: positions are whole pixels so a center can end up off by half a pixel
+    private static void DrawArrow(int w, int h, bool up, VectorGraphics g) {
+        var tip = up ? 0 : h;
+        var side = h - tip;
+        g.Clear();
+        g.BeginFill((uint)3487029, 0.01f);
+        g.DrawRect(0, 0, w, h);
+        g.EndFill();
+        g.BeginFill(16777215, 1);
+        g.MoveTo(0, side);
+        g.LineTo(w / 2f, tip);
+        g.LineTo(w, side);
+        g.LineTo(0, side);
+        g.EndFill();
     }
 }

@@ -324,7 +324,7 @@ public sealed class GraphicsTestView : Overlay {
             g.EndFill();
         });
 
-        Graphics.InvalidBehavior = InvalidGraphicsBehavior.LogWarning;
+        VectorGraphics.InvalidBehavior = InvalidGraphicsBehavior.LogWarning;
 
         // C shape: no point sees inside both arms, so it can't be fanned. Should log a warning and show overlapping (darker) triangles
         var invalid = Cell(i++, "Invalid C (warns)");
@@ -339,7 +339,7 @@ public sealed class GraphicsTestView : Overlay {
         invalid.Graphics.LineTo(0, 100);
         invalid.Graphics.EndFill();
         
-        Graphics.InvalidBehavior = InvalidGraphicsBehavior.ThrowError;
+        VectorGraphics.InvalidBehavior = InvalidGraphicsBehavior.ThrowError;
 
         var closeButton = new TextButton(new TextButtonConfig {
             Text = "close",
@@ -507,7 +507,7 @@ public sealed class GraphicsTestView : Overlay {
         });
     }
 
-    private static void StarPath(Graphics g, float cx, float cy, float outer, float inner, int points) {
+    private static void StarPath(VectorGraphics g, float cx, float cy, float outer, float inner, int points) {
         for (var p = 0; p <= points * 2; p++) {
             var angle = -MathF.PI / 2f + p * MathF.PI / points;
             var radius = p % 2 == 0 ? outer : inner;
@@ -549,5 +549,5 @@ internal static class GraphicsTestExtensions {
     /// <summary>
     /// Keeps the test cases compact: <c>polygon.Graphics.Draw(g => ...)</c>
     /// </summary>
-    public static void Draw(this Graphics graphics, Action<Graphics> draw) => draw(graphics);
+    public static void Draw(this VectorGraphics graphics, Action<VectorGraphics> draw) => draw(graphics);
 }

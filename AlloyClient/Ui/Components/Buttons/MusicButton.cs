@@ -16,47 +16,26 @@ public struct MusicButtonConfig {
     public MusicButtonConfig() { }
 }
 
-public class MusicButton : UiElement {
+public class MusicButton : IconButton {
 
-    private readonly TextureInfo _musicOn;
-    private readonly TextureInfo _musicOff;
-
-    private readonly IconButton _button;
+    private static readonly TextureInfo MusicOn = TextureHelper.FromGameAtlas("lofiInterfaceBig", 3, 3);
+    private static readonly TextureInfo MusicOff = TextureHelper.FromGameAtlas("lofiInterfaceBig", 4, 3);
 
     private bool _state;
-    
-    //TODO: turn into its own thing instead of having icon child
 
-    public MusicButton(MusicButtonConfig config) {
+    public MusicButton(MusicButtonConfig config) : base(new IconButtonConfig { Texture = MusicOff, Width = config.Width, Height = config.Height, Alpha = config.Alpha, Anchor = config.Anchor, GameObjectShade = false }) {
         _state = Settings.PlayMusic.Value;
-        _musicOn = TextureHelper.FromGameAtlas("lofiInterfaceBig", 3, 4);
-        _musicOff = TextureHelper.FromGameAtlas("lofiInterfaceBig", 4, 4);
-
-        var iconConfig = new IconButtonConfig { Texture = _state ? _musicOn : _musicOff, Width = config.Width, Height = config.Height, OnClick = OnClick, Alpha = config.Alpha, Anchor = config.Anchor, GameObjectShade = false };
-        _button = new IconButton(iconConfig);
-        AddChild(_button);
 
         X = config.X;
         Y = config.Y;
-        MouseEnabled = true;
-        AddEventListener(MouseEvent.MouseOver, OnMouseOver);
-        AddEventListener(MouseEvent.MouseOut, OnMouseOut);
+        ChangeTexture(_state ? MusicOn : MusicOff);
     }
 
-    private void OnClick() {
+    protected override void OnLeftClick() {
         _state = !_state;
-        _button.ChangeTexture(_state ? _musicOn : _musicOff);
+        ChangeTexture(_state ? MusicOn : MusicOff);
         
         Settings.PlayMusic.Set(_state);
         Audio.MusicChannel.SetVolume(Settings.GetMusicVolume());
     }
-
-    protected override void OnResize(ResizeEvent args) {
-        Scale = Stage.ScreenScale;
-    }
-
-    private void OnMouseOver() => _button.SetColor(Color.RGB(0xFFDC85));
-    
-    private void OnMouseOut() => _button.SetColor(Color.RGB(0xFFFFFF));
-    
 }

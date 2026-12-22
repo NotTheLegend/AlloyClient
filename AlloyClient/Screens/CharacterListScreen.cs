@@ -14,11 +14,12 @@ using Alloy.UiLib.Extra;
 using Alloy.UiLib.Utils;
 using AlloyClient.Ui.Components.Dialogs;
 using AlloyClient.Ui.Components.Graphics;
+using AlloyClient.Ui.Screens;
 using AlloyClient.Utils;
 
 namespace AlloyClient.Screens;
 
-public class CharacterListScreen : TitleScreenBase {
+public class CharacterListScreen : ScreenBase {
     private const int PlayFontSize = 55;
     private const int FontSize = 35;
 
@@ -39,7 +40,7 @@ public class CharacterListScreen : TitleScreenBase {
     
     private List<CharacterRect> _graveyardCharacterRects = [];
     
-    private VerticalScrollBar _scrollBar;
+    private OldVerticalScrollBar _scrollBar;
 
     private int _selectedCharacterId = -1;
     private int _screenWidth = Settings.DefaultScreenWidth;
@@ -315,7 +316,7 @@ public class CharacterListScreen : TitleScreenBase {
         
         var totalContentHeight = _newCharacterRect.Y + 210;
         var visibleContentHeight = Settings.DefaultScreenHeight - 180;
-        _scrollBar = new VerticalScrollBar(new VerticalScrollBarConfig {
+        _scrollBar = new OldVerticalScrollBar(new VerticalScrollBarConfig {
             X = _screenWidth - 10,
             Width = 10,
             Height = visibleContentHeight, // _scrollContainer.Height is its content height, not the visible area
