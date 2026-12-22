@@ -2,12 +2,9 @@
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using AlloyClient.Data;
-using AlloyClient.Display;
-using AlloyClient.Game;
 using AlloyClient.Logging;
 using AlloyClient.Networking.Packets;
 using AlloyClient.Networking.Packets.Outgoing;
-using AlloyClient.Screens;
 using AlloyClient.Utils;
 using Microsoft.Extensions.Logging;
 
@@ -29,6 +26,8 @@ public static class Client {
     public static ConnectionState State;
 
     public static bool IsReconnecting;
+
+    public static bool IsDisconnected { get; private set; }
 
     private static readonly SocketAsyncEventArgs _receiveSAEA;
     private static readonly SocketReceiveState _receiveState;
@@ -55,18 +54,23 @@ public static class Client {
     }
 
     public static async void Connect(string ip, ushort port) {
+        IsDisconnected = false;
         Reset();
 
-        _tcp = new TcpClient();
-        _tcp.NoDelay = true;
+        var tcp = _tcp = new TcpClient();
+        tcp.NoDelay = true;
 
         Logger.Log(LogLevel.Information, $"Connecting to {ip}:{port}...");
 
         while (true) {
             try {
-                await _tcp.ConnectAsync(ip, port);
+                await tcp.ConnectAsync(ip, port);
                 break;
             } catch (SocketException e) {
+                if (IsDisconnected || tcp != _tcp) { // left or joined again since
+                    return;
+                }
+
                 if (e.SocketErrorCode == SocketError.ConnectionRefused) {
                     Logger.Log(LogLevel.Warning, "Failed to connect to server. Retrying...");
 
@@ -75,6 +79,7 @@ public static class Client {
                 }
 
                 Logger.Log(LogLevel.Error, e.ToString());
+                IsDisconnected = true;
                 return;
             }
         }
@@ -155,9 +160,7 @@ public static class Client {
         return true;
     }
 
-    public static void Tick() {
-        SendPendingPackets();
-
+    public static void HandleIncomingPackets() {
         while (IncomingQueue.TryDequeue(out var packet)) {
             PacketLogger.LogPacket(packet);
 
@@ -166,7 +169,7 @@ public static class Client {
         }
     }
 
-    private static void SendPendingPackets() {
+    public static void SendPendingPackets() {
         if (State == ConnectionState.Disconnected || !_socket.Connected) {
             return;
         }
@@ -224,8 +227,7 @@ public static class Client {
             }
         }
 
-        Map.Reset();
-        ScreenManager.FadeTo(new CharacterListScreen());
+        IsDisconnected = true;
     }
 
     private static void SendHello() {

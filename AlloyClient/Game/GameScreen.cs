@@ -7,6 +7,7 @@ using Alloy.UiLib.Core;
 using AlloyClient.Game.Components.Hud;
 using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Rendering;
+using AlloyClient.Screens;
 using AlloyClient.Ui.Character;
 using AlloyClient.Ui.Chat;
 using AlloyClient.Ui.Components.Elements;
@@ -28,6 +29,7 @@ public sealed class GameScreen : Screen {
 
     private double _fixedUpdateElapsed;
     private Camera _camera;
+    private bool _isLeaving;
 
     public GameScreen() {
         Client.Connect(Settings.GameServerAddress, ServerListData.GetSelectedPort());
@@ -45,12 +47,31 @@ public sealed class GameScreen : Screen {
     public void CreatePlayerDependentAssets() => _hud.CreatePlayerDependentAssets(); // TODO: remove this ;-;
 
     public override void Update(GameTime gameTime) {
-        Client.Tick();
-        
-        if (Map.LocalPlayer is null) {
+        Client.HandleIncomingPackets();
+
+        if (Client.IsDisconnected) {
+            Leave();
             return;
         }
-        
+
+        if (Map.LocalPlayer is not null) {
+            UpdateGame(gameTime);
+        }
+
+        Client.SendPendingPackets();
+    }
+
+    private void Leave() {
+        if (_isLeaving) { // already fading out
+            return;
+        }
+
+        _isLeaving = true;
+        Map.Reset();
+        ScreenManager.FadeTo(new CharacterListScreen());
+    }
+
+    private void UpdateGame(GameTime gameTime) {
         var player = Map.LocalPlayer; // player needs ticked before camera update
         player.Update(gameTime.TotalMs, gameTime.ElapsedMs);
         

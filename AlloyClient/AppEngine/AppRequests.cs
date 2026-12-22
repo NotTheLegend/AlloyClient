@@ -34,11 +34,13 @@ public static class AppRequests {
             return ServerOfflineResponse;
         }
 
-        if (response.Contains("Invalid")) {
-            return new AppResponse { Success = false, Message = "Invalid account credentials." };
+        var xml = XElement.Parse(response);
+
+        if (xml.Name == "Error") {
+            GlobalData.Remove<LoginData>();
+            return new AppResponse { Success = false, Message = xml.Value };
         }
 
-        var xml = XElement.Parse(response);
         GlobalData.Add(new AccountData(xml));
         GlobalData.Add(new LoginData(username, password));
         
