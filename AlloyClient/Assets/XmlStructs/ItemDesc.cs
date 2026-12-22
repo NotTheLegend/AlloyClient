@@ -52,7 +52,7 @@ public class ItemDesc {
         Texture1 = xml.GetValue<int>("Tex1");
         Texture2 = xml.GetValue<int>("Tex2");
         SlotType = xml.GetValue<int>("SlotType");
-        Description = xml.GetValue<string>("Description");
+        Description = xml.GetValue<string>("Description", "");
         Consumable = xml.HasElement("Consumable");
         Soulbound = xml.HasElement("Soulbound");
         Potion = xml.HasElement("Potion");
@@ -85,8 +85,8 @@ public class ItemDesc {
 }
 
 public class StatBoostDesc(XElement xml) {
-    public int Stat = xml.GetValue<int>("Stat");
-    public int Amount = xml.GetValue<int>("Amount");
+    public int Stat = xml.GetAttribute<int>("stat");
+    public int Amount = xml.GetAttribute<int>("amount");
 }
 
 public class ProjectileDesc {

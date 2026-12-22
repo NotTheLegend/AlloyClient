@@ -22,7 +22,7 @@ public class ServerSelectScreen : ScreenBase {
     private const int GridWidth = ServerRect.RectWidth * 2 + Gap;
     private const double RefreshCooldown = 10000;
 
-    private readonly ScrollableContainer _servers;
+    private readonly ScrollableContainerV _servers;
     private ServerRect _selected;
     private readonly ColorRect _divider;
     private readonly SimpleText _title;
@@ -69,7 +69,7 @@ public class ServerSelectScreen : ScreenBase {
         _doneButton.Y = Settings.DefaultScreenHeight - 50;
         AddChild(_doneButton);
 
-        _servers = new ScrollableContainer(new ScrollableContainerConfig {
+        _servers = new ScrollableContainerV(new ScrollableContainerConfig {
             Y = ContentY,
             Width = Settings.DefaultScreenWidth,
             Height = Settings.DefaultScreenHeight - ContentY - FooterHeight,

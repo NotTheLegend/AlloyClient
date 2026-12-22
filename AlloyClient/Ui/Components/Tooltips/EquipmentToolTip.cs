@@ -23,8 +23,8 @@ public sealed class EquipmentToolTip : Tooltip
     {
         _itemDesc = itemDesc;
         AddIcon();
-        AddTitle();
         AddTierTag();
+        AddTitle();
         AddDescription();
         AddStatBonus();
         Position();
@@ -45,7 +45,9 @@ public sealed class EquipmentToolTip : Tooltip
 
     private void AddTitle()
     {
-        TitleText = new SimpleText(SimpleConfig(_itemDesc.ObjectId, 16, FontType.Bold, maxWidth: 204));
+        // between the icon and the tier
+        var width = ToolWidth - Icon.Width - 8 - (TierTag == null ? 8 : TierTag.Width + 19);
+        TitleText = new SimpleText(SimpleConfig(_itemDesc.ObjectId, 16, FontType.Bold, maxWidth: width));
         TitleText.Anchor = UiAnchor.MiddleLeft;
         AddChild(TitleText);
     }
@@ -113,7 +115,7 @@ public sealed class EquipmentToolTip : Tooltip
             TierTag.Y = Icon.Height / 2 + TierTag.Height / 2;
         }
         DescText.X = 8;
-        DescText.Y = Icon.Y + Icon.Width + 3;
+        DescText.Y = Math.Max(Icon.Y + Icon.Height, TitleText.Y + TitleText.Height / 2) + 3; // long names have more lines
         if (StatsText != null)
         {
             StatsText.X = 8;
@@ -123,7 +125,8 @@ public sealed class EquipmentToolTip : Tooltip
 
     public override void DrawSprite()
     {
-        ToolHeight = Height + 10;
+        var lastText = StatsText ?? DescText;
+        ToolHeight = lastText.Y + lastText.Height + 8;
         base.DrawSprite();
     }
 

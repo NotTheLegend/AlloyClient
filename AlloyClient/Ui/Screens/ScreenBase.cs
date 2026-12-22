@@ -15,7 +15,7 @@ public enum ScreenBaseType {
 public abstract class ScreenBase : Screen {
 
     private readonly ScreenGraphic _background;
-    private readonly ScreenDarkenOverlay _darkenOverlay = new();
+    private readonly DarkenOverlay _darkenOverlay = new();
     private readonly MusicButton _musicButton = new(new MusicButtonConfig { X = 7, Y = 7, Width = 32, Height = 32 });
     protected readonly AccountOverlay Overlay;
     

@@ -5,7 +5,6 @@ using AlloyClient.Display;
 using AlloyClient.Game;
 using AlloyClient.Screens.Components;
 using AlloyClient.Screens.Components.CharacterList;
-using AlloyClient.Screens.Components.Containers;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Scrollbars;
 using Alloy.UiLib.BuiltIn;
@@ -338,10 +337,7 @@ public class CharacterListScreen : ScreenBase {
     }
 
     public void ShowCharacterCreate() {
-        OverlayManager.Set(new ClassContainer());
-    }
-    
-    public void HideCharacterCreate() {
+        ScreenManager.FadeTo(new NewCharacterScreen());
     }
     
     private void CheckForAppFailure() {
@@ -349,7 +345,7 @@ public class CharacterListScreen : ScreenBase {
             return;
         }
 
-        AddChild(new ScreenDarkenOverlay());
+        AddChild(new DarkenOverlay());
         
         DialogManager.Enqueue(new RetryLoadDialog(data.Message));
     }

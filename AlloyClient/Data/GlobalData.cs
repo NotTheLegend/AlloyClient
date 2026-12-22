@@ -1,6 +1,5 @@
 ﻿using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace AlloyClient.Data;
 
@@ -13,6 +12,8 @@ public static class GlobalData {
     public static int SelectedCharacterId;
     
     public static ushort CharacterType;
+
+    public static ushort SkinType;
 
     public static T Get<T>() where T : class, IGlobalData {
         if (DataStorage.TryGetValue(typeof(T), out var data)) {

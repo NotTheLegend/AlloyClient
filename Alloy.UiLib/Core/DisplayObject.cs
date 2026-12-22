@@ -301,66 +301,62 @@ public abstract class DisplayObject : EventManager {
     internal static readonly Dictionary<string, CachedList<DisplayObject>> BroadcastMap = new();
 
     public sealed override void AddEventListener<T>(EventType<T> type, Action callback, bool capture = false) {
-        if (IsBroadcast(type)) {
-            if (!BroadcastMap.TryGetValue(type, out var list)) {
-                BroadcastMap[type] = list = [];
-            }
-            
-            list.Add(this);
-        }
-        
+        AddBroadcast(type, callback, capture);
         base.AddEventListener(type, callback, capture);
     }
     
     public sealed override void AddEventListener<T>(EventType<T> type, Action<Event> callback, bool capture = false) {
-        if (IsBroadcast(type)) {
-            if (!BroadcastMap.TryGetValue(type, out var list)) {
-                BroadcastMap[type] = list = [];
-            }
-            
-            list.Add(this);
-        }
-        
+        AddBroadcast(type, callback, capture);
         base.AddEventListener(type, callback, capture);
     }
 
     public sealed override void AddEventListener<T>(EventType<T> type, Action<T> callback, bool capture = false) {
-        if (IsBroadcast(type)) {
-            if (!BroadcastMap.TryGetValue(type, out var list)) {
-                BroadcastMap[type] = list = [];
-            }
-            
-            list.Add(this);
-        }
-        
+        AddBroadcast(type, callback, capture);
         base.AddEventListener(type, callback, capture);
     }
 
     public sealed override void RemoveEventListener<T>(EventType<T> type, Action callback, bool capture = false) {
-        if (IsBroadcast(type) && BroadcastMap.TryGetValue(type, out var list)) {
-            list.Remove(this);
-        }
-        
         base.RemoveEventListener(type, callback, capture);
+        RemoveBroadcast(type);
     }
 
     public sealed override void RemoveEventListener<T>(EventType<T> type, Action<Event> callback, bool capture = false) {
-        if (IsBroadcast(type) && BroadcastMap.TryGetValue(type, out var list)) {
-            list.Remove(this);
-        }
-        
         base.RemoveEventListener(type, callback, capture);
+        RemoveBroadcast(type);
     }
 
     public sealed override void RemoveEventListener<T>(EventType<T> type, Action<T> callback, bool capture = false) {
-        if (IsBroadcast(type) && BroadcastMap.TryGetValue(type, out var list)) {
-            list.Remove(this);
-        }
-        
         base.RemoveEventListener(type, callback, capture);
+        RemoveBroadcast(type);
     }
 
     private static bool IsBroadcast(string type) => BroadcastEvents.Contains(type);
+
+    private void AddBroadcast(string type, Delegate callback, bool capture) {
+        if (!IsBroadcast(type)) {
+            return;
+        }
+
+        if (HasListener(type, callback, capture)) {
+            throw new InvalidOperationException($"{callback.Method.Name} is already added to {type} on {GetType().Name}");
+        }
+
+        if (HasListener(type)) {
+            return;
+        }
+
+        if (!BroadcastMap.TryGetValue(type, out var list)) {
+            BroadcastMap[type] = list = [];
+        }
+
+        list.Add(this);
+    }
+
+    private void RemoveBroadcast(string type) {
+        if (IsBroadcast(type) && !HasListener(type) && BroadcastMap.TryGetValue(type, out var list)) {
+            list.Remove(this);
+        }
+    }
     
     public sealed override void DispatchEvent(Event @event) {
         if (@event is null || string.IsNullOrWhiteSpace(@event.Type)) {

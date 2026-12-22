@@ -16,6 +16,7 @@ using Alloy.Engine;
 using Alloy.UiLib.Core;
 using AlloyClient.Game;
 using AlloyClient.Logging;
+using AlloyClient.Ui.Screens;
 using Microsoft.Extensions.Logging;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Platform;

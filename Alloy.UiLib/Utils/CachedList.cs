@@ -23,6 +23,8 @@ internal class CachedList<T> {
 
     private bool _isEnumerating;
 
+    public bool IsEmpty => _items.TrueForAll(e => e.ToRemove);
+
     public bool Contains(T item) => _items.Count != 0 && IndexOf(item) >= 0;
 
     public int IndexOf(T item) {

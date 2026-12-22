@@ -19,7 +19,7 @@ public sealed class MenuBarButton : TextButton {
         }
         
         AddEventListener(Event.AddedToStage, () => AddEventListener(Event.EnterFrame, OnFrameEnter));
-        RemoveEventListener(Event.AddedToStage, () => RemoveEventListener(Event.EnterFrame, OnFrameEnter));
+        AddEventListener(Event.RemovedFromStage, () => RemoveEventListener(Event.EnterFrame, OnFrameEnter));
     }
 
     private void OnFrameEnter() {

@@ -7,10 +7,11 @@ public sealed class CutEdgePanel : Shape {
     private readonly uint _fill;
     private readonly float _cut;
 
-    public CutEdgePanel(uint fill, uint outline, float outlineWidth, float cut) {
+    public CutEdgePanel(uint fill, uint outline, float outlineWidth, float cut, float glowWidth = 0f) {
         _fill = fill;
         _cut = cut;
         Graphics.SetOutline(outlineWidth, outline);
+        Graphics.SetGlow(glowWidth, 0x000000, 0.5f);
     }
 
     public void Resize(int width, int height) {

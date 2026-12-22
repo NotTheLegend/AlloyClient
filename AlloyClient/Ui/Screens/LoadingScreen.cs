@@ -1,14 +1,13 @@
 ﻿using System.Threading.Tasks;
-using AlloyClient.AppEngine;
-using AlloyClient.Assets;
-using AlloyClient.Display;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
-using AlloyClient.Screens.Components;
-using AlloyClient.Ui.Screens;
+using AlloyClient.AppEngine;
+using AlloyClient.Assets;
+using AlloyClient.Display;
+using AlloyClient.Screens;
 
-namespace AlloyClient.Screens;
+namespace AlloyClient.Ui.Screens;
 
 public class LoadingScreen : ScreenBase {
 

@@ -98,11 +98,11 @@ public sealed class ItemTile : Sprite {
         if (Interactive) {
             _sprite.AddEventListener(MouseEvent.LeftDown, OnMouseDown);
             _sprite.AddEventListener(MouseEvent.LeftUp, OnMouseUp);
+            AddEventListener(Event.EnterFrame, OnFrameEnter);
         }
 
         _sprite.AddEventListener(MouseEvent.MouseOver, OnMouseOver);
         _sprite.AddEventListener(MouseEvent.MouseOut, OnMouseOut);
-        AddEventListener(Event.EnterFrame, OnFrameEnter);
     }
 
     public void SetItem(ItemDesc itemDesc) {

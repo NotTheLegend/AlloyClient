@@ -17,7 +17,7 @@ public struct ScrollableContainerConfig {
     public ScrollableContainerConfig() { }
 }
 
-public class ScrollableContainer : UiContainer {
+public class ScrollableContainerV : UiContainer {
 
     public readonly Container Content;
 
@@ -32,8 +32,8 @@ public class ScrollableContainer : UiContainer {
 
     private int TotalHeight => _contentHeight + _padding * 2;
     private int ScrollRange => Math.Max(0, TotalHeight - ViewHeight);
-
-    public ScrollableContainer(ScrollableContainerConfig config) {
+    
+    public ScrollableContainerV(ScrollableContainerConfig config, bool horizontalScroll = false) {
         X = config.X;
         Y = config.Y;
         _padding = config.Padding;
@@ -44,7 +44,7 @@ public class ScrollableContainer : UiContainer {
         Content = new Container(new ContainerConfig { Y = _padding });
         AddChild(Content);
 
-        _scrollbar = new VerticalScrollbar(_scrollbarWidth, config.Height);
+        _scrollbar = new VerticalScrollbar(_scrollbarWidth, config.Height, horizontalScroll);
         _scrollbar.Anchor = UiAnchor.TopRight;
         _scrollbar.Y = _scrollbarMargin;
         _scrollbar.AddEventListener(Event.Changed, OnScroll);

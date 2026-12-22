@@ -35,6 +35,10 @@ public class EventManager {
         }
     }
 
+    private protected bool HasListener(string type) => _eventMap.TryGetValue(type, out var listeners) && !listeners.IsEmpty;
+
+    private protected bool HasListener(string type, Delegate callback, bool capture) => _eventMap.TryGetValue(type, out var listeners) && listeners.Contains(new Listener(callback, capture));
+
     public virtual void DispatchEvent(Event @event) {
         if (@event is null || string.IsNullOrWhiteSpace(@event.Type)) {
             throw new Exception("Event or Event.Type must not be null, empty, or whitespace");

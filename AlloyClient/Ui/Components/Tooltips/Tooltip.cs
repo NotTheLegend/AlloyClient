@@ -34,7 +34,7 @@ public abstract class Tooltip : UiElement {
             CutX = 5,
             CutY = 5,
             Width = ToolWidth,
-            Height = ToolHeight * 1000
+            Height = ToolHeight
         };
         TooltipSprite = new NineSliceRect(TooltipConfig);
         Contain.AddChild(TooltipSprite);

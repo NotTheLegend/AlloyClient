@@ -31,7 +31,7 @@ public class Dialog : UiElement {
         var titleText = new SimpleText(titleConfig);
         AddChild(titleText);
 
-        var messageConfig = new TextConfig {Text = message, FontSize = 20, Color = Color.RGB(0xFFFFFF), Anchor = UiAnchor.TopMiddle};
+        var messageConfig = new TextConfig {Text = message, FontSize = 20, Color = Color.RGB(0xFFFFFF), Anchor = UiAnchor.TopMiddle, MaxWidth = BoxWidth - 20, Layout = new TextLayout(TextAlign.Center)};
         var messageText = new SimpleText(messageConfig);
         box.AddChild(messageText);
 
@@ -42,24 +42,24 @@ public class Dialog : UiElement {
         var boxHeight = titleText.Height + 10 + messageText.Height + 20 + confirmButton.Height + 10;
         box.Resize(BoxWidth, boxHeight);
 
-        titleText.X = box.Width / 2;
+        titleText.X = BoxWidth / 2;
         titleText.Y = 10;
 
-        messageText.X = box.Width / 2;
+        messageText.X = BoxWidth / 2;
         messageText.Y = titleText.Height + 20;
 
-        confirmButton.Y = box.Height - 10;
+        confirmButton.Y = boxHeight - 10;
         if (cancel != null) {
-            confirmButton.X = 3 * box.Width / 4;
+            confirmButton.X = 3 * BoxWidth / 4;
 
             var cancelConfig = new TextButtonConfig { Text = cancel.Text, FontSize = 22, OnClicked = () => {cancel.Callback?.Invoke(); State = DialogState.Closed; }, Anchor = UiAnchor.BottomMiddle };
             var cancelButton = new TextButton(cancelConfig);
             box.AddChild(cancelButton);
 
-            cancelButton.Y = box.Height - 10;
-            cancelButton.X = box.Width / 4;
+            cancelButton.Y = boxHeight - 10;
+            cancelButton.X = BoxWidth / 4;
         } else {
-            confirmButton.X = box.Width / 2;
+            confirmButton.X = BoxWidth / 2;
         }
     }
 

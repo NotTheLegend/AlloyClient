@@ -3,7 +3,7 @@ using Alloy.UiLib.Core;
 using AlloyClient.Display;
 using AlloyClient.Ui.Components.Scrollbars;
 
-namespace AlloyClient.Screens;
+namespace AlloyClient.Ui.Screens;
 
 public class TestScreen : Screen {
 

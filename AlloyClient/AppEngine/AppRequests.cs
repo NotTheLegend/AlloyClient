@@ -97,6 +97,34 @@ public static class AppRequests {
         return new AppResponse { Success = true };
     }
     
+    public static async Task<AppResponse> PurchaseSkin(ushort skinType) {
+        var login = GlobalData.Get<LoginData>();
+
+        if (login is null) {
+            return new AppResponse { Success = false, Message = "Not logged in" };
+        }
+
+        var data = BuildAccountRequestData(login.Username, login.Password);
+        data.Add("skinType", skinType.ToString());
+        var response = await AppEngineClient.SendRequest("/account/purchaseSkin", data);
+
+        if (response == null) {
+            return ServerOfflineResponse;
+        }
+
+        if (response == string.Empty) {
+            return new AppResponse { Success = false, Message = "The server doesn't support this yet." };
+        }
+
+        var xml = XElement.Parse(response);
+
+        if (xml.Name == "Error") {
+            return new AppResponse { Success = false, Message = xml.Value };
+        }
+
+        return await GetCharList();
+    }
+    
     public static async Task<AppResponse> PurchaseCharSlot() {
         var login = GlobalData.Get<LoginData>();
 

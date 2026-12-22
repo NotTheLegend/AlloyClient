@@ -13,6 +13,8 @@ public class VerticalScrollbar : UiElement {
     private int _width;
     private int _height;
 
+    private readonly bool _horizontalScroll;
+
     private readonly NineSliceRect _background;
     private readonly NineSliceRect _indicator;
     private readonly Sprite _upArrow;
@@ -22,8 +24,10 @@ public class VerticalScrollbar : UiElement {
     private float _speed = 1f;
     private float _change = 0f;
     private double _lastUpdateTime = 0f;
+    
+    public VerticalScrollbar(int width, int height, bool horizontalScroll = false) {
+        _horizontalScroll = horizontalScroll;
 
-    public VerticalScrollbar(int width, int height) {
         _background = new NineSliceRect(new NineSliceConfig {
             SliceData = SliceLibrary.ScrollBar, CutX = 4, CutY = 4, Width = width, Height = height, MouseEnabled = true
         });
@@ -58,10 +62,14 @@ public class VerticalScrollbar : UiElement {
 
     protected override void OnAddedToStage() {
         Parent.AddEventListener(MouseEvent.ScrollVertical, OnMouseWheel);
+        if (_horizontalScroll) {
+            Parent.AddEventListener(MouseEvent.ScrollHorizontal, OnHorizontalWheel);
+        }
     }
 
     protected override void OnRemovedFromStage() {
         Parent.RemoveEventListener(MouseEvent.ScrollVertical, OnMouseWheel);
+        Parent.RemoveEventListener(MouseEvent.ScrollHorizontal, OnHorizontalWheel);
     }
 
     public void SetIndicatorSize(int scissorHeight, int totalHeight, bool zeroPos = true) {
@@ -119,6 +127,8 @@ public class VerticalScrollbar : UiElement {
         }
     }
 
+    private void OnHorizontalWheel(MouseEvent args) => JumpPosition(0.2f * Math.Sign(args.HorizontalDelta));
+
     private void OnIndicatorOver(MouseEvent args) => (args.CurrentTarget as Sprite)?.ColorTransformation = Transforms.WhiteHover;
     
     private void OnIndicatorOut(MouseEvent args) => (args.CurrentTarget as Sprite)?.ColorTransformation = Transforms.Default;
@@ -165,8 +175,7 @@ public class VerticalScrollbar : UiElement {
         SetPosition((float)((_indicator.Y + dist - _background.Y) / (_background.Height - _indicator.Height)));
         _lastUpdateTime = time;
     }
-
-    // from the top left, not rotated around its center like as3: positions are whole pixels so a center can end up off by half a pixel
+    
     private static void DrawArrow(int w, int h, bool up, VectorGraphics g) {
         var tip = up ? 0 : h;
         var side = h - tip;

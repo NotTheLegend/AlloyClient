@@ -8,6 +8,8 @@ namespace AlloyClient.Game.Components.Hud.Inventory;
 
 public sealed class EquippedGrid : Sprite {
 
+    public const int GridWidth = 216;
+
     private const byte NumSlots = 4;
 
     private static readonly CutEdges[] Cuts = [CutEdges.Left, CutEdges.None, CutEdges.None, CutEdges.Right];
@@ -18,7 +20,7 @@ public sealed class EquippedGrid : Sprite {
     public EquippedGrid(Player owner) {
         _owner = owner;
         
-        var bg = new CutEdgeRect(new CutEdgeConfig { Width = 216, Height = 56, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x676767) });
+        var bg = new CutEdgeRect(new CutEdgeConfig { Width = GridWidth, Height = 56, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x676767) });
         AddChild(bg);
         
         _owner.InventoryUpdate.Add(OnInventoryChange);
@@ -33,7 +35,7 @@ public sealed class EquippedGrid : Sprite {
     }
     
     public EquippedGrid(ItemDesc[] items, List<int> slotTypes) {
-        var bg = new CutEdgeRect(new CutEdgeConfig { Width = 216, Height = 56, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x676767) });
+        var bg = new CutEdgeRect(new CutEdgeConfig { Width = GridWidth, Height = 56, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x676767) });
         AddChild(bg);
 
         for (byte i = 0; i < NumSlots; i++) {

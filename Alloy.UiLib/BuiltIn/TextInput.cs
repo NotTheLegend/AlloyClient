@@ -506,6 +506,7 @@ public sealed class TextInput : CompositeShape {
         if (ActiveInput != this) {
             ActiveInput?.UnFocus();
             ActiveInput = this;
+            AddEventListener(Event.EnterFrame, OnFrameEnter);
         }
         
         _isCaretActive = true;
@@ -513,13 +514,14 @@ public sealed class TextInput : CompositeShape {
 
         ClearIfDefault();
         
-        AddEventListener(Event.EnterFrame, OnFrameEnter);
-        
         MoveCaret(_inputText.Length, false);
     }
 
     public void UnFocus(bool clearText = false) {
-        ActiveInput = null;
+        if (ActiveInput == this) {
+            ActiveInput = null;
+        }
+
         _isCaretActive = false;
         _isSelecting = false;
         _caret.Visible = false;

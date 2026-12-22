@@ -153,6 +153,7 @@ public static partial class Render {
     private static ulong[] _depthKeys = [];
     private static ulong[] _depthKeysTemp = [];
 
+    // <claude-generated/>
     /// <summary>
     /// Sorts far to near (same order as VertexObject.CompareTo) with an LSD radix sort, O(n) instead of O(n log n).
     /// Keys are packed <c>ulong</c>s: high 32 bits the depth, low 32 bits the index. Only the depth bytes are sorted on,
