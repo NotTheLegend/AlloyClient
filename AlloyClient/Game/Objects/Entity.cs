@@ -7,7 +7,6 @@ using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.ParticleEffects;
 using AlloyClient.Rendering;
-using Alloy.UiLib.Signals;
 using AlloyClient.Utils;
 using AlloyClient.Game.Objects.Components;
 using AlloyClient.Logging;
@@ -24,12 +23,9 @@ public class Entity {
     
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Entity));
 
-    
-
     public int ObjectId;
     public ushort Type;
     
-    public readonly Signal<int> InventoryUpdate = new();
 
     public float HeightOffset;
     public Vector2 Position;
@@ -462,7 +458,6 @@ public class Entity {
                     } else if (Equipment[index] == null || (Equipment[index] != null && stat.Value != Equipment[index].ObjectType)) {
                         Equipment[index] = ObjectLibrary.TypeToItem[(ushort)stat.Value];
                     }
-                    InventoryUpdate.Dispatch(index);
                     break;
                 case StatsType.Condition1: // TODO: implement same thing server side
                     EffectBuckets.SetBucket(0, stat.Value);
@@ -515,7 +510,6 @@ public class Entity {
                     } else if (Equipment[index] == null || (Equipment[index] != null && stat.Value != Equipment[index].ObjectType)) {
                         Equipment[index] = ObjectLibrary.TypeToItem[(ushort)stat.Value];
                     }
-                    InventoryUpdate.Dispatch(index);
                     break;
                 case StatsType.HasBackpack:
                     //todo

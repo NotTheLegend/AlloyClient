@@ -69,7 +69,8 @@ public sealed class HudView : Sprite {
         }
 
         _bars.Update();
-        _equippedGrid.UpdateAbilitySlot();
+        _equippedGrid.Update();
+        _tabStrip.Update();
         _interactPanel.Update();
     }
 }

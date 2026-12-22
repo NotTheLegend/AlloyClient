@@ -245,26 +245,19 @@ public abstract class DisplayObject : EventManager {
 
     private Vector2i GetLocalPosition(Vector2i position) => ((position - State.Position) / State.Scale).AsInt();
 
-    internal virtual void HitTest(Vector2i position, ref DisplayObject dObject) {
-        if (FullBoundsCheck(position)) {
-            dObject = this;
-        }
-    }
-
-    private bool FullBoundsCheck(Vector2i position) {
-        if (!State.Scissor.Contains(position)) {
+    // finds the top object under the position, with the same rules Update uses for the mouse
+    internal virtual bool HitTest(Vector2i position, bool canInteract, ref DisplayObject target) {
+        if (!Visible || !IsSelfInBounds(position)) {
             return false;
         }
 
-        if (!ContentBounds.Contains(GetLocalPosition(position))) { // Break early if rough bounds fails
-            return false;
+        if (canInteract && MouseEnabled) {
+            target = this;
         }
-        
-        return IsInBoundsRecursive(position);
+
+        return true;
     }
-    
-    internal virtual bool IsInBoundsRecursive(Vector2i position) => IsSelfInBounds(position);
-    
+
     private protected bool IsSelfInBounds(Vector2i position) {
         if (!State.Scissor.Contains(position)) {
             return false;

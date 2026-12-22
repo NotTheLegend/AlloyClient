@@ -21,189 +21,149 @@ namespace AlloyClient.Game.Components.Hud.Inventory
         private readonly uint TabColor = 2368034;
         private readonly uint BackgroundColor = 7039594;
 
-        private Dictionary<int, TabTypes> Tabs = new Dictionary<int, TabTypes>()
-        {
-            { (int)TabTypes.Inventory, TabTypes.Inventory }, //Key is 1
-            { (int)TabTypes.StatsView, TabTypes.StatsView }  //Key is 2
-        };
+        private readonly Dictionary<TabTypes, CutEdgeRect> _tabs = new();
+        private readonly Sprite _tabRow;
 
-        public int currentTabIndex = 1;
+        private readonly InventoryGrid _inventoryGrid;
+        private readonly InventoryGrid _backpackPanel;
+        private readonly StatsPanel _statsPanel;
 
-        private readonly IconButton InventoryTabButton;
-        private readonly IconButton BackpackTabButton;
-        private readonly IconButton StatsViewTabButton;
+        private readonly Player _owner;
 
-        private readonly CutEdgeRect InventoryTab;
-        private readonly CutEdgeRect BackpackTab;
-        private readonly CutEdgeRect StatsViewTab;
-
-        private InventoryGrid _inventoryGrid;
-        private InventoryGrid _backpackPanel;
-        private StatsPanel _statsPanel;
-
-        private CutEdgeRect invTab;
-        private IconButton invTabButton;
-
-        private readonly Entity _owner;
-
-        public TabStrip(Entity owner)
+        public TabStrip(Player owner)
         {
             _owner = owner;
 
-            currentTabIndex = (int)TabTypes.Inventory;
+            _tabRow = AddChild(new Sprite());
+            AddTab(TabTypes.Inventory);
+            AddTab(TabTypes.StatsView);
 
-            Update();
-        }
-
-        private void Update()
-        {
-            int Y = -24;
-            int X = 6;
-
-            if (Map.LocalPlayer.HasBackPack && !Tabs.ContainsKey(3)) 
-            { 
-                AddTab(TabTypes.Backpack); 
-            }
-            
-            RemoveChildren(); //Remove All Panels
-            _owner.InventoryUpdate.RemoveAll(); //Remove InventoryUpdate
-
-            foreach (var tab in Tabs)
-            {
-                switch (tab.Value)
-                {
-                    case TabTypes.Inventory:
-                        invTab = InventoryTab;
-                        invTabButton = InventoryTabButton;
-                        break;
-                    case TabTypes.StatsView:
-                        invTab = StatsViewTab;
-                        invTabButton = StatsViewTabButton;
-                        break;
-                    case TabTypes.Backpack:
-                        invTab = BackpackTab;
-                        invTabButton = BackpackTabButton;
-                        break;
-                    case TabTypes.PetInfo:
-                        break;
-                }
-
-                invTab = new CutEdgeRect(new CutEdgeConfig { Width = 34, Height = 24, CutX = 5, CutY = 5, Cuts = CutEdges.Top, Color = Color.RGB(currentTabIndex == tab.Key ? TabColor : BackgroundColor) });
-                invTab.X = X;
-                invTab.Y = Y;
-
-                AddChild(invTab);
-
-                invTabButton = new IconButton(new IconButtonConfig
-                {
-                    Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 23 + (tab.Key), false),
-                    Alpha = 1,
-                    X = X + 6,
-                    Y = Y,
-                    Width = 24,
-                    Height = 24,
-                    OnClick = () => OnTabSelected(tab.Value)
-                });
-
-                AddChild(invTabButton);
-
-                X = invTab.X + 40;
-            }
-
-            InitializeTabs();
-        }
-
-        private void AddTab(TabTypes tab)
-        {
-            Tabs.Add((int)tab, tab);
-        }
-
-        private void InitializeTabs()
-        {
-            _inventoryGrid = new InventoryGrid(Map.LocalPlayer, 4, false);
-            AddChild(_inventoryGrid);
+            _inventoryGrid = AddChild(new InventoryGrid(_owner, 4, false));
             AddPotionSlots(_inventoryGrid);
 
-            _statsPanel = new StatsPanel();
-            AddChild(_statsPanel);
+            _statsPanel = AddChild(new StatsPanel(_owner));
 
-            _backpackPanel = new InventoryGrid(Map.LocalPlayer, 12, false, true);
-            AddChild(_backpackPanel);
+            _backpackPanel = AddChild(new InventoryGrid(_owner, 12, false, true));
             AddPotionSlots(_backpackPanel);
 
-            SetTabVisibility(currentTabIndex);
+            OnTabSelected(TabTypes.Inventory);
         }
 
-        private static void AddPotionSlots(InventoryGrid grid)
+        public void Update()
         {
-            var slots = grid.AddChild(new PotionSlots(Map.LocalPlayer));
+            if (_owner.HasBackPack && !_tabs.ContainsKey(TabTypes.Backpack))
+            {
+                AddTab(TabTypes.Backpack);
+            }
+
+            _inventoryGrid.Update();
+            _backpackPanel.Update();
+            _statsPanel.Update();
+        }
+
+        private void AddTab(TabTypes type)
+        {
+            int X = 6 + _tabs.Count * 40;
+            int Y = -24;
+
+            var tab = new CutEdgeRect(new CutEdgeConfig { Width = 34, Height = 24, CutX = 5, CutY = 5, Cuts = CutEdges.Top, Color = Color.RGB(BackgroundColor) });
+            tab.X = X;
+            tab.Y = Y;
+
+            _tabRow.AddChild(tab);
+            _tabs.Add(type, tab);
+
+            _tabRow.AddChild(new IconButton(new IconButtonConfig
+            {
+                Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 23 + (int)type, false),
+                Alpha = 1,
+                X = X + 6,
+                Y = Y,
+                Width = 24,
+                Height = 24,
+                OnClick = () => OnTabSelected(type)
+            }));
+        }
+
+        private void AddPotionSlots(InventoryGrid grid)
+        {
+            var slots = grid.AddChild(new PotionSlots(_owner));
             slots.X = 8;
             slots.Y = 114;
         }
 
-        private void SetTabVisibility(int tabType)
+        private void OnTabSelected(TabTypes selected)
         {
-            _inventoryGrid.Visible = tabType == (int)TabTypes.Inventory;
-            _statsPanel.Visible = tabType == (int)TabTypes.StatsView;
-            _backpackPanel.Visible = tabType == (int)TabTypes.Backpack;
-        }
+            foreach (var (type, tab) in _tabs)
+            {
+                tab.SetColor(Color.RGB(type == selected ? TabColor : BackgroundColor));
+            }
 
-        private void OnTabSelected(TabTypes tabType)
-        {
-            currentTabIndex = (int)tabType;
-            Update();
+            _inventoryGrid.Visible = selected == TabTypes.Inventory;
+            _statsPanel.Visible = selected == TabTypes.StatsView;
+            _backpackPanel.Visible = selected == TabTypes.Backpack;
         }
     }
 
     public class StatsPanel : Sprite
     {
-        public StatsPanel()
+        private const int ColumnWidth = 100;
+        private const int ColumnGap = 8;
+        private const int RowHeight = 24;
+
+        private readonly Player _owner;
+        private readonly Sprite _left;
+        private readonly Sprite _right;
+
+        private readonly StatView _attack;
+        private readonly StatView _defense;
+        private readonly StatView _speed;
+        private readonly StatView _dexterity;
+        private readonly StatView _vitality;
+        private readonly StatView _wisdom;
+
+        public StatsPanel(Player owner)
         {
-            var p = Map.LocalPlayer;
-            int y = 150/2 - 16 - 10; //Height - Size - Spacing 
-            int offset = 40;
-            var bg = new CutEdgeRect(new CutEdgeConfig { Width = 224, Height = 150, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x242222) });
+            _owner = owner;
+
+            var bg = new CutEdgeRect(new CutEdgeConfig { Width = InventoryGrid.BackgroundWidth, Height = InventoryGrid.BackgroundHeight, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x242222) });
             AddChild(bg);
 
-            string[] IndexName = { "ATK" , "DEF", "SPD", "DEX" , "VIT" , "WIS"};
-            int[] IndexValue = { p.Attack, p.Defense, p.Speed, p.Dexterity, p.Vitality, p.Wisdom};
+            _left = AddChild(new Sprite());
+            _right = AddChild(new Sprite());
+            _left.Y = _right.Y = InventoryGrid.BackgroundHeight / 2;
 
+            _attack = AddStat("ATK", _left, 0);
+            _speed = AddStat("SPD", _left, 1);
+            _vitality = AddStat("VIT", _left, 2);
 
-            for (int i = 0; i < IndexValue.Length; i++) 
-            {
-                bool even = (i == 0 || i == 2 || i == 4);
-                bool extraInfo = false;
+            _defense = AddStat("DEF", _right, 0, false);
+            _dexterity = AddStat("DEX", _right, 1);
+            _wisdom = AddStat("WIS", _right, 2);
 
-                SimpleText StatName = new SimpleText(new TextConfig 
-                { 
-                    Text = IndexName[i], 
-                    FontSize = 16, 
-                    FontType = FontType.Normal, 
-                    X = even ? offset : Width - 16 - offset*2, 
-                    Y = y, 
-                    Color = Color.RGB(0xFFFFFF), 
-                    Anchor = UiAnchor.
-                    MiddleLeft 
-                });
+            Update();
+        }
 
-                AddChild(StatName);
+        private static StatView AddStat(string name, Sprite column, int row, bool redOnZero = true)
+        {
+            var stat = column.AddChild(new StatView(name, redOnZero));
+            stat.Y = (row - 1) * RowHeight;
+            return stat;
+        }
 
-                SimpleText StatValue = new SimpleText(new TextConfig 
-                { 
-                    Text = IndexValue[i].ToString() + (extraInfo ? $" +{0}" : ""), 
-                    FontSize = 16, 
-                    FontType = FontType.Bold, 
-                    X = (even ? offset : Width - 16 - offset*2) + StatName.Width + 5, //kinda gross but its needed
-                    Y = y, 
-                    Color = Color.RGB(0xFFC800), 
-                    Anchor = UiAnchor.MiddleLeft 
-                });
+        public void Update()
+        {
+            var max = _owner.Properties.PlayerProperties;
+            _attack.Update(_owner.Attack, _owner.AttackBoost, max.MaxAttack);
+            _defense.Update(_owner.Defense, _owner.DefenseBoost, max.MaxDefense);
+            _speed.Update(_owner.Speed, _owner.SpeedBoost, max.MaxSpeed);
+            _dexterity.Update(_owner.Dexterity, _owner.DexterityBoost, max.MaxDexterity);
+            _vitality.Update(_owner.Vitality, _owner.VitalityBoost, max.MaxVitality);
+            _wisdom.Update(_owner.Wisdom, _owner.WisdomBoost, max.MaxWisdom);
 
-                AddChild(StatValue);
-
-                y += even ? 0 : StatName.Height + 10;
-            }
+            var columnWidth = Math.Max(ColumnWidth, _left.Width + ColumnGap);
+            _left.X = (InventoryGrid.BackgroundWidth - columnWidth - _right.Width) / 2;
+            _right.X = _left.X + columnWidth;
         }
     }
 }
-

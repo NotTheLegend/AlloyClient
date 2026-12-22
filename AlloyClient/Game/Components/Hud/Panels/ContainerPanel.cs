@@ -5,9 +5,12 @@ namespace AlloyClient.Game.Components.Hud.Panels;
 
 public class ContainerPanel : Panel {
 
+    private readonly InventoryGrid _grid;
+
     public ContainerPanel(Entity entity, bool oneWay) {
-        var grid = new InventoryGrid(entity, 0, oneWay, false);
-        AddChild(grid);
+        _grid = AddChild(new InventoryGrid(entity, 0, oneWay, false));
     }
+
+    public override void Update() => _grid.Update();
     
 }

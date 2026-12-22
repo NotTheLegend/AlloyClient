@@ -1,4 +1,6 @@
-﻿namespace AlloyClient.Networking.Packets.Incoming;
+﻿using AlloyClient.Game.Components.Hud.Inventory;
+
+namespace AlloyClient.Networking.Packets.Incoming;
 
 public class InvResult : IncomingPacket<InvResult> {
     public int Result;
@@ -14,7 +16,9 @@ public class InvResult : IncomingPacket<InvResult> {
     }
 
     public override void Handle() {
-        //todo
+        if (Result != 0) { // temp fix for rejected swaps till server is more fleshed out
+            ItemTile.RejectGuesses();
+        }
     }
 
     public override string ToString() {

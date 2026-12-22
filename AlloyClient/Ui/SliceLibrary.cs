@@ -8,7 +8,7 @@ public static class SliceLibrary {
     
     //todo probably turn this into an xml file instead
     
-    public const string StatusBar = "bar3";
+    public const string StatusBar = "bar2";
     public const string ScrollBarBg = "ScrollBar/ScrollBarBackground";
     public const string ScrollBar = "ScrollBar/ScrollBarHandle";
 
@@ -18,7 +18,7 @@ public static class SliceLibrary {
 
     public static void Load() {
         CreateSlice(TextInput.BoxLookup, 2, 2, "textBox", false);
-        CreateSlice(StatusBar, 7, 7, "bar3");
+        CreateSlice(StatusBar, 7, 7, "bar2");
         
         CreateSlice(ScrollBarBg, 4, 4, "ScrollBar/ScrollBarBackground");
         CreateSlice(ScrollBar, 7, 7, "ScrollBar/ScrollBarHandle", false);

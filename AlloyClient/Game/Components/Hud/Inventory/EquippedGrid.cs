@@ -15,18 +15,12 @@ public sealed class EquippedGrid : Sprite {
     private static readonly CutEdges[] Cuts = [CutEdges.Left, CutEdges.None, CutEdges.None, CutEdges.Right];
     private readonly ItemTile[] _tileSlots = new ItemTile[4];
 
-    private readonly Player _owner;
-
     public EquippedGrid(Player owner) {
-        _owner = owner;
-        
         var bg = new CutEdgeRect(new CutEdgeConfig { Width = GridWidth, Height = 56, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x676767) });
         AddChild(bg);
         
-        _owner.InventoryUpdate.Add(OnInventoryChange);
-
         for (byte i = 0; i < NumSlots; i++) {
-            var slot = new ItemTile(_owner, i, true, Cuts[i], false, (byte)_owner.Properties.SlotTypes[i], tileSize: 49, bgcolor: 0x454545);
+            var slot = new ItemTile(owner, i, true, Cuts[i], false, (byte)owner.Properties.SlotTypes[i], tileSize: 49, bgcolor: 0x454545);
             slot.X = i % 4 * (49 + 4) + 4;
             slot.Y = i / 4 * (49 + 4) + 3;
             AddChild(slot);
@@ -48,7 +42,14 @@ public sealed class EquippedGrid : Sprite {
         }
     }
 
-    public void UpdateAbilitySlot() {
+    public void Update() {
+        foreach (var tile in _tileSlots)
+            tile.Refresh();
+
+        UpdateAbilitySlot();
+    }
+
+    private void UpdateAbilitySlot() {
         var slot = _tileSlots[1];
 
         if (slot.ItemDesc == null || slot.ItemDesc.ObjectType == 0)
@@ -58,10 +59,5 @@ public sealed class EquippedGrid : Sprite {
         //todo: silence check
         
         slot.SetDim(noMana);
-    }
-
-    private void OnInventoryChange(int slot) {
-        if (slot >= NumSlots) return;
-        _tileSlots[slot].SetItem(_owner.Equipment[slot]);
     }
 }

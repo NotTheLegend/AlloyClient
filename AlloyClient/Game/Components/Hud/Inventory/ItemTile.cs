@@ -15,6 +15,10 @@ namespace AlloyClient.Game.Components.Hud.Inventory;
 
 public sealed class ItemTile : Sprite {
 
+    private const double GuessTime = 1000;
+
+    private static double _rejectedAt;
+
     public int Size = 50;
 
     public readonly byte SlotId;
@@ -28,6 +32,9 @@ public sealed class ItemTile : Sprite {
     public readonly Entity Owner;
 
     public ItemDesc ItemDesc;
+
+    private ItemDesc _serverItem; // what the server last sent for this slot
+    private double _guessedAt; // when ItemDesc was changed without the server confirming it yet
 
     private readonly ObjectRect _sprite;
     private readonly SimpleText _tierText;
@@ -90,7 +97,8 @@ public sealed class ItemTile : Sprite {
         AddChild(_tierText);
 
         if (Owner != null) {
-            SetItem(Owner.Equipment[SlotId]);
+            _serverItem = Owner.Equipment[SlotId];
+            SetItem(_serverItem);
         }
 
         _sprite.MouseEnabled = true;
@@ -103,6 +111,26 @@ public sealed class ItemTile : Sprite {
 
         _sprite.AddEventListener(MouseEvent.MouseOver, OnMouseOver);
         _sprite.AddEventListener(MouseEvent.MouseOut, OnMouseOut);
+    }
+    
+    public static void RejectGuesses() => _rejectedAt = Main.GameTime.TotalMs;
+    
+    public void Refresh() {
+        if (_dragging) return;
+
+        var item = Owner.Equipment[SlotId];
+        var isGuess = _guessedAt > _rejectedAt && Main.GameTime.TotalMs - _guessedAt < GuessTime;
+        if (isGuess && item == _serverItem) return;
+
+        _serverItem = item;
+        _guessedAt = 0;
+        if (item != ItemDesc) SetItem(item);
+    }
+
+    private void ShowGuess(ItemDesc itemDesc) {
+        _serverItem = Owner.Equipment[SlotId];
+        _guessedAt = Main.GameTime.TotalMs;
+        SetItem(itemDesc);
     }
 
     public void SetItem(ItemDesc itemDesc) {
@@ -179,7 +207,7 @@ public sealed class ItemTile : Sprite {
     }
 
     private void OnMouseUp(MouseEvent args) {
-        if (_dragging) return;
+        if (_dragging || ItemDesc == null) return;
 
         if (args.ShiftKey) {
             _pendingDouble = false;
@@ -239,7 +267,7 @@ public sealed class ItemTile : Sprite {
         if (dist > 3) {
             _pendingDouble = false;
             CancelDragCheck();
-            OnBeginDrag();
+            if (ItemDesc != null) OnBeginDrag();
         }
     }
 
@@ -258,9 +286,9 @@ public sealed class ItemTile : Sprite {
         RemoveChild(_tierText);
         
         _sprite.Scale = Stage.ScreenScale;
-        _sprite.StartDrag(false);
         _sprite.AddEventListener(MouseEvent.LeftUp, OnEndDrag);
         GameScreen.GameSprite.AddChild(_sprite);
+        _sprite.StartDrag(false); // has to be on the stage already
     }
 
     private void OnEndDrag(MouseEvent args) {
@@ -272,8 +300,10 @@ public sealed class ItemTile : Sprite {
         AddChild(_sprite);
         AddChild(_tierText);
 
-        _slotDetail.Visible = false;
-        _slotId.Visible = false;
+        SetItem(ItemDesc);
+
+        var item = Owner.Equipment[SlotId];
+        if (item != _serverItem && item != ItemDesc) return; // the slot changed during the drag
 
         HandleDropTarget();
     }
@@ -283,15 +313,10 @@ public sealed class ItemTile : Sprite {
 
         var target = _sprite.DropTarget.GetTypeFromList(list);
 
-        if (target == null) {
-            SetItem(ItemDesc);
-            return;
-        }
-
         switch (target) {
             case ItemTile tile:
                 Console.WriteLine($"{!tile.Interactive} {tile.OneWay} {!CanSwapItems(this, tile)}");
-                if (!tile.Interactive) break;
+                if (tile == this || !tile.Interactive) break;
                 if (tile.OneWay) break;
                 if (!CanSwapItems(this, tile)) break;
 
@@ -307,14 +332,15 @@ public sealed class ItemTile : Sprite {
                 };
                 Client.QueuePacket(swap);
 
-                (tile.ItemDesc, ItemDesc) = (ItemDesc, tile.ItemDesc);
-
-                SetItem(ItemDesc);
-                tile.SetItem(tile.ItemDesc);
+                var item = tile.ItemDesc;
+                tile.ShowGuess(ItemDesc);
+                ShowGuess(item);
                 break; // swap
             case InventoryGrid grid:
                 break; // add to first free slot
             case GameScreen:
+                if (Owner != Map.LocalPlayer) break; // only your own items, not from a chest or bag
+
                 var drop = InvDrop.CreatePacket();
                 drop.SlotObject = new ObjectSlot {
                     ObjectId = Owner.ObjectId,
@@ -323,13 +349,8 @@ public sealed class ItemTile : Sprite {
 
                 Client.QueuePacket(drop);
 
-                SetItem(null);
+                ShowGuess(null);
                 break; // drop
-            default:
-                //reset tile
-                SetItem(ItemDesc);
-                break;
-
         }
     }
 

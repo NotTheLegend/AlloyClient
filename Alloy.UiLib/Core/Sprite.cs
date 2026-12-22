@@ -158,7 +158,7 @@ public class Sprite : DisplayContainer {
         var (mouse, children) = (_dragSprite.MouseEnabled, _dragSprite.MouseChildren);
         (_dragSprite.MouseEnabled, _dragSprite.MouseChildren) = (false, false); // remove self from HitTest
         
-        Stage.HitTest(Stage.Mouse.GetMousePosition(), ref target);
+        Stage.HitTest(Stage.Mouse.GetMousePosition(), true, ref target);
         
         (_dragSprite.MouseEnabled, _dragSprite.MouseChildren) = (mouse, children);
         

@@ -214,26 +214,24 @@ public abstract class DisplayContainer : DisplayObject {
         }
     }
 
-    internal sealed override void HitTest(Vector2i position, ref DisplayObject dObject) {
-        base.HitTest(position, ref dObject);
+    internal sealed override bool HitTest(Vector2i position, bool canInteract, ref DisplayObject target) {
+        if (!Visible) {
+            return false;
+        }
+
+        var claimedBefore = target;
+        var inBounds = IsSelfInBounds(position);
 
         foreach (var child in _children) {
-            child.HitTest(position, ref dObject);
-        }
-    }
-
-    internal sealed override bool IsInBoundsRecursive(Vector2i position) {
-        if (base.IsInBoundsRecursive(position)) {
-            return true;
+            inBounds |= child.HitTest(position, canInteract && MouseChildren, ref target);
         }
 
-        foreach (var child in _children) {
-            if (child.IsInBoundsRecursive(position)) {
-                return true;
-            }
+        // Container claims if no child does
+        if (inBounds && canInteract && MouseEnabled && target == claimedBefore) {
+            target = this;
         }
 
-        return false;
+        return inBounds;
     }
 
     private protected sealed override DisplayState GetDisplayState() => new(Visible, MouseChildren);

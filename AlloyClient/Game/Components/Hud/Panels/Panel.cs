@@ -12,6 +12,9 @@ public abstract class Panel : Sprite {
         AddEventListener(Event.RemovedFromStage, () => { OnInteract.Remove(OnInteractKey); });
     }
 
+    // called every frame while it's shown
+    public virtual void Update() { }
+
     protected virtual void OnInteractKey() {
         
     }

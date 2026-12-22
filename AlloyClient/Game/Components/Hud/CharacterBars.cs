@@ -12,7 +12,7 @@ public class CharacterBars : Sprite {
     private readonly StatusBar _hpBar;
     private readonly StatusBar _mpBar;
 
-    private int _lastPlayerLevel;
+    private int _lastPlayerLevel = -1;
 
     public CharacterBars() {
         _expBar = new StatusBar(210, height, 5931045, 5526612, 0xFFFFFF, "Lvl X");
@@ -36,10 +36,10 @@ public class CharacterBars : Sprite {
 
     public void Update() {
         var player = Map.LocalPlayer;
+        var classStats = player.Properties.PlayerProperties;
 
-        if (!_fameBar.Visible && player.Level == 20) {
-            DisableExpBar();
-        }
+        _fameBar.Visible = player.Level >= Const.MaxLevel;
+        _expBar.Visible = !_fameBar.Visible;
 
         if (_expBar.Visible) {
             if (player.Level != _lastPlayerLevel) {
@@ -51,16 +51,10 @@ public class CharacterBars : Sprite {
         }
 
         if(_fameBar.Visible) {
-            _expBar.Update(player.CurrentFame, player.FameGoal);
+            _fameBar.Update(player.CurrentFame, player.FameGoal);
         }
 
-        _hpBar.Update(player.Hp, player.MaxHp, player.MaxHpBoost, 250, player.Level);
-        _mpBar.Update(player.Mp, player.MaxMp, player.MaxMpBoost, 250, player.Level);
-    }
-    
-    private void DisableExpBar()
-    {
-        _expBar.Visible = false;
-        _fameBar.Visible = true;
+        _hpBar.Update(player.Hp, player.MaxHp, player.MaxHpBoost, classStats.MaxHp, player.Level);
+        _mpBar.Update(player.Mp, player.MaxMp, player.MaxMpBoost, classStats.MaxMp, player.Level);
     }
 }

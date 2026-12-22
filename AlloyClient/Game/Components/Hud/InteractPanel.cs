@@ -47,6 +47,7 @@ public sealed class InteractPanel : Sprite {
         }
 
         if (obj == _currentObject && _currentPanel != null) {
+            _currentPanel.Update();
             return;
         }
         
