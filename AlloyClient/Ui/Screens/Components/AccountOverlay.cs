@@ -1,12 +1,13 @@
-using AlloyClient.Data;
-using AlloyClient.Display;
-using AlloyClient.Screens.Components.Containers;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
+using AlloyClient.Data;
+using AlloyClient.Display;
+using AlloyClient.Screens;
+using AlloyClient.Screens.Components.Containers;
 using AlloyClient.Ui.Components.Buttons;
 
-namespace AlloyClient.Screens.Components;
+namespace AlloyClient.Ui.Screens.Components;
 
 public class AccountOverlay : Sprite {
     

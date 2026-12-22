@@ -1,8 +1,8 @@
 ﻿using Alloy.UiLib.Core;
 using AlloyClient.Display;
-using AlloyClient.Screens.Components;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Graphics;
+using AlloyClient.Ui.Screens.Components;
 
 namespace AlloyClient.Ui.Screens;
 

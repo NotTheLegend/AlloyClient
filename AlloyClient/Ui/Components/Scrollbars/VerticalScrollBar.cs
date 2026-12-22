@@ -8,7 +8,7 @@ public class VerticalScrollbar : UiElement {
 
     private const int HeightOffset = 0;
 
-    public float Position => (_indicator.Y - _background.Y) / (_background.Height - _indicator.Height * 1f);
+    public float Position => _indicator.Height == _background.Height ? 0 : (_indicator.Y - _background.Y) / (_background.Height - _indicator.Height * 1f);
 
     private int _width;
     private int _height;
