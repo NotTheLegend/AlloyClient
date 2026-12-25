@@ -378,6 +378,7 @@ MigrationBackup/
 .idea/
 *.nettrace
 *.speedscope*
+AlloyClient.Trace/
 
 # Windows Shortcuts
 *.lnk

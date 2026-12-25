@@ -150,6 +150,7 @@ internal sealed partial class WindowsSystemConfig(GameWindow game) : ISystemConf
         // exceptions can't unwind through native code, so hold on to it and throw once back in the main loop
         _inModalFrame = true;
         try {
+            FrameEvents.Log.FrameStart();
             game.Tick();
         } catch (Exception e) {
             _pendingException = ExceptionDispatchInfo.Capture(e);

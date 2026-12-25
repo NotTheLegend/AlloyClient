@@ -86,8 +86,12 @@ public abstract class GameWindow {
 
         try {
             while (true) {
+                FrameEvents.Log.FrameStart();
+                
+                FrameEvents.Log.EventStart();
                 Toolkit.Window.ProcessEvents(false);
                 _systemConfig.GetPendingException()?.Throw();
+                FrameEvents.Log.EventStop();
 
                 if (_exitFlag) {
                     break;
@@ -117,18 +121,25 @@ public abstract class GameWindow {
 
         var gameTime = new GameTime(_totalMs, deltaMs);
 
+        FrameEvents.Log.UpdateStart();
         Update(gameTime);
+        FrameEvents.Log.UpdateStopDrawStart();
         Draw(gameTime);
+        FrameEvents.Log.DrawStop();
 
+        FrameEvents.Log.SwapStart();
         Toolkit.OpenGL.SwapBuffers(Context);
-
+        FrameEvents.Log.SwapStop();
+        
         if (TargetFrameTime > 0) {
+            FrameEvents.Log.VsyncStart();
             var workMs = (Stopwatch.GetTimestamp() - currentTicks) * ClockFrequency;
             var remainingMs = TargetFrameTime - workMs;
             if (remainingMs > 0) {
                 OpenTK.Core.Utils.AccurateSleep(remainingMs / 1000.0d, 2);
             }
         }
+        FrameEvents.Log.FrameStop();
     }
 
     private static bool TryCreateContext(OpenGLGraphicsApiHints hints, out WindowHandle window, out OpenGLContextHandle context) {
