@@ -71,30 +71,42 @@ public class KeyboardEvent(EventType<KeyboardEvent> type, Key key, Scancode code
     public static readonly EventType<KeyboardEvent> KeyUp = "keyUp";
 }
 
-public class MouseEvent(EventType<MouseEvent> type, Vector2i coords = new (), Vector2 delta = new (), bool shiftKey = false, bool ctrlKey = false, bool altKey = false) : Event(type.Id, EventMod.Bubble) {
+public class MouseEvent(EventType<MouseEvent> type, Vector2i coords = new (), Vector2 delta = new (), bool shiftKey = false, bool ctrlKey = false, bool altKey = false, MouseButton button = MouseButton.Button1) : Event(type.Id, EventMod.Bubble) {
     public readonly Vector2i Coords = coords;
     public readonly float VerticalDelta = delta.Y;
     public readonly float HorizontalDelta = delta.X;
     public readonly bool ShiftKey = shiftKey;
     public readonly bool CtrlKey = ctrlKey;
     public readonly bool AltKey = altKey;
+    public readonly MouseButton Button = button; // only for down, up and click
 
     public static readonly EventType<MouseEvent> LeftClick = "leftClick";
     public static readonly EventType<MouseEvent> MiddleClick = "middleClick";
     public static readonly EventType<MouseEvent> RightClick = "rightClick";
+    public static readonly EventType<MouseEvent> Button4Click = "button4Click";
+    public static readonly EventType<MouseEvent> Button5Click = "button5Click";
     public static readonly EventType<MouseEvent> MouseOver = "mouseOver";
     public static readonly EventType<MouseEvent> MouseOut = "mouseOut";
     public static readonly EventType<MouseEvent> LeftDown = "leftDown";
     public static readonly EventType<MouseEvent> MiddleDown = "middleDown";
     public static readonly EventType<MouseEvent> RightDown = "rightDown";
+    public static readonly EventType<MouseEvent> Button4Down = "button4Down";
+    public static readonly EventType<MouseEvent> Button5Down = "button5Down";
     public static readonly EventType<MouseEvent> LeftUp = "leftUp";
     public static readonly EventType<MouseEvent> MiddleUp = "middleUp";
     public static readonly EventType<MouseEvent> RightUp = "rightUp";
+    public static readonly EventType<MouseEvent> Button4Up = "button4Up";
+    public static readonly EventType<MouseEvent> Button5Up = "button5Up";
     public static readonly EventType<MouseEvent> MouseMove = "mouseMove";
     public static readonly EventType<MouseEvent> ScrollVertical = "scrollVertical";
     public static readonly EventType<MouseEvent> ScrollHorizontal = "scrollHorizontal";
 
-    private static readonly HashSet<EventType<MouseEvent>> ButtonTypes = [LeftClick, MiddleClick, RightClick, LeftDown, MiddleDown, RightUp, LeftUp, MiddleUp, RightUp, ScrollVertical, ScrollHorizontal];
+    private static readonly HashSet<EventType<MouseEvent>> ButtonTypes = [
+        LeftClick, MiddleClick, RightClick, Button4Click, Button5Click,
+        LeftDown, MiddleDown, RightDown, Button4Down, Button5Down,
+        LeftUp, MiddleUp, RightUp, Button4Up, Button5Up,
+        ScrollVertical, ScrollHorizontal
+    ];
     
     internal static bool IsButtonType(EventType<MouseEvent> type) => ButtonTypes.Contains(type);
 }

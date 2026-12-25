@@ -1,13 +1,14 @@
-﻿using AlloyClient.Game.Components.Options.OptionTypes;
+﻿using System.Linq;
+using AlloyClient.Game.Components.Options.OptionTypes;
 
 namespace AlloyClient.Game.Components.Options;
 
-// What's in the options menu, every row has one or two options
 public static class OptionTabs {
 
     public static readonly (string Name, Func<Option[][]> Create)[] All = [
         ("Controls", CreateControls),
         ("Hot Keys", CreateHotKeys),
+        ("Mouse", CreateMouse),
         ("Chat", CreateChat),
         ("Graphics", CreateGraphics),
         ("Sound", CreateSound),
@@ -27,13 +28,15 @@ public static class OptionTabs {
             new KeyOption(Settings.RotateLeft, "Rotate Left", "This key will rotate the camera to the left", () => Settings.AllowRotation),
             new KeyOption(Settings.RotateRight, "Rotate Right", "This key will rotate the camera to the right", () => Settings.AllowRotation)
         ], [
-            new KeyOption(Settings.Special, "Use Special Ability", "This key will activate your special ability"),
-            new KeyOption(Settings.AutoFire, "Autofire Toggle", "This key will toggle autofire")
+            new KeyOption(Settings.PrimaryWeapon, "Use Primary Weapon", "This key will fire your weapon, the left mouse button does this by default"),
+            new KeyOption(Settings.Special, "Use Special Ability", "This key will activate your special ability")
         ], [
-            new KeyOption(Settings.ResetCameraAngle, "Reset To Default Camera Angle", "This key will reset the camera angle to the default position"),
-            new KeyOption(Settings.PerformanceStats, "Toggle Performance Stats", "This key will toggle a display of fps and memory usage")
+            new KeyOption(Settings.AutoFire, "Autofire Toggle", "This key will toggle autofire"),
+            new KeyOption(Settings.ResetCameraAngle, "Reset To Default Camera Angle", "This key will reset the camera angle to the default position")
         ], [
-            new KeyOption(Settings.CenterPlayerKey, "Toggle Centering of Player", "This key will toggle the position between centered and offset"),
+            new KeyOption(Settings.PerformanceStats, "Toggle Performance Stats", "This key will toggle a display of fps and memory usage"),
+            new KeyOption(Settings.CenterPlayerKey, "Toggle Centering of Player", "This key will toggle the position between centered and offset")
+        ], [
             new KeyOption(Settings.Interact, "Interact/Buy", "This key will allow you to enter a portal or buy an item")
         ]
     ];
@@ -60,6 +63,20 @@ public static class OptionTabs {
             new KeyOption(Settings.FullscreenKey, "Fullscreen", "This key will toggle fullscreen mode")
         ]
     ];
+
+    private static Option[][] CreateMouse() {
+        Option[][] keyTabs = [..CreateControls(), ..CreateHotKeys(), ..CreateChat()];
+        var keys = keyTabs.SelectMany(row => row).OfType<KeyOption>().ToArray();
+        return [
+            [MouseButton(Settings.MouseLeft, "Left Button")],
+            [MouseButton(Settings.MouseRight, "Right Button")],
+            [MouseButton(Settings.MouseMiddle, "Middle Button")],
+            [MouseButton(Settings.Mouse4, "Button 4")],
+            [MouseButton(Settings.Mouse5, "Button 5")]
+        ];
+
+        MouseOption MouseButton(MouseSetting setting, string label) => new(setting, keys, label, "Choose which key this button works like");
+    }
 
     private static Option[][] CreateChat() => [
         [

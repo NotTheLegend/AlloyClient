@@ -90,9 +90,7 @@ public sealed class Stage : DisplayContainer {
     internal DisplayObject CurrentHighestSprite;
     private DisplayObject _lastHighestSprite;
 
-    private DisplayObject _leftClickTarget;
-    private DisplayObject _middleClickTarget;
-    private DisplayObject _rightClickTarget;
+    private readonly DisplayObject[] _clickTargets = new DisplayObject[5]; // one for each button, OpenTK only reports 5 on Windows and Linux
 
     internal Stage() {
         base.MouseEnabled = true;
@@ -164,17 +162,14 @@ public sealed class Stage : DisplayContainer {
     }
 
     internal void SetMouseButtonDown(MouseButton button) {
+        var types = button.AsEventTypes();
+
         if (!_mouse.SetButtonDown(button)) {
-            DispatchMouseEvent(button.AsEventType(false)); // it was released outside of the window
+            DispatchMouseEvent(types.Up, button); // it was released outside of the window
         }
 
-        switch (button) {
-            case MouseButton.Button1: _leftClickTarget = _lastHighestSprite; break;
-            case MouseButton.Button2: _rightClickTarget = _lastHighestSprite; break;
-            case MouseButton.Button3: _middleClickTarget = _lastHighestSprite; break;
-        }
-            
-        DispatchMouseEvent(button.AsEventType(true));
+        _clickTargets[button - MouseButton.Button1] = _lastHighestSprite;
+        DispatchMouseEvent(types.Down, button);
     }
     
     internal void SetMouseButtonUp(MouseButton button) {
@@ -182,18 +177,18 @@ public sealed class Stage : DisplayContainer {
             return;
         }
         
-        DispatchMouseEvent(button.AsEventType(false));
+        var types = button.AsEventTypes();
+        DispatchMouseEvent(types.Up, button);
 
-        switch (button) {
-            case MouseButton.Button1 when _leftClickTarget == _lastHighestSprite:
-                if (TextInput.ActiveInput != null && _lastHighestSprite != TextInput.ActiveInput) {
-                    TextInput.ActiveInput.UnFocus();
-                }
-                DispatchMouseEvent(MouseEvent.LeftClick);
-                break;
-            case MouseButton.Button2 when _rightClickTarget == _lastHighestSprite: DispatchMouseEvent(MouseEvent.RightClick); break;
-            case MouseButton.Button3 when _middleClickTarget == _lastHighestSprite: DispatchMouseEvent(MouseEvent.MiddleClick); break;
+        if (_clickTargets[button - MouseButton.Button1] != _lastHighestSprite) {
+            return;
         }
+
+        if (button == MouseButton.Button1 && TextInput.ActiveInput != null && _lastHighestSprite != TextInput.ActiveInput) {
+            TextInput.ActiveInput.UnFocus();
+        }
+
+        DispatchMouseEvent(types.Click, button);
     }
 
     internal void SetMouseScroll(Vector2 delta) {
@@ -213,12 +208,12 @@ public sealed class Stage : DisplayContainer {
         DispatchMouseEvent(MouseEvent.MouseMove);
     }
 
-    private void DispatchMouseEvent(EventType<MouseEvent> type) {
+    private void DispatchMouseEvent(EventType<MouseEvent> type, MouseButton button = MouseButton.Button1) {
         if (_lastHighestSprite is null) {
             return;
         }
 
-        var args = new MouseEvent(type, _mouse.GetMousePosition(), _mouse.GetScrollDelta(), _keyboard.IsShiftDown(), _keyboard.IsCtrlDown(), _keyboard.IsAltDown());
+        var args = new MouseEvent(type, _mouse.GetMousePosition(), _mouse.GetScrollDelta(), _keyboard.IsShiftDown(), _keyboard.IsCtrlDown(), _keyboard.IsAltDown(), button);
         _lastHighestSprite.DispatchEvent(args);
     }
     

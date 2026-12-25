@@ -65,6 +65,7 @@ public static class Settings {
     // Key
     public static readonly InputSetting Options = new(Scancode.Escape);
     public static readonly InputSetting AutoFire = new(Scancode.I);
+    public static readonly InputSetting PrimaryWeapon = new(Scancode.Unknown);
     public static readonly InputSetting Special = new(Scancode.Spacebar);
     public static readonly InputSetting Interact = new(Scancode.D0);
     public static readonly InputSetting Escape = new(Scancode.R);
@@ -97,6 +98,13 @@ public static class Settings {
     public static readonly InputSetting SetBagPriority = new(Scancode.Unknown);
     public static readonly InputSetting FullscreenKey = new(Scancode.F11);
     public static readonly InputSetting GraphicsTest = new(Scancode.F8); // debug: Polygon/Graphics test overlay
+
+    // Mouse
+    public static readonly MouseSetting MouseLeft = new(PrimaryWeapon);
+    public static readonly MouseSetting MouseRight = new();
+    public static readonly MouseSetting MouseMiddle = new();
+    public static readonly MouseSetting Mouse4 = new();
+    public static readonly MouseSetting Mouse5 = new();
     
     #endregion
     
@@ -156,6 +164,10 @@ public static class Settings {
     
     private static readonly InputSetting[] Inputs;
 
+    private static readonly Dictionary<Scancode, InputSetting> KeyLookup = [];
+
+    private static readonly MouseSetting[] MouseButtons = [MouseLeft, MouseRight, MouseMiddle, Mouse4, Mouse5];
+
     private static readonly ReadOnlyDictionary<string, ISettingType> SettingsLookup;
 
     static Settings() {
@@ -171,6 +183,7 @@ public static class Settings {
             .ToDictionary().AsReadOnly();
 
         Inputs = SettingsLookup.Select(pair => pair.Value).OfType<InputSetting>().ToArray();
+        RefreshKeys();
     }
 
     // A key can only do one thing
@@ -181,6 +194,25 @@ public static class Settings {
             }
         }
     }
+
+    // Runs every time a key changes
+    public static void RefreshKeys() {
+        KeyLookup.Clear();
+        foreach (var input in Inputs) {
+            if (input.Key != Scancode.Unknown) {
+                KeyLookup.TryAdd(input.Key, input);
+            }
+        }
+    }
+
+    // These return null if there's no setting for it
+    public static InputSetting GetInput(Scancode key) => KeyLookup.GetValueOrDefault(key);
+
+    public static InputSetting GetInput(MouseButton button) => MouseButtons[button - MouseButton.Button1].Input;
+
+    public static InputSetting GetInput(string name) => SettingsLookup.GetValueOrDefault(name) as InputSetting;
+
+    public static string GetName(InputSetting input) => SettingsLookup.FirstOrDefault(pair => pair.Value == input).Key;
 
     public static float GetMasterVolume() => PlayMaster ? MasterVolume : 0;
     
@@ -350,7 +382,13 @@ public interface ISettingType {
 
 public class InputSetting(Scancode def = Scancode.Unknown) : ISettingType {
     
-    public Scancode Key { get; private set; } = def;
+    public Scancode Key {
+        get;
+        private set {
+            field = value;
+            Settings.RefreshKeys();
+        }
+    } = def;
 
     private readonly Scancode _default = def;
 
@@ -367,6 +405,23 @@ public class InputSetting(Scancode def = Scancode.Unknown) : ISettingType {
     }
     
     public override string ToString() => $"{Key}";
+}
+
+public class MouseSetting(InputSetting def = null) : ISettingType {
+
+    private const string None = "None";
+
+    public InputSetting Input { get; private set; } = def; // null = none
+
+    private readonly InputSetting _default = def;
+
+    public void Set(InputSetting input) => Input = input;
+
+    public string Serialize() => Settings.GetName(Input) ?? None;
+
+    public void Deserialize(string str) => Input = str == None ? null : Settings.GetInput(str) ?? _default;
+
+    public void ResetToDefault() => Input = _default;
 }
 
 public class ValueSetting<T>(T def = default) : ISettingType {

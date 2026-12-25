@@ -73,9 +73,13 @@ public sealed class ScreenManager : UiContainer {
 
     private void OnKeyUp(KeyboardEvent args) {
         if ((args.Key == Key.Return && args.Alt) || Settings.FullscreenKey.Equals(args.Code)) {
-            Settings.FullscreenState.Set(!Settings.FullscreenState);
-            Main.OnFullscreenToggle.Dispatch();
+            ToggleFullscreen();
         }
+    }
+
+    public static void ToggleFullscreen() {
+        Settings.FullscreenState.Set(!Settings.FullscreenState);
+        Main.OnFullscreenToggle.Dispatch();
     }
 }
 

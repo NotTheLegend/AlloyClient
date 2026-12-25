@@ -10,17 +10,18 @@ public sealed class KeyOption : Option {
 
     public static bool IsListening { get; private set; }
 
-    private readonly InputSetting _setting;
+    public readonly InputSetting Setting;
+
     private readonly OptionBox _box;
 
     public KeyOption(InputSetting setting, string label, string description, Func<bool> isEnabled = null) : base(setting, label, description, () => Settings.UnbindOthers(setting), isEnabled) {
-        _setting = setting;
+        Setting = setting;
         _box = Control.AddChild(new OptionBox(0));
         _box.AddEventListener(MouseEvent.LeftClick, StartListening);
         AddEventListener(Event.RemovedFromStage, StopListening);
     }
 
-    protected override void ShowValue() => _box.SetText(KeyNames.Get(_setting.Key));
+    protected override void ShowValue() => _box.SetText(KeyNames.Get(Setting.Key));
 
     private void StartListening() {
         if (IsListening) {
@@ -57,8 +58,11 @@ public sealed class KeyOption : Option {
 
     private void OnKeyUp(KeyboardEvent args) {
         StopListening();
-        if (args.Code != Scancode.Escape && !Settings.Options.Equals(args.Code)) {
-            _setting.Set(args.Code);
+        if (args.Code == Scancode.Escape) {
+            Setting.Set(Scancode.Unknown);
+            OnChanged();
+        } else if (!Settings.Options.Equals(args.Code)) {
+            Setting.Set(args.Code);
             OnChanged();
         }
     }

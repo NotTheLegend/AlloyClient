@@ -22,13 +22,17 @@ public sealed class UserInput : DisplayObject {
 
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(UserInput));
 
+    private static readonly EventType<MouseEvent>[] MouseDownEvents = [MouseEvent.LeftDown, MouseEvent.RightDown, MouseEvent.MiddleDown, MouseEvent.Button4Down, MouseEvent.Button5Down];
+
+    private static readonly EventType<MouseEvent>[] MouseUpEvents = [MouseEvent.LeftUp, MouseEvent.RightUp, MouseEvent.MiddleUp, MouseEvent.Button4Up, MouseEvent.Button5Up];
+
     private static Vector2 _mousePosition;
     
     private static bool _windowFocus;
 
     private static bool _manualFocus = true;
 
-    private bool _mouseDown;
+    private bool _shooting;
 
     private bool _autoFire;
 
@@ -53,10 +57,13 @@ public sealed class UserInput : DisplayObject {
         Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.AddEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         
-        Stage.AddEventListener(MouseEvent.LeftDown,OnLeftDown);
-        Stage.AddEventListener(MouseEvent.LeftUp, OnLeftUp);
+        foreach (var type in MouseDownEvents) {
+            Stage.AddEventListener(type, OnMouseDown);
+        }
+        foreach (var type in MouseUpEvents) {
+            Stage.AddEventListener(type, OnMouseUp);
+        }
         Stage.AddEventListener(MouseEvent.ScrollVertical, OnScroll);
-        Stage.AddEventListener(MouseEvent.MiddleClick, OnMiddleClick);
         Stage.AddEventListener(MouseEvent.MouseMove, OnMouseMove);
     }
     
@@ -67,10 +74,13 @@ public sealed class UserInput : DisplayObject {
         Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.RemoveEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         
-        Stage.RemoveEventListener(MouseEvent.LeftDown,OnLeftDown);
-        Stage.RemoveEventListener(MouseEvent.LeftUp, OnLeftUp);
+        foreach (var type in MouseDownEvents) {
+            Stage.RemoveEventListener(type, OnMouseDown);
+        }
+        foreach (var type in MouseUpEvents) {
+            Stage.RemoveEventListener(type, OnMouseUp);
+        }
         Stage.RemoveEventListener(MouseEvent.ScrollVertical, OnScroll);
-        Stage.RemoveEventListener(MouseEvent.MiddleClick, OnMiddleClick);
         Stage.RemoveEventListener(MouseEvent.MouseMove, OnMouseMove);
     }
     
@@ -86,21 +96,27 @@ public sealed class UserInput : DisplayObject {
 
     private static bool IsInputDisabled() => !(_windowFocus && _manualFocus);
 
-    private void OnLeftDown(MouseEvent args) {
+    private void OnMouseDown(MouseEvent args) {
         if (args.Coords.X > Stage.StageWidth - HudView.HudWidth * Stage.ScreenScale.X) {
-            return;
+            return; // discard any events outside game area
         }
-        _mouseDown = true;
+
+        var key = Settings.GetInput(args.Button);
+        OnInputDown(key);
+
+        if (key == Settings.FullscreenKey && !IsInputDisabled()) { // the key itself works on every screen
+            ScreenManager.ToggleFullscreen();
+        }
     }
 
-    private void OnLeftUp() => _mouseDown = false;
+    private void OnMouseUp(MouseEvent args) => OnInputUp(Settings.GetInput(args.Button));
     
     private void OnMouseMove(MouseEvent args) => _mousePosition = new Vector2(args.Coords.X, args.Coords.Y);
 
     public void ClearInput() {
         ClearMovement();
         _autoFire = false;
-        _mouseDown = false;
+        _shooting = false;
     }
     
     public void ClearMovement() {
@@ -114,7 +130,7 @@ public sealed class UserInput : DisplayObject {
     }
 
     public void Update(in GameTime gameTime, in Camera camera) {
-        if (IsInputDisabled() || !(_mouseDown || _autoFire)) {
+        if (IsInputDisabled() || !(_shooting || _autoFire)) {
             return;
         }
         
@@ -149,111 +165,109 @@ public sealed class UserInput : DisplayObject {
         }
     }
 
-    private void OnMiddleClick(MouseEvent args) {
-        if (IsInputDisabled())
-            return;
-    }
+    private void OnKeyDown(KeyboardEvent args) => OnInputDown(Settings.GetInput(args.Code));
 
-    private void OnKeyDown(KeyboardEvent args) {
-        if (IsInputDisabled() || args.Code == Scancode.Unknown)
+    private void OnKeyUp(KeyboardEvent args) => OnInputUp(Settings.GetInput(args.Code));
+
+    private void OnInputDown(InputSetting key) {
+        if (IsInputDisabled() || Map.LocalPlayer == null)
             return;
-        if (Map.LocalPlayer == null)
-            return;
-        
-        var key = args.Code;
 
         switch (true) {
-            case true when Settings.AllowRotation && Settings.RotateLeft.Equals(key):
+            case true when Settings.AllowRotation && key == Settings.RotateLeft:
                 _rotateLeft = 1;
                 break;
-            case true when Settings.AllowRotation && Settings.RotateRight.Equals(key):
+            case true when Settings.AllowRotation && key == Settings.RotateRight:
                 _rotateRight = 1;
                 break;
-            case true when Settings.MoveUp.Equals(key):
+            case true when key == Settings.MoveUp:
                 _moveUp = 1;
                 break;
-            case true when Settings.MoveDown.Equals(key):
+            case true when key == Settings.MoveDown:
                 _moveDown = 1;
                 break;
-            case true when Settings.MoveLeft.Equals(key):
+            case true when key == Settings.MoveLeft:
                 _moveLeft = 1;
                 break;
-            case true when Settings.MoveRight.Equals(key):
+            case true when key == Settings.MoveRight:
                 _moveRight = 1;
                 break;
-            case true when Settings.AutoFire.Equals(key):
+            case true when key == Settings.AutoFire:
                 _autoFire = !_autoFire;
                 break;
-            case true when Settings.Special.Equals(key):
+            case true when key == Settings.PrimaryWeapon:
+                _shooting = true;
+                break;
+            case true when key == Settings.Special:
                 //TODO: abilities
                 break;
-            case true when Settings.Escape.Equals(key):
+            case true when key == Settings.Escape:
                 if (Map.Name == "Nexus" || Client.IsReconnecting)
                     break;
                 
                 Client.QueuePacket(Escape.CreatePacket());
                 Client.IsReconnecting = true;
                 break;
-            case true when Settings.Interact.Equals(key):
+            case true when key == Settings.Interact:
                 if (Client.IsReconnecting)
                     break;
                 Panel.OnInteract.Dispatch();
                 break;
-            case true when Settings.ResetCameraAngle.Equals(key):
+            case true when key == Settings.ResetCameraAngle:
                 Settings.CameraAngle.Set(Settings.DefaultCameraAngle);
                 break;
-            case true when Settings.Options.Equals(key):
+            case true when key == Settings.Options:
                 OnOpenOverlay(new OptionsView());
                 break;
-            case true when Settings.GraphicsTest.Equals(key):
+            case true when key == Settings.GraphicsTest:
                 OnOpenOverlay(new GraphicsTestView());
                 break;
             // Inventory //
-            case true when Settings.InvOne.Equals(key):
+            case true when key == Settings.InvOne:
                 break;
-            case true when Settings.InvTwo.Equals(key):
+            case true when key == Settings.InvTwo:
                 break;
-            case true when Settings.InvThree.Equals(key):
+            case true when key == Settings.InvThree:
                 break;
-            case true when Settings.InvFour.Equals(key):
+            case true when key == Settings.InvFour:
                 break;
-            case true when Settings.InvFive.Equals(key):
+            case true when key == Settings.InvFive:
                 break;
-            case true when Settings.InvSix.Equals(key):
+            case true when key == Settings.InvSix:
                 break;
-            case true when Settings.InvSeven.Equals(key):
+            case true when key == Settings.InvSeven:
                 break;
-            case true when Settings.InvEight.Equals(key):
+            case true when key == Settings.InvEight:
                 break;
-            case true when Settings.HealthPotion.Equals(key):
+            case true when key == Settings.HealthPotion:
                 break;
-            case true when Settings.MagicPotion.Equals(key):
+            case true when key == Settings.MagicPotion:
                 break;
             // Chat //
-            case true when Settings.Chat.Equals(key):
+            case true when key == Settings.Chat:
                 ClearMovement();
                 ChatBox.OnChatOpen.Dispatch("");
                 break;
-            case true when Settings.ChatCommand.Equals(key):
+            case true when key == Settings.ChatCommand:
                 ClearMovement();
                 ChatBox.OnChatOpen.Dispatch("/");
                 break;
-            case true when Settings.TellKey.Equals(key):
+            case true when key == Settings.TellKey:
                 ClearMovement();
                 ChatBox.OnChatOpen.Dispatch("/tell ");
                 break;
-            case true when Settings.GuildChat.Equals(key):
+            case true when key == Settings.GuildChat:
                 ClearMovement();
                 ChatBox.OnChatOpen.Dispatch("/g ");
                 break;
-            case true when Settings.PartyChat.Equals(key):
+            case true when key == Settings.PartyChat:
                 ClearMovement();
                 ChatBox.OnChatOpen.Dispatch("/p ");
                 break;
-            case true when Settings.ChatHistoryUp.Equals(key):
+            case true when key == Settings.ChatHistoryUp:
                 ChatBox.OnChatHistoryUp.Dispatch();
                 break;
-            case true when Settings.ChatHistoryDown.Equals(key):
+            case true when key == Settings.ChatHistoryDown:
                 ChatBox.OnChatHistoryDown.Dispatch();
                 break;
         }
@@ -261,32 +275,35 @@ public sealed class UserInput : DisplayObject {
         SetPlayerMovement();
     }
     
-    private void OnKeyUp(KeyboardEvent args) {
-        if (IsInputDisabled() || args.Code == Scancode.Unknown) return;
-        if (Map.LocalPlayer == null) return;
+    private void OnInputUp(InputSetting key) {
+        if (key == Settings.PrimaryWeapon) {
+            _shooting = false;
+            return;
+        }
 
-        var key = args.Code;
+        if (IsInputDisabled() || Map.LocalPlayer == null)
+            return;
 
         switch (true) {
-            case true when Settings.RotateLeft.Equals(key):
+            case true when key == Settings.RotateLeft:
                 _rotateLeft = 0;
                 break;
-            case true when Settings.RotateRight.Equals(key):
+            case true when key == Settings.RotateRight:
                 _rotateRight = 0;
                 break;
-            case true when Settings.MoveUp.Equals(key):
+            case true when key == Settings.MoveUp:
                 _moveUp = 0;
                 break;
-            case true when Settings.MoveDown.Equals(key):
+            case true when key == Settings.MoveDown:
                 _moveDown = 0;
                 break;
-            case true when Settings.MoveLeft.Equals(key):
+            case true when key == Settings.MoveLeft:
                 _moveLeft = 0;
                 break;
-            case true when Settings.MoveRight.Equals(key):
+            case true when key == Settings.MoveRight:
                 _moveRight = 0;
                 break;
-            case true when Settings.Special.Equals(key):
+            case true when key == Settings.Special:
                 //TODO: abilities
                 break;
         }

@@ -15,21 +15,15 @@ public static class Extensions {
             MouseButton.Button3 => MouseButtonFlags.Button3,
             MouseButton.Button4 => MouseButtonFlags.Button4,
             MouseButton.Button5 => MouseButtonFlags.Button5,
-            MouseButton.Button6 => MouseButtonFlags.Button6,
-            MouseButton.Button7 => MouseButtonFlags.Button7,
-            MouseButton.Button8 => MouseButtonFlags.Button8,
             _ => throw new ArgumentOutOfRangeException(nameof(button), button, null)
         };
 
-        internal EventType<MouseEvent> AsEventType(bool down) => button switch {
-            MouseButton.Button1 => down ? MouseEvent.LeftDown : MouseEvent.LeftUp,
-            MouseButton.Button2 => down ? MouseEvent.RightDown : MouseEvent.RightUp,
-            MouseButton.Button3 => down ? MouseEvent.MiddleDown : MouseEvent.MiddleUp,
-            MouseButton.Button4 => "",
-            MouseButton.Button5 => "",
-            MouseButton.Button6 => "",
-            MouseButton.Button7 => "",
-            MouseButton.Button8 => "", //TODO: extra mouse buttons
+        internal (EventType<MouseEvent> Down, EventType<MouseEvent> Up, EventType<MouseEvent> Click) AsEventTypes() => button switch {
+            MouseButton.Button1 => (MouseEvent.LeftDown, MouseEvent.LeftUp, MouseEvent.LeftClick),
+            MouseButton.Button2 => (MouseEvent.RightDown, MouseEvent.RightUp, MouseEvent.RightClick),
+            MouseButton.Button3 => (MouseEvent.MiddleDown, MouseEvent.MiddleUp, MouseEvent.MiddleClick),
+            MouseButton.Button4 => (MouseEvent.Button4Down, MouseEvent.Button4Up, MouseEvent.Button4Click),
+            MouseButton.Button5 => (MouseEvent.Button5Down, MouseEvent.Button5Up, MouseEvent.Button5Click),
             _ => throw new ArgumentOutOfRangeException(nameof(button), button, null)
         };
     }
