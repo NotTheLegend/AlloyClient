@@ -53,6 +53,8 @@ public class Event(EventType<Event> type, EventMod mods = EventMod.None) {
     public static readonly EventType<Event> Removed = "removed";
     public static readonly EventType<Event> EnterFrame = "enterFrame";
     public static readonly EventType<Event> Changed = "changed";
+    public static readonly EventType<Event> Activate = "activate";
+    public static readonly EventType<Event> Deactivate = "deactivate";
 }
 
 /// <summary>

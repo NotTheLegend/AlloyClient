@@ -6,15 +6,15 @@ public struct KeyboardState {
     
     private InternalState _internalState;
     
-    public readonly bool IsKeyDown(Key key) => _internalState.IsDown(key);
+    public readonly bool IsKeyDown(Scancode code) => _internalState.IsDown(code);
 
-    public readonly bool IsKeyUp(Key key) => _internalState.IsUp(key);
+    public readonly bool IsKeyUp(Scancode code) => _internalState.IsUp(code);
 
-    public readonly bool IsShiftDown() => IsKeyDown(Key.LeftShift) || IsKeyDown(Key.RightShift);
+    public readonly bool IsShiftDown() => IsKeyDown(Scancode.LeftShift) || IsKeyDown(Scancode.RightShift);
     
-    public readonly bool IsAltDown() => IsKeyDown(Key.LeftAlt) || IsKeyDown(Key.RightAlt);
+    public readonly bool IsAltDown() => IsKeyDown(Scancode.LeftAlt) || IsKeyDown(Scancode.RightAlt);
     
-    public readonly bool IsCtrlDown() => IsKeyDown(Key.LeftControl) || IsKeyDown(Key.RightControl);
+    public readonly bool IsCtrlDown() => IsKeyDown(Scancode.LeftControl) || IsKeyDown(Scancode.RightControl);
 
     public readonly bool IsOnlyCtrlDown() => IsCtrlDown() && !IsShiftDown() && !IsAltDown();
     
@@ -22,21 +22,21 @@ public struct KeyboardState {
     
     public readonly bool IsOnlyAltDown() => !IsCtrlDown() && !IsShiftDown() && IsAltDown();
 
-    internal bool SetKeyDown(Key key) {
-        if (!_internalState.IsUp(key)) {
+    internal bool SetKeyDown(Scancode code) {
+        if (!_internalState.IsUp(code)) {
             return false;
         }
         
-        _internalState.Set(key);
+        _internalState.Set(code);
         return true;
     }
 
-    internal bool SetKeyUp(Key key) {
-        if (!_internalState.IsDown(key)) {
+    internal bool SetKeyUp(Scancode code) {
+        if (!_internalState.IsDown(code)) {
             return false;
         }
         
-        _internalState.Clear(key);
+        _internalState.Clear(code);
         return true;
     }
     
@@ -44,15 +44,15 @@ public struct KeyboardState {
     private struct InternalState {
         private uint _;
 
-        private readonly bool Get(Key key) => (this[(int)key >> 5] & (1u << ((int)key & 31))) > 0;
+        private readonly bool Get(Scancode code) => (this[(int)code >> 5] & (1u << ((int)code & 31))) > 0;
 
-        public void Set(Key key) => this[(int) key >> 5] |= 1u << ((int) key & 31);
+        public void Set(Scancode code) => this[(int) code >> 5] |= 1u << ((int) code & 31);
 
-        public void Clear(Key key) => this[(int) key >> 5] &= ~(1u << ((int) key & 31));
+        public void Clear(Scancode code) => this[(int) code >> 5] &= ~(1u << ((int) code & 31));
         
-        public readonly bool IsDown(Key key) => Get(key);
+        public readonly bool IsDown(Scancode code) => Get(code);
 
-        public readonly bool IsUp(Key key) => !Get(key);
+        public readonly bool IsUp(Scancode code) => !Get(code);
     }
 }
 

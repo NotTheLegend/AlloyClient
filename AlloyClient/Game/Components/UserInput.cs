@@ -49,6 +49,7 @@ public sealed class UserInput : DisplayObject {
         OpenOverlay.Set(OnOpenOverlay);
         SetManualFocus(true); // the last game can end with a menu open
 
+        Stage.AddEventListener(Event.Deactivate, ClearInput);
         Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.AddEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         
@@ -62,6 +63,7 @@ public sealed class UserInput : DisplayObject {
     private void RemovedFromStage() {
         OpenOverlay.Remove();
 
+        Stage.RemoveEventListener(Event.Deactivate, ClearInput);
         Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.RemoveEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         

@@ -136,8 +136,17 @@ public sealed class Stage : DisplayContainer {
         SpriteRender.EndDraw();
     }
     
+    internal void SetFocus(bool focus) {
+        if (!focus) {
+            // Releases are never reported without focus. No KeyUp for them, an option waiting for a key would take it
+            _keyboard = default;
+        }
+
+        DispatchEvent(new Event(focus ? Event.Activate : Event.Deactivate));
+    }
+
     internal void SetKeyDown(Key key, Scancode scancode) {
-        if (_keyboard.SetKeyDown(key)) {
+        if (_keyboard.SetKeyDown(scancode)) {
             DispatchEvent(new KeyboardEvent(KeyboardEvent.KeyDown, key, scancode, _keyboard.IsCtrlDown(), _keyboard.IsShiftDown(), _keyboard.IsAltDown()));
         }
 
@@ -147,7 +156,7 @@ public sealed class Stage : DisplayContainer {
     }
 
     internal void SetKeyUp(Key key, Scancode scancode) {
-        if (_keyboard.SetKeyUp(key)) {
+        if (_keyboard.SetKeyUp(scancode)) {
             DispatchEvent(new KeyboardEvent(KeyboardEvent.KeyUp, key, scancode, _keyboard.IsCtrlDown(), _keyboard.IsShiftDown(), _keyboard.IsAltDown()));
         }
         
@@ -156,7 +165,7 @@ public sealed class Stage : DisplayContainer {
 
     internal void SetMouseButtonDown(MouseButton button) {
         if (!_mouse.SetButtonDown(button)) {
-            return;
+            DispatchMouseEvent(button.AsEventType(false)); // it was released outside of the window
         }
 
         switch (button) {

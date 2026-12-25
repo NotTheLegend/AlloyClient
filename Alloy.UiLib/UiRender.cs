@@ -116,7 +116,10 @@ public static class UiRender {
     
     public static FontData GetFont(string family, FontType type) => FontCollection.Get(family).GetFont(type);
 
-    private static void SetFocus(bool focus) => IsFocused = focus;
+    private static void SetFocus(bool focus) {
+        IsFocused = focus;
+        Stage.SetFocus(focus);
+    }
     
     private static void HandleEvents(EventArgs args) {
         if (args is FocusEventArgs focus) {
