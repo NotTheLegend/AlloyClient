@@ -68,7 +68,10 @@ public class Entity {
 
     public int Level;
 
+    private const int BackpackSlot = 12;
+
     public ItemDesc[] Equipment = new ItemDesc[20];
+    private readonly string[] _itemDatas = new string[20]; // what the server sent for each item, see ItemData
 
     public ConditionEffectBucket EffectBuckets;
 
@@ -434,6 +437,26 @@ public class Entity {
         }
     }
 
+    private void SetItemType(int slot, int type) {
+        if (type == (Equipment[slot]?.ObjectType ?? -1)) {
+            return;
+        }
+
+        // The server doesn't send the data again when it's the same as the previous item's
+        Equipment[slot] = type == -1 ? null : ItemData.Apply(ObjectLibrary.TypeToItem[(ushort)type], _itemDatas[slot]);
+    }
+
+    private void SetItemData(int slot, string data) {
+        if (data == _itemDatas[slot]) {
+            return;
+        }
+
+        _itemDatas[slot] = data;
+        if (Equipment[slot] != null) {
+            Equipment[slot] = ItemData.Apply(ObjectLibrary.TypeToItem[Equipment[slot].ObjectType], data);
+        }
+    }
+
     public virtual void UpdateStats(StatData[] statData, int offset, int count) {
         for (var i = 0; i < count; i++) {
             var stat = statData[offset + i];
@@ -453,24 +476,8 @@ public class Entity {
                 case StatsType.Level:
                     Level = stat.Value;
                     break;
-                case StatsType.Inventory0:
-                case StatsType.Inventory1:
-                case StatsType.Inventory2:
-                case StatsType.Inventory3:
-                case StatsType.Inventory4:
-                case StatsType.Inventory5:
-                case StatsType.Inventory6:
-                case StatsType.Inventory7:
-                case StatsType.Inventory8:
-                case StatsType.Inventory9:
-                case StatsType.Inventory10:
-                case StatsType.Inventory11:
-                    var index = stat.Type - StatsType.Inventory0;
-                    if (stat.Value == -1) {
-                        Equipment[index] = null;
-                    } else if (Equipment[index] == null || (Equipment[index] != null && stat.Value != Equipment[index].ObjectType)) {
-                        Equipment[index] = ObjectLibrary.TypeToItem[(ushort)stat.Value];
-                    }
+                case >= StatsType.Inventory0 and <= StatsType.Inventory11:
+                    SetItemType(stat.Type - StatsType.Inventory0, stat.Value);
                     break;
                 case StatsType.Condition1:
                     EffectBuckets.SetBucket(0, stat.Value);
@@ -512,20 +519,11 @@ public class Entity {
                 case StatsType.AltTextureIndex:
                     SetAltTexture(stat.Value);
                     break;
-                case StatsType.BackPack0:
-                case StatsType.BackPack1:
-                case StatsType.BackPack2:
-                case StatsType.BackPack3:
-                case StatsType.BackPack4:
-                case StatsType.BackPack5:
-                case StatsType.BackPack6:
-                case StatsType.BackPack7:
-                    index = 12 + stat.Type - StatsType.BackPack0;
-                    if (stat.Value == -1) {
-                        Equipment[index] = null;
-                    } else if (Equipment[index] == null || (Equipment[index] != null && stat.Value != Equipment[index].ObjectType)) {
-                        Equipment[index] = ObjectLibrary.TypeToItem[(ushort)stat.Value];
-                    }
+                case >= StatsType.BackPack0 and <= StatsType.BackPack7:
+                    SetItemType(BackpackSlot + (stat.Type - StatsType.BackPack0), stat.Value);
+                    break;
+                case >= StatsType.InventoryData0 and <= StatsType.InventoryData19: // includes the backpack
+                    SetItemData(stat.Type - StatsType.InventoryData0, stat.Text);
                     break;
                 case StatsType.HasBackpack:
                     //todo

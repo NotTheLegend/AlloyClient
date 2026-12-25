@@ -42,7 +42,7 @@ public sealed class ActivateEffectText {
         "ClearConditionEffectAura" => $"On Allies: Removes {ClearedCondition()} in {Range()} sqrs",
         "RemoveNegativeConditionsSelf" => "On Self: Removes all negative effects",
         "RemoveNegativeConditions" => $"On Allies: Removes all negative effects in {Range()} sqrs",
-        "BulletNova" => $"{Special("Spell:")} {Value(effect => effect.NumShots, item => GetNovaShots(item))} shots",
+        "BulletNova" => $"{Special("Spell:")} {Value(GetNovaShots)} shots",
         "BulletCreate" => $"Fires {Value(effect => Math.Max(1, effect.NumShots))} shots at the cursor",
         "SheatheAttack" when _comparison.Item.MultiPhase => $"Hold for {Neutral(_effect.ConditionName ?? DefaultStance)}, release to attack",
         "Teleport" => "Teleports to the cursor",
@@ -120,13 +120,6 @@ public sealed class ActivateEffectText {
 
     private string Value(Func<ActivateEffectDesc, float> getValue) => _comparison.Number(getValue(_effect), _equipped == null ? null : getValue(_equipped));
 
-    // For the ones that can also come from the item itself
-    private string Value(Func<ActivateEffectDesc, float> getValue, Func<ItemDesc, float> getDefault) {
-        var value = getValue(_effect);
-        float? equipped = _equipped == null ? null : getValue(_equipped);
-        return _comparison.Number(value > 0 ? value : getDefault(_comparison.Item), equipped is null or > 0 ? equipped : getDefault(_comparison.Equipped));
-    }
-
     /// <summary> Also shows how much comes from the player's wisdom, for the values that get better with it </summary>
     private string Scaled(Func<ActivateEffectDesc, float> getValue, int decimals = 1) {
         var value = ScaleValue(_effect, getValue, decimals);
@@ -141,7 +134,7 @@ public sealed class ActivateEffectText {
         return effect.UseWisMod ? _comparison.ApplyWisMod(value, decimals) : value;
     }
 
-    private static float GetNovaShots(ItemDesc item) => item.SpellProjectiles > 0 ? item.SpellProjectiles : DefaultNovaShots;
+    private static float GetNovaShots(ActivateEffectDesc effect) => effect.NumShots > 0 ? effect.NumShots : DefaultNovaShots;
 
     private static float GetLightningTargets(ActivateEffectDesc effect) => effect.MaxTargets > 0 ? effect.MaxTargets : DefaultLightningTargets;
 

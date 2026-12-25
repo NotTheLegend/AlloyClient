@@ -443,10 +443,10 @@ public class Player : Entity {
         var objProps =  ObjectLibrary.TypeToObjectProps[projType];
         var projProps = props.Projectiles[0];
 
-        for (int i = 0; i < props.NumProjectiles; i++) {
-            var arc = MathHelper.DegreesToRadians(props.ArcGap) * (props.NumProjectiles - 1);
+        for (int i = 0; i < item.NumProjectiles; i++) {
+            var arc = MathHelper.DegreesToRadians(item.ArcGap) * (item.NumProjectiles - 1);
             var startAngle = AttackAngle - arc / 2;
-            var angle = startAngle + MathHelper.DegreesToRadians(props.ArcGap) * i;
+            var angle = startAngle + MathHelper.DegreesToRadians(item.ArcGap) * i;
 
             var bId = GetBulletId();
             var proj = ObjectPools.Projectiles.Pop();

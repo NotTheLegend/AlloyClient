@@ -48,6 +48,7 @@ public sealed class ItemTile : Sprite {
 
     private readonly ObjectRect _sprite;
     private readonly SimpleText _tierText;
+    private readonly SimpleText _dosesText;
 
     private EquipmentToolTip _tooltip;
     private ItemDesc _focusedItem; // the tooltip is shown for it because of the focus, not the mouse
@@ -108,7 +109,13 @@ public sealed class ItemTile : Sprite {
         _tierText.Y = Size;
         AddChild(_tierText);
 
-        _buttonName = AddChild(new SimpleText(new TextConfig {X = 2, Y = 1, FontSize = 12, FontType = FontType.Bold, Text = "", GlowStyle = new GlowStyle(Color.Black, 6)}));
+        _buttonName = AddChild(new SimpleText(new TextConfig {X = Size - 2, Y = 1, FontSize = 12, FontType = FontType.Bold, Text = "", GlowStyle = new GlowStyle(Color.Black, 6), Anchor = UiAnchor.TopRight}));
+
+        _dosesText = new SimpleText(new TextConfig {FontSize = 16, FontType = FontType.Bold, Text = "", GlowStyle = new GlowStyle(Color.Black, 6)});
+        _dosesText.Visible = false;
+        _dosesText.X = 3;
+        _dosesText.Y = 1;
+        AddChild(_dosesText);
 
         if (Owner != null) {
             _serverItem = Owner.Equipment[SlotId];
@@ -169,6 +176,7 @@ public sealed class ItemTile : Sprite {
         }
 
         UpdateTierTag();
+        UpdateDoses();
     }
 
     public void SetTileNumber(int slot) {
@@ -191,6 +199,11 @@ public sealed class ItemTile : Sprite {
         _tierText.SetText(tag);
         _tierText.SetColor(Color.RGB(color));
         _tierText.Visible = true;
+    }
+
+    private void UpdateDoses() {
+        _dosesText.Visible = ItemDesc is { Doses: > 0 };
+        if (_dosesText.Visible) _dosesText.SetText($"{ItemDesc.Doses}");
     }
 
     private void OnMouseOver() {
@@ -350,6 +363,7 @@ public sealed class ItemTile : Sprite {
 
         RemoveChild(_sprite);
         RemoveChild(_tierText);
+        RemoveChild(_dosesText);
         
         _sprite.Scale = Stage.ScreenScale;
         GameScreen.GameSprite.AddChild(_sprite);
@@ -362,6 +376,7 @@ public sealed class ItemTile : Sprite {
         _sprite.X = _sprite.Y = 0;
         AddChild(_sprite);
         AddChild(_tierText);
+        AddChild(_dosesText);
 
         SetItem(ItemDesc);
 
@@ -393,6 +408,7 @@ public sealed class ItemTile : Sprite {
         if (!CanSwapItems(this, tile)) return;
 
         ItemUse.Swap(Owner, SlotId, tile.Owner, tile.SlotId);
+        if (ItemDesc.CanStackOn(tile.ItemDesc)) return; // the server says how many doses each one ends up with
 
         var item = tile.ItemDesc;
         tile.ShowGuess(ItemDesc);
@@ -429,7 +445,7 @@ public sealed class ItemTile : Sprite {
         if (!ItemDesc.TypeOfConsumable) return;
 
         ItemUse.Use(Owner.ObjectId, SlotId, Owner.Position);
-        if (ItemDesc.Consumable) ShowGuess(null);
+        if (ItemDesc.Consumable && ItemDesc.Doses <= 1) ShowGuess(null); // or there are doses left
     }
 
     private void Drop() {

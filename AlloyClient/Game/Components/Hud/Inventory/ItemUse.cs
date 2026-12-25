@@ -52,6 +52,13 @@ public static class ItemUse {
             return true;
         }
 
+        var stackSlot = FindStack(player, item);
+        if (stackSlot >= 0) {
+            left = item; // the server says how many doses didn't fit
+            Swap(container, slotId, player, (byte)stackSlot);
+            return true;
+        }
+
         if (!IsInventoryFull(player)) {
             var free = FindEmptySlot(player, true);
             if (free < 0) {
@@ -87,8 +94,19 @@ public static class ItemUse {
         return -1;
     }
 
+    private static int FindStack(Player player, ItemDesc item) {
+        var end = Const.EquipmentSlots + Const.InventorySlots * (player.HasBackPack ? 2 : 1);
+        for (int i = Const.EquipmentSlots; i < end; i++) {
+            if (item.CanStackOn(player.Equipment[i])) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     // Null when it isn't a potion, or when no more fit
-    private static byte? GetPotionSlot(Player player, ItemDesc item) => item.ObjectType switch {
+    private static byte? GetPotionSlot(Player player, ItemDesc item) => item.Doses > 1 ? null : item.ObjectType switch {
         Const.HealthPotion when player.HealthStackCount < Const.MaxPotions => Const.HealthPotionSlot,
         Const.MagicPotion when player.MagicStackCount < Const.MaxPotions => Const.MagicPotionSlot,
         _ => null

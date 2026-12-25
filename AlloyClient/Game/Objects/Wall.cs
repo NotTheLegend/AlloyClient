@@ -25,6 +25,7 @@ public sealed class Wall(int height) : Entity {
     
     protected override void InitRenderState() {
         RenderInfo = new EntityVertexInfo(EntityVertexType.Wall, true);
+        HeightOffset = -height; // text shows up on top
         
         SetTexture(CurrentTexture, false);
 

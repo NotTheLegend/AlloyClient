@@ -25,6 +25,7 @@ public sealed class ModelObject : Entity {
         
         RenderInfo = new EntityVertexInfo(EntityVertexType.Model, true);
         
+        HeightOffset = ModelData.ModelRenderInfo.TryGetValue(_modelType, out var model) ? -model.Height : 0; // text shows up on top
         _modelRotation = MathHelper.DegreesToRadians(Properties.Rotation);
         
         SetTexture(CurrentTexture, false);

@@ -7,6 +7,7 @@ using AlloyClient.Game;
 namespace AlloyClient.Assets.XmlStructs;
 
 public class ItemDesc {
+    public readonly XElement Root;
     public readonly ushort ObjectType;
     public readonly string ObjectId;
     public readonly string Class;
@@ -32,6 +33,7 @@ public class ItemDesc {
     public readonly int MpCost;
     public readonly float Cooldown;
     public readonly int Doses;
+    public readonly int MaxDoses;
     public readonly string SuccessorId;
     public readonly bool Backpack;
     public readonly bool LDBoosted;
@@ -40,18 +42,27 @@ public class ItemDesc {
     public readonly float Timer;
     public readonly int MpEndCost;
     public readonly bool MultiPhase; // does something else when the key is released
-    public readonly int SpellProjectiles;
+    public readonly int ManaCostPerSecond;
+    public readonly bool PermaPet;
+    public readonly int Quantity;
+    public readonly int QuantityLimit;
     public readonly bool IsSetPiece;
     public readonly bool Treasure;
     public readonly bool PetFood;
     public readonly bool VaultItem;
 
-    public readonly StatBoostDesc[] StatBoosts;
+    public readonly StatBoostDesc[] ActivateOnEquips;
     public readonly ActivateEffectDesc[] ActivateEffects;
+    public readonly ActivateEffectDesc[] OnPlayerHitActivateEffects;
+    public readonly ActivateEffectDesc[] OnPlayerShootActivateEffects;
+    public readonly ActivateEffectDesc[] OnPlayerAbilityActivateEffects;
+    public readonly ActivateEffectDesc[] OnPlayerPassiveActivateEffects;
+    public readonly ActivateEffectDesc[] OnEnemyHitActivateEffects;
     public readonly ProjectileDesc Projectiles;
     public readonly ExtraInfoDesc[] ExtraInfo; // only for the tooltip
 
     public ItemDesc(ushort type, XElement xml) {
+        Root = xml;
         ObjectType = type;
         ObjectId = xml.GetAttribute<string>("id");
         Class = xml.GetValue<string>("Class");
@@ -73,15 +84,17 @@ public class ItemDesc {
         NumProjectiles = xml.GetValue<int>("NumProjectiles", 1);
         ArcGap = xml.GetValue<float>("ArcGap", 11.25f);
         MpCost = xml.GetValue<int>("MpCost");
-        if (xml.GetElement("Spell", out var spell)) {
-            SpellProjectiles = spell.GetValue<int>("NumProjectiles");
-            if (MpCost == 0) {
-                MpCost = spell.GetValue<int>("MpCost");
-            }
+        if (!xml.HasElement("MpCost") && xml.GetElement("Spell", out var spell)) { // some spells only have it in there
+            MpCost = spell.GetValue<int>("MpCost");
         }
+        ManaCostPerSecond = xml.GetValue<int>("MpCostPerSecond");
         MultiPhase = xml.HasElement("MultiPhase");
         Cooldown = xml.GetValue<float>("Cooldown", 0.5f);
         Doses = xml.GetValue<int>("Doses");
+        MaxDoses = xml.GetValue<int>("MaxDoses");
+        if (MaxDoses > 0) {
+            Doses = Math.Max(Doses, 1);
+        }
         SuccessorId = xml.GetValue<string>("SuccessorId");
         Backpack = xml.HasElement("Backpack");
         LDBoosted = xml.HasElement("LDBoosted");
@@ -94,13 +107,27 @@ public class ItemDesc {
         IsSetPiece = xml.HasAttribute("setType");
         Treasure = xml.HasElement("Treasure");
         PetFood = xml.HasElement("PetFood");
+        PermaPet = xml.HasElement("PermaPet");
+        Quantity = xml.GetValue<int>("Quantity");
+        QuantityLimit = xml.GetValue<int>("QuantityLimit");
         VaultItem = xml.HasElement("VaultItem");
 
-        StatBoosts = xml.Elements("ActivateOnEquip").Select(i => new StatBoostDesc(i)).ToArray();
-        ActivateEffects = xml.Elements("Activate").Select(i => new ActivateEffectDesc(i)).ToArray();
+        ActivateOnEquips = xml.Elements("ActivateOnEquip").Select(i => new StatBoostDesc(i)).ToArray();
+        ActivateEffects = GetEffects(xml, "Activate");
+        OnPlayerHitActivateEffects = GetEffects(xml, "OnPlayerHitActivate");
+        OnPlayerShootActivateEffects = GetEffects(xml, "OnPlayerShootActivate");
+        OnPlayerAbilityActivateEffects = GetEffects(xml, "OnPlayerAbilityActivate");
+        OnPlayerPassiveActivateEffects = GetEffects(xml, "OnPlayerPassiveHitActivate");
+        OnEnemyHitActivateEffects = GetEffects(xml, "OnEnemyHitActivate");
         Projectiles = xml.HasElement("Projectile") ? new ProjectileDesc(xml.Element("Projectile")) : null;
         ExtraInfo = xml.Elements("ExtraTooltipData").Elements("EffectInfo").Select(i => new ExtraInfoDesc(i)).ToArray();
     }
+
+    /// <summary> Same as the server's, dropping an item on another one moves its doses instead of swapping them </summary>
+    public bool CanStackOn(ItemDesc target) =>
+        MaxDoses > 0 && target != null && target.ObjectType == ObjectType && target.MaxDoses == MaxDoses && target.Doses < target.MaxDoses;
+
+    private static ActivateEffectDesc[] GetEffects(XElement xml, string name) => xml.Elements(name).Select(i => new ActivateEffectDesc(i)).ToArray();
 
     // Line breaks are written as \n, the real ones are only there to keep the XML readable
     public static string CleanText(string text) => Regex.Replace(text, @"\s+", " ").Replace(@"\n", "\n").Trim();
@@ -235,6 +262,16 @@ public class ActivateEffectDesc {
     public readonly string Center;
     public readonly bool IgnoreOnTooltip;
 
+    // What the effects that activate by themselves need to do it
+    public readonly float Proc;
+    public readonly int HealthThreshold;
+    public readonly int HealthRequired;
+    public readonly float HealthRequiredRelative;
+    public readonly int ManaCost;
+    public readonly int ManaRequired;
+    public readonly int DamageThreshold;
+    public readonly string RequiredConditions;
+
     public ActivateEffectDesc(XElement xml) {
         Effect = xml.Value.Trim();
 
@@ -276,6 +313,14 @@ public class ActivateEffectDesc {
         Target = xml.GetAttribute<string>("target");
         Center = xml.GetAttribute<string>("center");
         IgnoreOnTooltip = xml.GetAttribute<bool>("ignoreOnTooltip");
+        Proc = xml.GetAttribute<float>("proc");
+        HealthThreshold = (int)xml.GetAttribute<float>("hpMinThreshold");
+        HealthRequired = (int)xml.GetAttribute<float>("hpRequired");
+        HealthRequiredRelative = xml.GetAttribute<float>("hpRequiredRelative");
+        ManaCost = (int)xml.GetAttribute<float>("manaCost");
+        ManaRequired = (int)xml.GetAttribute<float>("manaRequired");
+        DamageThreshold = (int)xml.GetAttribute<float>("damageThreshold");
+        RequiredConditions = xml.GetAttribute<string>("requiredConditions");
     }
 
     private static string GetConditionName(XElement xml, string attribute) {

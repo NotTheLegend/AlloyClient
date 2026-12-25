@@ -106,11 +106,13 @@ public static partial class ModelData {
             TempIndices.Add((ushort)(vertexOffset + index));
         }
         
+        var height = 0f;
         foreach (var vertex in mesh.VertexBuffer) {
+            height = Math.Max(height, vertex.Position.Z);
             TempVertices.Add(vertex.ToBaseVertex(fbx));
         }
         
-        ModelRenderInfo[mesh.ModelType] = new ModelInfo(indexOffset, count);
+        ModelRenderInfo[mesh.ModelType] = new ModelInfo(indexOffset, count, height);
     }
     
     private struct MeshData(VertexData[] vertexBuffer, ushort[] indexBuffer, ModelType modelType, bool hasUV) {
@@ -161,7 +163,8 @@ public static partial class ModelData {
     }
 }
 
-public readonly struct ModelInfo(int index, int count) {
+public readonly struct ModelInfo(int index, int count, float height) {
     public readonly int IndexOffset = index;
     public readonly int PrimitiveCount = count;
+    public readonly float Height = height;
 }

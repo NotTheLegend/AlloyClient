@@ -97,7 +97,7 @@ public sealed class ItemStatsText {
     }
 
     private void AddStatBoosts() {
-        var boosts = _item.StatBoosts.Where(boost => StatsUtil.FromId(boost.Stat) != null).ToArray();
+        var boosts = _item.ActivateOnEquips.Where(boost => StatsUtil.FromId(boost.Stat) != null).ToArray();
         if (boosts.Length == 0) {
             return;
         }
@@ -105,7 +105,7 @@ public sealed class ItemStatsText {
         _lines.Add("On Equip:");
         foreach (var boost in boosts) {
             // Not having the stat is the same as a boost of 0
-            var equipped = _equipped?.StatBoosts.FirstOrDefault(b => b.Stat == boost.Stat)?.Amount ?? 0;
+            var equipped = _equipped?.ActivateOnEquips.FirstOrDefault(b => b.Stat == boost.Stat)?.Amount ?? 0;
             var color = _comparison.GetColor(boost.Amount, equipped);
             _lines.Add(TooltipMarkup.Colored($"{TooltipMarkup.FormatSigned(boost.Amount)} {StatsUtil.FromId(boost.Stat)}", color));
         }
@@ -113,7 +113,7 @@ public sealed class ItemStatsText {
 
     private void AddGeneral() {
         if (_item.Doses > 0) {
-            AddNumber("Doses", _item.Doses, null);
+            AddNumber("Doses", _item.Doses, null, suffix: _item.MaxDoses > 0 ? $" / {_item.MaxDoses}" : "");
         }
 
         if (_item.Usable) {
