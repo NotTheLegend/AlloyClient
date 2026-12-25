@@ -116,7 +116,8 @@ public sealed class OptionsView : Overlay {
     protected override void OnRemovedFromStage() => Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
 
     private void OnKeyDown(KeyboardEvent args) {
-        if (KeyOption.IsListening || (args.Code != Scancode.Escape && !Settings.Options.Equals(args.Code))) {
+        var closesList = args.Code == Scancode.Escape && DropDownList.IsOpen;
+        if (KeyOption.IsListening || closesList || (args.Code != Scancode.Escape && !Settings.Options.Equals(args.Code))) {
             return;
         }
 

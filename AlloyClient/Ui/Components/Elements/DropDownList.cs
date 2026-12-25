@@ -13,6 +13,8 @@ public sealed class DropDownList : UiElement {
     private const int MaxRows = 10; // longer lists scroll
     private const uint TextColor = 0xB3B3B3;
 
+    public static bool IsOpen { get; private set; }
+
     public int Index { get; private set; }
     public string Value => _options[Index];
 
@@ -119,7 +121,9 @@ public sealed class DropDownList : UiElement {
             Stage.Focus = _list.Content.GetChildAt(Index);
         }
 
+        IsOpen = true;
         AddEventListener(Event.EnterFrame, CloseWhenMouseLeaves);
+        Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
     }
 
     private void PlaceList() {
@@ -134,8 +138,17 @@ public sealed class DropDownList : UiElement {
             return;
         }
 
+        IsOpen = false;
         RemoveEventListener(Event.EnterFrame, CloseWhenMouseLeaves);
+        Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.RemoveChild(_list);
+    }
+
+    private void OnKeyDown(KeyboardEvent args) {
+        if (args.Code == Scancode.Escape) {
+            args.StopImmediatePropagation();
+            Close();
+        }
     }
 
     private void CloseWhenMouseLeaves() {
