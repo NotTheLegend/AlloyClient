@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.IO;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using AlloyClient.Data;
@@ -151,6 +152,18 @@ public static class Client {
 
         _receiveState.OnDataReceived(args.BytesTransferred);
 
+        try {
+            ReadPackets();
+        } catch (InvalidDataException ex) { // There's no way to tell where the next packet starts
+            Logger.Log(LogLevel.Error, ex.Message);
+            Disconnect(ex.Message);
+            return false;
+        }
+
+        return true;
+    }
+
+    private static void ReadPackets() {
         while (_receiveState.PacketReady()) {
             var pktId = (PacketId) _receiveState.ReadPacket(out var rdr);
             try {
@@ -162,8 +175,6 @@ public static class Client {
                 Logger.Log(LogLevel.Error, $"Error handling message {pktId}: {ex.Message}");
             }
         }
-
-        return true;
     }
 
     public static void HandleIncomingPackets() {

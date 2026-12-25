@@ -13,9 +13,11 @@ public class Update : IncomingPacket<Update> {
     
     public override PacketId PacketId => PacketId.Update;
     
-    private static TileDef[]  _tilesBuffer   = new TileDef[256];
-    private static ObjectDef[] _newObjsBuffer = new ObjectDef[256];
-    private static int[]       _dropsBuffer   = new int[256];
+    // Not shared, the network thread can be reading the next packet while this one is being handled
+    private TileDef[]  _tilesBuffer   = new TileDef[256];
+    private ObjectDef[] _newObjsBuffer = new ObjectDef[256];
+    private int[]       _dropsBuffer   = new int[256];
+    private StatData[]  _statsPool     = new StatData[1024];
 
     public int TileCount;
     public int NewObjCount;
@@ -30,6 +32,7 @@ public class Update : IncomingPacket<Update> {
     }
 
     public override void Read(ref SpanReader reader) {
+        ObjectDef.StatsPool = _statsPool; // Only used while reading
         ObjectDef.StatsPoolIndex = 0;
         
         TileCount = reader.ReadInt16();
@@ -41,6 +44,7 @@ public class Update : IncomingPacket<Update> {
         EnsureCapacity(ref _newObjsBuffer, NewObjCount);
         for (int i = 0; i < NewObjCount; i++)
             _newObjsBuffer[i].Read(ref reader);
+        _statsPool = ObjectDef.StatsPool; // It may have grown
 
         DropCount = reader.ReadInt16();
         EnsureCapacity(ref _dropsBuffer, DropCount);
@@ -76,7 +80,7 @@ public class Update : IncomingPacket<Update> {
 
             entity.SetPos(newObj.Position.X, newObj.Position.Y);
 
-            entity.UpdateStats(ObjectDef.StatsPool, newObj.StatOffset, newObj.StatCount);
+            entity.UpdateStats(_statsPool, newObj.StatOffset, newObj.StatCount);
             entity.OnTickPosition(newObj.Position.X, newObj.Position.Y, 0, 0, props.IsPlayer);
 
             if (newObj.Id == Map.LocalPlayerId) {

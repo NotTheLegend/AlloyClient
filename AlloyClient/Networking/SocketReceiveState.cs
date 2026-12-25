@@ -9,11 +9,12 @@ public class SocketReceiveState : IDisposable {
     private byte[] _buffer;
     private int _bytesAvailable;
     private int _bytesRead;
-    private const int BUFFER_SIZE = 0x40000;
+    private const int INITIAL_BUFFER_SIZE = 0x40000;
+    private const int MAX_PACKET_SIZE = 0x400000; // Same as the server's send buffer
 
     public SocketReceiveState() {
         // Rent memory from the shared pool
-        _buffer = ArrayPool<byte>.Shared.Rent(BUFFER_SIZE);
+        _buffer = ArrayPool<byte>.Shared.Rent(INITIAL_BUFFER_SIZE);
     }
 
     public void Reset() {
@@ -45,13 +46,26 @@ public class SocketReceiveState : IDisposable {
 
         int length = rdr.ReadInt32();
 
-        if (length < 5 || length > BUFFER_SIZE)
+        if (length < 5 || length > MAX_PACKET_SIZE)
             throw new InvalidDataException($"Invalid packet length: {length}");
 
-        if (length > _bytesAvailable)
+        if (length > _bytesAvailable) {
+            if (length > _buffer.Length)
+                GrowBuffer(length);
             return false;
+        }
 
         return true;
+    }
+
+    // Entering a world full of players takes a lot more than what's usually needed
+    private void GrowBuffer(int length) {
+        var newBuffer = ArrayPool<byte>.Shared.Rent(length);
+        Buffer.BlockCopy(_buffer, _bytesRead, newBuffer, 0, _bytesAvailable);
+        ArrayPool<byte>.Shared.Return(_buffer);
+
+        _buffer = newBuffer;
+        _bytesRead = 0;
     }
 
     public byte ReadPacket(out SpanReader bodyReader) {

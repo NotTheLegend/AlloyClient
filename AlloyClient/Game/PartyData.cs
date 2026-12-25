@@ -45,6 +45,10 @@ public static class PartyData {
         var i = 0;
         
         foreach (var player in Map.Players.Values) {
+            if (i == Members.Length) {
+                break;
+            }
+
             if (player == Map.LocalPlayer) {
                 continue;
             }

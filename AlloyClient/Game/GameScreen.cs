@@ -36,6 +36,7 @@ public sealed class GameScreen : Screen {
     private Screen _deathScreen;
 
     public GameScreen() {
+        Map.Reset(); // the last player is still there after dying, but this screen has nothing to show it with yet
         Client.Connect(Settings.GameServerAddress, ServerListData.GetSelectedPort());
         
         AddChild(_userInput = new UserInput()); // add map as param

@@ -10,7 +10,9 @@ public class NewTick : IncomingPacket<NewTick> {
     
     public override PacketId PacketId => PacketId.NewTick;
     
-    private static ObjectStats[] _statsBuffer = new ObjectStats[256];
+    // Not shared, the network thread can be reading the next packet while this one is being handled
+    private ObjectStats[] _statsBuffer = new ObjectStats[256];
+    private StatData[] _statsPool = new StatData[1024];
     public int ObjectStatsCount;
     public ObjectStats[] ObjectStats => _statsBuffer;
 
@@ -19,12 +21,14 @@ public class NewTick : IncomingPacket<NewTick> {
     }
 
     public override void Read(ref SpanReader reader) {
+        Structs.DataObjects.ObjectStats.StatsPool = _statsPool; // Only used while reading
         Structs.DataObjects.ObjectStats.StatsPoolIndex = 0;
         
         ObjectStatsCount = reader.ReadInt16();
         EnsureCapacity(ref _statsBuffer, ObjectStatsCount);
         for (int i = 0; i < ObjectStatsCount; i++)
             _statsBuffer[i].Read(ref reader);
+        _statsPool = Structs.DataObjects.ObjectStats.StatsPool; // It may have grown
     }
 
     private static void EnsureCapacity<T>(ref T[] array, int needed) {
@@ -53,7 +57,7 @@ public class NewTick : IncomingPacket<NewTick> {
             Client.Logger.Log(LogLevel.Warning, $"[NewTick] Unable to lookup id: {stats.Id}");
             return;
         }
-        en.UpdateStats(Structs.DataObjects.ObjectStats.StatsPool, stats.StatOffset, stats.StatCount);
+        en.UpdateStats(_statsPool, stats.StatOffset, stats.StatCount);
 
         en.OnTickPosition(stats.Position.X, stats.Position.Y, 0, 0, stats.Id == Map.LocalPlayerId);
     }
