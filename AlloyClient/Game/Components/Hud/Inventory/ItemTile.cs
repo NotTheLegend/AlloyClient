@@ -463,7 +463,7 @@ public sealed class ItemTile : Sprite {
     private void Consume() {
         if (!ItemDesc.TypeOfConsumable) return;
 
-        SendUseItem(Owner, SlotId);
+        ItemUse.Use(Owner.ObjectId, SlotId, Owner.Position);
         if (ItemDesc.Consumable) ShowGuess(null);
     }
 
@@ -505,18 +505,5 @@ public sealed class ItemTile : Sprite {
         }
 
         return false;
-    }
-
-    public static void SendUseItem(Entity owner, byte slotId) {
-        var packet = UseItem.CreatePacket();
-
-        packet.Time = (int) Map.LastGameTime.TotalMs;
-        packet.SlotObject.ObjectId = owner.ObjectId;
-        packet.SlotObject.SlotId = slotId;
-        packet.ItemUsePos.X = owner.Position.X;
-        packet.ItemUsePos.Y = owner.Position.Y;
-        packet.UseType = (byte) UseType.START_USE;
-
-        Client.QueuePacket(packet);
     }
 }

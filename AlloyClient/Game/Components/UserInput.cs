@@ -55,6 +55,10 @@ public sealed class UserInput : DisplayObject {
 
     private bool _isCursorFree; // the right stick moves it like in the menus instead of around the player
 
+    private bool _abilityPressed; // stays until the next update, the key could already be up by then
+    private bool _abilityDown;
+    private bool _abilityUsed; // only once each time the key is pressed
+
     private int _rotateRight;
     private int _rotateLeft;
 
@@ -236,6 +240,8 @@ public sealed class UserInput : DisplayObject {
         _heldActions.Clear();
         _autoFire = false;
         _shooting = false;
+        _abilityPressed = false;
+        _abilityDown = false;
     }
 
     private void ClearController() {
@@ -260,6 +266,8 @@ public sealed class UserInput : DisplayObject {
         UpdateSticks(gameTime, camera);
         UpdateHudFocus();
         ItemTile.UpdateCarried(Stage);
+
+        UpdateAbility(gameTime, camera);
 
         if (IsInputDisabled() || !(_shooting || _autoFire)) {
             return;
@@ -287,6 +295,24 @@ public sealed class UserInput : DisplayObject {
             var target = camera.WorldToScreen(Map.LocalPlayer.Position, Stage.Dimensions) + rightStick * AimDistance * Stage.ScreenScale;
             Stage.MoveMouse(Vector2.Lerp(Stage.Cursor, target, 1f - MathF.Exp(-(float)gameTime.ElapsedMs / AimGlideTime)));
         }
+    }
+
+    // Keeps trying while the key is down, until there's enough mp and the cooldown is over
+    private void UpdateAbility(in GameTime gameTime, in Camera camera) {
+        if ((_abilityPressed || _abilityDown) && !_abilityUsed && !IsInputDisabled()) {
+            _abilityUsed = Map.LocalPlayer.UseAbility(camera.ScreenToWorld(_mousePosition, Stage.Dimensions).Xy, gameTime.TotalMs);
+        }
+
+        _abilityPressed = false;
+        if (_abilityDown) {
+            return;
+        }
+
+        if (_abilityUsed) {
+            Map.LocalPlayer.ReleaseAbility(camera.ScreenToWorld(_mousePosition, Stage.Dimensions).Xy);
+        }
+
+        _abilityUsed = false;
     }
 
     private void SetPlayerMovement() {
@@ -352,7 +378,8 @@ public sealed class UserInput : DisplayObject {
                 _shooting = true;
                 break;
             case true when key == Settings.Special:
-                //TODO: abilities
+                _abilityPressed = true;
+                _abilityDown = true;
                 break;
             case true when key == Settings.Escape:
                 if (Map.Name == "Nexus" || Client.IsReconnecting)
@@ -380,13 +407,13 @@ public sealed class UserInput : DisplayObject {
                 ItemTile.UseSlot(Array.IndexOf(Settings.InventoryKeys, key));
                 break;
             case true when key == Settings.HealthPotion:
-                if (Map.LocalPlayer.HealthStackCount > 0 && Map.LocalPlayer.Hp < Map.LocalPlayer.MaxHp) {
-                    ItemTile.SendUseItem(Map.LocalPlayer, Const.HealthPotionSlot);
+                if (Map.LocalPlayer.Hp < Map.LocalPlayer.MaxHp) {
+                    ItemUse.UseHealthPotion(Map.LocalPlayer);
                 }
                 break;
             case true when key == Settings.MagicPotion:
-                if (Map.LocalPlayer.MagicStackCount > 0 && Map.LocalPlayer.Mp < Map.LocalPlayer.MaxMp) {
-                    ItemTile.SendUseItem(Map.LocalPlayer, Const.MagicPotionSlot);
+                if (Map.LocalPlayer.Mp < Map.LocalPlayer.MaxMp) {
+                    ItemUse.UseMagicPotion(Map.LocalPlayer);
                 }
                 break;
             case true when key == Settings.SwitchTabs:
@@ -450,6 +477,11 @@ public sealed class UserInput : DisplayObject {
             return;
         }
 
+        if (key == Settings.Special) {
+            _abilityDown = false;
+            return;
+        }
+
         if (IsInputDisabled() || Map.LocalPlayer == null)
             return;
 
@@ -471,9 +503,6 @@ public sealed class UserInput : DisplayObject {
                 break;
             case true when key == Settings.MoveRight:
                 _moveRight = 0;
-                break;
-            case true when key == Settings.Special:
-                //TODO: abilities
                 break;
         }
         

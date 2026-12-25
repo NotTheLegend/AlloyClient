@@ -4,6 +4,7 @@ using Alloy.UiLib.Core;
 using AlloyClient.Display;
 using AlloyClient.Game.Components.Options.OptionTypes;
 using AlloyClient.Game.Components.Options.Ui;
+using AlloyClient.Networking.Packets.Outgoing;
 
 namespace AlloyClient.Game.Components.Options;
 
@@ -176,7 +177,16 @@ public static class OptionTabs {
 
     private static Option[][] CreateExtra() => [
         [
-            Toggle(Settings.DynamicLighting, "Dynamic Lighting", "This toggles whether the light on walls and objects turns with the camera. When off, it always comes from the same side of the map.")
+            Toggle(Settings.DynamicLighting, "Dynamic Lighting", "This toggles whether the light on walls and objects turns with the camera. When off, it always comes from the same side of the map."),
+            Toggle(Settings.ReducedParticles, "Reduce Particles", "This toggles whether abilities and other effects show fewer particles")
+        ], [
+            Toggle(Settings.AllyShots, "Show Ally Shots", "This toggles whether shots from other players' abilities are shown", OptionsChanged.Send),
+            Toggle(Settings.AllyDamage, "Show Ally Damage", "This toggles whether damage dealt and taken by other players is shown", OptionsChanged.Send)
+        ], [
+            Toggle(Settings.AllyParticles, "Show Ally Particles", "This toggles whether effects of other players' abilities are shown", OptionsChanged.Send),
+            Toggle(Settings.AllyNotifications, "Show Ally Notifications", "This toggles whether text above other players is shown, like when they get healed", OptionsChanged.Send)
+        ], [
+            Toggle(Settings.AllyEntities, "Show Ally Summons", "This toggles whether what other players summon is shown, like decoys and pets", OptionsChanged.Send)
         ]
     ];
 

@@ -58,7 +58,7 @@ public static class ConditionEffects {
 
     public const int MaxEffectBuckets = ((BucketType) ConditionEffect.ConditionEffectCount + MaxBucketSize - 1) / MaxBucketSize;
 
-    private record struct ConditionEffectData(string Name, ConditionEffect Index, int[] IconLookup);
+    private record struct ConditionEffectData(string Name, ConditionEffect Index, int[] IconLookup, bool IsBig = false);
 
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(ConditionEffects));
 
@@ -93,14 +93,35 @@ public static class ConditionEffects {
         new("Armor Broken", ConditionEffect.ArmorBroken, [55]),
         new("Hexed", ConditionEffect.Hexed, [42]),
         new("Ninja Speedy", ConditionEffect.NinjaSpeedy, [0]),
-        
-        //TODO: effect icons, i got tired of seeing it bitch about them missing
-        new("Unstable", ConditionEffect.Unstable, null),
-        new("Silenced", ConditionEffect.Silenced, null),
+        new("Unstable", ConditionEffect.Unstable, [56]),
+        new("Darkness", ConditionEffect.Darkness, [57]),
+        new("Slowed Immune", ConditionEffect.SlowedImmune, null),
+        new("Dazed Immune", ConditionEffect.DazedImmune, null),
+        new("Paralyzed Immune", ConditionEffect.ParalyzedImmune, null),
         new("Petrify", ConditionEffect.Petrify, null),
-        new("Curse", ConditionEffect.Curse, null),
-        new("Darkness", ConditionEffect.Darkness, null),
-        new("Exposed", ConditionEffect.Exposed, null),
+        new("Petrify Immune", ConditionEffect.PetrifiedImmune, null),
+        new("Curse", ConditionEffect.Curse, [58]),
+        new("Curse Immune", ConditionEffect.CurseImmune, null),
+        new("HP Boost", ConditionEffect.HpBoost, [32], true),
+        new("MP Boost", ConditionEffect.MpBoost, [33], true),
+        new("Att Boost", ConditionEffect.AttBoost, [34], true),
+        new("Def Boost", ConditionEffect.DefBoost, [35], true),
+        new("Spd Boost", ConditionEffect.SpdBoost, [36], true),
+        new("Vit Boost", ConditionEffect.VitBoost, [38], true),
+        new("Wis Boost", ConditionEffect.WisBoost, [39], true),
+        new("Dex Boost", ConditionEffect.DexBoost, [37], true),
+        new("Silenced", ConditionEffect.Silenced, [33]),
+        new("Exposed", ConditionEffect.Exposed, [59]),
+        new("Energized", ConditionEffect.Energized, [60]),
+        new("HP Debuff", ConditionEffect.HpDebuff, [48], true),
+        new("MP Debuff", ConditionEffect.MpDebuff, [49], true),
+        new("Att Debuff", ConditionEffect.AttDebuff, [50], true),
+        new("Def Debuff", ConditionEffect.DefDebuff, [51], true),
+        new("Spd Debuff", ConditionEffect.SpdDebuff, [52], true),
+        new("Vit Debuff", ConditionEffect.VitDebuff, [54], true),
+        new("Wis Debuff", ConditionEffect.WisDebuff, [55], true),
+        new("Dex Debuff", ConditionEffect.DexDebuff, [53], true),
+        new("Inspired", ConditionEffect.Inspired, [62]),
     ];
     
     public static readonly BucketType[] EffectsWithIcons = new BucketType[MaxEffectBuckets];
@@ -112,7 +133,7 @@ public static class ConditionEffects {
     public static void Init() {
         foreach (var effect in EffectTable) {
             if (effect.IconLookup != null) {
-                EffectIcons[effect.Index] = effect.IconLookup.Select(i => Main.Atlas.GetAtlasData("lofiInterface2", i)).ToArray();
+                EffectIcons[effect.Index] = effect.IconLookup.Select(i => Main.Atlas.GetAtlasData(effect.IsBig ? "lofiInterfaceBig" : "lofiInterface2", i)).ToArray();
                 EffectsWithIcons[(EffectType) effect.Index / MaxBucketSize] |= (1 << ((EffectType) effect.Index % MaxBucketSize));
             }
 

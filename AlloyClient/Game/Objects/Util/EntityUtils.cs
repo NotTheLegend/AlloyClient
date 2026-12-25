@@ -69,6 +69,9 @@ public static class EntityUtils {
         var enDist = float.MaxValue;
 
         foreach (var (id, entity) in Map.Players) {
+            if (entity.IsUntouchable)
+                continue;
+
             Vector2.DistanceSquared(position, entity.Position, out var dist);
             
             if (dist > radius || dist >= enDist)
@@ -87,7 +90,7 @@ public static class EntityUtils {
         var enDist = float.MaxValue;
 
         foreach (var entity in entities) {
-            if (!entity.Properties.IsEnemy)
+            if (!entity.Properties.IsEnemy || entity.IsUntouchable)
                 continue;
             
             Vector2.DistanceSquared(position, entity.Position, out var dist);

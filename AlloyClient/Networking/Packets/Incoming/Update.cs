@@ -85,6 +85,7 @@ public class Update : IncomingPacket<Update> {
 
             if (newObj.Id == Map.LocalPlayerId) {
                 Map.OnLocalPlayerCreated(entity);
+                OptionsChanged.Send();
             }
         }
 

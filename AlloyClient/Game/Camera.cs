@@ -12,6 +12,11 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
     
     public static float EntityUiScale => EntityPixel * PixelsPerTile * Settings.CameraZoom; // for ui elements attached to entities, ei chat bubbles and notifications
     
+    private const float MaxShake = 0.5f; // in tiles
+    private const double ShakeBuildup = 10000;
+
+    private static double _shakeStart = -1;
+
     private static readonly Vector3 DefaultLight = Vector3.Normalize(new Vector3(1, 3, 2)); // same as AS3
 
     public readonly Vector2 Position = pos;
@@ -22,6 +27,20 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
     public readonly Vector3 LightDirection = Settings.DynamicLighting ? Vector3.TransformVector(DefaultLight, billboard) : DefaultLight; // dynamic turns with the camera
     public readonly Vector2 VisibleTileRadius = visibleTiles;
     
+    // Gets stronger over time, only stops when the map changes
+    public static void StartShake() => _shakeStart = Main.GetTime();
+
+    public static void StopShake() => _shakeStart = -1;
+
+    public static Vector2 GetShake() {
+        if (_shakeStart < 0) {
+            return Vector2.Zero;
+        }
+
+        var strength = (float)Math.Min((Main.GetTime() - _shakeStart) / ShakeBuildup, 1) * MaxShake;
+        return new Vector2(Random.Shared.PlusMinus(strength), Random.Shared.PlusMinus(strength));
+    }
+
     public static Camera Update(Vector2 pos, Vector3i viewport, float cameraAngle, float cameraZoom, bool snap) {
         var s = MathF.Sin(-cameraAngle);
         var c = MathF.Cos(-cameraAngle);

@@ -189,6 +189,13 @@ public static class Settings {
     public static readonly ValueSetting<bool> EyeCandyParticles = new(true);
     public static readonly ValueSetting<bool> ReducedParticles = new(false);
 
+    // Allies, everyone else and what they summon
+    public static readonly ValueSetting<bool> AllyDamage = new(true);
+    public static readonly ValueSetting<bool> AllyEntities = new(true);
+    public static readonly ValueSetting<bool> AllyNotifications = new(true);
+    public static readonly ValueSetting<bool> AllyParticles = new(true);
+    public static readonly ValueSetting<bool> AllyShots = new(true);
+
     // Other
     public static readonly ValueSetting<bool> ToggleLeftToMax = new(true);
     public static readonly ValueSetting<bool> ToggleBarText = new(true);

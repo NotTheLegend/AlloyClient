@@ -1,8 +1,16 @@
-﻿using AlloyClient.Networking.Structs.DataObjects;
+﻿using AlloyClient.Assets.Libraries;
+using AlloyClient.Game;
+using AlloyClient.Game.Objects;
+using AlloyClient.Logging;
+using AlloyClient.Networking.Structs.DataObjects;
+using Microsoft.Extensions.Logging;
 
 namespace AlloyClient.Networking.Packets.Incoming;
 
 public class ServerPlayerShoot : IncomingPacket<ServerPlayerShoot> {
+
+    private static readonly ILogger Logger = ILogger.CreateLogger(nameof(ServerPlayerShoot));
+
     public byte BulletId;
     public int OwnerId;
     public int ContainerType;
@@ -30,7 +38,22 @@ public class ServerPlayerShoot : IncomingPacket<ServerPlayerShoot> {
         Damage = reader.ReadInt16();
     }
 
+    // Shots from abilities, the server checks what they hit
     public override void Handle() {
+        if (!Map.Players.TryGetValue(OwnerId, out var owner)) {
+            return;
+        }
+
+        if (!ObjectLibrary.TypeToObjectProps.TryGetValue((ushort)ContainerType, out var container) ||
+            !container.Projectiles.TryGetValue(0, out var projProps) ||
+            !ObjectLibrary.IdToObjectType.TryGetValue(projProps.ObjectId, out var projType)) {
+            Logger.Log(LogLevel.Error, $"Projectile not found for 0x{ContainerType:x4}");
+            return;
+        }
+
+        var proj = ObjectPools.Projectiles.Pop();
+        proj.Reset((ushort)(Player.MaxProjectiles + BulletId), Damage, Angle, owner, ObjectLibrary.TypeToObjectProps[projType], projProps, null, new Vector2(StartingPos.X, StartingPos.Y), true);
+        Map.AddProjectile(proj);
     }
 
     public override string ToString() {

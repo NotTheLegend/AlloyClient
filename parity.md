@@ -46,11 +46,11 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 
 ## Abilities
 
-- **In:** both.
-- **Missing:** using the ability item, with the MP and cooldown checks, shooting its projectiles, and dimming the slot when silenced. Astrum adds abilities that are held and released, a cooldown on the slot, bars for sheath and quiver, and a guide while hovering the slot.
-- **Already here:** the ability key is read, but does nothing.
+- **In:** both, everything that's missing only in Astrum.
+- **Missing:** a cooldown on the slot, bars for sheath and quiver, and a guide while hovering the slot. The sounds for errors and no mana are listed under Sound effects.
+- **Already here:** using the ability item, holding and releasing it, the MP and cooldown checks, and dimming the slot. The server shoots the projectiles.
 - **AS3 files:** `objects/Player.as` (`useAltWeapon`), `map/mapoverlay/AbilityGuideOverlay.as` (Astrum)
-- **Files:** `AlloyClient/Game/Components/UserInput.cs`, `AlloyClient/Game/Components/Hud/Inventory/EquippedGrid.cs`
+- **Files:** `AlloyClient/Game/Objects/Player.cs`, `AlloyClient/Game/Components/UserInput.cs`, `AlloyClient/Game/Components/Hud/Inventory/EquippedGrid.cs`
 
 ## Using items
 
@@ -58,49 +58,54 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 - **Missing:** ctrl click to move between inventory and backpack, dropping an item on the inventory's background or the potion slots, and putting dropped items into the open bag.
 - **Already here:** dragging to swap or drop, double click to equip/use/take, shift click to use, the keys for the slots, potions and tabs, and all of it with a controller. The slot keys equip like in Astrum, in Raccoon they only use items. Buying potions is left out on purpose.
 - **AS3 files:** `ui/panels/itemgrids/ItemGrid.as`, `itemtiles/InteractiveItemTile.as`, `game/MapUserInput.as`
-- **Files:** `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`, `AlloyClient/Game/Components/UserInput.cs`
+- **Files:** `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`, `ItemUse.cs`, `AlloyClient/Game/Components/UserInput.cs`
 
 ## Combat
 
 - **In:** both.
 - **Missing:**
   - Damage: defense, armor piercing and the server's random numbers aren't used, so the damage text is only a guess. The `Damage` packet is ignored.
-  - Shots from other players and allies, and shots the server fires for the player.
+  - Weapon shots from other players (`AllyShoot`), and shots from allies.
   - Area damage from enemies (`Aoe`, also needs `AoeAck`).
   - Damage from the ground, and tiles that push the player.
   - Condition effects in the hit text ("Slowed", "Immune", ...).
   - Astrum only: more projectile paths (`CirclePath2`, `CirclePath3`, `LinePath2`, `OrbitPath`) and removing an enemy's shots when the server says so.
-- **Already here:** the player's and enemies' own shots with hit detection, and the packets with empty handlers.
+- **Already here:** the player's and enemies' own shots with hit detection, shots from abilities, and the packets with empty handlers.
 - **AS3 files:** `objects/Projectile.as`, `objects/GameObject.as` (`damage`), `kabam/rotmg/messaging/impl/GameServerConnection.as`
-- **Files:** `AlloyClient/Game/Objects/Projectile.cs`, `Player.cs`, `AlloyClient/Networking/Packets/Incoming/Damage.cs`, `AllyShoot.cs`, `ServerPlayerShoot.cs`, `Aoe.cs`
+- **Files:** `AlloyClient/Game/Objects/Projectile.cs`, `Player.cs`, `AlloyClient/Networking/Packets/Incoming/Damage.cs`, `AllyShoot.cs`, `Aoe.cs`
 
 ## Condition effects
 
 - **In:** both, the timers only in Astrum.
 - **Missing:**
-  - Movement: slowed, speedy, confused, paralyzed and stasis don't change anything.
-  - Looks: invisible, stasis, paused, hallucinating, hexed, drunk (blurry screen), blind (gray screen) and darkness.
-  - Icons for unstable, silenced, petrify, curse, darkness and exposed. The boosts and debuffs after them aren't in the table at all, and the `Condition2` stat isn't read.
+  - Looks: hallucinating, cursed, hexed, drunk (blurry screen), blind (gray screen) and darkness.
   - Astrum only: a list of the active effects with the time left.
-- **Already here:** stunned, dazed and berserk change shooting, and most effects of the first batch have icons.
+- **Already here:** the effects on shooting and movement, the icons, and the looks of invisible, stasis, paused and petrify.
 - **AS3 files:** `util/ConditionEffect.as`, `objects/GameObject.as`, `objects/Player.as`, `ui/effects/ActiveEffectsDisplay.as` (Astrum)
 - **Files:** `AlloyClient/Game/ConditionEffect.cs`, `AlloyClient/Game/Objects/Player.cs`, `Entity.cs`
+
+## Boosts
+
+- **In:** both.
+- **Missing:** the time left on XP, loot drop and loot tier boosts. The server doesn't send it yet, it only says it in the chat.
+- **Already here:** `Player.XpBoostTime`, `LdBoosted` and `LdBoostAmount`, but nothing sets them.
+- **Files:** `AlloyClient/Game/Objects/Player.cs`, `AlloyClient/Networking/Enums/StatsType.cs`
 
 ## Particles and world effects
 
 - **In:** both.
-- **Missing:** everything sent with `ShowEffect` (heal, teleport, throw, nova, poison, lightning, traps, earthquake, flashing, ...), effects from the XMLs other than the fountain (gas, vents, bubbles, custom particles), particles when a shot hits a wall, blood colors, and the death and level up effects.
-- **Already here:** fountain, hit, ring, spark and sparker effects, and the `EffectType` enum.
+- **Missing:** inspired and fade to black from `ShowEffect`, throwing the sprite of an object instead of particles, effects from the XMLs other than the fountain (gas, vents, bubbles, custom particles), particles when a shot hits a wall, blood colors, and the death and level up effects.
+- **Already here:** fountain and hit effects, and everything else that's sent with `ShowEffect`.
 - **AS3 files:** `objects/particles/`, `kabam/rotmg/messaging/impl/GameServerConnection.as` (`onShowEffect`)
 - **Files:** `AlloyClient/ParticleEffects/`, `AlloyClient/Networking/Packets/Incoming/ShowEffect.cs`
 
 ## Floating text and notifications
 
 - **In:** both.
-- **Missing:** the text above objects sent by the server (`Notification`), "+XP", "+Fame", "Level Up!", healing, and `GlobalNotification`. Raccoon shows texts one after another so they don't overlap.
-- **Already here:** `NotificationLayer` and `CharacterStatusText`, used for damage only.
+- **Missing:** "+XP", "+Fame", "Level Up!", and `GlobalNotification`.
+- **Already here:** damage, and the text above objects sent by the server (`Notification`), one after another so they don't overlap.
 - **AS3 files:** `map/mapoverlay/`, `objects/Player.as`
-- **Files:** `AlloyClient/Networking/Packets/Incoming/Notification.cs`, `GlobalNotification.cs`, `AlloyClient/Ui/Character/NotificationLayer.cs`
+- **Files:** `AlloyClient/Networking/Packets/Incoming/GlobalNotification.cs`, `AlloyClient/Ui/Character/NotificationLayer.cs`
 
 ## Sound effects and music
 
@@ -161,8 +166,8 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 
 - **In:** both, except where noted.
 - **Missing:**
-  - Options that are in the menu but do nothing: performance stats, center player (and its key), backpack swap, reset map scale, bag priority, show chat, chat scale, particles and render distance. The ability key is listed under Abilities.
-  - Options that aren't there: minimap zoom keys, quest portraits, shadows, text bubbles, trade and guild invite popups, health bars, weapon sounds, and hiding shots, damage and notifications of allies.
+  - Options that are in the menu but do nothing: performance stats, center player (and its key), backpack swap, reset map scale, bag priority, show chat, chat scale and render distance.
+  - Options that aren't there: minimap zoom keys, quest portraits, shadows, text bubbles, trade and guild invite popups, health bars, and weapon sounds.
   - Astrum only: keys for the special ability, crouching, showing all stats and teleporting to places, lists for which players and allies to show, damage counter, tier tags, projectile outlines and quality.
   - Astrum also has the options on the title screen.
 - **AS3 files:** `ui/options/`, `parameters/Parameters.as`

@@ -1,5 +1,9 @@
-﻿using AlloyClient.Networking.Enums;
+﻿using AlloyClient.Game;
+using AlloyClient.Game.Components.Hud.Inventory;
+using AlloyClient.Game.Objects;
+using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Structs.DataObjects;
+using AlloyClient.ParticleEffects;
 
 namespace AlloyClient.Networking.Packets.Incoming;
 
@@ -110,6 +114,91 @@ public class ShowEffect : IncomingPacket<ShowEffect> {
     }
 
     public override void Handle() {
+        Map.Entities.TryGetValue(TargetObjectId, out var target);
+        var color = Color.Rgb;
+        var pos1 = new Vector2(Pos1.X, Pos1.Y);
+        var pos2 = new Vector2(Pos2.X, Pos2.Y);
+
+        switch (EffectType) {
+            // These only need positions
+            case EffectType.Teleport:
+                Map.AddParticleEffect(RisingEffect.Teleport(pos1));
+                return;
+            case EffectType.Stream:
+                Map.AddParticleEffect(new StreamEffect(pos1, pos2, color));
+                return;
+            case EffectType.Burst: // pos2 is on the edge
+                WorldEffects.Burst(pos1, Vector2.Distance(pos1, pos2), color);
+                return;
+            case EffectType.Collapse:
+                WorldEffects.Collapse(pos1, Vector2.Distance(pos1, pos2), color);
+                return;
+            case EffectType.ObjectToss: // from pos2 to pos1
+                GetThrow(target, out var throwColor, out var throwTime);
+                Map.AddParticleEffect(new ThrowEffect(pos2, pos1, throwColor, throwTime));
+                return;
+            case EffectType.Earthquake:
+                Camera.StartShake();
+                return;
+        }
+
+        if (target == null) {
+            return;
+        }
+
+        switch (EffectType) {
+            case EffectType.Heal:
+                Map.AddParticleEffect(RisingEffect.Heal(target, color));
+                break;
+            case EffectType.Throw:
+                Map.AddParticleEffect(new ThrowEffect(target.Position, pos1, color));
+                break;
+            case EffectType.Nova: // the radius is where a position would be
+                WorldEffects.Nova(target.Position, Pos1.X, color);
+                break;
+            case EffectType.Poison:
+                WorldEffects.Poison(target.Position, color);
+                break;
+            case EffectType.Trail:
+                WorldEffects.Line(target.Position, pos1, color);
+                break;
+            case EffectType.Flow:
+                Map.AddParticleEffect(new FlowEffect(pos1, target, color));
+                break;
+            case EffectType.Trap:
+                Map.AddParticleEffect(new RingEffect(target, 1f, color));
+                break;
+            case EffectType.Lightning:
+                WorldEffects.Lightning(target.Position, pos1, color);
+                break;
+            case EffectType.ConeBlast:
+                WorldEffects.ConeBlast(target.Position, pos1, color);
+                break;
+            case EffectType.Flashing:
+                target.SetFlash(color, 0.5f, 3);
+                break;
+        }
+    }
+
+    // The server only sends who threw it, the rest comes from their ability item
+    private static void GetThrow(Entity owner, out uint color, out int lifetime) {
+        color = 0xFFFFFF;
+        lifetime = ThrowEffect.DefaultLifetime;
+
+        var item = (owner as Player)?.Equipment[ItemUse.AbilitySlot];
+        if (item == null) {
+            return;
+        }
+
+        foreach (var effect in item.ActivateEffects) {
+            if (effect.Effect is not ("PoisonGrenade" or "Trap" or "ObjectToss")) {
+                continue;
+            }
+
+            color = effect.Color ?? color;
+            lifetime = effect.ThrowTimeMS;
+            return;
+        }
     }
 
     public override string ToString() {

@@ -14,6 +14,8 @@ internal class SparkerEffect : ParticleEffect {
     private float _dx;
     private float _dy;
 
+    private double _sparkDelay;
+
     public SparkerEffect(int size, uint color, int lifetime, float z, Vector2 start, Vector2 end) {
         _position = start;
         _startingSize = size;
@@ -29,6 +31,11 @@ internal class SparkerEffect : ParticleEffect {
 
         var delta = (float)(dt / 1000.0);
         _position += delta * new Vector2(_dx, _dy);
+
+        _sparkDelay -= dt;
+        if (_sparkDelay > 0) return true;
+
+        _sparkDelay = SparkInterval;
         Map.AddParticleEffect(new SparkEffect(100, _color, 600, 0.5f, _position,
             _position + new Vector2(Random.Shared.NextSingle() * 2 - 1, Random.Shared.NextSingle() * 2 - 1)));
 

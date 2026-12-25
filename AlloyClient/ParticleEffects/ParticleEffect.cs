@@ -4,6 +4,8 @@ namespace AlloyClient.ParticleEffects;
 
 public abstract class ParticleEffect {
 
+    protected const double SparkInterval = 1000d / 60; // so high frame rates don't create more particles
+
     protected Vector2 _position;
 
     public void SetEntityPosition(Vector2 pos) => _position = pos;

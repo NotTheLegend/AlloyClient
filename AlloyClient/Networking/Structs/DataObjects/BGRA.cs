@@ -6,6 +6,8 @@ public struct ARGB(uint bgra) : IDataObject {
     public byte R = (byte)(bgra >> 16 & 0xFF);
     public byte A = (byte)(bgra >> 24 & 0xFF);
 
+    public uint Rgb => (uint)(R << 16 | G << 8 | B);
+
     public void Reset() {
         B = 0;
         G = 0;

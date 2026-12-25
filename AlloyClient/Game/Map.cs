@@ -516,6 +516,7 @@ public static class Map {
         ShowDisplays = false;
 
         PartyData.Clear();
+        Camera.StopShake();
         
         Entities.Clear();
         Players.Clear();

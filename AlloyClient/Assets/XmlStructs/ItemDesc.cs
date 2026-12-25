@@ -38,6 +38,7 @@ public class ItemDesc {
     public readonly bool XpBoost;
     public readonly float Timer;
     public readonly int MpEndCost;
+    public readonly bool MultiPhase; // does something else when the key is released
 
     public readonly StatBoostDesc[] StatBoosts;
     public readonly ActivateEffectDesc[] ActivateEffects;
@@ -66,6 +67,10 @@ public class ItemDesc {
         NumProjectiles = xml.GetValue<int>("NumProjectiles", 1);
         ArcGap = xml.GetValue<float>("ArcGap", 11.25f);
         MpCost = xml.GetValue<int>("MpCost");
+        if (MpCost == 0 && xml.GetElement("Spell", out var spell)) {
+            MpCost = spell.GetValue<int>("MpCost");
+        }
+        MultiPhase = xml.HasElement("MultiPhase");
         Cooldown = xml.GetValue<float>("Cooldown", 0.5f);
         Doses = xml.GetValue<int>("Doses");
         SuccessorId = xml.GetValue<string>("SuccessorId");
@@ -198,9 +203,10 @@ public class ActivateEffectDesc {
     public readonly bool RemoveSelf;
     public readonly string DungeonName;
     public readonly string LockedName;
+    public readonly int ThrowTimeMS;
 
     public ActivateEffectDesc(XElement xml) {
-        Effect = xml.Value;
+        Effect = xml.Value.Trim();
 
         if (xml.HasAttribute("effect"))
             Enum.TryParse(xml.GetAttribute<string>("effect"), out ConditionEffect);
@@ -231,5 +237,6 @@ public class ActivateEffectDesc {
         RemoveSelf = xml.GetAttribute<bool>("removeSelf");
         DungeonName = xml.GetAttribute<string>("dungeonName");
         LockedName = xml.GetAttribute<string>("lockedName");
+        ThrowTimeMS = (int) (xml.GetAttribute("throwTime", 1.5f) * 1000.0f);
     }
 }

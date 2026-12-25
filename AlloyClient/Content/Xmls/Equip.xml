@@ -5275,6 +5275,9 @@
         <Sound>spell/light_heal</Sound>
         <Usable/>
         <BagType>1</BagType>
+        <MpCost>65</MpCost>
+        <Activate effect="Healing" duration="2.5" range="4.5" color="0xff0080" target="player" center="player" visualEffect="5" useWisMod="true">GenericActivate</Activate>
+        <Activate effect="Damaging" duration="2.5" range="4.5" color="0xff0080" target="player" center="player" visualEffect="0" useWisMod="true">GenericActivate</Activate>
         <feedPower>5</feedPower>
         <Seal>
             <MpCost>50</MpCost>
@@ -5487,6 +5490,8 @@
         <Sound>spell/fire_nova</Sound>
         <Usable/>
         <BagType>1</BagType>
+        <MpCost>55</MpCost>
+        <Activate effect="Invisible" duration="2.5">ConditionEffectSelf</Activate>
         <Cloak>
             <MpCost>30</MpCost>
             <Duration>3000</Duration>
@@ -6193,6 +6198,9 @@
         <ActivateOnEquip stat="21" amount="2">IncrementStat</ActivateOnEquip>
         <Usable/>
         <BagType>1</BagType>
+        <MpCost>55</MpCost>
+        <Activate effect="Berserk" duration="3" range="4">ConditionEffectAura</Activate>
+        <Activate effect="Speedy" duration="3">ConditionEffectSelf</Activate>
         <Helm>
             <MpCost>20</MpCost>
             <Duration>3000</Duration>
@@ -6202,8 +6210,7 @@
             <HoldEffect>Speedy</HoldEffect>
             <MpDrain>10</MpDrain>
         </Helm>
-        <MultiPhase/>
-        <Cooldown>0</Cooldown>
+        <Cooldown>4</Cooldown>
         <feedPower>5</feedPower>
         <DropTradable/>
     </Object>
@@ -6834,6 +6841,8 @@
         <Description>Deadly poison of the swamp centipede.</Description>
         <Usable/>
         <BagType>1</BagType>
+        <MpCost>25</MpCost>
+        <Activate radius="2" impactDamage="20" totalDamage="120" duration="3" throwTime="0.8">PoisonGrenade</Activate>
         <feedPower>5</feedPower>
         <DropTradable/>
         <Poison>
@@ -9362,7 +9371,9 @@
         </Projectile>
         <Usable/>
         <BagType>1</BagType>
-        <MpCost>80</MpCost>
+        <MpCost>0</MpCost>
+        <MpEndCost>30</MpEndCost>
+        <MultiPhase/>
         <Sheath>
             <Radius>3.5</Radius>
             <StanceDuration>1000</StanceDuration>

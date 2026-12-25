@@ -9,12 +9,23 @@ namespace AlloyClient.Ui.Character;
 public record struct StatusData(Entity Owner, string Text, uint Color, int Lifetime, int OffsetTime);
 
 public class NotificationLayer : Sprite {
+    private const double NotificationGap = 250;
+    private const double MaxDelay = 1000;
+
     private static readonly Queue<StatusData> TextQueue = new();
     private readonly List<CharacterStatusText> _list = [];
     
     public static void AddStatusText(Entity en, string text, uint color, int lifetime, int offsetTime) {
         var data = new StatusData(en, text, color, lifetime, offsetTime);
         TextQueue.Enqueue(data);
+    }
+
+    // These show up one after another, so they don't cover each other
+    public static void AddNotification(Entity en, string text, uint color) {
+        var now = Main.GetTime();
+        var start = Math.Clamp(en.NextNotification, now, now + MaxDelay);
+        en.NextNotification = start + NotificationGap;
+        AddStatusText(en, text, color, 1000, (int)(start - now));
     }
 
     public void Update(in GameTime gameTime, in Camera camera) {

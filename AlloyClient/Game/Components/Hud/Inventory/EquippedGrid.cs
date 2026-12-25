@@ -55,9 +55,7 @@ public sealed class EquippedGrid : Sprite {
         if (slot.ItemDesc == null || slot.ItemDesc.ObjectType == 0)
             return;
 
-        var noMana = Map.LocalPlayer.Mp < slot.ItemDesc.MpCost;
-        //todo: silence check
-        
-        slot.SetDim(noMana);
+        var player = Map.LocalPlayer;
+        slot.SetDim(player.Mp < slot.ItemDesc.MpCost || !player.CanUseAbilities);
     }
 }

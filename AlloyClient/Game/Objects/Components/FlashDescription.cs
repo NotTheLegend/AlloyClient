@@ -10,7 +10,7 @@ public readonly struct FlashDescription(double startTime, uint color, float peri
     public bool DoneAt(double time) => time > StartTime + PeriodMs * Repeats;
     
     public uint Pack(double time) {
-        if (PeriodMs <= 0) {
+        if (PeriodMs <= 0 || DoneAt(time)) {
             return 0;
         }
 

@@ -13,6 +13,7 @@ using AlloyClient.Utils;
 using Alloy.Engine;
 using Alloy.UiLib.Signals;
 using AlloyClient.Game.Components.Hud.Chat;
+using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
 
@@ -23,11 +24,13 @@ public class Player : Entity {
     public const int TeleportCooldownMs = 10 * 1000;
     public const float MaxSinkLevel = 18;
     
-    private const int MaxProjectiles = 2000;
+    public const int MaxProjectiles = 2000; // shots from the server have higher ids
     private const float MoveThreshold = 0.4f;
     private const int FocusedSpeed = 15;
     private const float MinMoveSpeed = 0.004f;
     private const float MaxMoveSpeed = 0.0096f;
+    private const float MaxUseDistance = 19f; // the server doesn't accept anything further than 20
+    private const float UnstableRange = 5f;
     private const float MinAttackFreq = 0.0015f;
     private const float MaxAttackFreq = 0.008f;
 
@@ -112,6 +115,11 @@ public class Player : Entity {
 
     #endregion
     
+    private double _nextAbilityAt;
+    private bool _isHoldingAbility; // only for items that wait for the key to be released
+
+    public bool CanUseAbilities => !HasConditionEffect(ConditionEffect.Silenced) && !HasConditionEffect(ConditionEffect.Stasis) && !HasConditionEffect(ConditionEffect.Paused);
+
     private double _nextTeleportAt;
 
     public double MsUntilTeleport => Math.Max(0, _nextTeleportAt - Main.GetTime());
@@ -453,13 +461,60 @@ public class Player : Entity {
         }
     }
 
-    private Vector2 ModifyMove(float x, float y) {
-        var result = new Vector2();
+    /// <summary> Returns whether it was used, the server does the rest </summary>
+    public bool UseAbility(Vector2 target, double time) {
+        var item = Equipment[ItemUse.AbilitySlot];
+        if (item is not { Usable: true } || time < _nextAbilityAt || Mp < item.MpCost || !CanUseAbilities) {
+            return false;
+        }
 
-        // if (para and statis dont move) {
-        //     result.X = X;
-        //     result.Y = Y;
-        // }
+        target = GetUsePosition(target);
+        foreach (var effect in item.ActivateEffects) {
+            if (effect.Effect != "Teleport") {
+                continue;
+            }
+
+            var landing = effect.MaximumDistance > 0 ? ClampDistance(target, effect.MaximumDistance) : target;
+            if (!IsValidPosition(landing.X, landing.Y)) {
+                return false;
+            }
+        }
+
+        _nextAbilityAt = time + item.Cooldown * 1000;
+        _isHoldingAbility = item.MultiPhase;
+        ItemUse.Use(ObjectId, ItemUse.AbilitySlot, target);
+        return true;
+    }
+
+    public void ReleaseAbility(Vector2 target) {
+        if (!_isHoldingAbility) {
+            return;
+        }
+
+        _isHoldingAbility = false;
+        ItemUse.Use(ObjectId, ItemUse.AbilitySlot, GetUsePosition(target), UseType.END_USE);
+    }
+
+    private Vector2 GetUsePosition(Vector2 target) {
+        if (HasConditionEffect(ConditionEffect.Unstable)) {
+            return Position + new Vector2(Random.Shared.PlusMinus(UnstableRange), Random.Shared.PlusMinus(UnstableRange));
+        }
+
+        return ClampDistance(target, MaxUseDistance);
+    }
+
+    private Vector2 ClampDistance(Vector2 target, float maxDistance) {
+        var offset = target - Position;
+        var distance = offset.Length;
+        return distance <= maxDistance ? target : Position + offset / distance * maxDistance;
+    }
+
+    private Vector2 ModifyMove(float x, float y) {
+        if (HasConditionEffect(ConditionEffect.Paralyzed) || HasConditionEffect(ConditionEffect.Petrify) || HasConditionEffect(ConditionEffect.Stasis)) {
+            return Position;
+        }
+
+        var result = new Vector2();
 
         var dX = x - Position.X;
         var dY = y - Position.Y;
@@ -628,8 +683,7 @@ public class Player : Entity {
         RelativeMoveVector.X = relMoveVecX;
         RelativeMoveVector.Y = relMoveVecY;
 
-        if (false) {
-            // Confused
+        if (HasConditionEffect(ConditionEffect.Confused)) {
             var temp = RelativeMoveVector.X;
             RelativeMoveVector.X = -RelativeMoveVector.Y;
             RelativeMoveVector.Y = -temp;
@@ -638,16 +692,14 @@ public class Player : Entity {
     }
 
     private float GetMoveSpeed() {
-        if (false) {
-            // Slowed
+        if (HasConditionEffect(ConditionEffect.Slowed)) {
             return MinMoveSpeed * MovementMultiplier;
         }
 
         var speed = Focused ? FocusedSpeed : Speed;
-        var moveSpeed = MinMoveSpeed + speed / 75 * (MaxMoveSpeed - MinMoveSpeed);
+        var moveSpeed = MinMoveSpeed + speed / 75f * (MaxMoveSpeed - MinMoveSpeed);
 
-        if (false || false) {
-            // Speedy or NinjaSpeedy
+        if (HasConditionEffect(ConditionEffect.Speedy) || HasConditionEffect(ConditionEffect.NinjaSpeedy)) {
             moveSpeed *= 1.5f;
         }
 

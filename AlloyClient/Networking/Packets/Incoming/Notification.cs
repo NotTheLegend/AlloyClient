@@ -1,4 +1,6 @@
-﻿using AlloyClient.Networking.Structs.DataObjects;
+﻿using AlloyClient.Game;
+using AlloyClient.Networking.Structs.DataObjects;
+using AlloyClient.Ui.Character;
 
 namespace AlloyClient.Networking.Packets.Incoming;
 
@@ -22,6 +24,9 @@ public class Notification : IncomingPacket<Notification> {
     }
 
     public override void Handle() {
+        if (Map.Entities.TryGetValue(ObjectId, out var entity)) {
+            NotificationLayer.AddNotification(entity, Message, Color.Rgb);
+        }
     }
 
     public override string ToString() {

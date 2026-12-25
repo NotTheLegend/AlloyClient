@@ -19,6 +19,9 @@ public class Entity {
     
     public const float AttackPeriod = 300;
     public const float DefaultScale = 100f;
+
+    private const float InvisibleAlpha = 0.4f;
+    private static readonly uint FrozenColor = new Color((byte)0x80, (byte)0x80, (byte)0x80, (byte)0xA0).PackedValue;
     
     
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Entity));
@@ -103,6 +106,8 @@ public class Entity {
     public ParticleEffect Effect;
 
     public readonly Dictionary<ProjectileKey, double> MultiHitUsed = [];
+
+    public double NextNotification; // when the last one is out of the way
     
     
     
@@ -295,6 +300,11 @@ public class Entity {
     public bool HasConditionEffect(ConditionEffect effect) => EffectBuckets.HasConditionEffect(effect);
 
 
+    // Nothing can be done to these, projectiles go through them. That includes everything summoned by abilities
+    public bool IsUntouchable => HasConditionEffect(ConditionEffect.Invincible) || HasConditionEffect(ConditionEffect.Stasis) || HasConditionEffect(ConditionEffect.Paused);
+
+    private bool IsFrozen => HasConditionEffect(ConditionEffect.Stasis) || HasConditionEffect(ConditionEffect.Paused) || HasConditionEffect(ConditionEffect.Petrify);
+
     public FlashDescription Flash;
     
     public void SetFlash(uint color, float periodSeconds, int repeats) => Flash = new FlashDescription(Main.GetTime(), color, periodSeconds, repeats);
@@ -309,7 +319,7 @@ public class Entity {
             return 0;
         }*/
 
-        return Flash.Pack(time);
+        return IsFrozen ? FrozenColor : Flash.Pack(time);
     }
 
     public virtual bool Update(double time, double dt) {
@@ -462,9 +472,12 @@ public class Entity {
                         Equipment[index] = ObjectLibrary.TypeToItem[(ushort)stat.Value];
                     }
                     break;
-                case StatsType.Condition1: // TODO: implement same thing server side
+                case StatsType.Condition1:
                     EffectBuckets.SetBucket(0, stat.Value);
-                    //DrawState.Extra.Alpha = HasConditionEffect(ConditionEffect.Invisible) ? 0.5f : 1;
+                    RenderInfo.Alpha = HasConditionEffect(ConditionEffect.Invisible) ? InvisibleAlpha : 1f;
+                    break;
+                case StatsType.Condition2:
+                    EffectBuckets.SetBucket(1, stat.Value);
                     break;
                 case StatsType.Connect:
                     ConnectType = stat.Value;
