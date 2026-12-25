@@ -67,6 +67,15 @@ public enum FontType : int {
     BoldItalic = 3,
 }
 
+public enum FocusDirection {
+    Next,
+    Previous,
+    Up,
+    Down,
+    Left,
+    Right
+}
+
 public enum TaskState {
     Completed,
     Faulted,

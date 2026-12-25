@@ -79,6 +79,7 @@ public class IconButton : Sprite {
     }
     
     public void Activate() {
+        TabEnabled = true;
         SetColor(Color.RGB(_activeColor));
         AddEventListener(MouseEvent.MouseOver, OnMouseOver);
         AddEventListener(MouseEvent.MouseOut, OnMouseOut);
@@ -86,6 +87,7 @@ public class IconButton : Sprite {
     }
 
     public void Deactivate() {
+        TabEnabled = false;
         SetColor(Color.RGB(_inactive));
         RemoveEventListener(MouseEvent.MouseOver, OnMouseOver);
         RemoveEventListener(MouseEvent.MouseOut, OnMouseOut);

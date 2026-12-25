@@ -49,7 +49,7 @@ public sealed class ClassCard : Sprite {
     }
 
     private void Update() {
-        Unlocked = ClassUtils.IsUnlocked(Type);
+        TabEnabled = Unlocked = ClassUtils.IsUnlocked(Type);
         MouseChildren = !Unlocked; // only the buy button of a locked one can be clicked
         _sprite.ColorTransformation = Unlocked ? Transforms.Default : LockedSprite;
         _name.SetColor(Unlocked ? Color.White : Color.RGB(DimColor));

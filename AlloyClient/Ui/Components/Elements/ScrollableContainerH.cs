@@ -7,6 +7,8 @@ namespace AlloyClient.Ui.Components.Elements;
 
 public class ScrollableContainerH : UiContainer {
 
+    private const int FocusMargin = 12;
+
     public readonly Container Content;
 
     public int ViewWidth { get; private set; }
@@ -30,6 +32,7 @@ public class ScrollableContainerH : UiContainer {
         HitboxType = CollisionType.Custom;
 
         Content = new Container(new ContainerConfig { X = _padding });
+        Content.AddEventListener(FocusEvent.FocusIn, OnFocusIn);
         AddChild(Content);
 
         _scrollbar = new HorizontalScrollbar(config.Width, _scrollbarWidth, verticalScroll);
@@ -77,6 +80,16 @@ public class ScrollableContainerH : UiContainer {
         _scrollbar.SetIndicatorSize(ViewWidth, TotalWidth, false);
         _scrollbar.SetPosition(range > 0 ? (_padding - contentX) / (float)range : 0);
         Content.X = contentX;
+    }
+
+    private void OnFocusIn(FocusEvent args) {
+        if (!Stage.IsFocusVisible) {
+            return;
+        }
+
+        var bounds = ((DisplayObject)args.Target).GetBounds(Content);
+        var x = Math.Min(Content.X, ViewWidth - FocusMargin - bounds.Max.X);
+        UpdateScrollbar(Math.Max(x, FocusMargin - bounds.Min.X));
     }
 
     private void OnScroll() => Content.X = (int)(_padding - ScrollRange * _scrollbar.Position);

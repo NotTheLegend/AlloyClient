@@ -6,9 +6,6 @@ using OpenTK.Mathematics;
 
 namespace Alloy.UiLib.Core;
 
-/// <summary>
-/// <see cref="Shape"/> that can own children, the child API is only available to subclasses
-/// </summary>
 public abstract class CompositeShape : DisplayContainer {
 
     private readonly RenderData _renderData = new();

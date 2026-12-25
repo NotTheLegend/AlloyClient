@@ -27,6 +27,7 @@ public sealed class BuyButton : Sprite {
 
     public BuyButton(string text, float fontSize, int price, Currency currency, int paddingY = 1) {
         MouseChildren = false;
+        TabEnabled = true;
         _text = text;
         _paddingY = paddingY;
 

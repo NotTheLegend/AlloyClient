@@ -7,6 +7,7 @@ public sealed class Slider : Sprite {
 
     private const int TrackHeight = 6;
     private const int HandleWidth = 9;
+    private const float FocusStep = 0.05f; // of the whole range
 
     public float Value { get; private set; }
 
@@ -22,6 +23,7 @@ public sealed class Slider : Sprite {
         _min = min;
         _max = max;
         MouseChildren = false;
+        TabEnabled = true;
 
         var trackY = (height - TrackHeight) / 2;
         AddChild(new ColorRect(new ColorRectConfig { Width = width, Height = height, Alpha = 0f })); // so the track doesn't have to be hit exactly
@@ -32,6 +34,7 @@ public sealed class Slider : Sprite {
         AddEventListener(MouseEvent.MouseOver, () => _handle.SetColor(Color.White));
         AddEventListener(MouseEvent.MouseOut, () => _handle.SetColor(Color.RGB(0xB3B3B3)));
         AddEventListener(MouseEvent.LeftDown, StartDragging);
+        AddEventListener(FocusEvent.FocusMove, OnFocusMove);
         AddEventListener(Event.RemovedFromStage, StopDragging);
 
         SetValue(min);
@@ -63,6 +66,17 @@ public sealed class Slider : Sprite {
     private void OnMouseMove(MouseEvent args) {
         args.StopImmediatePropagation();
         SetFromMouse();
+    }
+
+    private void OnFocusMove(FocusEvent args) {
+        if (args.Direction is not (FocusDirection.Left or FocusDirection.Right)) {
+            return;
+        }
+
+        args.StopPropagation();
+        var step = (_max - _min) * FocusStep;
+        SetValue(Value + (args.Direction == FocusDirection.Left ? -step : step));
+        DispatchEvent(new Event(Event.Changed));
     }
 
     private void SetFromMouse() {

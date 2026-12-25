@@ -219,6 +219,7 @@ public class ServerSelectScreen : ScreenBase {
 
             MouseEnabled = true;
             MouseChildren = false;
+            TabEnabled = true;
             AddEventListener(MouseEvent.MouseOver, () => {
                 _over = true;
                 Draw();

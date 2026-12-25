@@ -118,7 +118,7 @@ public static class UiRender {
 
     private static void SetFocus(bool focus) {
         IsFocused = focus;
-        Stage.SetFocus(focus);
+        Stage.SetActive(focus);
     }
     
     private static void HandleEvents(EventArgs args) {
@@ -138,7 +138,7 @@ public static class UiRender {
                 Stage.SetKeyUp(e.Key, e.Scancode);
                 break;
             case TextInputEventArgs e:
-                TextInput.ActiveInput?.OnTextInput(e.Text.AsSpan());
+                Stage.ActiveInput?.OnTextInput(e.Text.AsSpan());
                 break;
             case WindowResizeEventArgs e:
                 OnResize(e.NewClientSize);

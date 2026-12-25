@@ -104,6 +104,14 @@ public abstract class DisplayObject : EventManager {
     public ColorTransform ColorTransformation { get; set => IsInstanceChange(ref field, value); } = ColorTransform.Default;
 
     public bool MouseEnabled = true;
+    
+    public bool TabEnabled = false;
+    
+    public int TabIndex = 0;
+
+    public bool FocusRect = true;
+    
+    public bool IsModal = false;
 
     public bool ClampToStage = false;
     
@@ -137,6 +145,8 @@ public abstract class DisplayObject : EventManager {
     private protected bool _hasDragBounds;
     private protected Box2i _dragBounds;
     
+    internal DisplayObject FocusBefore; // only for modals
+
     internal bool TweenActive; // TODO: remove & rework tween functionality
 
     private protected virtual Bounds GetSelfBounds() => Bounds.Zero;
@@ -181,6 +191,46 @@ public abstract class DisplayObject : EventManager {
     private Vector2i GetPositionWithAnchor() => _isDragging && !_dragUpdatesPosition ? Stage.Mouse.GetMousePosition() - _dragOffset : GetSelfPosition();
 
     internal virtual void SetStageReference(Stage stage) => Stage = stage;
+
+    /// <summary>
+    /// In the coordinates of a container it's inside of, from the positions as they are now and not from the last update
+    /// </summary>
+    public Box2i GetBounds(DisplayObject container) {
+        var bounds = ContentBounds;
+        for (var obj = this; obj != null && obj != container; obj = obj.Parent) {
+            bounds = Bounds.Scale(bounds, obj.Scale).Translate(obj.GetSelfPosition());
+        }
+
+        return new Box2i(bounds.MinX, bounds.MinY, bounds.MaxX, bounds.MaxY);
+    }
+
+    internal float StageAlpha => State.Alpha;
+
+    internal bool IsShown => DisplayState.Visible;
+
+    internal bool IsInside(DisplayObject container) {
+        var obj = this;
+        while (obj != null && obj != container) {
+            obj = obj.Parent;
+        }
+
+        return obj != null;
+    }
+
+    // In tab order, children that are drawn later are on top
+    internal virtual void CollectFocusTargets(List<DisplayObject> targets) {
+        if (!Visible) {
+            return;
+        }
+
+        if (IsModal) {
+            targets.Clear();
+        }
+
+        if ((TabEnabled && MouseEnabled) || Stage?.Focus == this) { // the focus could have been disabled, it still moves on from there
+            targets.Add(this);
+        }
+    }
     
     private protected virtual DisplayState GetDisplayState() => new(Visible, false);
     

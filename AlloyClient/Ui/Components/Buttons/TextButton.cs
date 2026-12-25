@@ -59,6 +59,7 @@ public class TextButton : Sprite {
     }
 
     public void Activate() {
+        TabEnabled = true;
         _text.SetColor(Color.RGB(_activeColor));
         AddEventListener(MouseEvent.MouseOver, OnMouseOver);
         AddEventListener(MouseEvent.MouseOut, OnMouseOut);
@@ -66,6 +67,7 @@ public class TextButton : Sprite {
     }
 
     public void Deactivate() {
+        TabEnabled = false;
         _text.SetColor(Color.RGB(_inactive));
         RemoveEventListener(MouseEvent.MouseOver, OnMouseOver);
         RemoveEventListener(MouseEvent.MouseOut, OnMouseOut);

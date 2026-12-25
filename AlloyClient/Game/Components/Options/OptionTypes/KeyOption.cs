@@ -31,6 +31,7 @@ public sealed class KeyOption : Option {
         IsListening = true;
         _box.SetActive(true);
         AddEventListener(Event.EnterFrame, Blink);
+        Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.AddEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         Stage.AddEventListener(MouseEvent.LeftDown, OnLeftDown, true);
     }
@@ -43,6 +44,7 @@ public sealed class KeyOption : Option {
         IsListening = false;
         _box.SetActive(false);
         RemoveEventListener(Event.EnterFrame, Blink);
+        Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.RemoveEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         Stage.RemoveEventListener(MouseEvent.LeftDown, OnLeftDown, true);
         ShowValue();
@@ -55,6 +57,8 @@ public sealed class KeyOption : Option {
             StopListening();
         }
     }
+
+    private static void OnKeyDown(KeyboardEvent args) => args.StopPropagation(); // or it moves the focus as well
 
     private void OnKeyUp(KeyboardEvent args) {
         StopListening();

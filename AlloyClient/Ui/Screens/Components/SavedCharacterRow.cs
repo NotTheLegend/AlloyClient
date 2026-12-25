@@ -73,6 +73,7 @@ public sealed class SavedCharacterRow : CharacterRow {
 
         public DeleteButton() {
             MouseChildren = false;
+            TabEnabled = true;
             AddChild(new CutEdgePanel(0x4A4A4A, 0x676767, 1, 5)).Resize(Size, Size);
 
             var cross = AddChild(new Sprite());

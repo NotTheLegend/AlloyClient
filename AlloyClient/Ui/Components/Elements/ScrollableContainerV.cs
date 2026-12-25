@@ -19,6 +19,8 @@ public struct ScrollableContainerConfig {
 
 public class ScrollableContainerV : UiContainer {
 
+    private const int FocusMargin = 12;
+
     public readonly Container Content;
 
     public int ViewWidth { get; private set; }
@@ -42,6 +44,7 @@ public class ScrollableContainerV : UiContainer {
         HitboxType = CollisionType.Custom;
 
         Content = new Container(new ContainerConfig { Y = _padding });
+        Content.AddEventListener(FocusEvent.FocusIn, OnFocusIn);
         AddChild(Content);
 
         _scrollbar = new VerticalScrollbar(_scrollbarWidth, config.Height, horizontalScroll);
@@ -90,6 +93,16 @@ public class ScrollableContainerV : UiContainer {
         _scrollbar.SetIndicatorSize(ViewHeight, TotalHeight, false);
         _scrollbar.SetPosition(range > 0 ? (_padding - contentY) / (float)range : 0);
         Content.Y = contentY;
+    }
+
+    private void OnFocusIn(FocusEvent args) {
+        if (!Stage.IsFocusVisible) {
+            return;
+        }
+
+        var bounds = ((DisplayObject)args.Target).GetBounds(Content);
+        var y = Math.Min(Content.Y, ViewHeight - FocusMargin - bounds.Max.Y);
+        UpdateScrollbar(Math.Max(y, FocusMargin - bounds.Min.Y));
     }
 
     private void OnScroll() => Content.Y = (int)(_padding - ScrollRange * _scrollbar.Position);

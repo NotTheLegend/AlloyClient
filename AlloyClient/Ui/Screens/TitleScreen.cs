@@ -32,6 +32,7 @@ public class TitleScreen : ScreenBase {
         
         var play = new MenuBarButton("play", PlayFontSize, OnPlay, true);
         play.Anchor = UiAnchor.Middle;
+        play.TabIndex = -1;
         play.X = servers.X + servers.Width + play.Width / 2 + 50;
         _container.AddChild(play);
         

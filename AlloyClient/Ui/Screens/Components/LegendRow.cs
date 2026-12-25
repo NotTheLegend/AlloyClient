@@ -31,6 +31,7 @@ public sealed class LegendRow : Sprite {
     private int _over; // the mouse gets to the next child before it leaves the last one
 
     public LegendRow(Legend legend, int place) {
+        TabEnabled = true;
         _background = AddChild(new ColorRect(new ColorRectConfig { Width = RowWidth, Height = RowHeight, Color = Color.Black, Alpha = 0 }));
 
         var isOwn = GlobalData.TryGet<AccountData>(out var account) && account.AccountId == legend.AccountId;

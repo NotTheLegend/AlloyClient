@@ -26,6 +26,7 @@ public abstract class CharacterRow : Sprite {
     protected CharacterRow(uint color, uint overColor, string title) {
         _color = color;
         _overColor = overColor;
+        TabEnabled = true;
         _background = AddChild(new ColorRect(new ColorRectConfig { Width = RowWidth, Height = RowHeight, Color = Color.RGB(color) }));
         AddChild(new SimpleText(new TextConfig { Text = title, X = IconWidth, Y = 7, FontSize = 24, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3) }));
         AddChild(_tagLine);

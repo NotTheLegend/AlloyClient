@@ -11,6 +11,7 @@ public sealed class CutEdgeButton : Sprite {
 
     public CutEdgeButton(string text, int width, int height = ButtonHeight, float fontSize = 21) {
         MouseChildren = false;
+        TabEnabled = true;
 
         _background = AddChild(new CutEdgeRect(new CutEdgeConfig { Width = width, Height = height, CutX = 5, CutY = 5, Color = Color.White }));
         AddChild(new SimpleText(new TextConfig {

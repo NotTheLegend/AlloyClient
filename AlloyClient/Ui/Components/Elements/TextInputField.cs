@@ -10,7 +10,6 @@ public sealed class TextInputField : Container {
 
     public string Text => _input.Text;
     public bool HasError => _error.Text != "";
-    public bool IsFocused => _input.IsFocused;
 
     private readonly TextInput _input;
     private readonly SimpleText _error;

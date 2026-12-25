@@ -16,6 +16,7 @@ public abstract class NewsView : Sprite {
             return;
         }
 
+        TabEnabled = true;
         AddEventListener(MouseEvent.MouseOver, () => SetTextColor(OverColor));
         AddEventListener(MouseEvent.MouseOut, ResetTextColor);
         AddEventListener(MouseEvent.LeftClick, () => WebUtils.OpenInBrowser(item.Link));

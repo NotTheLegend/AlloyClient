@@ -1,4 +1,6 @@
-﻿using Alloy.Engine;
+﻿using System.Collections.Generic;
+using System.Linq;
+using Alloy.Engine;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Extra;
 using Alloy.UiLib.Input;
@@ -33,6 +35,10 @@ public sealed class Stage : DisplayContainer {
     public new ColorTransform ColorTransformation => base.ColorTransformation;
     public new bool MouseChildren => base.MouseChildren;
     public new bool MouseEnabled => base.MouseEnabled;
+    public new bool TabEnabled => base.TabEnabled;
+    public new int TabIndex => base.TabIndex;
+    public new bool FocusRect => base.FocusRect;
+    public new bool IsModal => base.IsModal;
     public new ScissorRect Scissor => base.Scissor;
     public new CollisionType HitboxType => base.HitboxType;
     
@@ -89,6 +95,35 @@ public sealed class Stage : DisplayContainer {
 
     internal DisplayObject CurrentHighestSprite;
     private DisplayObject _lastHighestSprite;
+    
+    public DisplayObject Focus {
+        get;
+        set {
+            if (field == value) {
+                return;
+            }
+
+            var previous = field;
+            field = value;
+            _isFocusPressed = false;
+            if (value == null) {
+                IsFocusVisible = false;
+            }
+
+            previous?.DispatchEvent(new FocusEvent(FocusEvent.FocusOut));
+            if (Focus == value) { // the listener can change it again
+                value?.DispatchEvent(new FocusEvent(FocusEvent.FocusIn));
+            }
+        }
+    }
+    
+    public bool IsFocusVisible { get; private set; }
+
+    internal TextInput ActiveInput => Focus as TextInput;
+
+    private readonly FocusOutline _focusOutline = new();
+    private bool _isFocusPressed;
+    private bool _isKeyHandled;
 
     private readonly DisplayObject[] _clickTargets = new DisplayObject[5]; // one for each button, OpenTK only reports 5 on Windows and Linux
 
@@ -124,6 +159,11 @@ public sealed class Stage : DisplayContainer {
         BroadcastEvent(_cachedEnterFrame);
         HandleFinishedTasks();
         Update(false, ObjectState.Default, DisplayState.Default);
+
+        _focusOutline.Visible = IsFocusVisible && Focus is { FocusRect: true, IsShown: true };
+        if (_focusOutline.Visible) {
+            _focusOutline.Follow(Focus, ScreenScale);
+        }
     }
 
     protected override bool CustomHitbox(Vector2i pos) => true;
@@ -131,25 +171,115 @@ public sealed class Stage : DisplayContainer {
     public new void Draw() {
         SpriteRender.StartDraw();
         base.Draw();
+        _focusOutline.Draw();
         SpriteRender.EndDraw();
     }
-    
-    internal void SetFocus(bool focus) {
-        if (!focus) {
-            // Releases are never reported without focus. No KeyUp for them, an option waiting for a key would take it
-            _keyboard = default;
+
+    #region Focus
+
+    /// <summary>
+    /// Goes to the first one if nothing has the focus yet
+    /// </summary>
+    public void MoveFocus(FocusDirection direction) {
+        var args = new FocusEvent(FocusEvent.FocusMove, direction);
+        Focus?.DispatchEvent(args);
+
+        var target = args.Stop ? Focus : FocusFinder.Find(GetFocusTargets(this), Focus, direction);
+        if (target == null) {
+            return;
         }
 
-        DispatchEvent(new Event(focus ? Event.Activate : Event.Deactivate));
+        IsFocusVisible = true;
+        Focus = target;
+    }
+
+    public void PressFocus() => _isFocusPressed = IsFocusVisible && Focus is { TabEnabled: true, MouseEnabled: true } && GetFocusTargets(this).Contains(Focus);
+
+    /// <summary>
+    /// Clicks the focus if it's still the one that was pressed
+    /// </summary>
+    public void ReleaseFocus() {
+        if (!_isFocusPressed) {
+            return;
+        }
+
+        _isFocusPressed = false;
+        var bounds = Focus.GetBounds(null);
+        var center = (bounds.Min + bounds.Max) / 2;
+        Focus.DispatchEvent(new MouseEvent(MouseEvent.LeftClick, center, shiftKey: _keyboard.IsShiftDown(), ctrlKey: _keyboard.IsCtrlDown(), altKey: _keyboard.IsAltDown()));
+    }
+
+    private static List<DisplayObject> GetFocusTargets(DisplayObject root) {
+        var targets = new List<DisplayObject>();
+        root.CollectFocusTargets(targets);
+        return targets;
+    }
+
+    internal void OnModalAdded(DisplayObject modal, DisplayObject focusBefore) {
+        modal.FocusBefore = focusBefore;
+        if (Focus != null && !Focus.IsInside(modal)) {
+            Focus = IsFocusVisible ? GetFocusTargets(modal).FirstOrDefault() : null;
+        }
+    }
+
+    internal void TakeFocusFrom(DisplayObject removed) {
+        if (Focus != null && Focus.IsInside(removed)) {
+            Focus = IsFocusVisible && removed.FocusBefore?.Stage == this ? removed.FocusBefore : null;
+        }
+
+        removed.FocusBefore = null;
+    }
+
+    private void OnFocusKey(Key key) {
+        switch (key) {
+            case Key.Tab when !_keyboard.IsCtrlDown() && !_keyboard.IsAltDown():
+                MoveFocus(_keyboard.IsShiftDown() ? FocusDirection.Previous : FocusDirection.Next);
+                break;
+            case Key.UpArrow when IsFocusVisible:
+                MoveFocus(FocusDirection.Up);
+                break;
+            case Key.DownArrow when IsFocusVisible:
+                MoveFocus(FocusDirection.Down);
+                break;
+            case Key.LeftArrow when IsFocusVisible:
+                MoveFocus(FocusDirection.Left);
+                break;
+            case Key.RightArrow when IsFocusVisible:
+                MoveFocus(FocusDirection.Right);
+                break;
+        }
+    }
+
+    private bool IsPressKey(Key key) => (key is Key.Return or Key.KeypadEnter or Key.Space) && ActiveInput == null && !_keyboard.IsAltDown();
+
+    #endregion
+
+    internal void SetActive(bool active) {
+        if (!active) {
+            // Releases are never reported without focus. No KeyUp for them, an option waiting for a key would take it
+            _keyboard = default;
+            _isFocusPressed = false;
+        }
+
+        DispatchEvent(new Event(active ? Event.Activate : Event.Deactivate));
     }
 
     internal void SetKeyDown(Key key, Scancode scancode) {
         if (_keyboard.SetKeyDown(scancode)) {
-            DispatchEvent(new KeyboardEvent(KeyboardEvent.KeyDown, key, scancode, _keyboard.IsCtrlDown(), _keyboard.IsShiftDown(), _keyboard.IsAltDown()));
+            var args = new KeyboardEvent(KeyboardEvent.KeyDown, key, scancode, _keyboard.IsCtrlDown(), _keyboard.IsShiftDown(), _keyboard.IsAltDown());
+            DispatchEvent(args);
+
+            _isKeyHandled = args.Stop;
+            if (!_isKeyHandled && IsPressKey(key)) {
+                PressFocus();
+            }
         }
 
         if (_manualTextInput.OnManualTextInputDown(key, GameTime.TotalMs)) {
-            TextInput.ActiveInput?.OnManualTextInput(key);
+            ActiveInput?.OnManualTextInput(key);
+            if (!_isKeyHandled) {
+                OnFocusKey(key);
+            }
         }
     }
 
@@ -159,10 +289,15 @@ public sealed class Stage : DisplayContainer {
         }
         
         _manualTextInput.OnManualTextInputUp(key);
+
+        if (IsPressKey(key)) {
+            ReleaseFocus();
+        }
     }
 
     internal void SetMouseButtonDown(MouseButton button) {
         var types = button.AsEventTypes();
+        IsFocusVisible = false;
 
         if (!_mouse.SetButtonDown(button)) {
             DispatchMouseEvent(types.Up, button); // it was released outside of the window
@@ -184,8 +319,8 @@ public sealed class Stage : DisplayContainer {
             return;
         }
 
-        if (button == MouseButton.Button1 && TextInput.ActiveInput != null && _lastHighestSprite != TextInput.ActiveInput) {
-            TextInput.ActiveInput.UnFocus();
+        if (button == MouseButton.Button1 && Focus != null && !_lastHighestSprite.IsInside(Focus)) {
+            Focus = null;
         }
 
         DispatchMouseEvent(types.Click, button);
@@ -193,6 +328,7 @@ public sealed class Stage : DisplayContainer {
 
     internal void SetMouseScroll(Vector2 delta) {
         _mouse.SetScrollDelta(delta);
+        IsFocusVisible = false;
 
         if (delta.X != 0) {
             DispatchMouseEvent(MouseEvent.ScrollHorizontal);
@@ -204,7 +340,12 @@ public sealed class Stage : DisplayContainer {
     }
 
     internal void SetMousePosition(Vector2 position) {
+        var previous = _mouse.GetMousePosition();
         _mouse.SetPosition(position);
+        if (_mouse.GetMousePosition() != previous) { // it's also reported when the window changes
+            IsFocusVisible = false;
+        }
+
         DispatchMouseEvent(MouseEvent.MouseMove);
     }
 

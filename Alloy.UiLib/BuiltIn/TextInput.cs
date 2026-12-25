@@ -39,9 +39,7 @@ public sealed class TextInput : CompositeShape {
     private const int CutX = 2;
     private const int CutY = 2;
 
-    internal static TextInput ActiveInput;
-    
-    public bool IsFocused => ActiveInput == this;
+    public bool IsFocused => Stage?.Focus == this;
     public string Text => _inputText.ToString();
     private readonly StringBuilder _inputText = new();
     private bool _isDefaultText = true;
@@ -102,6 +100,8 @@ public sealed class TextInput : CompositeShape {
         Anchor = config.Anchor;
 
         MouseEnabled = true;
+        TabEnabled = _clickActivate;
+        FocusRect = false; // it has the caret
 
         TextureId = TextureType.Text;
 
@@ -124,7 +124,9 @@ public sealed class TextInput : CompositeShape {
         HitboxType = CollisionType.Custom;
         
         AddEventListener(MouseEvent.LeftDown, OnMouseDown);
-        AddEventListener(Event.RemovedFromStage, OnRemovedFromStage);
+        AddEventListener(FocusEvent.FocusIn, OnFocusIn);
+        AddEventListener(FocusEvent.FocusOut, OnFocusOut);
+        AddEventListener(FocusEvent.FocusMove, OnFocusMove);
 
         _maxVertexCount = (_maxCharacters + 1) * 6;
         _caretStops = new float[_maxCharacters + 1]; // one per character plus the end of text
@@ -135,14 +137,6 @@ public sealed class TextInput : CompositeShape {
         FillData();
     }
 
-    private void OnRemovedFromStage() {
-        if (ActiveInput != this) {
-            return;
-        }
-        
-        ActiveInput.UnFocus();
-    }
-    
     public void SetColor(Color color) {
         if (color == _color) {
             return;
@@ -345,7 +339,7 @@ public sealed class TextInput : CompositeShape {
     protected override bool CustomHitbox(Vector2i pos) => pos.X > 0 && pos.X < _textBox.Width && pos.Y > 0 && pos.Y < _textBox.Height;
 
     private void OnMouseDown(MouseEvent args) {
-        if (ActiveInput != this) {
+        if (!IsFocused) {
             if (!_clickActivate) {
                 return;
             }
@@ -502,13 +496,21 @@ public sealed class TextInput : CompositeShape {
         return _inputText.Length > 0;
     }
 
-    public void Focus() {
-        if (ActiveInput != this) {
-            ActiveInput?.UnFocus();
-            ActiveInput = this;
-            AddEventListener(Event.EnterFrame, OnFrameEnter);
+    public void Focus() => Stage.Focus = this;
+
+    public void UnFocus(bool clearText = false) {
+        if (IsFocused) {
+            Stage.Focus = null;
         }
-        
+
+        if (clearText) {
+            SetDefault();
+            MoveCaret(_inputText.Length, false);
+        }
+    }
+
+    private void OnFocusIn() {
+        AddEventListener(Event.EnterFrame, OnFrameEnter);
         _isCaretActive = true;
         _onFocus?.Invoke(); // caret is shown and its blink reset by FillData below
 
@@ -517,19 +519,12 @@ public sealed class TextInput : CompositeShape {
         MoveCaret(_inputText.Length, false);
     }
 
-    public void UnFocus(bool clearText = false) {
-        if (ActiveInput == this) {
-            ActiveInput = null;
-        }
-
+    private void OnFocusOut() {
         _isCaretActive = false;
         _isSelecting = false;
         _caret.Visible = false;
         _onUnfocus?.Invoke();
 
-        if (clearText)
-            _inputText.Clear();
-        
         if (_inputText.Length == 0) {
             SetDefault();
         }
@@ -537,6 +532,12 @@ public sealed class TextInput : CompositeShape {
         RemoveEventListener(Event.EnterFrame, OnFrameEnter);
         
         MoveCaret(_inputText.Length, false);
+    }
+
+    private static void OnFocusMove(FocusEvent args) {
+        if (args.Direction is FocusDirection.Left or FocusDirection.Right) { // they move the caret
+            args.StopPropagation();
+        }
     }
     
     public void InsertText(string text) {

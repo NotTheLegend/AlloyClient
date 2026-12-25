@@ -8,7 +8,6 @@ using AlloyClient.Data;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Elements;
 using AlloyClient.Ui.Components.Panels;
-using OpenTK.Platform;
 
 namespace AlloyClient.Ui.Components.Frames;
 
@@ -30,9 +29,9 @@ public abstract class Frame : Overlay {
     protected readonly TextButton RightButton;
 
     private readonly Sprite _background = new();
-    private readonly List<TextInputField> _inputFields = [];
     private readonly List<TextButton> _links = [];
     private readonly int _width;
+    private TextInputField _firstField;
     private int _contentY = TitleHeight + 18;
     
     protected Frame(string title, string leftButton, string rightButton, int width = DefaultWidth) {
@@ -53,6 +52,8 @@ public abstract class Frame : Overlay {
         RightButton = CreateButton(rightButton, 24, FontType.Bold);
         RightButton.X = _width - 27 - RightButton.Width; // an anchor would put it off the left button's baseline
         AddChild(RightButton);
+
+        LeftButton.TabIndex = RightButton.TabIndex = 1; // after the content
     }
 
     protected void AddContent(DisplayObject content, int height) {
@@ -64,7 +65,7 @@ public abstract class Frame : Overlay {
 
     protected TextInputField AddInputField(string name, bool password) {
         var field = new TextInputField(name, password);
-        _inputFields.Add(field);
+        _firstField ??= field;
         AddContent(field, TextInputField.FieldHeight);
         return field;
     }
@@ -109,27 +110,7 @@ public abstract class Frame : Overlay {
         LeftButton.Y = RightButton.Y = height - 61;
         DrawBackground(height);
 
-        if (_inputFields.Count > 0) {
-            _inputFields[0].Focus();
-            Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
-        }
-    }
-
-    protected override void OnRemovedFromStage() => Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
-    
-    private void OnKeyDown(KeyboardEvent args) {
-        if (args.Key != Key.Tab) {
-            return;
-        }
-
-        var index = _inputFields.FindIndex(field => field.IsFocused); // -1 when none is
-        if (args.Shift) {
-            index = index <= 0 ? _inputFields.Count - 1 : index - 1;
-        } else {
-            index = (index + 1) % _inputFields.Count;
-        }
-
-        _inputFields[index].Focus();
+        _firstField?.Focus();
     }
 
     protected override void OnResize(ResizeEvent args) {

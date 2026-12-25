@@ -111,6 +111,14 @@ public class MouseEvent(EventType<MouseEvent> type, Vector2i coords = new (), Ve
     internal static bool IsButtonType(EventType<MouseEvent> type) => ButtonTypes.Contains(type);
 }
 
+public class FocusEvent(EventType<FocusEvent> type, FocusDirection direction = FocusDirection.Next) : Event(type.Id, EventMod.Bubble) {
+    public readonly FocusDirection Direction = direction; // only for FocusMove
+
+    public static readonly EventType<FocusEvent> FocusIn = "focusIn";
+    public static readonly EventType<FocusEvent> FocusOut = "focusOut";
+    public static readonly EventType<FocusEvent> FocusMove = "focusMove";
+}
+
 /// <summary>
 /// Resize events are *ONLY* dispatched on stage layer, if listeners are put on any other sprite they will not trigger!
 /// </summary>

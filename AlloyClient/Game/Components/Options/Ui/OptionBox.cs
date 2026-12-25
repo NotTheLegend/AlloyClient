@@ -23,6 +23,7 @@ public sealed class OptionBox : Sprite {
 
     public OptionBox(int cut) {
         MouseChildren = false;
+        TabEnabled = true;
         _background = AddChild(new CutEdgePanel(FillColor, OutlineColor, 3, cut, 6));
         _background.Resize(BoxWidth, BoxHeight);
         _text = AddChild(new SimpleText(new TextConfig { FontSize = FontSize, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = BoxWidth, Layout = new TextLayout(TextAlign.Center, false) }));

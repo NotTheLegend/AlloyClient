@@ -165,7 +165,13 @@ public sealed class UserInput : DisplayObject {
         }
     }
 
-    private void OnKeyDown(KeyboardEvent args) => OnInputDown(Settings.GetInput(args.Code));
+    private void OnKeyDown(KeyboardEvent args) {
+        if (!IsInputDisabled()) {
+            args.StopPropagation(); // or tab and enter would use the ui as well
+        }
+
+        OnInputDown(Settings.GetInput(args.Code));
+    }
 
     private void OnKeyUp(KeyboardEvent args) => OnInputUp(Settings.GetInput(args.Code));
 

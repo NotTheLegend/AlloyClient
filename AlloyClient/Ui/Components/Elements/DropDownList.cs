@@ -31,6 +31,7 @@ public sealed class DropDownList : UiElement {
         _selected.AddChild(CreateArrow(height, 0));
 
         _list = new ScrollableContainerV(new ScrollableContainerConfig { Width = width });
+        _list.IsModal = true;
         _list.AddChild(CreateArrow(height, 90));
 
         if (label != "") {
@@ -114,6 +115,10 @@ public sealed class DropDownList : UiElement {
             _list.SetPosition((Index - MaxRows / 2f) / (_options.Length - MaxRows)); // the selected one is in the middle
         }
         Stage.AddChild(_list);
+        if (Stage.IsFocusVisible) {
+            Stage.Focus = _list.Content.GetChildAt(Index);
+        }
+
         AddEventListener(Event.EnterFrame, CloseWhenMouseLeaves);
     }
 
@@ -134,7 +139,7 @@ public sealed class DropDownList : UiElement {
     }
 
     private void CloseWhenMouseLeaves() {
-        if (Stage.Mouse.IsButtonDown(MouseButton.Button1)) { // could be dragging the scrollbar
+        if (Stage.IsFocusVisible || Stage.Mouse.IsButtonDown(MouseButton.Button1)) { // could be dragging the scrollbar
             return;
         }
 
@@ -158,6 +163,7 @@ public sealed class DropDownList : UiElement {
             _height = height;
 
             MouseChildren = false;
+            TabEnabled = true;
             Graphics.SetOutline(OutlineSize, TextColor);
             DrawBackground(BackgroundColor);
 

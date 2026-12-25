@@ -36,6 +36,8 @@ public abstract class ScreenBase : Screen {
         Overlay.Y = 10;
         Overlay.Anchor = UiAnchor.TopRight;
 
+        _musicButton.TabIndex = Overlay.TabIndex = 1; // after the screen itself
+
         if (baseType != ScreenBaseType.Loading) {
             AddChild(Overlay);
         }

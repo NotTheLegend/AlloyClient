@@ -1,13 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenTK.Mathematics;
 
 namespace Alloy.UiLib.Core;
 
-/// <summary>
-/// Child storage and tree traversal (update, draw, bounds, hit testing, events).
-/// The child API is protected here, <see cref="Sprite"/>, <see cref="BuiltIn.Container"/> and <see cref="Stage"/> make it public.
-/// </summary>
 public abstract class DisplayContainer : DisplayObject {
 
     private readonly List<DisplayObject> _children = [];
@@ -31,6 +28,7 @@ public abstract class DisplayContainer : DisplayObject {
         }
 
         child.Parent?.RemoveChild(child);
+        var focus = Stage?.Focus;
         _children.Insert(index, child);
         child.Parent = this;
 
@@ -47,6 +45,10 @@ public abstract class DisplayContainer : DisplayObject {
             var evnt = new Event(Event.AddedToStage);
             child.DispatchWithCapture(evnt);
             child.DispatchChildren(evnt);
+
+            if (child.IsModal) {
+                child.Stage?.OnModalAdded(child, focus);
+            }
         }
 
         return child;
@@ -73,6 +75,7 @@ public abstract class DisplayContainer : DisplayObject {
             return child;
         }
 
+        Stage?.TakeFocusFrom(child);
         child.DispatchEvent(new Event(Event.Removed));
 
         if (Stage != null) {
@@ -140,6 +143,17 @@ public abstract class DisplayContainer : DisplayObject {
             @event.SetTarget(child);
             child.DispatchWithCapture(@event);
             child.DispatchChildren(@event);
+        }
+    }
+
+    internal sealed override void CollectFocusTargets(List<DisplayObject> targets) {
+        base.CollectFocusTargets(targets);
+        if (!Visible || !MouseChildren) {
+            return;
+        }
+
+        foreach (var child in _children.OrderBy(child => child.TabIndex)) {
+            child.CollectFocusTargets(targets);
         }
     }
 

@@ -249,6 +249,7 @@ public sealed class SkinList : UiContainer {
         private bool _selected;
 
         public FilterButton() {
+            TabEnabled = true;
             _text = AddChild(new SimpleText(new TextConfig { FontSize = 18, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3) }));
             AddEventListener(MouseEvent.MouseOver, () => SetOver(true));
             AddEventListener(MouseEvent.MouseOut, () => SetOver(false));
@@ -286,6 +287,7 @@ public sealed class SkinList : UiContainer {
             Type = type;
             SkinName = name;
             MouseChildren = false;
+            TabEnabled = true;
 
             AddChild(new ObjectRect(new ObjectRectConfig {
                 Texture = TextureHelper.Create(ObjectLibrary.TypeToTextureData[type].AnimatedTextures.FaceDown[0], TextureType.GameAtlas),
