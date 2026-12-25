@@ -4,7 +4,6 @@ using Alloy.UiLib.Extra;
 using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Game;
-using AlloyClient.Screens;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Tooltips;
 using AlloyClient.Ui.Screens.Components;

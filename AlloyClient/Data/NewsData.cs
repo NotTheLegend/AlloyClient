@@ -4,11 +4,31 @@ using System.Xml.Linq;
 
 namespace AlloyClient.Data;
 
-public sealed class NewsData(IEnumerable<XElement> xmls) : IGlobalData {
-    public readonly NewsItem[] NewsList = xmls.Select(n => new NewsItem(n)).ToArray();
+public enum NewsType {
+    Large = 0,
+    Small = 1,
+    Text = 2
 }
 
-public sealed class NewsItem(XElement xml) {
+public sealed class NewsData : IGlobalData {
+
+    private const string DeathLink = "fame:"; // and the character id
+
+    public readonly NewsItem[] NewsList;
+
+    public readonly NewsItem[] Deaths; // the server sends them with the news
+
+    public NewsData(IEnumerable<XElement> xmls) {
+        var items = xmls.ToLookup(n => n.GetValue("Link", "").StartsWith(DeathLink));
+        NewsList = items[false].Select((n, i) => new NewsItem(n, i == 0 ? NewsType.Large : NewsType.Text)).ToArray();
+        Deaths = items[true].Select(n => new NewsItem(n, NewsType.Text)).ToArray();
+    }
+}
+
+public sealed class NewsItem(XElement xml, NewsType defaultType) {
+    public readonly NewsType Type = Enum.TryParse<NewsType>(xml.GetValue("Type", ""), true, out var type) && Enum.IsDefined(type) ? type : defaultType;
+
+    // "sheet:index" from the game or ui atlas, or one of the names in NewsImage
     public readonly string Icon = xml.GetValue("Icon", "");
 
     public readonly string Title = xml.GetValue("Title", "");

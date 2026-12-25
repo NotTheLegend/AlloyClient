@@ -5,7 +5,6 @@ using Alloy.Engine.Graphics;
 using AlloyClient.Display;
 using AlloyClient.Game.Components;
 using AlloyClient.Rendering;
-using AlloyClient.Screens;
 using AlloyClient.Ui;
 using Alloy.UiLib;
 using Alloy.UiLib.Data;

@@ -1,4 +1,5 @@
-﻿using AlloyClient.Game.Objects;
+﻿using AlloyClient.Assets.XmlStructs;
+using AlloyClient.Game.Objects;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 
@@ -35,6 +36,18 @@ public sealed class InventoryGrid : Sprite {
             slot.SetTileNumber(i + 1);
             slot.X = i % 4 * (48 + 5) + 8;
             slot.Y = i / 4 * (48 + 5) + 8;
+            AddChild(slot);
+            _tiles[i] = slot;
+        }
+    }
+    
+    // Only shows the items
+    public InventoryGrid(ItemDesc[] items) {
+        for (var i = 0; i < NumSlots; i++) {
+            var slot = new ItemTile(null, (byte)i, false, Cuts[i], false, tileSize: 48);
+            slot.X = i % 4 * (48 + 5);
+            slot.Y = i / 4 * (48 + 5);
+            slot.SetItem(items[i]);
             AddChild(slot);
             _tiles[i] = slot;
         }

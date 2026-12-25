@@ -1,6 +1,5 @@
 ﻿using Alloy.UiLib.Extra;
 using AlloyClient.Display;
-using AlloyClient.Screens;
 using AlloyClient.Ui.Screens;
 
 namespace AlloyClient.Ui.Components.Dialogs;

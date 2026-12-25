@@ -5,7 +5,6 @@ using Alloy.UiLib.Extra;
 using AlloyClient.AppEngine;
 using AlloyClient.Assets;
 using AlloyClient.Display;
-using AlloyClient.Screens;
 
 namespace AlloyClient.Ui.Screens;
 

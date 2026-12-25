@@ -8,6 +8,8 @@ public abstract class AudioChannel {
 
     public double MiniumRepeatDelayMs { get; set => field = Math.Max(value, 0d); } = DefaultDelayMs;
     
+    public bool WaitForDevice { get; set; }
+    
     private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
     private readonly Dictionary<string, double> _lastPlayed = [];
 
@@ -34,7 +36,7 @@ public abstract class AudioChannel {
 
         var id = _trackIdGenerator++;
         _lastPlayed[name] = time;
-        _audioEngine.EnqueueCommand(EngineCommand.CreatePlay(name, _channelId, id, mode, state, fade, Math.Clamp(volume, 0f, 1f)));
+        _audioEngine.EnqueueCommand(EngineCommand.CreatePlay(name, _channelId, id, mode, state, fade, Math.Clamp(volume, 0f, 1f), WaitForDevice));
         return new AudioTrack(_audioEngine, _channelId, id);
     }
 }
@@ -45,6 +47,7 @@ public class SingleTrackChannel : AudioChannel {
 
     public SingleTrackChannel() {
         MiniumRepeatDelayMs = 0d; // a refused song would leave the channel silent
+        WaitForDevice = true;
     }
     
     public void Play(string name) {

@@ -7,10 +7,10 @@ using Alloy.UiLib.Core;
 using AlloyClient.Game.Components.Hud;
 using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Rendering;
-using AlloyClient.Screens;
 using AlloyClient.Ui.Character;
 using AlloyClient.Ui.Chat;
 using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Ui.Screens;
 
 namespace AlloyClient.Game;
 

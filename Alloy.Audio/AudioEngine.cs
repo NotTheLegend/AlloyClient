@@ -86,6 +86,7 @@ internal class InternalAudioEngine {
     private readonly CancellationToken _cancelToken;
     private readonly Lock _commandLock = new();
     private readonly Queue<EngineCommand> _commandQueue = [];
+    private readonly List<EngineCommand> _waitingCommands = [];
     
     private ALCDevice _currentDevice = ALCDevice.Null;
     private ALCContext _currentContext = ALCContext.Null;
@@ -252,18 +253,41 @@ internal class InternalAudioEngine {
     private void HandleCommands(double time) {
         using var _ = _commandLock.EnterScope();
 
-        while (_commandQueue.TryDequeue(out var command)) {
-            switch (command.Type) {
-                case AudioAll.GainMaster: AL.Listenerf(ListenerPNameF.Gain, _masterVolume = InternalUtils.GetLogVolume(command.Volume)); break;
-                case AudioAll.GainChannel: _channelVolumes[command.ChannelId] = InternalUtils.GetLogVolume(command.Volume); break;
-                case AudioAll.GainTrack: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.SetVolume(InternalUtils.GetLogVolume(command.Volume)); break;
-                case AudioAll.Play: AddTrack(command, time); break;
-                case AudioAll.Stop: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.Stop(time + command.DurationMs); break;
-                case AudioAll.Fade: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.SetFadeState(command.Fade, time); break;
-                case AudioAll.ClearCache: ClearCache(); break;
-                case AudioAll.Device: _nextDevice = command.Device; break;
-                default: throw new ArgumentOutOfRangeException(nameof(command), command.Type, "Not a valid engine command"); 
+        var hasDevice = _currentDevice != ALCDevice.Null;
+        if (hasDevice) {
+            foreach (var command in _waitingCommands) {
+                HandleCommand(command, time);
             }
+            _waitingCommands.Clear();
+        }
+
+        while (_commandQueue.TryDequeue(out var command)) {
+            if (hasDevice || command.TrackId == 0) {
+                HandleCommand(command, time);
+            } else {
+                KeepCommand(command);
+            }
+        }
+    }
+
+    private void HandleCommand(EngineCommand command, double time) {
+        switch (command.Type) {
+            case AudioAll.GainMaster: AL.Listenerf(ListenerPNameF.Gain, _masterVolume = InternalUtils.GetLogVolume(command.Volume)); break;
+            case AudioAll.GainChannel: _channelVolumes[command.ChannelId] = InternalUtils.GetLogVolume(command.Volume); break;
+            case AudioAll.GainTrack: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.SetVolume(InternalUtils.GetLogVolume(command.Volume)); break;
+            case AudioAll.Play: AddTrack(command, time); break;
+            case AudioAll.Stop: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.Stop(time + command.DurationMs); break;
+            case AudioAll.Fade: _tracks.GetValueOrDefault(new TrackLookup(command.ChannelId, command.TrackId))?.SetFadeState(command.Fade, time); break;
+            case AudioAll.ClearCache: ClearCache(); break;
+            case AudioAll.Device: _nextDevice = command.Device; break;
+            default: throw new ArgumentOutOfRangeException(nameof(command), command.Type, "Not a valid engine command"); 
+        }
+    }
+    private void KeepCommand(EngineCommand command) {
+        if (command.Type == AudioAll.Stop) {
+            _waitingCommands.RemoveAll(command.IsSameTrack);
+        } else if (command.WaitForDevice || _waitingCommands.Exists(command.IsSameTrack)) {
+            _waitingCommands.Add(command);
         }
     }
 
@@ -298,7 +322,7 @@ internal class InternalAudioEngine {
     }
 
     private void AddTrack(EngineCommand command, double time) {
-        if (command.State == AudioState.FireAndForget && !IsConnected()) { // they would all play at once when a device is back
+        if (!command.WaitForDevice && !IsConnected()) {
             return;
         }
 

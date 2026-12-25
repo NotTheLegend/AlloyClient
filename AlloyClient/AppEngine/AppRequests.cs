@@ -99,11 +99,16 @@ public static class AppRequests {
         return new AppResponse { Success = true };
     }
     
-    public static Task<AppResponse> PurchaseSkin(ushort skinType) => Purchase("/account/purchaseSkin", "skinType", skinType);
+    public static Task<AppResponse> PurchaseSkin(ushort skinType) => ChangeAccount("/account/purchaseSkin", ("skinType", skinType));
 
-    public static Task<AppResponse> PurchaseClass(ushort classType) => Purchase("/char/purchaseClassUnlock", "classType", classType);
+    public static Task<AppResponse> PurchaseClass(ushort classType) => ChangeAccount("/char/purchaseClassUnlock", ("classType", classType));
 
-    private static async Task<AppResponse> Purchase(string request, string key, ushort type) {
+    public static Task<AppResponse> PurchaseCharSlot() => ChangeAccount("/account/purchaseCharSlot");
+
+    public static Task<AppResponse> DeleteCharacter(int charId) => ChangeAccount("/char/delete", ("charId", charId));
+
+    // Never retried, the first try could have worked without us getting the answer
+    private static async Task<AppResponse> ChangeAccount(string request, params (string Key, int Value)[] values) {
         var login = GlobalData.Get<LoginData>();
 
         if (login is null) {
@@ -111,7 +116,10 @@ public static class AppRequests {
         }
 
         var data = BuildAccountRequestData(login.Username, login.Password);
-        data.Add(key, type.ToString());
+        foreach (var (key, value) in values) {
+            data.Add(key, $"{value}");
+        }
+
         var response = await AppEngineClient.SendRequest(request, data);
 
         if (response == null) {
@@ -130,25 +138,6 @@ public static class AppRequests {
 
         return await GetCharList();
     }
-    
-    public static async Task<AppResponse> PurchaseCharSlot() {
-        var login = GlobalData.Get<LoginData>();
-
-        if (login is null) {
-            return new AppResponse { Success = false, Message = "Not logged in" };
-        }
-        var response = await AppEngineClient.SendRequest("/account/purchaseCharSlot", BuildAccountRequestData(login.Username, login.Password), 3);
-        
-        if (response == null) {
-            return ServerOfflineResponse;
-        }
-
-        var result = XElement.Parse(response).Value;
-        
-        return result == string.Empty ? new AppResponse { Success = true } : new AppResponse { Success = false, Message = result };
-    }
-    
-    // Delete
     
     //Fame
 

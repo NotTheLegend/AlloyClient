@@ -46,6 +46,9 @@ internal struct EngineCommand {
     public double DurationMs;
     public AudioMode Mode;
     public AudioState State;
+    public bool WaitForDevice;
+
+    internal readonly bool IsSameTrack(EngineCommand other) => ChannelId == other.ChannelId && TrackId == other.TrackId;
     
     internal static EngineCommand CreateDevice(string device) {
         return new EngineCommand {
@@ -84,7 +87,7 @@ internal struct EngineCommand {
         };
     }
 
-    internal static EngineCommand CreatePlay(string name, int channelId, int trackId, AudioMode mode, AudioState state, FadeState fade, float volume) {
+    internal static EngineCommand CreatePlay(string name, int channelId, int trackId, AudioMode mode, AudioState state, FadeState fade, float volume, bool waitForDevice) {
         return new EngineCommand {
             Type = AudioAll.Play,
             ChannelId = channelId,
@@ -93,7 +96,8 @@ internal struct EngineCommand {
             Mode = mode,
             State = state,
             Fade = fade,
-            Volume = volume
+            Volume = volume,
+            WaitForDevice = waitForDevice
         };
     }
 

@@ -2,7 +2,6 @@
 using Alloy.UiLib.Core;
 using AlloyClient.Data;
 using AlloyClient.Display;
-using AlloyClient.Screens;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Dialogs;
 

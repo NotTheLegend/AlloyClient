@@ -105,6 +105,7 @@ public static class Settings {
     // Random
     public static readonly ValueSetting<PacketLogLevel> PacketLogging = new(PacketLogLevel.Off);
     public static readonly ValueSetting<ushort> SelectedGameServerPort = new(GameServerPort);
+    public static readonly ValueSetting<int> LastCharacterId = new(-1);
     
     // Camera
     public static readonly ValueSetting<int> MaxRenderDistance = new(20);
