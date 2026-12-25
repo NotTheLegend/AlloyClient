@@ -237,6 +237,7 @@ public static partial class Render {
             GL.DepthMask(true);
             GL.DepthFunc(DepthFunction.Less);
             GL.Disable(EnableCap.Blend);
+            GL.ColorMask(true, true, true, false); // without blending, soft edges would make the window transparent
             _shaderObject.SetValue("RenderPass", 0);
             GL.DrawArrays(PrimitiveType.Triangles, 0, len * 6);
 
@@ -244,6 +245,7 @@ public static partial class Render {
             GL.DepthMask(false);
             GL.DepthFunc(DepthFunction.Lequal);
             GL.Enable(EnableCap.Blend);
+            GL.ColorMask(true, true, true, true);
             _shaderObject.SetValue("RenderPass", 1);
             GL.DrawArrays(PrimitiveType.Triangles, 0, len * 6);
 

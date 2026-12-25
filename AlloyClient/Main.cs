@@ -69,7 +69,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         GL.Disable(EnableCap.StencilTest);
         GL.CullFace(TriangleFace.Front);
         GL.Enable(EnableCap.Blend);
-        GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        GL.BlendFuncSeparate(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha, BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha); // keeps the window opaque, on Wayland its alpha is what shows through
         GL.Disable(EnableCap.FramebufferSrgb);
         
         var settings = new UiSettings {
