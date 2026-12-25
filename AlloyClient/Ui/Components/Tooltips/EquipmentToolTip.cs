@@ -1,157 +1,91 @@
 using AlloyClient.Assets.XmlStructs;
-using AlloyClient.Game.Objects.Util;
+using AlloyClient.Game;
+using AlloyClient.Game.Components.Hud.Inventory;
+using AlloyClient.Game.Objects;
 using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Utils;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
-using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.Components.Tooltips;
 
-public sealed class EquipmentToolTip : Tooltip 
-{
-    private ItemDesc _itemDesc;
+/// <summary> An item's name and description, followed by <see cref="ItemStatsText"/> and <see cref="ItemUsageText"/> </summary>
+public sealed class EquipmentToolTip : Tooltip {
 
-    private ObjectRect Icon;
-    private TierText TierTag;
-    private SimpleText TitleText;
-    private SimpleText DescText;
+    private const int ContentWidth = 276;
+    private const int Padding = 8;
+    private const int Gap = 6;
+    private const int IconSize = 48;
+    private const int TitleSize = 19;
+    private const int TextSize = 17;
 
-    private SimpleText DamageText;
-    private SimpleText StatsText;
-    private string statsText;
-    public EquipmentToolTip(ItemDesc itemDesc) : base(220, 100)
-    {
-        _itemDesc = itemDesc;
-        AddIcon();
-        AddTierTag();
-        AddTitle();
-        AddDescription();
-        AddStatBonus();
-        Position();
-        DrawSprite();
+    private const uint TextColor = 0xB3B3B3;
+    private const uint UnusableColor = 0xA7502F;
+
+    private int _y = Padding;
+
+    /// <param name="item"> The item to describe </param>
+    /// <param name="owner"> Who has the item, null when it's only being shown </param>
+    /// <param name="slotId"> Where the owner has it </param>
+    public EquipmentToolTip(ItemDesc item, Entity owner = null, int slotId = 0) : base(0, 0) {
+        var player = Map.LocalPlayer;
+        var isUsable = player == null || ItemUse.IsUsableBy(player, item);
+        var background = AddChild(isUsable ? new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4) : new CutEdgePanel(0x5C1D1D, UnusableColor, 1, 4));
+
+        AddHeader(item, isUsable);
+        AddText(RichText.Escape(item.Description));
+        AddSection(ItemStatsText.Create(new ItemComparison(item, player)));
+        AddSection(ItemUsageText.Create(item, player, owner, slotId));
+
+        background.Resize(ContentWidth + Padding * 2, _y - Gap + Padding);
     }
 
-    private void AddIcon()
-    {
-        ushort obj = _itemDesc.ObjectType;
-        Icon = new ObjectRect(new ObjectRectConfig
-        {
-            Texture = TextureHelper.FromGameAtlas(obj <= 0 ? (ushort)0x0096 : obj),
-            Width = 40,
-            Height = 40
-        });
-        AddChild(Icon);
-    }
+    private void AddHeader(ItemDesc item, bool isUsable) {
+        var icon = AddChild(new ObjectRect(new ObjectRectConfig { Texture = TextureHelper.FromGameAtlas(item.ObjectType), X = Padding, Width = IconSize, Height = IconSize }));
+        var tier = TierTag.IsShownFor(item) ? AddChild(new TierText(item)) : null;
 
-    private void AddTitle()
-    {
-        // between the icon and the tier
-        var width = ToolWidth - Icon.Width - 8 - (TierTag == null ? 8 : TierTag.Width + 19);
-        TitleText = new SimpleText(SimpleConfig(_itemDesc.ObjectId, 16, FontType.Bold, maxWidth: width));
-        TitleText.Anchor = UiAnchor.MiddleLeft;
-        AddChild(TitleText);
-    }
+        // Between the icon and the tier
+        var titleX = Padding + IconSize + Gap;
+        var right = Padding + ContentWidth - (tier == null ? 0 : tier.Width + Gap);
+        var title = AddChild(new SimpleText(new TextConfig {
+            Text = item.DisplayName, X = titleX, FontSize = TitleSize, FontType = FontType.Bold, Color = Color.RGB(isUsable ? 0xFFFFFF : UnusableColor),
+            GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = right - titleX
+        }));
 
-    private void AddTierTag()
-    {
-        if(_itemDesc.Consumable || _itemDesc.SlotType == 10)
-        {
-            return; 
+        var height = Math.Max(IconSize, title.Height); // long names have more lines
+        icon.Y = _y + (height - IconSize) / 2;
+        title.Y = _y + (height - title.Height) / 2;
+        if (tier != null) {
+            tier.X = Padding + ContentWidth - tier.Width;
+            tier.Y = _y + (height - tier.Height) / 2;
         }
 
-        TierTag = new TierText(_itemDesc);
-        TierTag.Anchor = UiAnchor.MiddleRight;
-        AddChild(TierTag);
-    }
-    
-    private void AddDescription()
-    {
-        DescText = new SimpleText(SimpleConfig(_itemDesc.Description, 14, FontType.Normal, 0xaaaaaa, 0x0, 0.5f, 204));
-        AddChild(DescText);
+        _y += height + Gap;
     }
 
-    private void AddStatBonus() //Yes this is kinda awful, im going to do make tooltips soon
-    {
-        statsText = "";
-        if (_itemDesc.StatBoosts != null)
-        {
-            foreach (var stat in _itemDesc.StatBoosts)
-            {
-                /*Logger.Debug(stat.ToString());
-                Logger.Debug(stat.Amount.ToString());
-                Logger.Debug(stat.Stat.ToString());*/
-                statsText += $"\n{StatsUtil.FromId(stat.Stat)}: {stat.Amount}";
-            }
-        }
-        /*if (Item.Activate != null)
-        {
-            foreach (var Activate in Item.Activate)
-            {
-                //Logger.Debug(stat.ToString());
-                //Logger.Debug(stat.Amount.ToString());
-                //Logger.Debug(stat.Stat.ToString());
-                statsText += $"\n{Activate.EffectName}: {Activate.DurationMS}";
-            }
-        }*/
-        if (_itemDesc.FameBonus != 0)
-        {
-            statsText += $"\nFame: {_itemDesc.FameBonus}%";
-        }
-        if (statsText != "")
-        {
-            StatsText = new SimpleText(SimpleConfig(statsText, 14, FontType.Normal, 0xaaaaaa, 0x0, 0.5f, 204));
-            AddChild(StatsText);
-        }
-    }
-
-    private void Position()
-    {
-        Icon.X = Icon.Y = 5;
-        TitleText.X = Icon.X + Icon.Width + 3;
-        TitleText.Y = Icon.Height / 2 + TitleText.Height / 2;
-        if(TierTag != null)
-        {
-            TierTag.X = ToolWidth - 15;
-            TierTag.Y = Icon.Height / 2 + TierTag.Height / 2;
-        }
-        DescText.X = 8;
-        DescText.Y = Math.Max(Icon.Y + Icon.Height, TitleText.Y + TitleText.Height / 2) + 3; // long names have more lines
-        if (StatsText != null)
-        {
-            StatsText.X = 8;
-            StatsText.Y = DescText.Y + DescText.Height + 3;
-        }
-    }
-
-    public override void DrawSprite()
-    {
-        var lastText = StatsText ?? DescText;
-        ToolHeight = lastText.Y + lastText.Height + 8;
-        base.DrawSprite();
-    }
-
-    public static float Round(float number, int decimalPlaces = 1)
-    {
-        float exp = MathF.Pow(10, decimalPlaces);
-        if (decimalPlaces > 0) {
-            number = (int)(number * exp) / exp;
-        }
-        else if (decimalPlaces == 0) {
-            number = (int)number;
+    private void AddSection(string markup) {
+        if (markup == "") {
+            return;
         }
 
-        return number;
+        AddNext(new ColorRect(new ColorRectConfig { Width = ContentWidth, Height = 2, Color = Color.RGB(0x151515) }));
+        AddText(markup);
     }
-    public static TextConfig SimpleConfig(string text = "", int size = 12, FontType type = FontType.Normal, uint color = 0xffffff, uint outline = 0x0, float thickness = 1f, int maxWidth = 220)
-    {
-        return new TextConfig()
-        {
-            FontSize = size,
-            FontType = type,
-            Text = text,
-            Color = Color.RGB(color), 
-            GlowStyle = new GlowStyle(Color.RGB(outline), thickness),
-            MaxWidth = maxWidth,
-        };
+
+    private void AddText(string markup) {
+        if (markup == "") {
+            return;
+        }
+
+        AddNext(new RichText(new TextConfig {
+            Text = markup, FontSize = TextSize, Color = Color.RGB(TextColor), GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = ContentWidth
+        }));
+    }
+
+    private void AddNext(DisplayObject child) {
+        child.X = Padding;
+        child.Y = _y;
+        AddChild(child);
+        _y += child.Height + Gap;
     }
 }

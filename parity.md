@@ -55,8 +55,8 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Using items
 
 - **In:** both.
-- **Missing:** ctrl click to move between inventory and backpack, dropping an item on the inventory's background or the potion slots, and putting dropped items into the open bag.
-- **Already here:** dragging to swap or drop, double click to equip/use/take, shift click to use, the keys for the slots, potions and tabs, and all of it with a controller. The slot keys equip like in Astrum, in Raccoon they only use items. Buying potions is left out on purpose.
+- **Missing:** double click to unequip items, ctrl click to move between inventory and backpack, dropping an item on the inventory's background or the potion slots, and putting dropped items into the open bag.
+- **Already here:** dragging to swap or drop, double click to equip, use or take out of a bag, shift click to use, the keys for the slots, potions and tabs, and all of it with a controller. The slot keys equip like in Astrum, in Raccoon they only use items. Buying potions is left out on purpose.
 - **AS3 files:** `ui/panels/itemgrids/ItemGrid.as`, `itemtiles/InteractiveItemTile.as`, `game/MapUserInput.as`
 - **Files:** `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`, `ItemUse.cs`, `AlloyClient/Game/Components/UserInput.cs`
 
@@ -156,10 +156,10 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Tooltips
 
 - **In:** both.
-- **Missing:** most of the item tooltip: damage, shots, range, rate of fire, MP cost, effects, doses, who can use it, soulbound, how to use it, and comparing it with the equipped item. The tooltips for ranks (stars) and classes are missing too.
-- **Already here:** icon, name, tier, description, stat boosts and fame bonus. 46 items show "Invalid Stat!", and some descriptions show a literal `\n`.
+- **Missing:** the tooltips for ranks (stars) and classes.
+- **Already here:** the item tooltip, compared with the equipped item.
 - **AS3 files:** `ui/tooltip/`
-- **Files:** `AlloyClient/Ui/Components/Tooltips/EquipmentToolTip.cs`
+- **Files:** `AlloyClient/Ui/Components/Tooltips/`
 
 ## Options
 

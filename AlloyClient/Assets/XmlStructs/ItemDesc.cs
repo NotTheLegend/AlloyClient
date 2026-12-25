@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using AlloyClient.Game;
 
@@ -39,36 +40,44 @@ public class ItemDesc {
     public readonly float Timer;
     public readonly int MpEndCost;
     public readonly bool MultiPhase; // does something else when the key is released
+    public readonly int SpellProjectiles;
+    public readonly bool IsSetPiece;
+    public readonly bool Treasure;
+    public readonly bool PetFood;
+    public readonly bool VaultItem;
 
     public readonly StatBoostDesc[] StatBoosts;
     public readonly ActivateEffectDesc[] ActivateEffects;
     public readonly ProjectileDesc Projectiles;
+    public readonly ExtraInfoDesc[] ExtraInfo; // only for the tooltip
 
     public ItemDesc(ushort type, XElement xml) {
         ObjectType = type;
         ObjectId = xml.GetAttribute<string>("id");
         Class = xml.GetValue<string>("Class");
         DisplayId = xml.GetValue<string>("DisplayId");
-        DisplayName = string.IsNullOrWhiteSpace(DisplayId) ? ObjectId : DisplayId;
+        DisplayName = string.IsNullOrWhiteSpace(DisplayId) || DisplayId.StartsWith('{') ? ObjectId : DisplayId;
         Texture1 = xml.GetValue<int>("Tex1");
         Texture2 = xml.GetValue<int>("Tex2");
         SlotType = xml.GetValue<int>("SlotType");
-        Description = xml.GetValue<string>("Description", "");
+        Description = CleanText(xml.GetValue<string>("Description", ""));
         Consumable = xml.HasElement("Consumable");
         Soulbound = xml.HasElement("Soulbound");
         Potion = xml.HasElement("Potion");
         Usable = xml.HasElement("Usable");
         Resurrects = xml.HasElement("Resurrects");
         RateOfFire = xml.GetValue<float>("RateOfFire", 1f);
-        if (xml.HasElement("Tier"))
-            Tier = xml.GetValue<int>("Tier");
+        Tier = xml.GetValue<int>("Tier", -1);
         BagType = xml.GetValue<int>("BagType");
         FameBonus = xml.GetValue<int>("FameBonus");
         NumProjectiles = xml.GetValue<int>("NumProjectiles", 1);
         ArcGap = xml.GetValue<float>("ArcGap", 11.25f);
         MpCost = xml.GetValue<int>("MpCost");
-        if (MpCost == 0 && xml.GetElement("Spell", out var spell)) {
-            MpCost = spell.GetValue<int>("MpCost");
+        if (xml.GetElement("Spell", out var spell)) {
+            SpellProjectiles = spell.GetValue<int>("NumProjectiles");
+            if (MpCost == 0) {
+                MpCost = spell.GetValue<int>("MpCost");
+            }
         }
         MultiPhase = xml.HasElement("MultiPhase");
         Cooldown = xml.GetValue<float>("Cooldown", 0.5f);
@@ -82,11 +91,24 @@ public class ItemDesc {
         MpEndCost = xml.GetValue<int>("MpEndCost", 0);
         InvUse = xml.HasElement("InvUse");
         TypeOfConsumable = InvUse || Consumable;
+        IsSetPiece = xml.HasAttribute("setType");
+        Treasure = xml.HasElement("Treasure");
+        PetFood = xml.HasElement("PetFood");
+        VaultItem = xml.HasElement("VaultItem");
 
         StatBoosts = xml.Elements("ActivateOnEquip").Select(i => new StatBoostDesc(i)).ToArray();
         ActivateEffects = xml.Elements("Activate").Select(i => new ActivateEffectDesc(i)).ToArray();
         Projectiles = xml.HasElement("Projectile") ? new ProjectileDesc(xml.Element("Projectile")) : null;
+        ExtraInfo = xml.Elements("ExtraTooltipData").Elements("EffectInfo").Select(i => new ExtraInfoDesc(i)).ToArray();
     }
+
+    // Line breaks are written as \n, the real ones are only there to keep the XML readable
+    public static string CleanText(string text) => Regex.Replace(text, @"\s+", " ").Replace(@"\n", "\n").Trim();
+}
+
+public class ExtraInfoDesc(XElement xml) {
+    public readonly string Name = ItemDesc.CleanText(xml.GetAttribute<string>("name", ""));
+    public readonly string Description = ItemDesc.CleanText(xml.GetAttribute<string>("description", ""));
 }
 
 public class StatBoostDesc(XElement xml) {
@@ -204,6 +226,14 @@ public class ActivateEffectDesc {
     public readonly string DungeonName;
     public readonly string LockedName;
     public readonly int ThrowTimeMS;
+    public readonly string ConditionName; // null when it doesn't have one
+    public readonly string ExistingConditionName;
+    public readonly bool UseWisMod;
+    public readonly int ImpactDamage;
+    public readonly int NumShots;
+    public readonly string Target;
+    public readonly string Center;
+    public readonly bool IgnoreOnTooltip;
 
     public ActivateEffectDesc(XElement xml) {
         Effect = xml.Value.Trim();
@@ -238,5 +268,18 @@ public class ActivateEffectDesc {
         DungeonName = xml.GetAttribute<string>("dungeonName");
         LockedName = xml.GetAttribute<string>("lockedName");
         ThrowTimeMS = (int) (xml.GetAttribute("throwTime", 1.5f) * 1000.0f);
+        ConditionName = GetConditionName(xml, "condEffect") ?? GetConditionName(xml, "effect");
+        ExistingConditionName = GetConditionName(xml, "checkExistingEffect");
+        UseWisMod = xml.GetAttribute<bool>("useWisMod");
+        ImpactDamage = xml.GetAttribute<int>("impactDamage");
+        NumShots = xml.GetAttribute<int>("numShots");
+        Target = xml.GetAttribute<string>("target");
+        Center = xml.GetAttribute<string>("center");
+        IgnoreOnTooltip = xml.GetAttribute<bool>("ignoreOnTooltip");
+    }
+
+    private static string GetConditionName(XElement xml, string attribute) {
+        var name = xml.GetAttribute<string>(attribute);
+        return string.IsNullOrWhiteSpace(name) || name == "Nothing" ? null : name;
     }
 }

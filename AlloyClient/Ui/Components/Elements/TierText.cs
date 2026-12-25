@@ -4,28 +4,16 @@ using Alloy.UiLib.Core;
 
 namespace AlloyClient.Ui.Components.Elements;
 
-public class TierText : Sprite
-{
-    private SimpleText Tag;
-    public TierText(ItemDesc desc)
-    {
-        var c = Color.White;
+public class TierText : Sprite {
 
-        string text;
-        if (desc.Tier == -1)
-        {
-            c = Color.Purple;
-            text = "UT";
-        } else text = "T" + desc.Tier;
-        
-        Tag = new SimpleText(new TextConfig()
-        {
-            FontSize = 16,
+    public TierText(ItemDesc item) {
+        var (text, color) = TierTag.Get(item);
+        AddChild(new SimpleText(new TextConfig {
+            FontSize = 19,
             FontType = FontType.Bold,
             Text = text,
-            Color = c,
-            GlowStyle = new GlowStyle(Color.Black, 2)
-        });
-        AddChild(Tag);
+            Color = Color.RGB(color),
+            GlowStyle = new GlowStyle(Color.Black, 3)
+        }));
     }
 }

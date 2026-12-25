@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using AlloyClient.Assets.XmlStructs;
+﻿using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Display;
 using AlloyClient.Game.Objects;
 using AlloyClient.Networking;
@@ -160,12 +159,13 @@ public sealed class ItemTile : Sprite {
             _background.SetColor(Color.RGB(IsUsableByPlayer(ItemDesc) ? _bgColor : 0x5C1D1Du));
             _slotDetail.Visible = false;
             _slotId.Visible = false;
+            if (_tooltip != null) ShowTooltip(); // the mouse is still over this slot
         } else {
             _sprite.SetTexture(TextureHelper.FromGameAtlas(0x0096));
             _background.SetColor(Color.RGB(_bgColor));
             if (SlotType != 0) _slotDetail.Visible = true;
             if (Owner is Player && SlotType == 0) _slotId.Visible = true;
-            if (_tooltip != null) TooltipManager.RemoveTooltip(_tooltip);
+            HideTooltip();
         }
 
         UpdateTierTag();
@@ -182,26 +182,12 @@ public sealed class ItemTile : Sprite {
     }
 
     private void UpdateTierTag() {
-        if (ItemDesc == null || ItemDesc.Consumable || ItemDesc.SlotType == 10) {
+        if (ItemDesc == null || !TierTag.IsShownFor(ItemDesc)) {
             _tierText.Visible = false;
             return;
         }
 
-        var color = 0xFFFFFFu;
-        var tag = $"T{ItemDesc.Tier}";
-
-        if (ItemDesc.Tier == -1) {
-            color = 0x8A2BE2;
-            tag = "UT";
-        }
-
-        //todo: item set
-        /*if (Item.Set) {
-            color = 0xFF9900;
-            tag = "ST";
-        }*/
-
-
+        var (tag, color) = TierTag.Get(ItemDesc);
         _tierText.SetText(tag);
         _tierText.SetColor(Color.RGB(color));
         _tierText.Visible = true;
@@ -209,14 +195,27 @@ public sealed class ItemTile : Sprite {
 
     private void OnMouseOver() {
         if (ItemDesc == null || _dragging) return;
-        _tooltip = new EquipmentToolTip(ItemDesc);
-        TooltipManager.AddTooltip(_tooltip);
+        ShowTooltip();
+    }
+
+    private void ShowTooltip() {
+        _tooltip = new EquipmentToolTip(ItemDesc, Owner, SlotId);
+        if (_focusedItem != null) {
+            TooltipManager.AddTooltip(_tooltip, Parent); // beside the grid, or it would cover the other slots
+        } else {
+            TooltipManager.AddTooltip(_tooltip);
+        }
+    }
+
+    private void HideTooltip() {
+        if (_tooltip == null) return;
+        TooltipManager.RemoveTooltip(_tooltip);
+        _tooltip = null;
     }
 
     private void OnMouseOut() {
         if (ItemDesc == null || _tooltip == null || _dragging) return;
-        TooltipManager.RemoveTooltip(_tooltip);
-        _tooltip = null;
+        HideTooltip();
         _pendingDouble = false;
     }
 
@@ -225,11 +224,8 @@ public sealed class ItemTile : Sprite {
         if (item == _focusedItem) return;
 
         _focusedItem = item;
-        TooltipManager.RemoveTooltip(_tooltip);
-        if (item != null) {
-            _tooltip = new EquipmentToolTip(item);
-            TooltipManager.AddTooltip(_tooltip, Parent); // beside the grid, or it would cover the other slots
-        }
+        HideTooltip();
+        if (item != null) ShowTooltip();
     }
 
     private void OnMouseDown(MouseEvent args) {
@@ -260,8 +256,6 @@ public sealed class ItemTile : Sprite {
             _pendingDouble = false;
             _doubleTimer.Stop();
             TakeOrUse();
-            TooltipManager.RemoveTooltip(_tooltip);
-            OnMouseOver(); // for the item that's here now
             return;
         }
 
@@ -352,7 +346,7 @@ public sealed class ItemTile : Sprite {
         if (Owner is Player && SlotType == 0)
             _slotId.Visible = true;
 
-        TooltipManager.RemoveTooltip(_tooltip);
+        HideTooltip();
 
         RemoveChild(_sprite);
         RemoveChild(_tierText);
@@ -398,25 +392,11 @@ public sealed class ItemTile : Sprite {
         if (tile.OneWay) return;
         if (!CanSwapItems(this, tile)) return;
 
-        SendSwap(tile.Owner, tile.SlotId);
+        ItemUse.Swap(Owner, SlotId, tile.Owner, tile.SlotId);
 
         var item = tile.ItemDesc;
         tile.ShowGuess(ItemDesc);
         ShowGuess(item);
-    }
-
-    private void SendSwap(Entity target, byte targetSlot) {
-        var swap = InvSwap.CreatePacket();
-
-        swap.SlotObj1 = new ObjectSlot {
-            ObjectId = Owner.ObjectId,
-            SlotId = SlotId
-        };
-        swap.SlotObj2 = new ObjectSlot {
-            ObjectId = target.ObjectId,
-            SlotId = targetSlot
-        };
-        Client.QueuePacket(swap);
     }
 
     public static void UseSlot(int index) {
@@ -427,26 +407,11 @@ public sealed class ItemTile : Sprite {
     public void TakeOrUse() {
         if (IsEmpty || _dragging) return;
 
-        var freeTile = Owner == Map.LocalPlayer ? null : FindFreeTile();
-        if (ItemDesc.ObjectType == Const.HealthPotion && Map.LocalPlayer.HealthStackCount < Const.MaxPotions) {
-            Stack(Const.HealthPotionSlot);
-        } else if (ItemDesc.ObjectType == Const.MagicPotion && Map.LocalPlayer.MagicStackCount < Const.MaxPotions) {
-            Stack(Const.MagicPotionSlot);
-        } else if (freeTile != null) {
-            SwapWith(freeTile);
-        } else {
+        if (Owner == Map.LocalPlayer) {
             EquipOrUse();
+        } else if (ItemUse.Take(Map.LocalPlayer, Owner, SlotId, OneWay, out var left)) {
+            ShowGuess(left);
         }
-    }
-
-    private void Stack(byte potionSlot) {
-        SendSwap(Map.LocalPlayer, potionSlot);
-        ShowGuess(null);
-    }
-
-    private static ItemTile FindFreeTile() {
-        var end = Map.LocalPlayer.HasBackPack ? PlayerTiles.Length : Const.EquipmentSlots + Const.InventorySlots;
-        return PlayerTiles[Const.EquipmentSlots..end].FirstOrDefault(tile => tile.IsEmpty);
     }
 
     private void EquipOrUse() {
@@ -489,21 +454,5 @@ public sealed class ItemTile : Sprite {
         return (itemDesc?.ObjectType ?? 0) == 0 || SlotType == 0 || SlotType == itemDesc.SlotType;
     }
 
-    private static bool IsUsableByPlayer(ItemDesc itemDesc) {
-        if (Map.LocalPlayer == null || itemDesc == null) return true;
-        if (itemDesc.ObjectType == 0) return false;
-
-        var slotType = itemDesc.SlotType;
-
-        if (slotType == ItemConstants.PotionType)
-            return true;
-
-        var slots = Map.LocalPlayer.Properties.SlotTypes;
-        for (var i = 0; i < slots.Count; i++) {
-            if (slots[i] == slotType)
-                return true;
-        }
-
-        return false;
-    }
+    private static bool IsUsableByPlayer(ItemDesc itemDesc) => Map.LocalPlayer == null || itemDesc.ObjectType != 0 && ItemUse.IsUsableBy(Map.LocalPlayer, itemDesc);
 }

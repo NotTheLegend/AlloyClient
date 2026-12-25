@@ -7,8 +7,6 @@ using Alloy.Engine;
 namespace Alloy.UiLib.Extra;
 
 public sealed class Timer {
-    
-    private const long TicksPerMs = 10000;
 
     private static readonly Queue<Timer> Queue = [];
     private static readonly List<Timer> Timers = [];
@@ -84,7 +82,7 @@ public sealed class Timer {
         }
         
         var current = Stopwatch.GetTimestamp();
-        var dt = (current - _startTime) / TicksPerMs;
+        var dt = Stopwatch.GetElapsedTime(_startTime, current).TotalMilliseconds; // the length of a tick depends on the system
 
         if (dt > Delay) {
             _startTime = current;

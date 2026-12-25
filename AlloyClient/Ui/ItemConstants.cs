@@ -33,6 +33,8 @@ public static class ItemConstants {
     public const int KatanaType = 24;
     public const int ShurikenType = 25;
 
+    public static bool IsWeapon(int slotType) => slotType is SwordType or DaggerType or BowType or WandType or StaffType or KatanaType;
+
     public static TextureInfo GetSlot(int slotType) {
         switch (slotType) {
             case AllType:
