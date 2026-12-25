@@ -38,7 +38,7 @@ public static class Settings {
     public const bool ShowAllSkins = true; // also the ones with NoSkinSelect
     public const bool UnlockAllSkins = true; // shows and unlocks all of them, but the server still checks if they're owned
     public const bool UnlockAllClasses = true; // off = they need levels or gold, the server doesn't check it yet
-    public const bool RandomizeDyes = true; // for testing, your player gets new dyes every second
+    public const bool RandomizeDyes = false; // for testing, your player gets new dyes every second
 
     public const int DefaultScreenWidth = 1280;
     public const int DefaultScreenHeight = 720;

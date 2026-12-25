@@ -90,7 +90,7 @@ public class Entity {
 
     public int CustomTexture;
 
-    public bool PortalUsable;
+    public bool PortalUsable = true;
 
     #endregion
     

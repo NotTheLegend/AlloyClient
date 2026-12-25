@@ -53,6 +53,7 @@ public class ObjectProperties {
 
     public readonly bool Container;
     public readonly bool LockedPortal;
+    public readonly bool RealmPortal;
     
     public readonly List<int> SlotTypes;
     public readonly List<ushort?> Equipment;
@@ -131,6 +132,7 @@ public class ObjectProperties {
 
         Container = e.HasElement("Container");
         LockedPortal = e.HasElement("LockedPortal");
+        RealmPortal = e.HasElement("RealmPortal");
 
         Equipment = [];
         var equipment = e.GetValue<string>("Equipment");

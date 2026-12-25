@@ -86,7 +86,7 @@ public enum StatsType : byte {
     InventoryData19,
     PrimaryConstellation,
     SecondaryConstellation,
-    PrimaryNodeData,
+    PortalUsable,
     SecondaryNodeData,
     DodgeChance,
     CriticalChance,
@@ -132,7 +132,6 @@ public enum StatsType : byte {
     Effects,
     Glow,
     AltTextureIndex,
-    PortalUsable,
     Skin,
 
     StatTypeCount, // Don't remove this
