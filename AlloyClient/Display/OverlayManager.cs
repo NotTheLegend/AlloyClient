@@ -16,8 +16,6 @@ public sealed class OverlayManager : UiContainer {
 
     public OverlayManager() {
         Instance = this;
-        AddEventListener(Event.AddedToStage, OnStageEnter);
-        AddEventListener(Event.RemovedFromStage, OnStageExit);
     }
 
     public static void Set(Overlay sprite) => Instance.PrivateSet(sprite);
@@ -61,15 +59,6 @@ public sealed class OverlayManager : UiContainer {
         });
     }
 
-    private void OnStageEnter() {
-        Stage.AddEventListener(ResizeEvent.Resize, OnResize);
-        OnResize(new ResizeEvent(Stage.StageWidth, Stage.StageHeight));
-    }
-
-    private void OnStageExit() {
-        Stage.RemoveEventListener(ResizeEvent.Resize, OnResize);
-    }
-
-    private void OnResize(ResizeEvent args) => Overlay.Resize(args.Width, args.Height);
+    protected override void OnResize(ResizeEvent args) => Overlay.Resize(args.Width, args.Height);
     
 }

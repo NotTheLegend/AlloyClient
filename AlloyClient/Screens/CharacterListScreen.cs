@@ -60,6 +60,10 @@ public class CharacterListScreen : ScreenBase {
 
         var playButton = new MenuBarButton("play",  PlayFontSize, () => {
             var data = GlobalData.Get<CharacterListData>();
+            if (data == null) {
+                return;
+            }
+
             var charList = data.Characters;
             if (charList == null || charList.Length <= 0)
             {

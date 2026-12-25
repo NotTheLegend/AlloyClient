@@ -165,7 +165,7 @@ public class VerticalScrollbar : UiElement {
 
     private void OnArrowUp() {
         RemoveEventListener(Event.EnterFrame, OnArrowFrameEnter);
-        RemoveEventListener(MouseEvent.LeftUp, OnArrowUp);
+        Stage.RemoveEventListener(MouseEvent.LeftUp, OnArrowUp);
     }
 
     private void OnArrowFrameEnter() {
