@@ -22,7 +22,7 @@ public sealed class SkinList : UiContainer {
         Locked
     }
 
-    private const int PanelWidth = Settings.DefaultScreenWidth - NewCharacterScreen.SideMargin * 2 - ClassDetails.PanelWidth - NewCharacterScreen.PanelGap;
+    public const int PanelWidth = Settings.DefaultScreenWidth - NewCharacterScreen.SideMargin * 2 - ClassDetails.PanelWidth - NewCharacterScreen.PanelGap;
     private const int Margin = 21;
     private const int Columns = 10;
     private const int Rows = 6;
@@ -63,8 +63,6 @@ public sealed class SkinList : UiContainer {
     private ushort _purchasing; // 0 = none
 
     public SkinList() {
-        AddChild(new CutEdgePanel(NewCharacterScreen.PanelColor, NewCharacterScreen.OutlineColor, 3, 20, 6)).Resize(PanelWidth, NewCharacterScreen.PanelHeight);
-
         _filters = [CreateFilter(SkinFilter.All), CreateFilter(SkinFilter.Owned), CreateFilter(SkinFilter.Locked)];
 
         _list = AddChild(new ScrollableContainerV(new ScrollableContainerConfig {
@@ -85,16 +83,26 @@ public sealed class SkinList : UiContainer {
         _buyButton.AddEventListener(MouseEvent.LeftClick, Purchase);
     }
 
+    protected override void OnAddedToStage() => _openedAt = Stage.Mouse.GetMousePosition();
+
+    public void SetClass(ushort classType, ushort skin) {
+        _selectedSkins[classType] = skin;
+        SetClass(classType);
+    }
+
     public void SetClass(ushort classType) {
         _classType = classType;
         _selected = _hovered = null;
-        _openedAt = Stage.Mouse.GetMousePosition();
+        if (Stage != null) {
+            _openedAt = Stage.Mouse.GetMousePosition();
+        }
+
         _skins.Clear();
 
         AddSkin(0, classType, ClassicName);
         foreach (var skin in ObjectLibrary.TypeToSkins.Where(skin => skin.Item1 == classType).Select(skin => skin.Item2).Order()) {
             var properties = ObjectLibrary.TypeToObjectProps[skin];
-            if (Settings.ShowAllSkins || !properties.NoSkinSelect || IsOwned(skin)) {
+            if (Settings.ShowAllSkins || !properties.NoSkinSelect || IsOwned(skin) || skin == SelectedSkin) {
                 AddSkin(skin, skin, properties.DisplayName);
             }
         }

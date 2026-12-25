@@ -75,6 +75,7 @@ public sealed class InteractPanel : Sprite {
             "OneWayContainer" => true,
             "Portal" => true,
             "GuildHallPortal" => true,
+            "ReskinVendor" => true,
             _ => false
         };
     }
@@ -88,6 +89,7 @@ public sealed class InteractPanel : Sprite {
             "OneWayContainer" => new ContainerPanel(entity, true),
             "Portal" => new PortalPanel(entity),
             "GuildHallPortal" => new GuildHallPortalPanel(entity),
+            "ReskinVendor" => new WardrobePanel(),
             _ => null
         };
     }

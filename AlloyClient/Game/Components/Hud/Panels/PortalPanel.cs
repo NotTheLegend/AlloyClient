@@ -14,9 +14,6 @@ public class PortalPanel : Panel {
     private const int NameY = 17;
     private const int TwoLineNameY = 10;
     private const int StatusY = 67;
-    private const int ButtonY = 68;
-    private const int ButtonWidth = 65;
-    private const int ButtonHeight = 32;
 
     private readonly Entity _portal;
 
@@ -39,10 +36,7 @@ public class PortalPanel : Panel {
         _nameText = AddChild(CreateText("", NameY, Color.White));
         _statusText = CreateText(status, StatusY, Color.RGB(0xFF0000));
 
-        _enterButton = AddChild(new CutEdgeButton("Enter", ButtonWidth, ButtonHeight, 19));
-        _enterButton.X = (InteractPanel.PanelWidth - ButtonWidth) / 2;
-        _enterButton.Y = ButtonY;
-        _enterButton.AddEventListener(MouseEvent.LeftClick, OnInteractKey);
+        _enterButton = AddChild(CreateButton("Enter", 65));
 
         Update();
     }
@@ -75,8 +69,4 @@ public class PortalPanel : Panel {
         var name = string.IsNullOrEmpty(_portal.Name) ? _portal.Properties.DisplayName : _portal.Name;
         return _locked && name.StartsWith(LockedPrefix, StringComparison.Ordinal) ? name[LockedPrefix.Length..] : name;
     }
-
-    private static SimpleText CreateText(string text, int y, Color color) => new(new TextConfig {
-        Text = text, Y = y, FontSize = 22, FontType = FontType.Bold, Color = color, GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = InteractPanel.PanelWidth, Layout = new TextLayout(TextAlign.Center)
-    });
 }

@@ -69,6 +69,7 @@ public sealed class GameScreen : Screen {
     private void Leave() {
         _isLeaving = true;
         Map.Reset();
+        OverlayManager.Clear();
         ScreenManager.FadeTo(new CharacterListScreen());
     }
 

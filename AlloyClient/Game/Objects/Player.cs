@@ -336,8 +336,7 @@ public class Player : Entity {
                     PotionUpdate.Dispatch();
                     break;
                 case StatsType.Skin:
-                    Skin = (ushort)stat.Value;
-                    SetPlayerSkinTemplate(Skin);
+                    SetSkin((ushort)stat.Value);
                     break;
                 case StatsType.Texture1:
                     DyeTextureR = ObjectLibrary.GetDye(stat.Value);
@@ -383,10 +382,9 @@ public class Player : Entity {
         return texture;
     }
 
-    private void SetPlayerSkinTemplate(ushort skin) {
-        if (skin == 0) return;
-
-        TextureData = ObjectLibrary.TypeToTextureData[skin];
+    private void SetSkin(ushort skin) {
+        Skin = skin;
+        TextureData = ObjectLibrary.TypeToTextureData[skin == 0 ? Type : skin]; // 0 = classic
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
         RenderState.SetMask(TextureData.HasMaskData ? TextureData.MaskTextures.FaceRight[0] : new AtlasData());
         SetTexture(CurrentTexture, false);

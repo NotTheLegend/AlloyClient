@@ -5,6 +5,7 @@ using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Game;
 using AlloyClient.Ui.Components.Buttons;
+using AlloyClient.Ui.Components.Elements;
 using AlloyClient.Ui.Components.Tooltips;
 using AlloyClient.Ui.Screens.Components;
 using AlloyClient.Utils;
@@ -47,7 +48,9 @@ public class NewCharacterScreen : ScreenBase {
         _content.AddChild(_classPage);
         _classPage.AddChild(_details);
 
-        _skins.X = ClassDetails.PanelWidth + PanelGap;
+        var skinPanel = _classPage.AddChild(new CutEdgePanel(PanelColor, OutlineColor, 3, 20, 6));
+        skinPanel.X = _skins.X = ClassDetails.PanelWidth + PanelGap;
+        skinPanel.Resize(SkinList.PanelWidth, PanelHeight);
         _skins.AddEventListener(Event.Changed, OnSkinChange);
         _classPage.AddChild(_skins);
 

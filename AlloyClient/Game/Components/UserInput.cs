@@ -6,15 +6,19 @@ using AlloyClient.Game.Components.Options;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Signals;
 using Alloy.Engine;
 using AlloyClient.Display;
 using AlloyClient.Logging;
+using AlloyClient.Ui.Components.Panels;
 using Microsoft.Extensions.Logging;
 using OpenTK.Platform;
 
 namespace AlloyClient.Game.Components;
 
 public sealed class UserInput : DisplayObject {
+
+    public static readonly SingleSignal<Overlay> OpenOverlay = new();
 
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(UserInput));
 
@@ -42,6 +46,9 @@ public sealed class UserInput : DisplayObject {
     }
 
     private void AddedToStage() {
+        OpenOverlay.Set(OnOpenOverlay);
+        SetManualFocus(true); // the last game can end with a menu open
+
         Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.AddEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         
@@ -53,6 +60,8 @@ public sealed class UserInput : DisplayObject {
     }
     
     private void RemovedFromStage() {
+        OpenOverlay.Remove();
+
         Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.RemoveEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         
@@ -66,6 +75,12 @@ public sealed class UserInput : DisplayObject {
     public static void SetWindowFocus(bool focus) => _windowFocus = focus;
 
     public static void SetManualFocus(bool focus) => _manualFocus = focus;
+
+    private void OnOpenOverlay(Overlay overlay) {
+        ClearMovement();
+        SetManualFocus(false);
+        OverlayManager.Set(overlay);
+    }
 
     private static bool IsInputDisabled() => !(_windowFocus && _manualFocus);
 
@@ -186,14 +201,10 @@ public sealed class UserInput : DisplayObject {
                 Settings.CameraAngle.Set(Settings.DefaultCameraAngle);
                 break;
             case true when Settings.Options.Equals(key):
-                ClearMovement();
-                SetManualFocus(false);
-                OverlayManager.Set(new OptionsView());
+                OnOpenOverlay(new OptionsView());
                 break;
             case true when Settings.GraphicsTest.Equals(key):
-                ClearMovement();
-                SetManualFocus(false);
-                OverlayManager.Set(new GraphicsTestView());
+                OnOpenOverlay(new GraphicsTestView());
                 break;
             // Inventory //
             case true when Settings.InvOne.Equals(key):
