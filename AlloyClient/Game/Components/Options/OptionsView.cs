@@ -181,6 +181,5 @@ public sealed class OptionsView : Overlay {
     private void OnHome() {
         OnContinue();
         Client.Disconnect();
-        Map.Reset();
     }
 }

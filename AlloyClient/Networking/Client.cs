@@ -57,6 +57,10 @@ public static class Client {
         IsDisconnected = false;
         Reset();
 
+        while (IncomingQueue.TryDequeue(out var pkt)) {
+            pkt.ReturnPacket();
+        }
+
         var tcp = _tcp = new TcpClient();
         tcp.NoDelay = true;
 
@@ -221,10 +225,6 @@ public static class Client {
             _socket?.Close();
 
             Logger.Log(LogLevel.Information, $"Disconnecting client {(message != null ? $"({message})" : "")}");
-
-            while (IncomingQueue.TryDequeue(out var pkt)) {
-                pkt.ReturnPacket();
-            }
         }
 
         IsDisconnected = true;

@@ -7,7 +7,7 @@ using AlloyClient.Ui.Components.Buttons;
 
 namespace AlloyClient.Game.Components.Hud.Panels;
 
-public sealed class PortalPanel : Panel {
+public class PortalPanel : Panel {
 
     private const string LockedPrefix = "Locked ";
 
@@ -24,16 +24,20 @@ public sealed class PortalPanel : Panel {
 
     private readonly SimpleText _nameText;
 
-    private readonly SimpleText _fullText;
+    private readonly SimpleText _statusText;
 
     private readonly CutEdgeButton _enterButton;
 
-    public PortalPanel(Entity entity) {
+    protected virtual bool CanEnter => !_locked && (!_portal.Properties.RealmPortal || _portal.PortalUsable);
+
+    public PortalPanel(Entity entity) : this(entity, entity.Properties.LockedPortal ? "Locked" : "Full") { }
+
+    protected PortalPanel(Entity entity, string status) {
         _portal = entity;
         _locked = entity.Properties.LockedPortal;
 
         _nameText = AddChild(CreateText("", NameY, Color.White));
-        _fullText = CreateText(_locked ? "Locked" : "Full", StatusY, Color.RGB(0xFF0000));
+        _statusText = CreateText(status, StatusY, Color.RGB(0xFF0000));
 
         _enterButton = AddChild(new CutEdgeButton("Enter", ButtonWidth, ButtonHeight, 19));
         _enterButton.X = (InteractPanel.PanelWidth - ButtonWidth) / 2;
@@ -50,16 +54,13 @@ public sealed class PortalPanel : Panel {
             _nameText.Y = _nameText.Height > 36 ? TwoLineNameY : NameY;
         }
 
-        var isFull = _portal.Properties.RealmPortal && !_portal.PortalUsable;
-        var canEnter = !_locked && !isFull;
-
-        if (!canEnter && Contains(_enterButton)) {
+        if (!CanEnter && Contains(_enterButton)) {
             RemoveChild(_enterButton);
-            AddChild(_fullText);
+            AddChild(_statusText);
         }
 
-        if (canEnter && Contains(_fullText)) {
-            RemoveChild(_fullText);
+        if (CanEnter && Contains(_statusText)) {
+            RemoveChild(_statusText);
             AddChild(_enterButton);
         }
     }
@@ -70,7 +71,7 @@ public sealed class PortalPanel : Panel {
         Client.QueuePacket(pkt);
     }
 
-    private string GetName() {
+    protected virtual string GetName() {
         var name = string.IsNullOrEmpty(_portal.Name) ? _portal.Properties.DisplayName : _portal.Name;
         return _locked && name.StartsWith(LockedPrefix, StringComparison.Ordinal) ? name[LockedPrefix.Length..] : name;
     }

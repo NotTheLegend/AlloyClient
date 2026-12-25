@@ -47,9 +47,14 @@ public sealed class GameScreen : Screen {
     public void CreatePlayerDependentAssets() => _hud.CreatePlayerDependentAssets(); // TODO: remove this ;-;
 
     public override void Update(GameTime gameTime) {
+        if (_isLeaving) { // already fading out
+            return;
+        }
+
+        var isDisconnected = Client.IsDisconnected; // checked first, so the packets before it still get handled
         Client.HandleIncomingPackets();
 
-        if (Client.IsDisconnected) {
+        if (isDisconnected) {
             Leave();
             return;
         }
@@ -62,10 +67,6 @@ public sealed class GameScreen : Screen {
     }
 
     private void Leave() {
-        if (_isLeaving) { // already fading out
-            return;
-        }
-
         _isLeaving = true;
         Map.Reset();
         ScreenManager.FadeTo(new CharacterListScreen());

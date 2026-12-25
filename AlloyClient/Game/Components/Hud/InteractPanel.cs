@@ -74,6 +74,7 @@ public sealed class InteractPanel : Sprite {
             "Container" => true,
             "OneWayContainer" => true,
             "Portal" => true,
+            "GuildHallPortal" => true,
             _ => false
         };
     }
@@ -86,6 +87,7 @@ public sealed class InteractPanel : Sprite {
             "Container" => new ContainerPanel(entity, false),
             "OneWayContainer" => new ContainerPanel(entity, true),
             "Portal" => new PortalPanel(entity),
+            "GuildHallPortal" => new GuildHallPortalPanel(entity),
             _ => null
         };
     }

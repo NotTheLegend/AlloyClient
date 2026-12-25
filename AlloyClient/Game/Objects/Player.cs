@@ -723,6 +723,8 @@ public class Player : Entity {
         return true;
     }
 
+    public void ResetTeleportCooldown() => _nextTeleportAt = 0;
+
     public static void AddErrorLine(string text) => ChatBox.AddChatLine.Dispatch(new ChatBoxLineData(Main.GetTime(), ChatBoxLine.ErrorChatName, -1, "", text));
 
 }
