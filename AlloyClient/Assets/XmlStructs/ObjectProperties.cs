@@ -46,6 +46,7 @@ public class ObjectProperties {
     public readonly int ShadowSize;
     
     public readonly string Description;
+    public readonly int Price;
     
     public readonly ushort PlayerClassType;
     public readonly bool Skin;
@@ -63,7 +64,7 @@ public class ObjectProperties {
         ObjectId = e.GetAttribute<string>("id");
         
         DisplayId = e.GetValue<string>("DisplayId");
-        DisplayName = string.IsNullOrWhiteSpace(DisplayId) ? ObjectId : DisplayId;
+        DisplayName = string.IsNullOrWhiteSpace(DisplayId) || DisplayId.StartsWith('{') ? ObjectId : DisplayId; // {textiles.Large_Cloth} is a key for a language file we don't have
         
         Projectiles = [];
         var size = e.GetValue("Size", 100);
@@ -117,6 +118,7 @@ public class ObjectProperties {
         ShadowSize = e.GetValue("ShadowSize", 100);
         
         Description = e.GetValue<string>("Description");
+        Price = e.GetValue<int>("Price");
         
         PlayerClassType = e.GetValue<ushort>("PlayerClassType");
         Skin = e.GetValue<bool>("Skin");

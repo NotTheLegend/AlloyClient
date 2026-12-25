@@ -217,9 +217,7 @@
         <Price>10000</Price>
         <GuildItem>GuildHallUpgrade</GuildItem>
         <GuildItemParam>Guild Hall 2</GuildItemParam>
-        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after
-            the Guild Hall is empty for a few minutes.
-        </Description>
+        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
         <Texture>
             <File>lofiEnvironment3</File>
             <Index>0x98</Index>
@@ -233,9 +231,7 @@
         <Price>100000</Price>
         <GuildItem>GuildHallUpgrade</GuildItem>
         <GuildItemParam>Guild Hall 3</GuildItemParam>
-        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after
-            the Guild Hall is empty for a few minutes.
-        </Description>
+        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
         <Texture>
             <File>lofiEnvironment3</File>
             <Index>0x98</Index>
@@ -249,9 +245,7 @@
         <Price>250000</Price>
         <GuildItem>GuildHallUpgrade</GuildItem>
         <GuildItemParam>Guild Hall 4</GuildItemParam>
-        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after
-            the Guild Hall is empty for a few minutes.
-        </Description>
+        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
         <Texture>
             <File>lofiEnvironment3</File>
             <Index>0x98</Index>

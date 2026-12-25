@@ -18,6 +18,7 @@
         <None Remove="AlloyClient.csproj.DotSettings" />
         <None Include="..\README.md" />
         <None Include="..\bugs.md" />
+        <None Include="..\parity.md" />
     </ItemGroup>
     
     <ItemGroup>

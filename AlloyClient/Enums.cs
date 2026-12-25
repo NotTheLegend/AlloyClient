@@ -31,7 +31,10 @@ public enum SpeechColors {
     Enemy,
     Guild,
     Party,
-    Tell
+    Tell,
+    New,
+    Hurry,
+    Discount
 }
 
 public enum UseType {

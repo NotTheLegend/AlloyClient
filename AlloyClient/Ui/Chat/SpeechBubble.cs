@@ -7,11 +7,9 @@ using Alloy.UiLib.Core;
 
 namespace AlloyClient.Ui.Chat;
 
-public record struct SpeechData(Entity Owner, string Text, string Recipient);
+public record struct SpeechData(Entity Owner, string Text, string Recipient, SpeechColors Colors = SpeechColors.Default, bool Bold = false, int LifetimeMs = 5000);
 
 public sealed class SpeechBubble : Sprite {
-
-    private const double DefaultLifetimeMs = 5000;
 
     private const int Padding = 6; // between the text and the bubble's edge
     private const int Cut = 4;
@@ -29,9 +27,9 @@ public sealed class SpeechBubble : Sprite {
     private readonly Entity _owner;
 
     public SpeechBubble(SpeechData data, double time) {
-        _lifetime = time + DefaultLifetimeMs;
+        _lifetime = time + data.LifetimeMs;
         _owner = data.Owner;
-        var type = SpeechColors.Default;
+        var type = data.Colors;
         
         switch (data.Recipient) {
             case "*Guild*":
@@ -58,10 +56,13 @@ public sealed class SpeechBubble : Sprite {
             SpeechColors.Tell => (0x260AB6u, 0x00F0FFu, 0xD3CCF7u),
             SpeechColors.Guild => (0x3E8A00u, 0xA6FF5Du, 0xD3F7CCu),
             SpeechColors.Party => (0x6428AFu, 0xB478FFu, 0xF0C8E6u),
+            SpeechColors.New => (0xE6E6E6u, 0xFFFFFFu, 0x5A8025u),
+            SpeechColors.Hurry => (0x5B2626u, 0xFC8642u, 0xFC8642u),
+            SpeechColors.Discount => (0x608033u, 0xFFFF8Fu, 0xFFFF8Fu),
             _ => (0xE1DFDCu, 0xFFFFFFu, 0x545454u)
         };
         
-        var txt = new RichText(new TextConfig { Text = RichText.Escape(data.Text, ChatSymbols.Allowed), FontSize = 15, Color = Color.RGB(colors.Item3), MaxWidth = 120 });
+        var txt = new RichText(new TextConfig { Text = RichText.Escape(data.Text, ChatSymbols.Allowed), FontSize = 15, FontType = data.Bold ? FontType.Bold : FontType.Normal, Color = Color.RGB(colors.Item3), MaxWidth = 120 });
         var width = Math.Max(txt.Width, MinWidth);
         width += width % 2; // even, so the tail is exactly in the middle
         
@@ -103,9 +104,11 @@ public sealed class SpeechBubble : Sprite {
     }
 
     public bool Update(in GameTime gameTime, in Camera camera) {
-        if (_lifetime < gameTime.TotalMs || _owner == null) {
+        if (_lifetime < gameTime.TotalMs || !Map.Entities.TryGetValue(_owner.ObjectId, out var owner) || owner != _owner) {
             return false;
         }
+
+        Visible = _owner.Visible;
         
         // The tail points at the middle of the effect icons' row
         var z = _owner.Z - _owner.HeightOffset + EffectIcons.Size / 2f;

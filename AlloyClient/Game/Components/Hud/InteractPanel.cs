@@ -76,6 +76,9 @@ public sealed class InteractPanel : Sprite {
             "Portal" => true,
             "GuildHallPortal" => true,
             "ReskinVendor" => true,
+            "Merchant" => true,
+            "GuildMerchant" => true,
+            "ClosedVaultChest" => true,
             _ => false
         };
     }
@@ -90,6 +93,7 @@ public sealed class InteractPanel : Sprite {
             "Portal" => new PortalPanel(entity),
             "GuildHallPortal" => new GuildHallPortalPanel(entity),
             "ReskinVendor" => new WardrobePanel(),
+            "Merchant" or "GuildMerchant" or "ClosedVaultChest" => new SellableObjectPanel((SellableObject)entity),
             _ => null
         };
     }

@@ -50,6 +50,7 @@ public class MapInfo : IncomingPacket<MapInfo> {
         LoadOrCreate();
 
         Client.IsReconnecting = false;
+        Client.IsBuying = false;
     }
 
     private static void LoadOrCreate() {

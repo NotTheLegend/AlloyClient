@@ -168,6 +168,10 @@ public sealed class TextureData {
     }
 
     public AtlasData GetTexture(bool random = false, int id = 0) {
+        if (AnimatedTextures.FaceRight is { Length: > 0 } frames) {
+            return frames[0];
+        }
+
         if (RandomTextures == null) {
             return Texture;
         }

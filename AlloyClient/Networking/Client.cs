@@ -27,6 +27,8 @@ public static class Client {
 
     public static bool IsReconnecting;
 
+    public static bool IsBuying; // waiting for the BuyResult
+
     public static bool IsDisconnected { get; private set; }
 
     private static readonly SocketAsyncEventArgs _receiveSAEA;

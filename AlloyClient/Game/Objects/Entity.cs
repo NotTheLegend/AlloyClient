@@ -150,6 +150,9 @@ public class Entity {
             "TripleWall" => new Wall(3),
             "ConnectedWall" => new ConnectedWall(),
             "CaveWall" => new CaveWall(),
+            "Merchant" => new Merchant(props.ObjectType),
+            "GuildMerchant" => new GuildMerchant(props),
+            "ClosedVaultChest" => new ClosedVaultChest(),
             _ => new Entity()
         };
     }
