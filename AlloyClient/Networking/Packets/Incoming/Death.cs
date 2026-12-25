@@ -1,6 +1,4 @@
-﻿using AlloyClient.Display;
-using Alloy.UiLib.Extra;
-using AlloyClient.Ui.Screens;
+﻿using AlloyClient.Game;
 
 namespace AlloyClient.Networking.Packets.Incoming;
 
@@ -23,9 +21,7 @@ public class Death : IncomingPacket<Death> {
         KilledBy = reader.ReadUTF();
     }
 
-    public override void Handle() {
-        ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 1000);
-    }
+    public override void Handle() => GameScreen.PlayerDied.Dispatch(AccountId, CharId);
 
     public override string ToString() {
         return $"AccountId: {AccountId}, CharId: {CharId}, KilledBy: {KilledBy}";

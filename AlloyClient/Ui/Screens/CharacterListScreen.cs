@@ -118,13 +118,13 @@ public class CharacterListScreen : ScreenBase {
     }
 
     private void ShowNews() {
-        if (GlobalData.TryGet<NewsData>(out var news)) {
+        if (GlobalData.TryGet<NewsData>(out var news) && GlobalData.TryGet<AccountData>(out var account)) {
             _news.SetNews(news.NewsList);
-            ShowDeaths(news.Deaths);
+            ShowDeaths(news.Deaths, account.AccountId);
         }
     }
 
-    private void ShowDeaths(NewsItem[] deaths) {
+    private void ShowDeaths(NewsItem[] deaths, int accountId) {
         _graveyard.Content.RemoveChildren();
         if (deaths.Length == 0) {
             _graveyard.Content.AddChild(new SimpleText(new TextConfig { Text = "No deaths yet", X = DeathX, Y = 5, FontSize = TitleSize, Color = Color.RGB(TitleColor), GlowStyle = new GlowStyle(Color.Black, 3) }));
@@ -135,6 +135,7 @@ public class CharacterListScreen : ScreenBase {
             var line = _graveyard.Content.AddChild(new NewsLine(death, CharacterRow.RowWidth - DeathX));
             line.X = DeathX;
             line.Y = y;
+            line.AddEventListener(MouseEvent.LeftClick, () => ScreenManager.FadeTo(new FameScreen(accountId, death.DeadCharId, this)));
             y += line.Height + RowGap;
         }
     }

@@ -139,7 +139,30 @@ public static class AppRequests {
         return await GetCharList();
     }
     
-    //Fame
+    public static async Task<LegendsData> GetLegends(LegendsTimespan timespan) {
+        var (xml, error) = await GetXml("/fame/list", new Dictionary<string, string> {{"timespan", $"{timespan}".ToLowerInvariant()}});
+        return error == "" ? new LegendsData(xml) : new LegendsData(error);
+    }
+
+    public static async Task<FameData> GetFame(int accountId, int charId) {
+        var (xml, error) = await GetXml("/char/fame", new Dictionary<string, string> {{"accountId", $"{accountId}"}, {"charId", $"{charId}"}});
+        return error == "" ? new FameData(xml) : new FameData(error);
+    }
+
+    private static async Task<(XElement Xml, string Error)> GetXml(string endpoint, Dictionary<string, string> data) {
+        var response = await AppEngineClient.SendRequest(endpoint, data, 3);
+
+        if (response == null) {
+            return (null, ServerOfflineResponse.Message);
+        }
+
+        if (response == string.Empty) {
+            return (null, "The server doesn't support this yet.");
+        }
+
+        var xml = XElement.Parse(response);
+        return xml.Name == "Error" ? (null, xml.Value) : (xml, "");
+    }
 
     public static async Task<AppResponse> GetCharList() {
         var login = GlobalData.Get<LoginData>() ?? LoginData.Default;

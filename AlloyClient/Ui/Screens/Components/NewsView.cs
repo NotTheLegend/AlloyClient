@@ -12,7 +12,7 @@ public abstract class NewsView : Sprite {
     protected NewsView(NewsItem item) {
         MouseChildren = false;
 
-        if (!WebUtils.IsUrl(item.Link)) {
+        if (!WebUtils.IsUrl(item.Link) && !item.IsDeath) {
             return;
         }
 

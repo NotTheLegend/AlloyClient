@@ -4,6 +4,7 @@ using AlloyClient.Game.Components;
 using AlloyClient.Networking;
 using Alloy.Engine;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Signals;
 using AlloyClient.Game.Components.Hud;
 using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Rendering;
@@ -19,6 +20,8 @@ public sealed class GameScreen : Screen {
     public const double FixedUpdateStep = 1000d / 60;
 
     public static GameScreen GameSprite;
+
+    public static readonly SingleSignal<int, int> PlayerDied = new(); // account id, character id
     
     private readonly UserInput _userInput;
     private readonly ChatLayer _chatLayer;
@@ -30,6 +33,7 @@ public sealed class GameScreen : Screen {
     private double _fixedUpdateElapsed;
     private Camera _camera;
     private bool _isLeaving;
+    private Screen _deathScreen;
 
     public GameScreen() {
         Client.Connect(Settings.GameServerAddress, ServerListData.GetSelectedPort());
@@ -44,6 +48,12 @@ public sealed class GameScreen : Screen {
         GameSprite = this; // TODO: remove this ;-;
     }
 
+    protected override void OnAddedToStage() => PlayerDied.Set(OnPlayerDied);
+
+    protected override void OnRemovedFromStage() => PlayerDied.Remove();
+
+    private void OnPlayerDied(int accountId, int charId) => _deathScreen ??= new FameScreen(accountId, charId);
+
     public void CreatePlayerDependentAssets() => _hud.CreatePlayerDependentAssets(); // TODO: remove this ;-;
 
     public override void Update(GameTime gameTime) {
@@ -54,7 +64,7 @@ public sealed class GameScreen : Screen {
         var isDisconnected = Client.IsDisconnected; // checked first, so the packets before it still get handled
         Client.HandleIncomingPackets();
 
-        if (isDisconnected) {
+        if (isDisconnected || _deathScreen != null) {
             Leave();
             return;
         }
@@ -68,9 +78,10 @@ public sealed class GameScreen : Screen {
 
     private void Leave() {
         _isLeaving = true;
+        Client.Disconnect();
         Map.Reset();
         OverlayManager.Clear();
-        ScreenManager.FadeTo(new CharacterListScreen());
+        ScreenManager.FadeTo(_deathScreen ?? new CharacterListScreen());
     }
 
     private void UpdateGame(GameTime gameTime) {
