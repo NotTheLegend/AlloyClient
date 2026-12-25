@@ -70,6 +70,8 @@ public class VerticalScrollbar : UiElement {
     protected override void OnRemovedFromStage() {
         Parent.RemoveEventListener(MouseEvent.ScrollVertical, OnMouseWheel);
         Parent.RemoveEventListener(MouseEvent.ScrollHorizontal, OnHorizontalWheel);
+        OnArrowUp();
+        OnIndicatorDragStop();
     }
 
     public void SetIndicatorSize(int scissorHeight, int totalHeight, bool zeroPos = true) {

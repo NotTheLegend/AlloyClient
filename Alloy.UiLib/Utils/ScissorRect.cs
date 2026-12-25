@@ -6,7 +6,7 @@ namespace Alloy.UiLib.Utils;
 public readonly record struct ScissorRect(int X, int Y, int Width, int Height) {
     public static readonly ScissorRect Default = new(int.MinValue / 2, int.MinValue / 2, int.MaxValue, int.MaxValue);
 
-    internal ScissorRect ToGlobal(Vector2i position, Vector2 scale) => new(X + position.X, Y + position.Y, (int)(Width * scale.X), (int)(Height * scale.Y));
+    internal ScissorRect ToGlobal(Vector2i position, Vector2 scale) => new(X + position.X, Y + position.Y, (int)MathF.Round(Width * scale.X), (int)MathF.Round(Height * scale.Y));
 
     internal bool Contains(Vector2i position) => position.X > X && position.X < X + Width && position.Y > Y && position.Y < Y + Height;
 

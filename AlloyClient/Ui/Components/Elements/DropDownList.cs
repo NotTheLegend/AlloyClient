@@ -1,5 +1,6 @@
 ﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using OpenTK.Platform;
 
 namespace AlloyClient.Ui.Components.Elements;
 
@@ -9,6 +10,7 @@ public sealed class DropDownList : UiElement {
     private const int OutlineSize = 1;
     private const int LabelGap = 7;
     private const int ArrowMargin = 16;
+    private const int MaxRows = 10; // longer lists scroll
     private const uint TextColor = 0xB3B3B3;
 
     public int Index { get; private set; }
@@ -17,7 +19,7 @@ public sealed class DropDownList : UiElement {
     private readonly int _width;
     private readonly int _height;
     private readonly Option _selected;
-    private readonly Container _list = new();
+    private readonly ScrollableContainerV _list;
 
     private string[] _options;
 
@@ -27,6 +29,9 @@ public sealed class DropDownList : UiElement {
         _selected = AddChild(new Option(options[0], width, height));
         _selected.AddEventListener(MouseEvent.LeftClick, Open);
         _selected.AddChild(CreateArrow(height, 0));
+
+        _list = new ScrollableContainerV(new ScrollableContainerConfig { Width = width });
+        _list.AddChild(CreateArrow(height, 90));
 
         if (label != "") {
             var labelText = AddChild(new SimpleText(new TextConfig {
@@ -52,21 +57,27 @@ public sealed class DropDownList : UiElement {
         Index = index;
         _selected.SetText(Value);
 
-        _list.RemoveChildren();
-        for (var i = 0; i < options.Length; i++) {
-            var value = options[i];
-            var option = _list.AddChild(new Option(value, _width, _height));
-            option.Y = i * (_height - OutlineSize);
+        if (_list.Parent != null) {
+            FillList();
+        }
+    }
+
+    private void FillList() {
+        var rowHeight = _height - OutlineSize;
+
+        _list.Content.RemoveChildren();
+        for (var i = 0; i < _options.Length; i++) {
+            var value = _options[i];
+            var option = _list.Content.AddChild(new Option(value, _width, _height));
+            option.Y = i * rowHeight;
             option.AddEventListener(MouseEvent.LeftClick, () => {
                 Close();
                 SetValue(value); // not by index, the options can change right before the click
             });
         }
-        _list.AddChild(CreateArrow(_height, 90));
 
-        if (_list.Parent != null) {
-            PlaceList();
-        }
+        _list.Resize(_width, Math.Min(_options.Length, MaxRows) * rowHeight + OutlineSize);
+        PlaceList();
     }
 
     public void SetIndex(int index) {
@@ -98,7 +109,10 @@ public sealed class DropDownList : UiElement {
             return;
         }
 
-        PlaceList();
+        FillList();
+        if (_options.Length > MaxRows) {
+            _list.SetPosition((Index - MaxRows / 2f) / (_options.Length - MaxRows)); // the selected one is in the middle
+        }
         Stage.AddChild(_list);
         AddEventListener(Event.EnterFrame, CloseWhenMouseLeaves);
     }
@@ -107,7 +121,7 @@ public sealed class DropDownList : UiElement {
         var position = LocalToGlobal(new Vector2i(_selected.X, 0));
         _list.Scale = Stage.ScreenScale;
         _list.X = position.X;
-        _list.Y = Math.Max(0, Math.Min(position.Y, Stage.StageHeight - _list.Height));
+        _list.Y = Math.Max(0, Math.Min(position.Y, Stage.StageHeight - (int)(_list.ViewHeight * _list.ScaleY)));
     }
 
     private void Close() {
@@ -120,8 +134,12 @@ public sealed class DropDownList : UiElement {
     }
 
     private void CloseWhenMouseLeaves() {
+        if (Stage.Mouse.IsButtonDown(MouseButton.Button1)) { // could be dragging the scrollbar
+            return;
+        }
+
         var mouse = Stage.Mouse.GetMousePosition() - new Vector2i(_list.X, _list.Y);
-        if (mouse.X < 0 || mouse.Y < 0 || mouse.X >= _list.Width || mouse.Y >= _list.Height) {
+        if (mouse.X < 0 || mouse.Y < 0 || mouse.X >= _list.ViewWidth * _list.ScaleX || mouse.Y >= _list.ViewHeight * _list.ScaleY) {
             Close();
         }
     }
