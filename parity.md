@@ -171,7 +171,7 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Chat
 
 - **In:** both, except where noted.
-- **Missing:** the tell key filling in the last person who wrote (AS3 goes through all of them), the server's time for speech bubbles, the `/mscale` command, and in Astrum the colors for party chat.
+- **Missing:** the tell key filling in the last person who wrote (AS3 goes through all of them), the server's time for speech bubbles, and in Astrum the colors for party chat.
 - **Already here:** `ChatBox` has a field for the last person, but nothing sets it.
 - **AS3 files:** `ui/TextBox.as`, `map/mapoverlay/SpeechBalloon.as`
 - **Files:** `AlloyClient/Game/Components/Hud/Chat/ChatBox.cs`, `ChatBoxLine.cs`

@@ -130,9 +130,11 @@ public class ChatBox : DisplayContainer {
         if (_inFocus) {
             var hasText = _chatInput.HasText(true);
             if (hasText) {
-                var textPacket = PlayerText.CreatePacket();
-                textPacket.Text = _chatInput.Text;
-                Client.QueuePacket(textPacket);
+                if (!ChatBoxCommands.TryRun(_chatInput.Text)) {
+                    var textPacket = PlayerText.CreatePacket();
+                    textPacket.Text = _chatInput.Text;
+                    Client.QueuePacket(textPacket);
+                }
 
                 _sentMessages.Add(_chatInput.Text);
                 _sentIndex = 0;
