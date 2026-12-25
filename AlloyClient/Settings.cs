@@ -126,6 +126,7 @@ public static class Settings {
 
     // Screen
     public static readonly ValueSetting<int> FpsCap = new(-1);
+    public static readonly ValueSetting<int> Cursor = new(4); // index in the cursors sheet, -1 is the normal one
     public static readonly ValueSetting<bool> VSync = new(false);
     public static readonly ValueSetting<WindowMode> LastWindowMode = new(WindowMode.Normal);
     public static readonly ValueSetting<int> LastWindowPositionX = new(0);

@@ -39,13 +39,14 @@ public record ModelData(List<int> Indices, List<Vector3> Vertices, List<Vector3>
 
 public readonly record struct GlyphPlacement(int Page, float U0, float U1, float V0, float V1);
 
-public record StaticSheet(string File, string Lookup, int Width, int Height) {
+public record StaticSheet(string File, string Lookup, int Width, int Height, bool PreMultAlpha) {
     public static StaticSheet Parse(XElement xml, string path) {
         var file = Path.Combine(path, xml.Value);
         var lookup = xml.GetAttribute("name", "ERROR");
         var w = xml.GetAttribute("w", -1);
         var h = xml.GetAttribute("h", -1);
-        return new StaticSheet(file, lookup, w, h);
+        var preMultAlpha = xml.GetAttribute("preMultAlpha", false);
+        return new StaticSheet(file, lookup, w, h, preMultAlpha);
     }
 }
 

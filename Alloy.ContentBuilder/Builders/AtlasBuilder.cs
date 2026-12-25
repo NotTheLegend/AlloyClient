@@ -198,9 +198,24 @@ public static class AtlasBuilder {
         return false;
     }
 
+    private static ReadOnlySpan<byte> PreMultiplyAlpha(ReadOnlySpan<byte> pixels) {
+        var result = pixels.ToArray();
+        for (var i = 0; i < result.Length; i += 4) {
+            var alpha = result[i + 3];
+            result[i] = (byte)(result[i] * alpha / 255);
+            result[i + 1] = (byte)(result[i + 1] * alpha / 255);
+            result[i + 2] = (byte)(result[i + 2] * alpha / 255);
+        }
+        return result;
+    }
+
     private static unsafe void ParseSheet(StbRectPack.stbrp_context* contextPtr, LayerState layers, StaticSheet sheet, Atlas atlas) {
         using var image = StbImage.Load(File.ReadAllBytes(sheet.File), StbiImageFormat.Rgba);
         var pixels = image.AsSpan<byte>();
+        if (sheet.PreMultAlpha) {
+            pixels = PreMultiplyAlpha(pixels);
+        }
+
         var cutWidth = sheet.Width;
         var cutHeight = sheet.Height;
         

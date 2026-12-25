@@ -31,5 +31,12 @@ public sealed class TextureArray {
         GL.TextureSubImage3D(Handle, 0, 0, 0, layer, Width, Height, 1, PixelFormat.Rgba, PixelType.UnsignedByte, data);
     }
 
+    // Reads them back from the gpu, not for every frame
+    public Color[] GetPixels(int layer, int x, int y, int width, int height) {
+        var pixels = new Color[width * height];
+        GL.GetTextureSubImage(Handle, 0, x, y, layer, width, height, 1, PixelFormat.Rgba, PixelType.UnsignedByte, pixels.Length * 4, pixels);
+        return pixels;
+    }
+
     public void Delete() => GL.DeleteTexture(Handle);
 }

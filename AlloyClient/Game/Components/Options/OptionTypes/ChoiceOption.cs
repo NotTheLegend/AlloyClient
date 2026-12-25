@@ -8,19 +8,23 @@ namespace AlloyClient.Game.Components.Options.OptionTypes;
 
 public sealed class ChoiceOption<T> : Option {
 
-    private const double HoldTime = 1500;
+    private const double HoldTime = 1000;
 
     private readonly ValueSetting<T> _setting;
     private readonly T[] _choices;
     private readonly Func<T, string> _getName;
+    private readonly Func<T, Sprite> _getIcon;
+    private readonly int _iconSize;
     private readonly OptionBox _box;
     private readonly Timer _holdTimer = new(HoldTime, 1);
     private bool _showedChoices;
 
-    public ChoiceOption(ValueSetting<T> setting, T[] choices, Func<T, string> getName, string label, string description, Action onChange = null, Func<bool> isEnabled = null) : base(setting, label, description, onChange, isEnabled) {
+    public ChoiceOption(ValueSetting<T> setting, T[] choices, Func<T, string> getName, string label, string description, Action onChange = null, Func<bool> isEnabled = null, Func<T, Sprite> getIcon = null, int iconSize = 0) : base(setting, label, description, onChange, isEnabled) {
         _setting = setting;
         _choices = choices;
         _getName = getName;
+        _getIcon = getIcon;
+        _iconSize = iconSize;
         _box = Control.AddChild(new OptionBox(8));
         _box.AddEventListener(MouseEvent.LeftClick, () => Cycle(1));
         _box.AddEventListener(MouseEvent.RightClick, () => Cycle(-1));
@@ -81,6 +85,8 @@ public sealed class ChoiceOption<T> : Option {
     private void ShowChoices() {
         _showedChoices = true;
         _box.SetActive(true);
-        ShowTooltip(new ChoiceTooltip(_choices.Select(_getName).ToArray(), Array.IndexOf(_choices, _setting.Value)));
+        var names = _choices.Select(_getName).ToArray();
+        var selected = Array.IndexOf(_choices, _setting.Value);
+        ShowTooltip(_getIcon == null ? new ChoiceTooltip(names, selected) : new ChoiceTooltip(names, _choices.Select(_getIcon).ToArray(), _iconSize, selected));
     }
 }

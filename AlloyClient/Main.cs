@@ -28,6 +28,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
     public static readonly Signal OnQuit = new ();
     public static readonly Signal<ScreenType> OnScreenChange = new();
     public static readonly Signal OnFullscreenToggle = new();
+    public static readonly Signal OnCursorChange = new();
     
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Main));
     
@@ -92,6 +93,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         OnQuit.Add(Exit);
         OnScreenChange.Add(SetGraphicOptions);
         OnFullscreenToggle.Add(ToggleFullscreen);
+        OnCursorChange.Add(ApplyCursor);
     }
     
     [SuppressMessage("ReSharper.DPA", "DPA0003: Excessive memory allocations in LOH")]
@@ -111,6 +113,8 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         ModelData.Load();
         SliceLibrary.Load();
         ConditionEffects.Init();
+        CustomCursor.Load();
+        ApplyCursor();
         
         // Set texture units
         var gameAtlasSampler = new Sampler(Atlas.Textures, TextureFilter.Nearest, 0);
@@ -166,6 +170,8 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         }
     }
     
+    private void ApplyCursor() => CustomCursor.Apply(Window);
+
     private void SetGraphicOptions(ScreenType mode) {
         switch (mode) {
             case ScreenType.Menu:

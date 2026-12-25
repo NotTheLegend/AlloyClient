@@ -6,6 +6,7 @@
 
     <!-- Core UI / Misc -->
     <Image name="cursors"          w="32" h="32">Cursors.png</Image>
+    <Image name="cursorsPreMult"   w="32" h="32" preMultAlpha="true">Cursors.png</Image> <!-- for X11, Windows multiplies them itself -->
     <Image name="tileAlphaBlend"   w="8"  h="8" >AlphaTileBlends.png</Image>
     <Image name="invisible"        w="8"  h="8" >invisible.png</Image>
     <Image name="redLootBag"       w="8"  h="8" >RedLootBag.png</Image>

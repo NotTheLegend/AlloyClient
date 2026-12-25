@@ -1,9 +1,14 @@
 ﻿using System.Linq;
+using Alloy.UiLib.BuiltIn;
+using Alloy.UiLib.Core;
+using AlloyClient.Display;
 using AlloyClient.Game.Components.Options.OptionTypes;
 
 namespace AlloyClient.Game.Components.Options;
 
 public static class OptionTabs {
+
+    private const int CursorSize = 32;
 
     public static readonly (string Name, Func<Option[][]> Create)[] All = [
         ("Controls", CreateControls),
@@ -108,9 +113,14 @@ public static class OptionTabs {
             Toggle(Settings.VSync, "VSync", "This toggles whether the frame rate follows your monitor", ApplyFrameRate),
             new ChoiceOption<int>(Settings.FpsCap, [30, 60, 90, 120, 144, 165, 240, 300, 360, -1], value => value > 0 ? $"{value}" : "None", "FPS Cap", "This allows you to choose a frame rate cap", ApplyFrameRate, () => !Settings.VSync)
         ], [
-            new ChoiceOption<float>(Settings.CameraZoom, [2f, 1.5f, 1f, 0.9f, 0.8f, 0.7f, 0.6f, 0.5f], Percent, "Zoom", "Zooms your game in and out so you can see more or less at once. You can also use Shift + Scroll.")
+            new ChoiceOption<float>(Settings.CameraZoom, [2f, 1.5f, 1f, 0.9f, 0.8f, 0.7f, 0.6f, 0.5f], Percent, "Zoom", "Zooms your game in and out so you can see more or less at once. You can also use Shift + Scroll."),
+            new ChoiceOption<int>(Settings.Cursor, [-1, ..Enumerable.Range(0, CustomCursor.Count)], value => value < 0 ? "OS" : $"{value}", "Cursor", "Changing this will give you a new mouse cursor", Main.OnCursorChange.Dispatch, null, CursorIcon, CursorSize)
         ]
     ];
+
+    private static Sprite CursorIcon(int index) => index < 0 ? null : new ObjectRect(new ObjectRectConfig {
+        Texture = CustomCursor.GetTexture(index), Width = CursorSize, Height = CursorSize, OutlineEnabled = false, GlowEnabled = false
+    });
 
     private static Option[][] CreateSound() => [
         [
