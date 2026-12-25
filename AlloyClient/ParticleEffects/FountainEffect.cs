@@ -6,6 +6,7 @@ namespace AlloyClient.ParticleEffects;
 public class FountainEffect : ParticleEffect {
 
     private const int Buffer = 50;
+    private const float Size = 1.5f;
 
     private int _count;
     private readonly ParticleData[] _particles = new ParticleData[Buffer]; // ssbo data
@@ -30,6 +31,7 @@ public class FountainEffect : ParticleEffect {
             
             _data[_count] = new FountainParticle(time, MathHelper.TwoPi * Random.Shared.NextSingle());
             _particles[_count] = new ParticleData(SetStartPosition(_data[_count], time), _color);
+            _particles[_count].Position.W = Size;
             
             _count++;
         }

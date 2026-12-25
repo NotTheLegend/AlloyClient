@@ -24,7 +24,7 @@ internal class RingEffect : ParticleEffect {
             var p = new Vector2(_position.X + Radius * MathF.Cos(angle), _position.Y + Radius * MathF.Sin(angle));
             var q = new Vector2(_position.X + Radius * 0.9f * MathF.Cos(angle),
                 _position.Y + Radius * 0.9f * MathF.Sin(angle));
-            var part = new SparkerEffect(SIZE, Color, LIFETIME, 0.5f, q, p);
+            var part = new SparkerEffect(SIZE, Color, LIFETIME, q, p);
             Map.AddParticleEffect(part);
         }
 

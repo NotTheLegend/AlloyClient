@@ -3,13 +3,16 @@
 uniform mat4 FullMatrix;
 uniform mat4 BillMatrix;
 
+// In tiles. As big as one pixel of a sprite (5/56, see Camera.EntityScale), plus an outline of 1/56 on each side
+const float halfSize = 3.5 / 56.0;
+
 const vec2 particlePos[6] = vec2[6](
-    vec2(-0.1, 0.1),
-    vec2(0.1, 0.1),
-    vec2(-0.1, -0.1),
-    vec2(-0.1, -0.1),
-    vec2(0.1, 0.1),
-    vec2(0.1, -0.1)
+    vec2(-halfSize, halfSize),
+    vec2(halfSize, halfSize),
+    vec2(-halfSize, -halfSize),
+    vec2(-halfSize, -halfSize),
+    vec2(halfSize, halfSize),
+    vec2(halfSize, -halfSize)
 );
 
 const vec2 particleUV[6] = vec2[6](

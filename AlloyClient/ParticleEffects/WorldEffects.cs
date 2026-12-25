@@ -74,7 +74,7 @@ public static class WorldEffects {
 
     private static Vector2 FromAngle(float angle) => new(MathF.Cos(angle), MathF.Sin(angle));
 
-    private static void AddSparker(Vector2 start, Vector2 end, uint color, int lifetime) => Map.AddParticleEffect(new SparkerEffect(100, color, lifetime, 0.5f, start, end));
+    private static void AddSparker(Vector2 start, Vector2 end, uint color, int lifetime) => Map.AddParticleEffect(new SparkerEffect(100, color, lifetime, start, end));
 
     // Goes in a random direction
     private static void AddSpark(Vector2 position, int size, uint color, int lifetime, float speed, float z = 0.5f) {

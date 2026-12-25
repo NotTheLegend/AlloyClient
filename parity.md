@@ -68,7 +68,6 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
   - Weapon shots from other players (`AllyShoot`), and shots from allies.
   - Area damage from enemies (`Aoe`, also needs `AoeAck`).
   - Damage from the ground, and tiles that push the player.
-  - Condition effects in the hit text ("Slowed", "Immune", ...).
   - Astrum only: more projectile paths (`CirclePath2`, `CirclePath3`, `LinePath2`, `OrbitPath`) and removing an enemy's shots when the server says so.
 - **Already here:** the player's and enemies' own shots with hit detection, shots from abilities, and the packets with empty handlers.
 - **AS3 files:** `objects/Projectile.as`, `objects/GameObject.as` (`damage`), `kabam/rotmg/messaging/impl/GameServerConnection.as`
