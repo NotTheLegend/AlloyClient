@@ -161,10 +161,10 @@ public sealed class UserInput : DisplayObject {
         var key = args.Code;
 
         switch (true) {
-            case true when Settings.RotateLeft.Equals(key):
+            case true when Settings.AllowRotation && Settings.RotateLeft.Equals(key):
                 _rotateLeft = 1;
                 break;
-            case true when Settings.RotateRight.Equals(key):
+            case true when Settings.AllowRotation && Settings.RotateRight.Equals(key):
                 _rotateRight = 1;
                 break;
             case true when Settings.MoveUp.Equals(key):

@@ -161,8 +161,8 @@ public sealed class Stage : DisplayContainer {
 
         switch (button) {
             case MouseButton.Button1: _leftClickTarget = _lastHighestSprite; break;
-            case MouseButton.Button2: _middleClickTarget = _lastHighestSprite; break;
-            case MouseButton.Button3: _rightClickTarget = _lastHighestSprite; break;
+            case MouseButton.Button2: _rightClickTarget = _lastHighestSprite; break;
+            case MouseButton.Button3: _middleClickTarget = _lastHighestSprite; break;
         }
             
         DispatchMouseEvent(button.AsEventType(true));
@@ -182,8 +182,8 @@ public sealed class Stage : DisplayContainer {
                 }
                 DispatchMouseEvent(MouseEvent.LeftClick);
                 break;
-            case MouseButton.Button2 when _middleClickTarget == _lastHighestSprite: DispatchMouseEvent(MouseEvent.MiddleClick); break;
-            case MouseButton.Button3 when _rightClickTarget == _lastHighestSprite: DispatchMouseEvent(MouseEvent.RightClick); break;
+            case MouseButton.Button2 when _rightClickTarget == _lastHighestSprite: DispatchMouseEvent(MouseEvent.RightClick); break;
+            case MouseButton.Button3 when _middleClickTarget == _lastHighestSprite: DispatchMouseEvent(MouseEvent.MiddleClick); break;
         }
     }
 

@@ -137,10 +137,10 @@ public static class Settings {
     public static readonly ValueSetting<bool> PlaySfx = new(true);
     
     // Chat
-    public static readonly ValueSetting<int> ChatInclude = new(0);
+    public static readonly ValueSetting<ChatInclude> ChatInclude = new(AlloyClient.ChatInclude.None);
     public static readonly ValueSetting<bool> ChatVisible = new(true);
-    public static readonly ValueSetting<float> ChatScaling = new(0f);
-    public static readonly ValueSetting<int> ChatHideList = new(0);
+    public static readonly ValueSetting<float> ChatScale = new(1f);
+    public static readonly ValueSetting<ChatFilter> ChatHideList = new(ChatFilter.All);
 
     // Particles
     public static readonly ValueSetting<bool> EyeCandyParticles = new(true);
@@ -155,7 +155,7 @@ public static class Settings {
     
     #endregion
     
-    public static readonly InputSetting[] Inputs;
+    private static readonly InputSetting[] Inputs;
 
     private static readonly ReadOnlyDictionary<string, ISettingType> SettingsLookup;
 
@@ -174,9 +174,12 @@ public static class Settings {
         Inputs = SettingsLookup.Select(pair => pair.Value).OfType<InputSetting>().ToArray();
     }
 
-    public static void ResetToDefault() {
-        foreach (var (key, setting) in SettingsLookup) {
-            setting.ResetToDefault();
+    // A key can only do one thing
+    public static void UnbindOthers(InputSetting setting) {
+        foreach (var other in Inputs) {
+            if (other != setting && other.Key == setting.Key) {
+                other.Set(Scancode.Unknown);
+            }
         }
     }
 
