@@ -35,8 +35,8 @@ public class Text : IncomingPacket<Text> {
     public override void Handle() {
         ChatBox.AddChatLine.Dispatch(new ChatBoxLineData(Main.GetTime(), Name, NumStars, Recipient, Txt));
 
-        if (Map.Entities.TryGetValue(ObjectId, out var en)) {
-            ChatLayer.QueueSpeech(new SpeechData(en, Txt, Recipient));
+        if (BubbleTime > 0 && Map.Entities.TryGetValue(ObjectId, out var en)) {
+            ChatLayer.QueueSpeech(new SpeechData(en, Txt, Recipient, BubbleTime * 1000));
         }
     }
 

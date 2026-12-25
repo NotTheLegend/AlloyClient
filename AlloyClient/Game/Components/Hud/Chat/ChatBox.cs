@@ -1,4 +1,5 @@
-﻿using AlloyClient.Networking;
+﻿using System.Collections.Generic;
+using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
@@ -26,7 +27,9 @@ public class ChatBox : DisplayContainer {
     private readonly Container _chatContainer;
     private readonly TextInput _chatInput;
     private bool _inFocus;
-    private string _recentTeller = string.Empty;
+
+    private readonly List<string> _recentTells = []; // names, the last one is the most recent
+    private int _tellIndex;
 
     private readonly RollingList<string> _sentMessages = new(25);
     private int _sentIndex; // how many messages back the input is showing, 0 = what the user typed
@@ -100,7 +103,19 @@ public class ChatBox : DisplayContainer {
 
     private void AddChatBoxLine(ChatBoxLineData data) {
         _lines.Add(data);
+        AddRecentTell(data);
         Refresh();
+    }
+
+    private void AddRecentTell(ChatBoxLineData data) {
+        if (data.Recipient == string.Empty || data.Recipient.StartsWith('*')) { // *Guild* is a chat, not a player
+            return;
+        }
+
+        var name = data.ToMe ? data.Name.TrimStart(ChatBoxLine.AdminNameChar) : data.Recipient;
+        _recentTells.Remove(name);
+        _recentTells.Add(name);
+        _tellIndex = _recentTells.Count;
     }
 
     private void Refresh() {
@@ -152,12 +167,22 @@ public class ChatBox : DisplayContainer {
             return;
         }
 
-        if (text == "/tell " && !string.IsNullOrWhiteSpace(_recentTeller)) {
-            text = $"/tell {_recentTeller} ";
-        }
-        
         _chatInput.SetText(text);
         OnKeyFocus();
+
+        if (text == "/tell ") {
+            ShowRecentTell(-1);
+        }
+    }
+
+    private void ShowRecentTell(int direction) {
+        if (_recentTells.Count == 0) {
+            _chatInput.SetText("/tell ");
+            return;
+        }
+
+        _tellIndex = Math.Clamp(_tellIndex + direction, 0, _recentTells.Count - 1);
+        _chatInput.SetText($"/tell {_recentTells[_tellIndex]} ");
     }
 
     private void OnKeyFocus() {
@@ -178,6 +203,7 @@ public class ChatBox : DisplayContainer {
         UserInput.SetManualFocus(false);
         Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         _inFocus = true;
+        _tellIndex = _recentTells.Count;
     }
 
     private void UnfocusTextInput() {
@@ -193,6 +219,8 @@ public class ChatBox : DisplayContainer {
             ScrollSentMessages(1);
         } else if (args.Code == Scancode.DownArrow) {
             ScrollSentMessages(-1);
+        } else if (args.Code == Scancode.Tab) { // not the tell key's setting, that could be a letter
+            ShowRecentTell(args.Shift ? 1 : -1);
         }
     }
 

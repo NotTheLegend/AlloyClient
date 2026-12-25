@@ -7,7 +7,7 @@ using Alloy.UiLib.Core;
 
 namespace AlloyClient.Ui.Chat;
 
-public record struct SpeechData(Entity Owner, string Text, string Recipient, SpeechColors Colors = SpeechColors.Default, bool Bold = false, int LifetimeMs = 5000);
+public record struct SpeechData(Entity Owner, string Text, string Recipient, int LifetimeMs, SpeechColors Colors = SpeechColors.Default, bool Bold = false);
 
 public sealed class SpeechBubble : Sprite {
 

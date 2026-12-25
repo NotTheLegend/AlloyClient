@@ -161,20 +161,12 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 
 - **In:** both, except where noted.
 - **Missing:**
-  - Options that are in the menu but do nothing: performance stats, center player (and its key), switch tabs, backpack swap, reset map scale, bag priority, tell list, show chat, chat scale, particles and render distance. The item, potion and ability keys are listed under Using items and Abilities.
+  - Options that are in the menu but do nothing: performance stats, center player (and its key), switch tabs, backpack swap, reset map scale, bag priority, show chat, chat scale, particles and render distance. The item, potion and ability keys are listed under Using items and Abilities.
   - Options that aren't there: minimap zoom keys, quest portraits, shadows, text bubbles, trade and guild invite popups, health bars, custom cursors, weapon sounds, and hiding shots, damage and notifications of allies.
   - Astrum only: keys for the special ability, crouching, showing all stats and teleporting to places, lists for which players and allies to show, damage counter, tier tags, projectile outlines and quality.
   - Astrum also has the options on the title screen.
 - **AS3 files:** `ui/options/`, `parameters/Parameters.as`
 - **Files:** `AlloyClient/Game/Components/Options/OptionTabs.cs`, `AlloyClient/Settings.cs`
-
-## Chat
-
-- **In:** both, except where noted.
-- **Missing:** the tell key filling in the last person who wrote (AS3 goes through all of them), the server's time for speech bubbles, and in Astrum the colors for party chat.
-- **Already here:** `ChatBox` has a field for the last person, but nothing sets it.
-- **AS3 files:** `ui/TextBox.as`, `map/mapoverlay/SpeechBalloon.as`
-- **Files:** `AlloyClient/Game/Components/Hud/Chat/ChatBox.cs`, `ChatBoxLine.cs`
 
 ## Menu screens and account
 

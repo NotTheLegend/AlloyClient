@@ -66,8 +66,7 @@ public static class OptionTabs {
             new KeyOption(Settings.Chat, "Activate Chat", "This key will bring up the chat input box"),
             new KeyOption(Settings.ChatCommand, "Start Chat Command", "This key will bring up the chat with a '/' prepended to allow for commands such as /who, /ignore, etc.")
         ], [
-            new KeyOption(Settings.TellKey, "Begin Tell", "This key will bring up a tell (private message) in the chat input box"),
-            new ChoiceOption<ChatInclude>(Settings.ChatInclude, Enum.GetValues<ChatInclude>(), value => $"{value}", "Include In Begin Tell", "Which other chats the tell key goes through")
+            new KeyOption(Settings.TellKey, "Begin Tell", "This key will bring up a tell (private message) in the chat input box")
         ], [
             new KeyOption(Settings.GuildChat, "Begin Guild Chat", "This key will bring up a guild chat in the chat input box"),
             new KeyOption(Settings.PartyChat, "Begin Party Chat", "This key will bring up a party chat in the chat input box")

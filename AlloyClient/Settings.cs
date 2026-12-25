@@ -137,7 +137,6 @@ public static class Settings {
     public static readonly ValueSetting<bool> PlaySfx = new(true);
     
     // Chat
-    public static readonly ValueSetting<ChatInclude> ChatInclude = new(AlloyClient.ChatInclude.None);
     public static readonly ValueSetting<bool> ChatVisible = new(true);
     public static readonly ValueSetting<float> ChatScale = new(1f);
     public static readonly ValueSetting<ChatFilter> ChatHideList = new(ChatFilter.All);

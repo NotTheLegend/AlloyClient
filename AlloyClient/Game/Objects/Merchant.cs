@@ -90,6 +90,6 @@ public sealed class Merchant(ushort type) : SellableObject(type) {
 
         _messageIndex = (_messageIndex + 1) % messages.Count;
         var (text, colors) = messages[_messageIndex];
-        ChatLayer.QueueSpeech(new SpeechData(this, text, "", colors, true, BubbleTime));
+        ChatLayer.QueueSpeech(new SpeechData(this, text, "", BubbleTime, colors, true));
     }
 }

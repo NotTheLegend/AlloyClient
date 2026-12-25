@@ -10,13 +10,6 @@ public enum FullscreenType {
     Borderless
 }
 
-public enum ChatInclude {
-    None,
-    Guild,
-    Party,
-    GP
-}
-
 public enum ChatFilter {
     All,
     None,
