@@ -1,16 +1,41 @@
 ﻿using System.Runtime.InteropServices;
 using OpenTK.Platform;
+using OpenTK.Platform.Native.X11;
 
 namespace AlloyClient.Game.Components.Options.Ui;
 
 public static partial class KeyNames {
 
+    // Settings store where a key is, what's printed on it depends on the keyboard layout (Q is A on a french one).
+    // OpenTK numbers the keys like USB does, but Windows and Linux still use the numbers of old PC keyboards:
+    // Q is 17 in OpenTK and 16 (0x10) for them. A key's place in this string is its PC number
+    private const string PcKeys = "  1234567890-=  QWERTYUIOP[]  ASDFGHJKL;'` \\ZXCVBNM,./";
+    private const int PcKeyNextToShift = 0x56; // only on european keyboards
+    private const int X11KeyOffset = 8;
+
+    private const uint PcKeyToVirtualKey = 1;
     private const uint VirtualKeyToChar = 2;
+    private const uint XkbUseCoreKbd = 0x100;
+
     private const char MaxFontChar = 'ÿ';
 
     public static string Get(Scancode scancode) => scancode switch {
         Scancode.Unknown => "[Unset]",
-        (>= Scancode.A and <= Scancode.D0) or (>= Scancode.Dash and <= Scancode.QuestionMark) or Scancode.NonUSSlashBar => GetPrinted(scancode),
+        >= Scancode.A and <= Scancode.Z => GetPrinted((char)('A' + (scancode - Scancode.A))),
+        >= Scancode.D1 and <= Scancode.D9 => $"{scancode - Scancode.D1 + 1}",
+        Scancode.D0 => "0",
+        Scancode.Dash => GetPrinted('-'),
+        Scancode.Equals => GetPrinted('='),
+        Scancode.LeftBrace => GetPrinted('['),
+        Scancode.RightBrace => GetPrinted(']'),
+        Scancode.Pipe => GetPrinted('\\'),
+        Scancode.SemiColon => GetPrinted(';'),
+        Scancode.LeftApostrophe => GetPrinted('\''),
+        Scancode.GraveAccent => GetPrinted('`'),
+        Scancode.Comma => GetPrinted(','),
+        Scancode.Period => GetPrinted('.'),
+        Scancode.QuestionMark => GetPrinted('/'),
+        Scancode.NonUSSlashBar => GetPrinted("< >", PcKeyNextToShift),
         Scancode.Return => "Enter",
         Scancode.Escape => "Esc",
         Scancode.Spacebar => "Space",
@@ -47,37 +72,52 @@ public static partial class KeyNames {
         _ => $"{scancode}"
     };
 
-    // A scancode is only a place on the keyboard, what's printed there depends on the layout (Q is A on a french one)
-    private static string GetPrinted(Scancode scancode) {
-        var key = Toolkit.Keyboard.GetKeyFromScancode(scancode);
-        return key switch {
-            (>= Key.D0 and <= Key.D9) or (>= Key.A and <= Key.Z) => $"{(char)key}",
-            Key.Plus => GetSymbol(0xBB, "="),
-            Key.Comma => GetSymbol(0xBC, ","),
-            Key.Minus => GetSymbol(0xBD, "-"),
-            Key.Period => GetSymbol(0xBE, "."),
-            Key.OEM1 => GetSymbol(0xBA, ";"),
-            Key.OEM2 => GetSymbol(0xBF, "/"),
-            Key.OEM3 => GetSymbol(0xC0, "`"),
-            Key.OEM4 => GetSymbol(0xDB, "["),
-            Key.OEM5 => GetSymbol(0xDC, "\\"),
-            Key.OEM6 => GetSymbol(0xDD, "]"),
-            Key.OEM7 => GetSymbol(0xDE, "'"),
-            Key.OEM8 => GetSymbol(0xDF, "OEM8"),
-            Key.OEM102 => GetSymbol(0xE2, "< >"),
-            _ => $"{scancode}"
-        };
-    }
+    private static string GetPrinted(char usName) => GetPrinted($"{usName}", PcKeys.IndexOf(usName));
 
-    private static string GetSymbol(uint virtualKey, string usName) {
-        if (!OperatingSystem.IsWindows()) {
-            return usName;
+    private static string GetPrinted(string usName, int pcKey) {
+        var symbol = '\0';
+        if (OperatingSystem.IsWindows()) {
+            symbol = GetWindowsSymbol(pcKey);
+        } else if (OperatingSystem.IsLinux()) {
+            symbol = GetLinuxSymbol(pcKey);
         }
 
-        var symbol = char.ToUpper((char)MapVirtualKeyW(virtualKey, VirtualKeyToChar));
+        symbol = char.ToUpperInvariant(symbol);
         return symbol is > ' ' and <= MaxFontChar ? $"{symbol}" : usName;
+    }
+
+    private static char GetWindowsSymbol(int pcKey) => (char)MapVirtualKeyW(MapVirtualKeyW((uint)pcKey, PcKeyToVirtualKey), VirtualKeyToChar);
+
+    private static char GetLinuxSymbol(int pcKey) {
+        if (Toolkit.Window is not X11WindowComponent window) {
+            return '\0';
+        }
+
+        var display = window.GetX11Display();
+        XkbGetState(display, XkbUseCoreKbd, out var state);
+        var keySym = XkbKeycodeToKeysym(display, (byte)(pcKey + X11KeyOffset), state.Layout, 0);
+        return (uint)keySym switch {
+            <= MaxFontChar => (char)keySym, // the first ones are the same as the characters
+            0xFE50 => '`', // these are accents that wait for a letter
+            0xFE51 => '´',
+            0xFE52 => '^',
+            0xFE53 => '~',
+            0xFE57 => '¨',
+            _ => '\0'
+        };
     }
 
     [LibraryImport("user32")]
     private static partial uint MapVirtualKeyW(uint code, uint mapType);
+
+    [LibraryImport("libX11.so.6")]
+    private static partial int XkbGetState(nint display, uint device, out XkbState state);
+
+    [LibraryImport("libX11.so.6")]
+    private static partial nuint XkbKeycodeToKeysym(nint display, byte keycode, uint layout, uint level);
+
+    [StructLayout(LayoutKind.Sequential, Size = 18)]
+    private struct XkbState {
+        public byte Layout;
+    }
 }
