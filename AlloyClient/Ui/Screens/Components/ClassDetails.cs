@@ -2,7 +2,6 @@
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using AlloyClient.Assets.Libraries;
-using AlloyClient.Data;
 using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Ui.Components;
 using AlloyClient.Ui.Components.Elements;
@@ -12,72 +11,70 @@ namespace AlloyClient.Ui.Screens.Components;
 
 public sealed class ClassDetails : UiContainer {
 
-    public const int DetailsHeight = 236;
+    public const int PanelWidth = 390;
 
-    private const int FontSize = 16;
-    private const int StatsX = 200; // the titles end here
-    private const int ValuesX = StatsX + 12;
-    private const int DescriptionWidth = 250;
-    private const int MiddleWidth = 172;
-    private const int CharacterSize = 110;
-    private const float EquipmentScale = 0.8f;
-    private const int WalkFrameTime = 250;
+    private const int Margin = 34;
+    private const int InnerWidth = PanelWidth - Margin * 2;
+    private const int BarHeight = 5;
+    private const float EquipmentScale = 0.73f;
+    private const uint FameColor = 0xEACC6C;
+    private const uint LabelColor = 0xB3B3B3;
 
-    private readonly int _sideWidth; // left and right of the character
-    private readonly int _rightX; // center of the right side
-
-    private readonly StarsView _stars;
-    private readonly SimpleText _level;
-    private readonly SimpleText _fame;
-    private readonly ObjectRect _fameIcon;
-    private readonly SimpleText _nextGoalTitle;
-    private readonly SimpleText _nextGoal;
-    private readonly ObjectRect _character;
+    private readonly ClassSprite _character;
     private readonly SimpleText _name;
+    private readonly SimpleText _level;
+    private readonly StarsView _stars;
+    private readonly SimpleText _fame;
+    private readonly ColorRect _nextStarBar;
     private readonly SimpleText _description;
+    private readonly StatSpread _stats;
     private EquippedGrid _equipment;
-    private AtlasData[] _frames;
 
-    public ClassDetails(int width) {
-        _sideWidth = (width - MiddleWidth) / 2;
-        _rightX = width - _sideWidth / 2;
-        AddChild(new CutEdgeRect(new CutEdgeConfig {
-            Width = width, Height = DetailsHeight, CutX = NewCharacterScreen.BoxCut, CutY = NewCharacterScreen.BoxCut, Cuts = CutEdges.Bottom, Color = Color.RGB(NewCharacterScreen.BoxColor)
-        }));
+    public ClassDetails() {
+        AddChild(new CutEdgePanel(NewCharacterScreen.PanelColor, NewCharacterScreen.OutlineColor, 3, 20, 6)).Resize(PanelWidth, NewCharacterScreen.PanelHeight);
+        AddChild(new CutEdgeRect(new CutEdgeConfig { X = 16, Y = 16, Width = PanelWidth - 32, Height = 206, CutX = 14, CutY = 14, Cuts = CutEdges.Top, Color = Color.RGB(NewCharacterScreen.BoxColor) }));
 
-        AddTitle("Class Quests Completed", 48);
-        AddTitle("Highest Level Achieved", 76);
-        AddTitle("Most Fame Achieved", 104);
+        _character = AddChild(new ClassSprite(Const.DefaultClass, 120, 5, 150));
+        _name = AddText("", PanelWidth / 2, 140, 34, 0xFFFFFF);
+        _name.Anchor = UiAnchor.TopMiddle;
 
         _stars = AddChild(new StarsView());
-        _stars.X = ValuesX;
-        _stars.Y = 44;
-        _level = AddText(ValuesX, 74, 18, 0xFFFFFF);
-        _fame = AddText(ValuesX, 102, 18, 0xEACC6C);
-        _fameIcon = AddChild(new ObjectRect(new ObjectRectConfig { Texture = TextureHelper.FromGameAtlas("lofiObj3", 0xE0), Y = 97, Width = 26, Height = 26 }));
+        _stars.X = (PanelWidth - _stars.Width) / 2;
+        _stars.Y = 183;
+        AddChild(new ColorRect(new ColorRectConfig { X = Margin, Y = 210, Width = InnerWidth, Height = BarHeight, Color = Color.RGB(0x282828) }));
+        _nextStarBar = AddChild(new ColorRect(new ColorRectConfig { X = Margin, Y = 210, Color = Color.RGB(FameColor) }));
 
-        _nextGoalTitle = AddText(0, 142, FontSize, 0xFFFFFF);
-        _nextGoalTitle.SetText("Next Goal:");
-        _nextGoalTitle.X = (_sideWidth - _nextGoalTitle.Width) / 2;
-        _nextGoal = AddChild(new SimpleText(new TextConfig { Y = 164, FontSize = FontSize, GlowStyle = new GlowStyle(Color.Black, 3) }));
-
-        _character = AddChild(new ObjectRect(new ObjectRectConfig { X = width / 2, Y = 64, Width = CharacterSize, Height = CharacterSize, Anchor = UiAnchor.Middle }));
-
-        _name = AddChild(new SimpleText(new TextConfig { X = width / 2, Y = 146, FontSize = 27, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3), Anchor = UiAnchor.Middle }));
+        AddText("Highest level achieved", Margin, 229, 15, LabelColor);
+        _level = AddText("", PanelWidth - Margin, 229, 15, 0xFFFFFF);
+        _level.Anchor = UiAnchor.TopRight;
+        AddText("Highest fame achieved", Margin, 249, 15, LabelColor);
+        _fame = AddText("", PanelWidth - Margin - 22, 249, 15, FameColor);
+        _fame.Anchor = UiAnchor.TopRight;
+        AddChild(new ObjectRect(new ObjectRectConfig { Texture = TextureHelper.FromGameAtlas("lofiObj3", 0xE0), X = PanelWidth - Margin - 20, Y = 246, Width = 22, Height = 22 }));
 
         _description = AddChild(new SimpleText(new TextConfig {
-            X = _rightX, Y = 44, FontSize = 18, GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = DescriptionWidth, Layout = new TextLayout(TextAlign.Center), Anchor = UiAnchor.TopMiddle
+            X = PanelWidth / 2, Y = 274, FontSize = 16, GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = 336, Layout = new TextLayout(TextAlign.Center), Anchor = UiAnchor.TopMiddle
         }));
-        var startsWith = AddText(0, 122, FontSize, 0xFFFFFF);
-        startsWith.SetText("Starts with:");
-        startsWith.X = _rightX - startsWith.Width / 2;
+
+        AddText("Starts with", Margin, 330, 16, 0xFFFFFF);
+
+        _stats = AddChild(new StatSpread(InnerWidth));
+        _stats.X = Margin;
+        _stats.Y = 366;
     }
 
     public void SetClass(ushort classType) {
         var properties = ObjectLibrary.TypeToObjectProps[classType];
         _name.SetText(properties.ObjectId);
         _description.SetText(properties.Description.Trim());
-        SetStats(classType, properties.ObjectId);
+        _stats.SetClass(classType);
+
+        var fame = ClassUtils.GetBestFame(classType);
+        var nextFame = FameUtils.NextStarFame(fame, 0);
+        _level.SetText($"{ClassUtils.GetBestLevel(classType)}");
+        _stars.SetStars(FameUtils.FameToStar(fame));
+        _fame.SetText($"{fame}");
+        _nextStarBar.Resize(nextFame == -1 ? InnerWidth : InnerWidth * fame / nextFame, BarHeight);
 
         if (_equipment != null) {
             RemoveChild(_equipment);
@@ -86,46 +83,15 @@ public sealed class ClassDetails : UiContainer {
         var items = properties.Equipment.Take(4).Select(type => ObjectLibrary.GetItem(type ?? 0)).ToArray();
         _equipment = AddChild(new EquippedGrid(items, properties.SlotTypes));
         _equipment.Scale = new Vector2(EquipmentScale);
-        _equipment.X = _rightX - _equipment.Width / 2;
-        _equipment.Y = 146;
-    }
-    
-    public void SetCharacter(ushort type) {
-        _frames = ObjectLibrary.TypeToTextureData[type].AnimatedTextures.FaceDown;
-        UpdateFrame();
+        _equipment.X = PanelWidth - Margin - _equipment.Width;
+        _equipment.Y = 320;
     }
 
-    private void SetStats(ushort classType, string name) {
-        var stats = GlobalData.Get<AccountData>()?.Stats.ClassStats.FirstOrDefault(s => s.ObjectType == classType);
-        var bestFame = stats?.BestFame ?? 0;
+    public void SetCharacter(ushort type) => _character.SetType(type);
 
-        _stars.SetStars(FameUtils.FameToStar(bestFame));
-        _level.SetText($"{stats?.BestLevel ?? 0}");
-        _fame.SetText($"{bestFame}");
-        _fameIcon.X = _fame.X + _fame.Width + 2;
+    protected override void OnAddedToStage() => _character.Walk();
 
-        var nextFame = FameUtils.NextStarFame(bestFame, 0);
-        _nextGoalTitle.Visible = _nextGoal.Visible = nextFame != -1;
-        _nextGoal.SetText($"Earn {nextFame} Fame with {("AEIOU".Contains(name[0]) ? "an" : "a")} {name}");
-        _nextGoal.X = (_sideWidth - _nextGoal.Width) / 2;
-    }
-
-    private void AddTitle(string text, int y) {
-        var title = AddText(0, y, FontSize, 0xFFFFFF);
-        title.SetText(text);
-        title.X = StatsX - title.Width;
-    }
-
-    private SimpleText AddText(int x, int y, int fontSize, uint color) => AddChild(new SimpleText(new TextConfig {
-        X = x, Y = y, FontSize = fontSize, FontType = FontType.Bold, Color = Color.RGB(color), GlowStyle = new GlowStyle(Color.Black, 3)
+    private SimpleText AddText(string text, int x, int y, int fontSize, uint color) => AddChild(new SimpleText(new TextConfig {
+        Text = text, X = x, Y = y, FontSize = fontSize, FontType = FontType.Bold, Color = Color.RGB(color), GlowStyle = new GlowStyle(Color.Black, 3)
     }));
-
-    protected override void OnAddedToStage() => AddEventListener(Event.EnterFrame, UpdateFrame);
-
-    protected override void OnRemovedFromStage() => RemoveEventListener(Event.EnterFrame, UpdateFrame);
-
-    private void UpdateFrame() {
-        var frame = 1 + (int)(Stage.GameTime.TotalMs / WalkFrameTime) % 2;
-        _character.SetTexture(TextureHelper.Create(_frames[frame], TextureType.GameAtlas));
-    }
 }

@@ -13,6 +13,8 @@ public sealed class CharacterListData(XElement xml) : IGlobalData {
 
     public readonly int[] OwnedSkins = xml.GetValue("OwnedSkins", "").FromCommaSepString(",");
 
+    public readonly string[] UnlockedClasses = xml.Elements("ClassAvailabilityList").Elements("ClassAvailability").Where(c => c.Value == "unrestricted").Select(c => c.GetAttribute<string>("id")).ToArray(); // bought or already played
+
     public readonly Character[] Characters = xml.Elements("Char").Select(c => new Character(c)).ToArray();
 }
 

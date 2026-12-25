@@ -54,12 +54,12 @@ public sealed class DropDownList : UiElement {
 
         _list.RemoveChildren();
         for (var i = 0; i < options.Length; i++) {
-            var optionIndex = i;
-            var option = _list.AddChild(new Option(options[i], _width, _height));
+            var value = options[i];
+            var option = _list.AddChild(new Option(value, _width, _height));
             option.Y = i * (_height - OutlineSize);
             option.AddEventListener(MouseEvent.LeftClick, () => {
                 Close();
-                SetIndex(optionIndex);
+                SetValue(value); // not by index, the options can change right before the click
             });
         }
         _list.AddChild(CreateArrow(_height, 90));

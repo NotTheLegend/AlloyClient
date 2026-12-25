@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Xml.Linq;
 
 namespace AlloyClient.Assets.XmlStructs;
@@ -26,6 +27,9 @@ public class PlayerProperties {
     
     public readonly int Wisdom;
     public readonly int MaxWisdom;
+
+    public readonly UnlockLevel[] UnlockLevels;
+    public readonly int UnlockCost;
 
     public PlayerProperties(XElement e) {
         Hp = e.GetValue<int>("MaxHitPoints");
@@ -59,7 +63,14 @@ public class PlayerProperties {
         Wisdom = e.GetValue<int>("MpRegen");
         var mpRegenElement = e.Element("MpRegen");
         MaxWisdom = mpRegenElement.GetAttribute<int>("max");
-        
+
+        UnlockLevels = e.Elements("UnlockLevel").Select(level => new UnlockLevel(level)).ToArray();
+        UnlockCost = e.GetValue<int>("UnlockCost");
     }
     
+}
+
+public class UnlockLevel(XElement e) {
+    public readonly ushort ClassType = e.GetAttribute<ushort>("type");
+    public readonly int Level = e.GetAttribute<int>("level");
 }

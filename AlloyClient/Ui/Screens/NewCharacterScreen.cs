@@ -6,80 +6,87 @@ using AlloyClient.Display;
 using AlloyClient.Game;
 using AlloyClient.Screens;
 using AlloyClient.Ui.Components.Buttons;
-using AlloyClient.Ui.Components.Elements;
 using AlloyClient.Ui.Components.Tooltips;
 using AlloyClient.Ui.Screens.Components;
+using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.Screens;
 
+/// <summary>First all classes, then the details and skins of the one you picked</summary>
 public class NewCharacterScreen : ScreenBase {
 
     public const uint BoxColor = 0x535353;
-    private const uint PanelColor = 0x363636;
-    private const uint OutlineColor = 0x676767;
+    public const uint PanelColor = 0x363636;
+    public const uint OutlineColor = 0x676767;
 
-    private const int Padding = 26;
-    private const int BoxWidth = 780;
-    public const int BoxCut = 12;
-    private const int PanelWidth = BoxWidth + Padding * 2;
-    private const int PanelHeight = 580;
-    private static readonly float PanelCut = BoxCut + Padding * (2 - MathF.Sqrt(2));
+    public const int SideMargin = 65;
+    public const int PanelHeight = 548;
+    public const int PanelGap = 16;
+    private const int PanelY = 70;
+    private const int FadeTime = 200;
 
     private readonly Container _content = new();
-    private readonly ClassCarousel _classes = new(BoxWidth, Const.DefaultClass);
-    private readonly SkinList _skins = new(BoxWidth);
-    private readonly ClassDetails _details = new(BoxWidth);
+    private readonly ClassList _classes = new();
+    private readonly Container _classPage = new(new ContainerConfig { X = SideMargin, Y = PanelY });
+    private readonly ClassDetails _details = new();
+    private readonly SkinList _skins = new();
     private readonly MenuBarButton _createButton;
-    private readonly MenuBarButton _backButton;
+    private readonly Container _goldCorner = new(); // stays under the login info
+    private readonly SimpleText _gold;
     private readonly TextTooltip _noSlotsTooltip = new("You don't have any free character slots.", 400);
 
     private static bool HasFreeSlot => !GlobalData.TryGet<CharacterListData>(out var list) || list.Characters.Length < list.MaxNumChars;
 
     public NewCharacterScreen() {
         AddChild(_content);
-        _content.AddChild(new CutEdgePanel(PanelColor, OutlineColor, 3, PanelCut, 12)).Resize(PanelWidth, PanelHeight);
 
-        _classes.X = Padding;
-        _classes.Y = Padding;
-        _classes.AddEventListener(Event.Changed, OnClassChange);
+        _classes.AddEventListener(ClassList.SelectEvent, OnClassSelect);
+        _classes.AddEventListener(Event.Changed, UpdateGold);
         _content.AddChild(_classes);
 
-        _skins.X = Padding;
-        _skins.Y = _classes.Y + ClassCarousel.CarouselHeight + 22;
+        _classPage.Visible = false;
+        _content.AddChild(_classPage);
+        _classPage.AddChild(_details);
+
+        _skins.X = ClassDetails.PanelWidth + PanelGap;
         _skins.AddEventListener(Event.Changed, OnSkinChange);
-        _content.AddChild(_skins);
+        _classPage.AddChild(_skins);
 
-        _details.X = Padding;
-        _details.Y = PanelHeight - Padding - ClassDetails.DetailsHeight;
-        _content.AddChild(_details);
-
-        _createButton = new MenuBarButton("create", 42, OnCreate);
+        _createButton = new MenuBarButton("create", 52, OnCreate);
         _createButton.Anchor = UiAnchor.Middle;
-        _createButton.X = PanelWidth / 2;
-        _createButton.Y = _details.Y + 202;
+        _createButton.X = Settings.DefaultScreenWidth / 2 - SideMargin;
+        _createButton.Y = 667 - PanelY;
         _createButton.AddEventListener(MouseEvent.MouseOver, () => {
             if (!HasFreeSlot) {
                 TooltipManager.AddTooltip(_noSlotsTooltip);
             }
         });
         _createButton.AddEventListener(MouseEvent.MouseOut, () => TooltipManager.RemoveTooltip(_noSlotsTooltip));
-        _content.AddChild(_createButton);
+        _classPage.AddChild(_createButton);
 
-        OnClassChange();
+        var backButton = _content.AddChild(new MenuBarButton("back", 30, OnBack));
+        backButton.Anchor = UiAnchor.MiddleLeft;
+        backButton.X = SideMargin;
+        backButton.Y = 674;
 
-        _backButton = new MenuBarButton("back", 55, () => ScreenManager.FadeTo(new CharacterListScreen()));
-        _backButton.Anchor = UiAnchor.Middle;
-        AddChild(_backButton);
+        AddChild(_goldCorner);
+        _gold = _goldCorner.AddChild(new SimpleText(new TextConfig { X = -36, Y = 40, FontSize = 18, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3), Anchor = UiAnchor.TopRight }));
+        _goldCorner.AddChild(new ObjectRect(new ObjectRectConfig { Texture = TextureHelper.FromGameAtlas("lofiObj3", 0xE1), X = -34, Y = 39, Width = 22, Height = 22 }));
+        UpdateGold();
     }
 
-    private void OnClassChange() {
+    private void UpdateGold() => _gold.SetText($"{(GlobalData.TryGet<AccountData>(out var account) ? account.Stats.Credits : 0)}");
+
+    private void OnClassSelect() {
         _details.SetClass(_classes.SelectedType);
         _skins.SetClass(_classes.SelectedType);
+        ShowPage(_classPage, _classes);
     }
 
     private void OnSkinChange() {
         _details.SetCharacter(_skins.FocusedType);
         _createButton.SetState(HasFreeSlot && _skins.CanUseSelected);
+        UpdateGold();
     }
 
     private void OnCreate() {
@@ -88,16 +95,29 @@ public class NewCharacterScreen : ScreenBase {
         ScreenManager.FadeToScreen(new GameScreen(), Easing.SineInOut, 1000);
     }
 
+    private void OnBack() {
+        if (_classPage.Visible) {
+            ShowPage(_classes, _classPage);
+        } else {
+            ScreenManager.FadeTo(new CharacterListScreen());
+        }
+    }
+
+    private static void ShowPage(Container page, Container previous) {
+        previous.Visible = false;
+        page.Visible = true;
+        page.Alpha = 0;
+        GTween.Add(Tween.New(page, Easing.SineInOut, FadeTime, 1f, EaseType.Alpha));
+    }
+
     protected override void OnResize(ResizeEvent args) {
         var scale = Stage.ScreenScale;
 
         _content.Scale = scale;
-        _content.X = (Stage.StageWidth - (int)(PanelWidth * scale.X)) / 2;
-        _content.Y = (Stage.StageHeight - (int)(PanelHeight * scale.Y)) / 2 - (int)(20 * scale.Y);
-
-        _backButton.Scale = scale;
-        _backButton.X = Stage.StageWidth / 2;
-        _backButton.Y = Stage.StageHeight - (int)(50 * scale.Y);
+        _content.X = (Stage.StageWidth - (int)(Settings.DefaultScreenWidth * scale.X)) / 2;
+        _content.Y = (Stage.StageHeight - (int)(Settings.DefaultScreenHeight * scale.Y)) / 2;
+        _goldCorner.Scale = scale;
+        _goldCorner.X = Stage.StageWidth;
 
         base.OnResize(args);
     }

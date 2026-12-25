@@ -99,7 +99,11 @@ public static class AppRequests {
         return new AppResponse { Success = true };
     }
     
-    public static async Task<AppResponse> PurchaseSkin(ushort skinType) {
+    public static Task<AppResponse> PurchaseSkin(ushort skinType) => Purchase("/account/purchaseSkin", "skinType", skinType);
+
+    public static Task<AppResponse> PurchaseClass(ushort classType) => Purchase("/char/purchaseClassUnlock", "classType", classType);
+
+    private static async Task<AppResponse> Purchase(string request, string key, ushort type) {
         var login = GlobalData.Get<LoginData>();
 
         if (login is null) {
@@ -107,8 +111,8 @@ public static class AppRequests {
         }
 
         var data = BuildAccountRequestData(login.Username, login.Password);
-        data.Add("skinType", skinType.ToString());
-        var response = await AppEngineClient.SendRequest("/account/purchaseSkin", data);
+        data.Add(key, type.ToString());
+        var response = await AppEngineClient.SendRequest(request, data);
 
         if (response == null) {
             return ServerOfflineResponse;
