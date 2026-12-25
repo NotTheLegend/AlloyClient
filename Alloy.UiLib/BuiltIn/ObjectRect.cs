@@ -24,7 +24,7 @@ public struct ObjectRectConfig {
     public ObjectRectConfig() { }
 }
 
-// Extra1 = (V, H, outline, glow), Extra2 = (height, red dye, green dye, blue dye)
+// Extra1 = (V, H, outline, W or 0 without glow), Extra2 = (height, red dye, green dye, blue dye)
 // Vertex Extra = (sprite x, mask x, mask y, mask layer) in atlas pixels, layer -1 = no mask
 public class ObjectRect : Sprite {
     
@@ -78,7 +78,7 @@ public class ObjectRect : Sprite {
             data[i].Extra = maskInfo;
         }
         
-        Extra1 = new Vector4(info.AtlasPosition.V, info.AtlasPosition.H, _outline ? 1f : 0f, _glow ? 1f : 0f);
+        Extra1 = new Vector4(info.AtlasPosition.V, info.AtlasPosition.H, _outline ? 1f : 0f, _glow ? info.AtlasPosition.W : 0f);
     }
 
     // What to put where the mask is red, green and blue

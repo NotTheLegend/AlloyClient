@@ -142,7 +142,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         var c = MathF.Cos(-_rotation);
         var jitter = (_key.Key * 0.00001f) % 0.01f;
         var sort = 0.5f + 0.4f * (_position.X * matrix.M12 + _position.Y * matrix.M22 + matrix.M42) + jitter;
-        var info = new EntityVertexInfo(EntityVertexType.GameObject, true);
+        var info = new EntityVertexInfo(EntityVertexType.Projectile, true);
         info.SortId = sort;
         info.Alpha = 1f;
         

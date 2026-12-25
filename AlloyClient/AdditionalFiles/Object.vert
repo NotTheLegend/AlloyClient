@@ -7,6 +7,7 @@ uniform mat4 FullMatrix;
 uniform mat4 BillMatrix;
 uniform vec3 LightDirection;
 uniform vec2 ScreenSize; // px
+uniform float Zoom;
 uniform int RenderPass;
 
 const int OutlineGlowPass = 1; // 0 = opaque
@@ -16,6 +17,7 @@ const float TypeWall = 2.0;
 const float TypeText = 3.0;
 const float TypeBar = 4.0;
 const float TypeEffect = 5.0;
+const float TypeProjectile = 6.0;
 
 // Matches EntityVertexData
 struct InstanceData {
@@ -52,10 +54,14 @@ out OBJECT_OUT {
 
 const vec4 Discarded = vec4(2, 0, 0, 0); // outside the screen, a triangle with all its corners here isn't drawn
 
+bool IsSprite(float type) {
+    return type == TypeGameObject || type == TypeEffect || type == TypeProjectile;
+}
+
 // Sprites and effect icons have pixels in both passes. Text is only in the blended one so its edges are smooth,
 // walls and bars only in the opaque one
 bool IsInPass(float type) {
-    if (type == TypeGameObject || type == TypeEffect) {
+    if (IsSprite(type)) {
         return true;
     }
     return (type == TypeText) == (RenderPass == OutlineGlowPass);
@@ -109,6 +115,8 @@ void DrawWall(int vertex, int face, vec3 origin, float sortId) {
 
 // ---- Quads facing the camera: everything else ----
 
+const float GlowRadius = 6.0; // px, half of GlowBlur in Object.frag
+
 const vec2 QuadCorners[6] = vec2[6](vec2(0, 1), vec2(1, 1), vec2(0, 0), vec2(0, 0), vec2(1, 1), vec2(1, 0));
 
 // corner is 0 to 1 on both axes
@@ -154,12 +162,33 @@ void DrawQuad(int vertex, float type, vec3 origin, vec4 scale, vec4 rotation, fl
 
     // Rotated sprites have no edges to line up with the pixels, they keep moving smoothly. Text has its own AA
     bool isLevel = abs(rotation.x) < 1e-5;
+    vec2 sizePx = vec2(0.0);
     if (isLevel && type != TypeText) {
         float minSize = type == TypeBar ? 3.0 : 0.0; // bars need room for an outline and some fill
-        vec2 size;
-        position.xy = SnapToPixels(position.xy, origin, scale, rotation, minSize, size);
+        position.xy = SnapToPixels(position.xy, origin, scale, rotation, minSize, sizePx);
         // Texel edges can be exactly on a pixel's center now, 1/100 px to one side so rounding errors don't pick the texel
-        uv += 0.01 / max(size, vec2(1.0));
+        uv += 0.01 / max(sizePx, vec2(1.0));
+    }
+
+    // The glow goes further than the padding of the sprite, the quad has to be bigger for it.
+    // Not at the bottom of characters and objects, it's cut there
+    if (RenderPass == OutlineGlowPass && IsSprite(type)) {
+        vec2 toPx = ScreenSize * 0.5;
+        vec2 topLeft = QuadToClip(vec2(0), origin, scale, rotation).xy;
+        vec2 right = (QuadToClip(vec2(1, 0), origin, scale, rotation).xy - topLeft) * toPx;
+        vec2 down = (QuadToClip(vec2(0, 1), origin, scale, rotation).xy - topLeft) * toPx;
+        vec2 lengths = isLevel ? sizePx : vec2(length(right), length(down));
+        if (min(lengths.x, lengths.y) >= 1.0) {
+            float margin = ceil(GlowRadius * Zoom + max(1.0, Zoom));
+            vec2 grow = (corner * 2.0 - 1.0) * margin;
+            if (type == TypeGameObject) {
+                grow.y = min(grow.y, 0.0);
+            }
+            position.xy += (normalize(right) * grow.x + normalize(down) * grow.y) / toPx;
+
+            vec2 uvGrow = grow / lengths * vec2(1.0, 1.0 - cut);
+            uv += rotation.w > 0.0 ? vec2(-uvGrow.x, uvGrow.y) : uvGrow;
+        }
     }
 
     gl_Position = position;

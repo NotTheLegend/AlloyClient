@@ -6,7 +6,8 @@ public enum EntityVertexType {
     Wall = 2,
     Text = 3,
     Bar = 4,
-    Effect = 5
+    Effect = 5,
+    Projectile = 6 // same as GameObject, but its glow isn't cut at the bottom
 }
 
 public struct EntityVertexInfo {

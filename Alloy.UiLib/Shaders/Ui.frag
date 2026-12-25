@@ -200,7 +200,61 @@ vec3 ApplyDyes(vec3 color, vec2 atlasPos) {
     return color;
 }
 
-// Extra1 = (V, H, outline, glow), Extra2 = (height, dyes). V and H are the sprite's place in the atlas
+// ---- Outline and glow, same as in Object.frag: what the Flash client gets from its GlowFilters ----
+
+// alpha, blur and strength of the filters. The outline's blur (1.4) and strength (255) always end up filling 1 px all around
+const float OutlineAlpha = 0.8;
+const float GlowAlpha = 0.3;
+const float GlowBlur = 12.0;
+const float GlowStrength = 2.0;
+
+float IsSolid(ivec2 texel, ivec4 frame, int layer) {
+    if (any(lessThan(texel, frame.xy)) || any(greaterThanEqual(texel, frame.zw))) {
+        return 0.0;
+    }
+    return texelFetch(GameAtlasTexture, ivec3(texel, layer), 0).a > 0.0 ? 1.0 : 0.0;
+}
+
+// Flash blurs the outlined sprite with a box, which gives how much of the box is covered by the sprite. Sprites are made out of
+// big squares, so it's exact to add up how much of the box each one covers instead of looking at every pixel.
+// pos is in atlas texels, frame is where the sprite is (min, max), sizes are in screen px
+vec4 GetOutlineGlow(vec2 pos, vec2 pxPerTexel, ivec4 frame, int layer, float outlineSize, float blur, vec3 outlineColor, vec3 glowColor) {
+    vec2 radius = blur * 0.5 / pxPerTexel;
+    vec2 outline = outlineSize * OutlineAlpha / pxPerTexel; // the outline is in the blur too, but it's not fully opaque
+    vec2 reach = max(radius + outline, outlineSize / pxPerTexel);
+    ivec2 from = max(ivec2(floor(pos - reach)), frame.xy);
+    ivec2 to = min(ivec2(floor(pos + reach)), frame.zw - 1);
+
+    bool isOutline = false;
+    float covered = 0.0;
+    for (int y = from.y; y <= to.y; y++) {
+        for (int x = from.x; x <= to.x; x++) {
+            ivec2 texel = ivec2(x, y);
+            if (IsSolid(texel, frame, layer) == 0.0) {
+                continue;
+            }
+
+            vec2 low = vec2(texel);
+            vec2 high = low + 1.0;
+            vec2 distPx = max(max(low - pos, pos - high), 0.0) * pxPerTexel;
+            isOutline = isOutline || max(distPx.x, distPx.y) <= outlineSize;
+
+            // Only the sides without another texel next to them have an outline
+            low -= outline * (1.0 - vec2(IsSolid(texel - ivec2(1, 0), frame, layer), IsSolid(texel - ivec2(0, 1), frame, layer)));
+            high += outline * (1.0 - vec2(IsSolid(texel + ivec2(1, 0), frame, layer), IsSolid(texel + ivec2(0, 1), frame, layer)));
+            vec2 overlap = max(min(high, pos + radius) - max(low, pos - radius), 0.0);
+            covered += overlap.x * overlap.y;
+        }
+    }
+
+    float glow = blur > 0.0 ? min(covered / (4.0 * radius.x * radius.y) * GlowStrength, 1.0) * GlowAlpha : 0.0;
+    float outlineAlpha = isOutline ? OutlineAlpha : 0.0;
+    float alpha = outlineAlpha + glow * (1.0 - outlineAlpha);
+    vec3 color = outlineColor * outlineAlpha + glowColor * glow * (1.0 - outlineAlpha);
+    return vec4(color / max(alpha, 1e-5), alpha);
+}
+
+// Extra1 = (V, H, outline, W or 0 without glow), Extra2 = (height, dyes). V, W and H are the sprite's place in the atlas
 vec4 RenderOutline() {
     bool hasOutline = inp.Extra1.z > 0.0;
     bool hasGlow = inp.Extra1.w > 0.0;
@@ -226,67 +280,21 @@ vec4 RenderOutline() {
         discard;
     }
 
-    vec4 outlineColor = inp.ColorChannel2;
-    float scale = min(4, inp.Extra2.x / 60.0);
-    
-    ivec2 currentTexel = ivec2(uv * texSize);
-    
-    vec2 maxOffset = vec2(2.0 * AtlasPadding - 0.001) / texSize;
+    float scale = clamp(inp.Extra2.x / 60.0, 1.0, 4.0);
     mat2 screenPerUv = inverse(mat2(dx, dy));
-    vec2 invPx = vec2(length(screenPerUv[0]), length(screenPerUv[1]));
-    vec2 stepU = vec2(1.0 / invPx.x, 0.0); // one screen px along u
-    vec2 stepV = vec2(0.0, 1.0 / invPx.y); // one screen px along v
+    vec2 pxPerTexel = vec2(length(screenPerUv[0]), length(screenPerUv[1])) / texSize;
 
-    float outlineSize = floor(max(1, scale));
-    float glowSize = max(6, 6.0 * scale);
+    // Without glow the width isn't known, but the outline never goes past the padding
+    ivec2 frameMin = ivec2(round(vec2(inp.Extra.x, inp.Extra1.x * texSize.y)));
+    ivec2 frameMax = ivec2(hasGlow ? round(inp.Extra.x + inp.Extra1.w * texSize.x) : texSize.x, round((inp.Extra1.x + inp.Extra1.y) * texSize.y));
 
-    // Base directions (one screen px along the sprite's axes), scaled by i in the loop
-    vec2 dirs[8] = vec2[](
-    -stepU - stepV, -stepV, stepU - stepV, stepU,
-    stepU + stepV,  stepV, -stepU + stepV, -stepU
-    );
-
-    float outlineAlpha = 0.0;
-    float nearestDist = 999.0;
-
-    for (float i = 1; i <= glowSize && outlineAlpha == 0.0; i++) {
-        for (int j = 0; j < 8; j++) {
-            vec2 sampleUV = uv + clamp(dirs[j] * i, -maxOffset, maxOffset);
-            ivec2 neighborTexel = ivec2(sampleUV * texSize);
-            if (neighborTexel == currentTexel){
-                continue;
-            }
-
-            if (texelFetch(GameAtlasTexture, ivec3(neighborTexel, layer), 0).a == 0){
-                continue;
-            }
-
-            // Distance from fragment to nearest point on solid texel
-            vec2 nearestPoint = clamp(uv, vec2(neighborTexel) / texSize, vec2(neighborTexel + ivec2(1)) / texSize);
-            vec2 distPx = abs(uv - nearestPoint) * invPx;
-
-            if (max(distPx.x, distPx.y) <= outlineSize) {
-                outlineAlpha = 1.0;
-                break;
-            }
-
-            nearestDist = min(nearestDist, length(distPx));
-        }
+    vec3 outlineColor = inp.ColorChannel2.rgb;
+    vec4 under = GetOutlineGlow(uv * texSize, pxPerTexel, ivec4(frameMin, frameMax), layer, hasOutline ? floor(scale) : 0.0,
+        hasGlow ? GlowBlur * scale : 0.0, outlineColor, outlineColor);
+    if (under.a <= 0.0) {
+        discard;
     }
-
-    if (hasOutline && outlineAlpha > 0.0){
-        return vec4(outlineColor.rgb, 1.0);
-    }
-
-    if (hasGlow && nearestDist < 999.0) {
-        float normalized = nearestDist / glowSize;
-        float glowAlpha = 0.8 * exp(-normalized * 4) * (1.0 - smoothstep(0.8, 1.0, normalized));
-        if (glowAlpha > 0.0){
-            return vec4(outlineColor.rgb, glowAlpha);
-        }
-    }
-
-    discard;
+    return under;
 }
 
 vec4 RenderNoOutline(sampler2DArray tex) {
