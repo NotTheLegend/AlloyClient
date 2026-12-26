@@ -515,6 +515,7 @@ public class Entity {
                     break;
                 case StatsType.Glow:
                     GlowColor = stat.Value;
+                    RenderState.SetColor(Color.RGB((uint)GlowColor)); // 0 = black, the default
                     break;
                 case StatsType.AltTextureIndex:
                     SetAltTexture(stat.Value);

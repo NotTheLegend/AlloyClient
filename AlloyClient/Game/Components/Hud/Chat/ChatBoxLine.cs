@@ -14,16 +14,20 @@ public class ChatBoxLineData {
     public readonly string Recipient;
     public readonly bool ToMe;
     public readonly string Text;
+    public readonly uint NameColor; // 0 = default
+    public readonly uint TextColor;
 
     public readonly ChatBoxLine Sprite;
 
-    public ChatBoxLineData(double time, string name, int numStars, string recipient, string text) {
+    public ChatBoxLineData(double time, string name, int numStars, string recipient, string text, uint nameColor = 0, uint textColor = 0) {
         Time = time;
         Name = name;
         NumStars = numStars;
         Recipient = recipient;
         ToMe = recipient == Map.LocalPlayer?.Name;
         Text = text;
+        NameColor = nameColor;
+        TextColor = textColor;
 
         Sprite = new ChatBoxLine(this);
     }
@@ -36,6 +40,7 @@ public class ChatBoxLine : Container {
     public const string ErrorChatName = "*Error*";
     public const string HelpChatName = "*Help*";
     public const string GuildChatName = "*Guild*";
+    public const string PartyChatName = "*Party*";
     public const char EnemyNameChar = '#';
     public const char AdminNameChar = '@';
 
@@ -46,6 +51,7 @@ public class ChatBoxLine : Container {
     private const uint ErrorColor = 0xFF0000;
     private const uint HelpColor = 0xFF5B05;
     private const uint GuildColor = 0xA6FF5D;
+    private const uint PartyColor = 0xB478FF;
     private const uint EnemyColor = 0xFFA800;
     private const uint AdminColor = 0xFFFF00;
     private const uint TellColor = 0x00F0FF;
@@ -74,17 +80,19 @@ public class ChatBoxLine : Container {
     }
 
     private static void AppendStar(StringBuilder sb, ChatBoxLineData data) {
-        if (data.NumStars < 0 || data.Recipient != string.Empty && !data.ToMe) {
+        if (data.NumStars < 0 || data.Recipient != string.Empty && !data.ToMe && !IsChannel(data.Recipient)) {
             return;
         }
 
         sb.Append("%[symbol=").Append(FameUtils.StarsToSymbol(data.NumStars)).Append("] ");
     }
 
+    private static bool IsChannel(string recipient) => recipient is GuildChatName or PartyChatName;
+
     private static StringBuilder AppendColor(StringBuilder sb, uint color) => sb.Append("%[color=0x").Append(color.ToString("X6")).Append(']');
 
     private static void AppendPm(StringBuilder sb, ChatBoxLineData data) {
-        if (data.ToMe || data.Recipient == GuildChatName || data.Recipient == string.Empty) {
+        if (data.ToMe || IsChannel(data.Recipient) || data.Recipient == string.Empty) {
             return;
         }
 
@@ -116,10 +124,14 @@ public class ChatBoxLine : Container {
 
         if (data.Recipient == GuildChatName) {
             color = GuildColor;
+        } else if (data.Recipient == PartyChatName) {
+            color = PartyColor;
         } else if (data.Recipient != string.Empty) {
             if (!data.ToMe) {
                 name = data.Recipient;
             }
+        } else if (data.NameColor != 0) {
+            color = data.NameColor;
         }
 
         AppendColor(sb, color).Append('<').Append(RichText.Escape(name)).Append(">  ");
@@ -142,8 +154,12 @@ public class ChatBoxLine : Container {
 
         if (data.Recipient == GuildChatName) {
             color = GuildColor;
+        } else if (data.Recipient == PartyChatName) {
+            color = PartyColor;
         } else if (data.Recipient != string.Empty) {
             color = TellColor;
+        } else if (data.TextColor != 0) {
+            color = data.TextColor;
         }
 
         AppendColor(sb, color).Append(RichText.Escape(data.Text, ChatSymbols.Allowed));

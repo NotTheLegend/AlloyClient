@@ -65,7 +65,14 @@ public static class PartyData {
 
     public static void SetData(int id, int[] list) {
         var set = id == 0 ? LockedPlayers : IgnoredPlayers;
+        set.Clear();
         set.UnionWith(list);
+        _lastUpdateTime = int.MinValue;
+
+        foreach (var player in Map.Players.Values) {
+            player.Locked = LockedPlayers.Contains(player.AccountId);
+            player.Ignored = IgnoredPlayers.Contains(player.AccountId);
+        }
     }
 
     public static void LockPlayer(Player player) {

@@ -215,6 +215,16 @@ public sealed class SkinList : UiContainer {
 
     private bool IsOwned(ushort type) => Settings.UnlockAllSkins || type == _classType || GlobalData.TryGet<CharacterListData>(out var list) && list.OwnedSkins.Contains(type);
 
+    /// <summary> To be called when the account's data changes </summary>
+    public void UpdateOwned() {
+        foreach (var skin in _skins) {
+            skin.SetOwned(IsOwned(skin.Type)); // stays where it is until the list is built again
+        }
+
+        UpdateFilters();
+        UpdateFocus();
+    }
+
     private void Purchase() {
         if (GlobalData.TryGet<AccountData>(out var account) && account.Stats.Credits < Price) {
             DialogManager.Enqueue(new Dialog("Not Enough Gold", "You do not have enough gold for this skin.", new DialogOption("Ok")));
@@ -226,12 +236,7 @@ public sealed class SkinList : UiContainer {
 
         AddEventListener(AppRequests.PurchaseSkin(_purchasing), response => {
             _purchasing = 0;
-            foreach (var skin in _skins) {
-                skin.SetOwned(IsOwned(skin.Type)); // stays where it is until the list is built again
-            }
-
-            UpdateFilters();
-            UpdateFocus();
+            UpdateOwned();
 
             if (!response.Success) {
                 DialogManager.Enqueue(new Dialog("Purchase Error", response.Message, new DialogOption("Ok")));

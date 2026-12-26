@@ -37,7 +37,7 @@ public static class Settings {
     public const ushort GameServerPort = 2050;
 
     public const bool ShowAllSkins = true; // also the ones with NoSkinSelect
-    public const bool UnlockAllSkins = true; // shows and unlocks all of them, but the server still checks if they're owned
+    public const bool UnlockAllSkins = false; // for testing: shows all of them as owned, but the server still checks if they are
     public const bool UnlockAllClasses = true; // off = they need levels or gold, the server doesn't check it yet
     public const bool RandomizeDyes = false; // for testing, your player gets new dyes every second
 

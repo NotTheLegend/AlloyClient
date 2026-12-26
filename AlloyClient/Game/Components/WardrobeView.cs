@@ -1,5 +1,6 @@
 ﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using AlloyClient.AppEngine;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.Ui.Components.Buttons;
@@ -36,6 +37,7 @@ public sealed class WardrobeView : Overlay {
         _skins.AddEventListener(Event.Changed, () => _selectButton.SetState(_skins.CanUseSelected));
         _skins.SetClass(Map.LocalPlayer.Type, Map.LocalPlayer.Skin);
         AddChild(_skins);
+        _skins.AddEventListener(AppRequests.GetCharList(), () => _skins.UpdateOwned()); // some can be unlocked while playing
     }
 
     public override void CloseOverlay() {

@@ -11,6 +11,8 @@ public class Text : IncomingPacket<Text> {
     public byte BubbleTime;
     public string Recipient;
     public string Txt;
+    public uint NameColor; // 0 = default
+    public uint TextColor;
 
     public override PacketId PacketId => PacketId.Text;
 
@@ -21,6 +23,8 @@ public class Text : IncomingPacket<Text> {
         BubbleTime = 0;
         Recipient = null;
         Txt = null;
+        NameColor = 0;
+        TextColor = 0;
     }
 
     public override void Read(ref SpanReader reader) {
@@ -30,10 +34,12 @@ public class Text : IncomingPacket<Text> {
         BubbleTime = reader.ReadByte();
         Recipient = reader.ReadUTF();
         Txt = reader.ReadUTF();
+        NameColor = reader.ReadUInt32();
+        TextColor = reader.ReadUInt32();
     }
 
     public override void Handle() {
-        ChatBox.AddChatLine.Dispatch(new ChatBoxLineData(Main.GetTime(), Name, NumStars, Recipient, Txt));
+        ChatBox.AddChatLine.Dispatch(new ChatBoxLineData(Main.GetTime(), Name, NumStars, Recipient, Txt, NameColor, TextColor));
 
         if (BubbleTime > 0 && Map.Entities.TryGetValue(ObjectId, out var en)) {
             ChatLayer.QueueSpeech(new SpeechData(en, Txt, Recipient, BubbleTime * 1000));
