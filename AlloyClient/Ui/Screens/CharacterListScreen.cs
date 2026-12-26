@@ -80,10 +80,6 @@ public class CharacterListScreen : ScreenBase {
         ShowData();
         ShowNews();
         AddEventListener(AppRequests.GetCharList(), () => {
-            if (Stage == null) {
-                return;
-            }
-
             ShowData();
             ShowNews();
             CheckForAppFailure();
