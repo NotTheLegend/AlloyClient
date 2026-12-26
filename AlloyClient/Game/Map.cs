@@ -152,6 +152,7 @@ public static class Map {
     public static string DisplayName;
     public static int Difficulty;
     public static uint Seed;
+    public static ClientRandom DamageRandom; // only for shots that are sent to the server, once for each
     public static int Background;
     public static bool AllowPlayerTeleport;
     public static bool ShowDisplays;
@@ -202,6 +203,7 @@ public static class Map {
         DisplayName = display;
         Difficulty = diff;
         Seed = seed;
+        DamageRandom = new ClientRandom(seed);
         Background = background;
         AllowPlayerTeleport = allowTp;
         ShowDisplays = showDisplays;

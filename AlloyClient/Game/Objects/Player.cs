@@ -33,6 +33,8 @@ public class Player : Entity {
     private const float UnstableRange = 5f;
     private const float MinAttackFreq = 0.0015f;
     private const float MaxAttackFreq = 0.008f;
+    private const float MinAttackMult = 0.5f;
+    private const float MaxAttackMult = 2f; // with 75 attack
 
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Player));
 
@@ -416,6 +418,20 @@ public class Player : Entity {
         return attFreq;
     }
     
+    // Same as the server
+    private float AttackMultiplier() {
+        if (HasConditionEffect(ConditionEffect.Weak)) {
+            return MinAttackMult;
+        }
+
+        var mult = MinAttackMult + Attack / 75f * (MaxAttackMult - MinAttackMult);
+
+        if (HasConditionEffect(ConditionEffect.Damaging))
+            mult *= 1.5f;
+
+        return mult;
+    }
+
     public override Vector3 GetScreenPosOffset() => new(LocalPositionOffset, 0);
 
     public void Shoot(float attackAngle, GameTime gameTime) {
@@ -450,7 +466,7 @@ public class Player : Entity {
 
             var bId = GetBulletId();
             var proj = ObjectPools.Projectiles.Pop();
-            var dmg = Random.Shared.NextRange(projProps.MinDamage, projProps.MaxDamage); // Migrate to match server rng
+            var dmg = (int)(Map.DamageRandom.NextRange(projProps.MinDamage, projProps.MaxDamage) * AttackMultiplier());
             proj.Reset(bId, dmg, angle * MathHelper.RadToDeg, this, objProps, projProps, null, Position);
             Map.AddProjectile(proj);
             

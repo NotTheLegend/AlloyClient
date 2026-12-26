@@ -22,6 +22,9 @@ public readonly struct ProjectileKey(int entityId, uint id) {
 public sealed class Projectile : IResettable { // TODO: make struct
 
     private const double HitTestDelayMs = 16;
+    private const float MinDamageMult = 0.15f; // defense can't block more than the rest
+    private const float CurseDamageMult = 1.25f;
+    private const int ExposedDefense = 20;
     private const float ShadowScale = 0.7f; // base size of shadow compared to a 8 width sprite (does not scale with texture size)
     
     // TODO: do something about proj paths
@@ -41,6 +44,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     private float _angleCorrection; // readonly
     private float _rotationSpeed; // readonly
     private bool _multiHit; // readonly
+    private bool _armorPiercing; // readonly
     private bool _passesCover; // readonly
     private bool _noRotation; // readonly
     private bool _hasTrail; // readonly
@@ -68,6 +72,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _angleCorrection = objDesc.AngleCorrection * MathHelper.PiOver4;
         _rotationSpeed = objDesc.Rotation;
         _multiHit = projDesc.MultiHit;
+        _armorPiercing = projDesc.ArmorPiercing;
         _passesCover = projDesc.PassesCover;
         _noRotation = projDesc.NoRotation;
         _hasTrail = projDesc.HasParticleTrail;
@@ -171,6 +176,24 @@ public sealed class Projectile : IResettable { // TODO: make struct
         return true;
     }
     
+    // What's left after the target's defense and effects, same as the server
+    private int GetDamageDealt(Entity target) {
+        if (_damage <= 0 || target.HasConditionEffect(ConditionEffect.Invulnerable)) {
+            return 0;
+        }
+
+        var exposed = target.HasConditionEffect(ConditionEffect.Exposed) ? ExposedDefense : 0;
+        int damage;
+        if (_armorPiercing || target.HasConditionEffect(ConditionEffect.ArmorBroken)) {
+            damage = _damage + exposed;
+        } else {
+            var defense = target.HasConditionEffect(ConditionEffect.Armored) ? target.Defense * 2 : target.Defense;
+            damage = Math.Max((int)(_damage * MinDamageMult), _damage - (defense - exposed));
+        }
+
+        return target.HasConditionEffect(ConditionEffect.Curse) ? (int)(damage * CurseDamageMult) : damage;
+    }
+
     private bool HitTest(double time) {
         if (_damagePlayers) {
 
@@ -207,8 +230,8 @@ public sealed class Projectile : IResettable { // TODO: make struct
         }
 
         Map.AddParticleEffect(new HitEffect(enemy, 0xFF0000));
-        if (_showDamage) {
-            NotificationLayer.AddStatusText(enemy, $"-{_damage}", 0xFF0000, 1000, 0);
+        if (_showDamage && GetDamageDealt(enemy) is > 0 and var damage) {
+            NotificationLayer.AddStatusText(enemy, $"-{damage}", 0xFF0000, 1000, 0);
         }
 
         if (_reportHits) {
