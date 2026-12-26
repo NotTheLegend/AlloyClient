@@ -62,7 +62,7 @@ public class ServerSelectScreen : ScreenBase {
         AddChild(_refreshButton);
         _refreshTimer.AddEventListener(TimerEvent.TimerComplete, () => SetRefreshEnabled(true));
 
-        _doneButton = new MenuBarButton("done", 55, () => { ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 1000); });
+        _doneButton = new MenuBarButton("done", 55, OnCancel);
         _doneButton.Anchor = UiAnchor.Middle;
         _doneButton.X = Settings.DefaultScreenWidth / 2;
         _doneButton.Y = Settings.DefaultScreenHeight - 50;
@@ -78,6 +78,10 @@ public class ServerSelectScreen : ScreenBase {
 
         LoadServers();
     }
+
+    public override DisplayObject MainTarget => _doneButton;
+
+    public override void OnCancel() => ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 1000);
 
     private void LoadServers() {
         _servers.Content.RemoveChildren();

@@ -5,16 +5,16 @@ using AlloyClient.Ui.Components.Elements;
 
 namespace AlloyClient.Game.Components.Options.OptionTypes;
 
-public sealed class MouseOption : Option {
+public sealed class ButtonOption : Option {
 
-    private const int ListWidth = 334;
+    public const int ListWidth = 334;
 
-    private readonly MouseSetting _setting;
+    private readonly ButtonSetting _setting;
     private readonly KeyOption[] _keys;
     private readonly string[] _names;
     private readonly DropDownList _list;
 
-    public MouseOption(MouseSetting setting, KeyOption[] keys, string label, string description) : base(setting, label, description, null, controlWidth: ListWidth) {
+    public ButtonOption(ButtonSetting setting, KeyOption[] keys, string label, string description) : base(setting, label, description, null, controlWidth: ListWidth) {
         _setting = setting;
         _keys = keys;
         _names = ["None", ..keys.Select(key => key.Label)];

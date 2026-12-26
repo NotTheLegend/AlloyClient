@@ -16,7 +16,9 @@ public class TitleScreen : ScreenBase {
     
     private readonly Container _container = new();
 
-    private readonly int _playX;
+    private readonly MenuBarButton _play;
+
+    public override DisplayObject MainTarget => _play;
     
     public TitleScreen() : base(ScreenBaseType.Title) {
         Overlay.EnableManagement(true);
@@ -30,15 +32,15 @@ public class TitleScreen : ScreenBase {
         servers.X = editor.Width + 50;
         _container.AddChild(servers);
         
-        var play = new MenuBarButton("play", PlayFontSize, OnPlay, true);
-        play.Anchor = UiAnchor.Middle;
-        play.TabIndex = -1;
-        play.X = servers.X + servers.Width + play.Width / 2 + 50;
-        _container.AddChild(play);
+        _play = new MenuBarButton("play", PlayFontSize, OnPlay, true);
+        _play.Anchor = UiAnchor.Middle;
+        _play.TabIndex = -1;
+        _play.X = servers.X + servers.Width + _play.Width / 2 + 50;
+        _container.AddChild(_play);
         
         var legends = new MenuBarButton("legends", FontSize, () => ScreenManager.FadeTo(new LegendsScreen()));
         legends.Y = TextY;
-        legends.X = play.X + play.Width / 2 + 50;
+        legends.X = _play.X + _play.Width / 2 + 50;
         _container.AddChild(legends);
         
         var exit = new MenuBarButton("exit", FontSize, () => Main.OnQuit.Dispatch());
@@ -46,7 +48,6 @@ public class TitleScreen : ScreenBase {
         exit.X = legends.X + legends.Width + 50;
         _container.AddChild(exit);
         
-        _playX = play.X;
         AddChild(_container);
         
         CheckForAppFailure();
@@ -54,7 +55,7 @@ public class TitleScreen : ScreenBase {
 
     protected override void OnResize(ResizeEvent args) {
         _container.Scale = Stage.ScreenScale;
-        _container.X = Stage.StageWidth / 2 - (int)(_playX * Stage.ScreenScale.X);
+        _container.X = Stage.StageWidth / 2 - (int)(_play.X * Stage.ScreenScale.X);
         _container.Y = Stage.StageHeight - (int)(ButtonsY * Stage.ScreenScale.Y);
         base.OnResize(args);
     }

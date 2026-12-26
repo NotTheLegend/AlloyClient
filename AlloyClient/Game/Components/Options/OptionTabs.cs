@@ -3,6 +3,7 @@ using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using AlloyClient.Display;
 using AlloyClient.Game.Components.Options.OptionTypes;
+using AlloyClient.Game.Components.Options.Ui;
 
 namespace AlloyClient.Game.Components.Options;
 
@@ -10,10 +11,20 @@ public static class OptionTabs {
 
     private const int CursorSize = 32;
 
+    private static readonly ControllerButton[] ControllerButtons = [
+        ControllerButton.South, ControllerButton.East, ControllerButton.West, ControllerButton.North,
+        ControllerButton.Select, ControllerButton.LeftShoulder, ControllerButton.RightShoulder, ControllerButton.LeftTrigger, ControllerButton.RightTrigger, ControllerButton.LeftStick, ControllerButton.RightStick,
+        ControllerButton.DPadUp, ControllerButton.DPadDown, ControllerButton.DPadLeft, ControllerButton.DPadRight,
+        ControllerButton.Touchpad, ControllerButton.Share, ControllerButton.LeftPaddle1, ControllerButton.LeftPaddle2, ControllerButton.RightPaddle1, ControllerButton.RightPaddle2
+    ];
+
+    public static readonly ControllerButton[] QuickActionButtons = [ControllerButton.West, ControllerButton.South, ControllerButton.East, ControllerButton.North];
+
     public static readonly (string Name, Func<Option[][]> Create)[] All = [
         ("Controls", CreateControls),
         ("Hot Keys", CreateHotKeys),
         ("Mouse", CreateMouse),
+        ("Controller", CreateController),
         ("Chat", CreateChat),
         ("Graphics", CreateGraphics),
         ("Sound", CreateSound),
@@ -69,9 +80,13 @@ public static class OptionTabs {
         ]
     ];
 
-    private static Option[][] CreateMouse() {
+    private static KeyOption[] CreateKeys() {
         Option[][] keyTabs = [..CreateControls(), ..CreateHotKeys(), ..CreateChat()];
-        var keys = keyTabs.SelectMany(row => row).OfType<KeyOption>().ToArray();
+        return keyTabs.SelectMany(row => row).OfType<KeyOption>().ToArray();
+    }
+
+    private static Option[][] CreateMouse() {
+        var keys = CreateKeys();
         return [
             [MouseButton(Settings.MouseLeft, "Left Button")],
             [MouseButton(Settings.MouseRight, "Right Button")],
@@ -80,7 +95,29 @@ public static class OptionTabs {
             [MouseButton(Settings.Mouse5, "Button 5")]
         ];
 
-        MouseOption MouseButton(MouseSetting setting, string label) => new(setting, keys, label, "Choose which key this button works like");
+        ButtonOption MouseButton(ButtonSetting setting, string label) => new(setting, keys, label, "Choose which key this button works like");
+    }
+
+    // Has the names and buttons of the connected controller, all of them if there's none
+    private static Option[][] CreateController() {
+        var controller = DisplayManager.Controller;
+        var keys = CreateKeys();
+        KeyOption[] buttonKeys = [
+            new KeyOption(Settings.QuickActions, "Quick Actions", ""),
+            new KeyOption(Settings.HudFocus, "HUD Focus", ""),
+            new KeyOption(Settings.FreeCursor, "Free Cursor", ""),
+            ..keys
+        ];
+        var buttons = ControllerButtons.Where(button => !controller.IsConnected || controller.HasButton(button));
+        return [
+            [new FixedOption("Move", "Left Stick", "The left stick always moves your character")],
+            [new FixedOption("Aim", "Right Stick", "The right stick moves the cursor, around your character while you're playing. With HUD Focus it moves through your items instead.")],
+            [new FixedOption("Show Options", GetName(ControllerButton.Start), "This button always brings up the options screen")],
+            ..buttons.Select(button => new Option[] { new ButtonOption(Settings.GetSetting(button), buttonKeys, GetName(button), "Choose which key this button works like") }),
+            ..QuickActionButtons.Select(button => new Option[] { new ButtonOption(Settings.GetQuickAction(button), keys, $"Quick Action {GetName(button)}", "Choose what this button does while you hold the one for Quick Actions") })
+        ];
+
+        string GetName(ControllerButton button) => ControllerNames.Get(button, controller.Type);
     }
 
     private static Option[][] CreateChat() => [

@@ -68,6 +68,7 @@ public class ChatBox : DisplayContainer {
         OnChatOpen.Add(HandleChatOpen);
         OnChatHistoryUp.Add(OnPageUp);
         OnChatHistoryDown.Add(OnPageDown);
+        Stage.AddEventListener(Event.Cancel, OnCancel);
         _timer.AddEventListener(TimerEvent.Timer, Refresh);
         _timer.Start();
     }
@@ -77,6 +78,7 @@ public class ChatBox : DisplayContainer {
         OnChatOpen.Remove(HandleChatOpen);
         OnChatHistoryUp.Remove(OnPageUp);
         OnChatHistoryDown.Remove(OnPageDown);
+        Stage.RemoveEventListener(Event.Cancel, OnCancel);
         _timer.RemoveEventListener(TimerEvent.Timer, Refresh);
         _timer.Stop();
     }
@@ -184,6 +186,8 @@ public class ChatBox : DisplayContainer {
         _tellIndex = Math.Clamp(_tellIndex + direction, 0, _recentTells.Count - 1);
         _chatInput.SetText($"/tell {_recentTells[_tellIndex]} ");
     }
+
+    private void OnCancel() => OnKeyUnfocus(false);
 
     private void OnKeyFocus() {
         if (!Contains(_chatInput)) {

@@ -33,6 +33,7 @@ public class FameScreen : ScreenBase {
     private readonly Container _total;
     private readonly SimpleText _message;
     private readonly MenuBarButton _continueButton;
+    private readonly Action _onContinue;
     private readonly bool _isNewDeath;
     private readonly Queue<ScoreLine> _nextLines = [];
     private readonly Timer _lineTimer = new(NextLineTime);
@@ -49,6 +50,7 @@ public class FameScreen : ScreenBase {
 
     private FameScreen(int accountId, int charId, bool isNewDeath, Action onContinue) {
         _isNewDeath = isNewDeath;
+        _onContinue = onContinue;
         AddChild(_content);
         _content.Visible = false;
         _border = _content.AddChild(new Sprite());
@@ -64,6 +66,10 @@ public class FameScreen : ScreenBase {
 
         AddEventListener(AppRequests.GetFame(accountId, charId), ShowFame);
     }
+
+    public override DisplayObject MainTarget => _continueButton;
+
+    public override void OnCancel() => _onContinue();
 
     private static SimpleText CreateText(string text, int y, int fontSize, uint color) => new(new TextConfig {
         Text = text, X = BoxWidth / 2, Y = y, FontSize = fontSize, FontType = FontType.Bold, Color = Color.RGB(color), GlowStyle = new GlowStyle(Color.Black, 3), Anchor = UiAnchor.TopMiddle

@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using AlloyClient.Game.Objects;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Signals;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Utils;
 
@@ -18,10 +20,17 @@ namespace AlloyClient.Game.Components.Hud.Inventory
             PetInfo
         }
 
+        public static readonly Signal OnSwitchTab = new();
+        public static readonly Signal<bool> OnQuickActions = new();
+
+        public static bool IsBackpackOpen { get; private set; }
+
         private readonly uint TabColor = 2368034;
         private readonly uint BackgroundColor = 7039594;
 
         private readonly Dictionary<TabTypes, CutEdgeRect> _tabs = new();
+        private readonly Dictionary<TabTypes, IconButton> _buttons = new();
+        private TabTypes _selected;
         private readonly Sprite _tabRow;
 
         private readonly InventoryGrid _inventoryGrid;
@@ -47,6 +56,17 @@ namespace AlloyClient.Game.Components.Hud.Inventory
             AddPotionSlots(_backpackPanel);
 
             OnTabSelected(TabTypes.Inventory);
+
+            AddEventListener(Event.AddedToStage, () =>
+            {
+                OnSwitchTab.Add(SelectNext);
+                OnQuickActions.Add(ShowQuickActions);
+            });
+            AddEventListener(Event.RemovedFromStage, () =>
+            {
+                OnSwitchTab.Remove(SelectNext);
+                OnQuickActions.Remove(ShowQuickActions);
+            });
         }
 
         public void Update()
@@ -73,7 +93,7 @@ namespace AlloyClient.Game.Components.Hud.Inventory
             _tabRow.AddChild(tab);
             _tabs.Add(type, tab);
 
-            _tabRow.AddChild(new IconButton(new IconButtonConfig
+            _buttons[type] = _tabRow.AddChild(new IconButton(new IconButtonConfig
             {
                 Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 23 + (int)type, false),
                 Alpha = 1,
@@ -92,8 +112,29 @@ namespace AlloyClient.Game.Components.Hud.Inventory
             slots.Y = 114;
         }
 
+        private void ShowQuickActions(bool isShown)
+        {
+            _inventoryGrid.ShowQuickActions(isShown);
+            _backpackPanel.ShowQuickActions(isShown);
+        }
+
+        private void SelectNext()
+        {
+            var types = _tabs.Keys.ToList();
+            var next = types[(types.IndexOf(_selected) + 1) % types.Count];
+            OnTabSelected(next);
+
+            if (Stage.Focus is ItemTile tile && (tile.Parent == _inventoryGrid || tile.Parent == _backpackPanel))
+            {
+                Stage.Focus = _buttons[next]; // the slot is hidden now
+            }
+        }
+
         private void OnTabSelected(TabTypes selected)
         {
+            _selected = selected;
+            IsBackpackOpen = selected == TabTypes.Backpack;
+
             foreach (var (type, tab) in _tabs)
             {
                 tab.SetColor(Color.RGB(type == selected ? TabColor : BackgroundColor));

@@ -42,6 +42,7 @@ public class CharacterListScreen : ScreenBase {
     private readonly ColorRect _line = new(new ColorRectConfig { Y = LineY, Height = LineSize, Color = Color.RGB(0x545454) });
     private readonly ColorRect _divider = new(new ColorRectConfig { X = DividerX, Y = ContentY, Width = LineSize, Color = Color.RGB(0x545454) });
     private readonly Container _content = new();
+    private readonly MenuBarButton _play;
     private readonly TextButton _charactersTab;
     private readonly TextButton _graveyardTab;
     private readonly ScrollableContainerV _characters;
@@ -71,9 +72,9 @@ public class CharacterListScreen : ScreenBase {
         AddChild(_credits);
 
         AddChild(_buttons);
-        var play = AddButton(new MenuBarButton("play", PlayFontSize, OnPlay, true), UiAnchor.Middle, 0);
-        AddButton(new MenuBarButton("back", FontSize, () => ScreenManager.FadeTo(new TitleScreen())), UiAnchor.MiddleRight, -play.Width / 2 - ButtonGap);
-        AddButton(new MenuBarButton("classes", FontSize, OpenClasses), UiAnchor.MiddleLeft, play.Width / 2 + ButtonGap);
+        _play = AddButton(new MenuBarButton("play", PlayFontSize, OnPlay, true), UiAnchor.Middle, 0);
+        AddButton(new MenuBarButton("back", FontSize, OnCancel), UiAnchor.MiddleRight, -_play.Width / 2 - ButtonGap);
+        AddButton(new MenuBarButton("classes", FontSize, OpenClasses), UiAnchor.MiddleLeft, _play.Width / 2 + ButtonGap);
 
         OpenTab(false);
         ShowData();
@@ -184,6 +185,10 @@ public class CharacterListScreen : ScreenBase {
         GlobalData.SelectedCharacterId = character.Id;
         ScreenManager.FadeToScreen(new GameScreen(), Easing.SineInOut, 1000);
     }
+
+    public override DisplayObject MainTarget => _play;
+
+    public override void OnCancel() => ScreenManager.FadeTo(new TitleScreen());
 
     private static void OpenClasses() => ScreenManager.FadeTo(new NewCharacterScreen());
 

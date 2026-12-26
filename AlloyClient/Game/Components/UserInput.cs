@@ -1,6 +1,9 @@
-﻿using AlloyClient.Game.Components.Hud;
+﻿using System.Collections.Generic;
+using System.Linq;
+using AlloyClient.Game.Components.Hud;
 using AlloyClient.Game.Components.Testing;
 using AlloyClient.Game.Components.Hud.Chat;
+using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Game.Components.Hud.Panels;
 using AlloyClient.Game.Components.Options;
 using AlloyClient.Networking;
@@ -17,6 +20,11 @@ using OpenTK.Platform;
 namespace AlloyClient.Game.Components;
 
 public sealed class UserInput : DisplayObject {
+
+    private const float MinAimAmount = 0.5f;
+    private const float AimDistance = 300; // with the right stick pushed all the way
+    private const float AimGlideTime = 30;
+    private const double HudFocusHoldTime = 250;
 
     public static readonly SingleSignal<Overlay> OpenOverlay = new();
 
@@ -35,6 +43,17 @@ public sealed class UserInput : DisplayObject {
     private bool _shooting;
 
     private bool _autoFire;
+
+    private Vector2 _leftStick;
+
+    private readonly Dictionary<ControllerButton, InputSetting> _heldActions = []; // what each button did when it was pressed
+
+    private bool _areQuickActionsHeld;
+
+    private bool _isHudFocused; // the right stick moves through the hud instead of aiming
+    private double _hudFocusedAt;
+
+    private bool _isCursorFree; // the right stick moves it like in the menus instead of around the player
 
     private int _rotateRight;
     private int _rotateLeft;
@@ -56,6 +75,10 @@ public sealed class UserInput : DisplayObject {
         Stage.AddEventListener(Event.Deactivate, ClearInput);
         Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.AddEventListener(KeyboardEvent.KeyUp, OnKeyUp);
+        Stage.AddEventListener(ControllerEvent.ButtonDown, OnControllerDown);
+        Stage.AddEventListener(ControllerEvent.ButtonUp, OnControllerUp);
+        Stage.AddEventListener(Event.Cancel, OnCancel);
+        Stage.AddEventListener(FocusEvent.FocusMove, OnFocusMove);
         
         foreach (var type in MouseDownEvents) {
             Stage.AddEventListener(type, OnMouseDown);
@@ -69,10 +92,15 @@ public sealed class UserInput : DisplayObject {
     
     private void RemovedFromStage() {
         OpenOverlay.Remove();
+        Stage.IsCursorFree = true;
 
         Stage.RemoveEventListener(Event.Deactivate, ClearInput);
         Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.RemoveEventListener(KeyboardEvent.KeyUp, OnKeyUp);
+        Stage.RemoveEventListener(ControllerEvent.ButtonDown, OnControllerDown);
+        Stage.RemoveEventListener(ControllerEvent.ButtonUp, OnControllerUp);
+        Stage.RemoveEventListener(Event.Cancel, OnCancel);
+        Stage.RemoveEventListener(FocusEvent.FocusMove, OnFocusMove);
         
         foreach (var type in MouseDownEvents) {
             Stage.RemoveEventListener(type, OnMouseDown);
@@ -90,18 +118,107 @@ public sealed class UserInput : DisplayObject {
 
     private void OnOpenOverlay(Overlay overlay) {
         ClearMovement();
+        ClearController();
         SetManualFocus(false);
         OverlayManager.Set(overlay);
     }
 
     private static bool IsInputDisabled() => !(_windowFocus && _manualFocus);
 
+    // Keys and the mouse still play with a dialog open, the controller has to be able to close it
+    private bool IsControllerInUi() => IsInputDisabled() || Stage.Modal != null;
+
+    private void SetHudFocus(bool isFocused) {
+        _isHudFocused = isFocused;
+        _hudFocusedAt = Main.GameTime.TotalMs;
+        Stage.Focus = null;
+        if (isFocused) {
+            Stage.MoveFocus(FocusDirection.Next);
+        }
+    }
+
+    // The bag with the focus can be gone, or the mouse was used
+    private void UpdateHudFocus() {
+        if (_isHudFocused && IsInputDisabled()) { // the chat has it now
+            _isHudFocused = false;
+            ItemTile.StopCarrying();
+        }
+
+        if (!_isHudFocused || Stage.IsFocusVisible || Stage.Modal != null) {
+            return;
+        }
+
+        if (Stage.IsFocusUsed) {
+            Stage.MoveFocus(FocusDirection.Next);
+        } else {
+            SetHudFocus(false);
+        }
+    }
+
+    private void SetQuickActions(bool areHeld) {
+        _areQuickActionsHeld = areHeld;
+        TabStrip.OnQuickActions.Dispatch(areHeld);
+    }
+
+    private void OnCancel() {
+        if (ItemTile.IsCarrying) {
+            ItemTile.DropCarried();
+        } else {
+            SetHudFocus(false); // also closes the chat
+        }
+    }
+
+    // The chat would lose the focus to the hud
+    private void OnFocusMove(FocusEvent args) {
+        if (!_isHudFocused && Stage.Modal == null) {
+            args.StopPropagation();
+        }
+    }
+
+    private void OnControllerDown(ControllerEvent args) {
+        if (IsControllerInUi()) {
+            return;
+        }
+
+        var quickAction = _areQuickActionsHeld ? Settings.GetQuickAction(args.Button) : null;
+        if (quickAction == null && _isHudFocused && IsHudButton(args.Button)) {
+            if (args.Button == ControllerButton.West && !ItemTile.IsCarrying) {
+                (Stage.Focus as ItemTile)?.TakeOrUse();
+            }
+            return; // the stage does the rest
+        }
+
+        args.StopPropagation(); // or it would use the ui as well
+        if (quickAction == null && _isCursorFree && args.Button == Stage.ConfirmButton && IsOverHud(Stage.Mouse.GetMousePosition())) {
+            Stage.PressCursor();
+            return;
+        }
+
+        var key = args.Button == ControllerButton.Start ? Settings.Options : (quickAction ?? Settings.GetSetting(args.Button))?.Input;
+        _heldActions[args.Button] = key;
+        OnButtonDown(key);
+    }
+
+    private static bool IsHudButton(ControllerButton button) => button is ControllerButton.South or ControllerButton.East or ControllerButton.West
+        or ControllerButton.RightStickUp or ControllerButton.RightStickDown or ControllerButton.RightStickLeft or ControllerButton.RightStickRight;
+
+    private void OnControllerUp(ControllerEvent args) {
+        if (_heldActions.Remove(args.Button, out var key)) {
+            OnInputUp(key);
+        }
+    }
+
+    private bool IsOverHud(Vector2i position) => position.X > Stage.StageWidth - HudView.HudWidth * Stage.ScreenScale.X;
+
     private void OnMouseDown(MouseEvent args) {
-        if (args.Coords.X > Stage.StageWidth - HudView.HudWidth * Stage.ScreenScale.X) {
+        if (IsOverHud(args.Coords)) {
             return; // discard any events outside game area
         }
 
-        var key = Settings.GetInput(args.Button);
+        OnButtonDown(Settings.GetInput(args.Button));
+    }
+
+    private void OnButtonDown(InputSetting key) {
         OnInputDown(key);
 
         if (key == Settings.FullscreenKey && !IsInputDisabled()) { // the key itself works on every screen
@@ -115,8 +232,17 @@ public sealed class UserInput : DisplayObject {
 
     public void ClearInput() {
         ClearMovement();
+        ClearController();
+        _heldActions.Clear();
         _autoFire = false;
         _shooting = false;
+    }
+
+    private void ClearController() {
+        SetQuickActions(false);
+        if (_isHudFocused) {
+            SetHudFocus(false);
+        }
     }
     
     public void ClearMovement() {
@@ -126,10 +252,15 @@ public sealed class UserInput : DisplayObject {
         _moveDown = 0;
         _moveLeft = 0;
         _moveRight = 0;
+        _leftStick = Vector2.Zero;
         Map.LocalPlayer?.SetRelativeMovement(0, 0, 0);
     }
 
     public void Update(in GameTime gameTime, in Camera camera) {
+        UpdateSticks(gameTime, camera);
+        UpdateHudFocus();
+        ItemTile.UpdateCarried(Stage);
+
         if (IsInputDisabled() || !(_shooting || _autoFire)) {
             return;
         }
@@ -142,6 +273,22 @@ public sealed class UserInput : DisplayObject {
         Map.LocalPlayer.Shoot(angle, gameTime);
     }
 
+    private void UpdateSticks(in GameTime gameTime, in Camera camera) {
+        var leftStick = IsControllerInUi() ? Vector2.Zero : Stage.Controller.GetLeftStick();
+        if (leftStick != _leftStick) {
+            _leftStick = leftStick;
+            SetPlayerMovement();
+        }
+
+        Stage.IsCursorFree = IsControllerInUi() || (_isCursorFree && !_isHudFocused);
+
+        var rightStick = Stage.Controller.GetRightStick();
+        if (!Stage.IsCursorFree && !_isHudFocused && rightStick.Length > MinAimAmount) { // or letting it go would pull the cursor back to the player
+            var target = camera.WorldToScreen(Map.LocalPlayer.Position, Stage.Dimensions) + rightStick * AimDistance * Stage.ScreenScale;
+            Stage.MoveMouse(Vector2.Lerp(Stage.Cursor, target, 1f - MathF.Exp(-(float)gameTime.ElapsedMs / AimGlideTime)));
+        }
+    }
+
     private void SetPlayerMovement() {
         if (Map.LocalPlayer == null) return;
         
@@ -150,7 +297,7 @@ public sealed class UserInput : DisplayObject {
             return;
         }
         
-        Map.LocalPlayer.SetRelativeMovement(_rotateRight - _rotateLeft, _moveRight - _moveLeft, _moveDown - _moveUp);
+        Map.LocalPlayer.SetRelativeMovement(_rotateRight - _rotateLeft, _moveRight - _moveLeft + _leftStick.X, _moveDown - _moveUp + _leftStick.Y);
     }
 
     private void OnScroll(MouseEvent args) {
@@ -229,25 +376,31 @@ public sealed class UserInput : DisplayObject {
                 OnOpenOverlay(new GraphicsTestView());
                 break;
             // Inventory //
-            case true when key == Settings.InvOne:
-                break;
-            case true when key == Settings.InvTwo:
-                break;
-            case true when key == Settings.InvThree:
-                break;
-            case true when key == Settings.InvFour:
-                break;
-            case true when key == Settings.InvFive:
-                break;
-            case true when key == Settings.InvSix:
-                break;
-            case true when key == Settings.InvSeven:
-                break;
-            case true when key == Settings.InvEight:
+            case true when Settings.InventoryKeys.Contains(key):
+                ItemTile.UseSlot(Array.IndexOf(Settings.InventoryKeys, key));
                 break;
             case true when key == Settings.HealthPotion:
+                if (Map.LocalPlayer.HealthStackCount > 0 && Map.LocalPlayer.Hp < Map.LocalPlayer.MaxHp) {
+                    ItemTile.SendUseItem(Map.LocalPlayer, Const.HealthPotionSlot);
+                }
                 break;
             case true when key == Settings.MagicPotion:
+                if (Map.LocalPlayer.MagicStackCount > 0 && Map.LocalPlayer.Mp < Map.LocalPlayer.MaxMp) {
+                    ItemTile.SendUseItem(Map.LocalPlayer, Const.MagicPotionSlot);
+                }
+                break;
+            case true when key == Settings.SwitchTabs:
+                TabStrip.OnSwitchTab.Dispatch();
+                break;
+            // Controller //
+            case true when key == Settings.QuickActions:
+                SetQuickActions(true);
+                break;
+            case true when key == Settings.HudFocus:
+                SetHudFocus(!_isHudFocused);
+                break;
+            case true when key == Settings.FreeCursor:
+                _isCursorFree = !_isCursorFree;
                 break;
             // Chat //
             case true when key == Settings.Chat:
@@ -284,6 +437,16 @@ public sealed class UserInput : DisplayObject {
     private void OnInputUp(InputSetting key) {
         if (key == Settings.PrimaryWeapon) {
             _shooting = false;
+            return;
+        }
+
+        if (key == Settings.QuickActions) {
+            SetQuickActions(false);
+            return;
+        }
+
+        if (key == Settings.HudFocus && _isHudFocused && Main.GameTime.TotalMs - _hudFocusedAt > HudFocusHoldTime) {
+            SetHudFocus(false); // it was only a quick look
             return;
         }
 

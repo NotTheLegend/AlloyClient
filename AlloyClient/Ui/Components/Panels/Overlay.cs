@@ -9,7 +9,10 @@ public class Overlay : UiContainer {
 
     protected Overlay() {
         IsModal = true;
+        AddEventListener(Event.Cancel, OnCancel);
     }
+
+    protected virtual void OnCancel() => CloseOverlay();
 
     public virtual void CloseOverlay() => OverlayManager.Clear();
 }

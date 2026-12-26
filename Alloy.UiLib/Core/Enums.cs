@@ -76,6 +76,51 @@ public enum FocusDirection {
     Right
 }
 
+public enum ControllerType {
+    None,
+    Xbox, // also the ones that aren't known
+    PlayStation,
+    Switch
+}
+
+/// <summary>
+/// By their place on the controller, the bottom one is A on Xbox, Cross on PlayStation and B on Switch
+/// </summary>
+public enum ControllerButton {
+    // Up to the touchpad these have the same numbers as SDL's
+    South,
+    East,
+    West,
+    North,
+    Select,
+    Guide, // the system uses this one itself
+    Start,
+    LeftStick,
+    RightStick,
+    LeftShoulder,
+    RightShoulder,
+    DPadUp,
+    DPadDown,
+    DPadLeft,
+    DPadRight,
+    Share,
+    RightPaddle1,
+    LeftPaddle1,
+    RightPaddle2,
+    LeftPaddle2,
+    Touchpad,
+    LeftTrigger,
+    RightTrigger,
+    LeftStickUp,
+    LeftStickDown,
+    LeftStickLeft,
+    LeftStickRight,
+    RightStickUp,
+    RightStickDown,
+    RightStickLeft,
+    RightStickRight
+}
+
 public enum TaskState {
     Completed,
     Faulted,

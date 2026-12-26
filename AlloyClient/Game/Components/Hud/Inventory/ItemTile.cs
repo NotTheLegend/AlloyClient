@@ -1,4 +1,5 @@
-﻿using AlloyClient.Assets.XmlStructs;
+﻿using System.Linq;
+using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Display;
 using AlloyClient.Game.Objects;
 using AlloyClient.Networking;
@@ -17,7 +18,15 @@ public sealed class ItemTile : Sprite {
 
     private const double GuessTime = 1000;
 
+    private const int CarryOffset = 8; // so the item below is still visible
+
     private static double _rejectedAt;
+
+    private static readonly ItemTile[] PlayerTiles = new ItemTile[Const.EquipmentSlots + Const.InventorySlots * 2];
+
+    private static ItemTile _carried; // picked up with a controller, the item is shown at the focus
+
+    public static bool IsCarrying => _carried != null;
 
     public int Size = 50;
 
@@ -33,6 +42,8 @@ public sealed class ItemTile : Sprite {
 
     public ItemDesc ItemDesc;
 
+    private bool IsEmpty => (ItemDesc?.ObjectType ?? 0) == 0;
+
     private ItemDesc _serverItem; // what the server last sent for this slot
     private double _guessedAt; // when ItemDesc was changed without the server confirming it yet
 
@@ -40,6 +51,7 @@ public sealed class ItemTile : Sprite {
     private readonly SimpleText _tierText;
 
     private EquipmentToolTip _tooltip;
+    private ItemDesc _focusedItem; // the tooltip is shown for it because of the focus, not the mouse
 
     private Vector2i _dragStart;
     private bool _checkForDrag;
@@ -52,6 +64,7 @@ public sealed class ItemTile : Sprite {
     private readonly CutEdgeRect _background;
     private readonly ObjectRect _slotDetail;
     private readonly SimpleText _slotId;
+    private readonly SimpleText _buttonName;
 
     public ItemTile(Entity owner, byte slotId, bool interactive, CutEdges cut, bool oneWay, byte slotType = 0, int tileSize = 50, uint bgcolor = 0x545454) {
         Size = tileSize;
@@ -96,14 +109,20 @@ public sealed class ItemTile : Sprite {
         _tierText.Y = Size;
         AddChild(_tierText);
 
+        _buttonName = AddChild(new SimpleText(new TextConfig {X = 2, Y = 1, FontSize = 12, FontType = FontType.Bold, Text = "", GlowStyle = new GlowStyle(Color.Black, 6)}));
+
         if (Owner != null) {
             _serverItem = Owner.Equipment[SlotId];
             SetItem(_serverItem);
+            if (Owner == Map.LocalPlayer) PlayerTiles[SlotId] = this;
         }
 
         _sprite.MouseEnabled = true;
 
         if (Interactive) {
+            TabEnabled = true;
+            AddEventListener(MouseEvent.LeftClick, OnFocusClick);
+            AddEventListener(FocusEvent.FocusOut, UpdateFocusTooltip);
             _sprite.AddEventListener(MouseEvent.LeftDown, OnMouseDown);
             _sprite.AddEventListener(MouseEvent.LeftUp, OnMouseUp);
             AddEventListener(Event.EnterFrame, OnFrameEnter);
@@ -116,6 +135,7 @@ public sealed class ItemTile : Sprite {
     public static void RejectGuesses() => _rejectedAt = Main.GameTime.TotalMs;
     
     public void Refresh() {
+        UpdateFocusTooltip();
         if (_dragging) return;
 
         var item = Owner.Equipment[SlotId];
@@ -154,6 +174,8 @@ public sealed class ItemTile : Sprite {
     public void SetTileNumber(int slot) {
         _slotId.SetText($"{slot}");
     }
+
+    public void SetButtonName(string name) => _buttonName.SetText(name);
 
     public void SetDim(bool isDim) {
         _sprite.ColorTransformation = isDim ? Transforms.Dark : Transforms.Default;
@@ -198,6 +220,18 @@ public sealed class ItemTile : Sprite {
         _pendingDouble = false;
     }
 
+    private void UpdateFocusTooltip() {
+        var item = Stage?.Focus == this && Stage.IsFocusVisible && !IsCarrying ? ItemDesc : null;
+        if (item == _focusedItem) return;
+
+        _focusedItem = item;
+        TooltipManager.RemoveTooltip(_tooltip);
+        if (item != null) {
+            _tooltip = new EquipmentToolTip(item);
+            TooltipManager.AddTooltip(_tooltip, Parent); // beside the grid, or it would cover the other slots
+        }
+    }
+
     private void OnMouseDown(MouseEvent args) {
         if (ItemDesc == null) return;
 
@@ -212,21 +246,7 @@ public sealed class ItemTile : Sprite {
         if (args.ShiftKey) {
             _pendingDouble = false;
 
-            // added basic consume logic, this will be looked at another time i assume
-            if (ItemDesc.ObjectType == ItemConstants.PotionType || ItemDesc.Consumable) {
-                int timeStuff = (int) Map.LastGameTime.TotalMs;
-
-                useItem(
-                    time: timeStuff,
-                    objectId: Owner.ObjectId,
-                    slotId: SlotId,
-                    objectType: ItemDesc.ObjectType,
-                    itemUsePosX: Owner.Position.X,
-                    itemUsePosY: Owner.Position.Y,
-                    useType: (byte) UseType.START_USE
-                );
-            }
-
+            Consume();
             return;
         }
 
@@ -239,8 +259,9 @@ public sealed class ItemTile : Sprite {
         if (_pendingDouble) {
             _pendingDouble = false;
             _doubleTimer.Stop();
-            // todo: double Click
-            // equip or use
+            TakeOrUse();
+            TooltipManager.RemoveTooltip(_tooltip);
+            OnMouseOver(); // for the item that's here now
             return;
         }
 
@@ -272,6 +293,57 @@ public sealed class ItemTile : Sprite {
     }
 
     private void OnBeginDrag() {
+        TakeOut();
+        _sprite.AddEventListener(MouseEvent.LeftUp, OnEndDrag);
+        _sprite.StartDrag(false); // has to be on the stage already
+    }
+
+    private void OnEndDrag(MouseEvent args) {
+        _sprite.RemoveEventListener(MouseEvent.LeftUp, OnEndDrag);
+        _sprite.StopDrag();
+        if (PutBack()) {
+            HandleDropTarget();
+        }
+    }
+
+    private void OnFocusClick() {
+        if (!Stage.IsFocusVisible) return; // the mouse drags
+
+        var source = _carried;
+        if (source != null) {
+            _carried = null;
+            if (source.PutBack()) source.SwapWith(this);
+        } else if (ItemDesc != null) {
+            _carried = this;
+            TakeOut();
+        }
+    }
+
+    public static void UpdateCarried(Stage stage) {
+        if (_carried == null) return;
+
+        if (_carried.Stage == null || stage.Modal != null || stage.Focus == null || !stage.IsFocusVisible) {
+            StopCarrying();
+            return;
+        }
+
+        var position = stage.Focus.GetBounds(null).Min;
+        _carried._sprite.X = position.X - (int)(CarryOffset * stage.ScreenScale.X);
+        _carried._sprite.Y = position.Y - (int)(CarryOffset * stage.ScreenScale.Y);
+    }
+
+    public static void StopCarrying() {
+        _carried?.PutBack();
+        _carried = null;
+    }
+
+    public static void DropCarried() {
+        var source = _carried;
+        _carried = null;
+        if (source != null && source.PutBack()) source.Drop();
+    }
+
+    private void TakeOut() {
         _dragging = true;
 
         if (SlotType != 0)
@@ -286,26 +358,21 @@ public sealed class ItemTile : Sprite {
         RemoveChild(_tierText);
         
         _sprite.Scale = Stage.ScreenScale;
-        _sprite.AddEventListener(MouseEvent.LeftUp, OnEndDrag);
         GameScreen.GameSprite.AddChild(_sprite);
-        _sprite.StartDrag(false); // has to be on the stage already
     }
 
-    private void OnEndDrag(MouseEvent args) {
+    // False if the slot changed in the meantime
+    private bool PutBack() {
         _dragging = false;
-        _sprite.RemoveEventListener(MouseEvent.LeftUp, OnEndDrag);
-        _sprite.StopDrag();
         _sprite.Scale = Vector2.One;
-        GameScreen.GameSprite.RemoveChild(_sprite);
+        _sprite.X = _sprite.Y = 0;
         AddChild(_sprite);
         AddChild(_tierText);
 
         SetItem(ItemDesc);
 
         var item = Owner.Equipment[SlotId];
-        if (item != _serverItem && item != ItemDesc) return; // the slot changed during the drag
-
-        HandleDropTarget();
+        return item == _serverItem || item == ItemDesc;
     }
 
     private void HandleDropTarget() {
@@ -315,43 +382,103 @@ public sealed class ItemTile : Sprite {
 
         switch (target) {
             case ItemTile tile:
-                Console.WriteLine($"{!tile.Interactive} {tile.OneWay} {!CanSwapItems(this, tile)}");
-                if (tile == this || !tile.Interactive) break;
-                if (tile.OneWay) break;
-                if (!CanSwapItems(this, tile)) break;
-
-                var swap = InvSwap.CreatePacket();
-
-                swap.SlotObj1 = new ObjectSlot {
-                    ObjectId = Owner.ObjectId,
-                    SlotId = SlotId
-                };
-                swap.SlotObj2 = new ObjectSlot {
-                    ObjectId = tile.Owner.ObjectId,
-                    SlotId = tile.SlotId
-                };
-                Client.QueuePacket(swap);
-
-                var item = tile.ItemDesc;
-                tile.ShowGuess(ItemDesc);
-                ShowGuess(item);
-                break; // swap
+                SwapWith(tile);
+                break;
             case InventoryGrid grid:
                 break; // add to first free slot
             case GameScreen:
-                if (Owner != Map.LocalPlayer) break; // only your own items, not from a chest or bag
-
-                var drop = InvDrop.CreatePacket();
-                drop.SlotObject = new ObjectSlot {
-                    ObjectId = Owner.ObjectId,
-                    SlotId = SlotId
-                };
-
-                Client.QueuePacket(drop);
-
-                ShowGuess(null);
-                break; // drop
+                Drop();
+                break;
         }
+    }
+
+    private void SwapWith(ItemTile tile) {
+        Console.WriteLine($"{!tile.Interactive} {tile.OneWay} {!CanSwapItems(this, tile)}");
+        if (tile == this || !tile.Interactive) return;
+        if (tile.OneWay) return;
+        if (!CanSwapItems(this, tile)) return;
+
+        SendSwap(tile.Owner, tile.SlotId);
+
+        var item = tile.ItemDesc;
+        tile.ShowGuess(ItemDesc);
+        ShowGuess(item);
+    }
+
+    private void SendSwap(Entity target, byte targetSlot) {
+        var swap = InvSwap.CreatePacket();
+
+        swap.SlotObj1 = new ObjectSlot {
+            ObjectId = Owner.ObjectId,
+            SlotId = SlotId
+        };
+        swap.SlotObj2 = new ObjectSlot {
+            ObjectId = target.ObjectId,
+            SlotId = targetSlot
+        };
+        Client.QueuePacket(swap);
+    }
+
+    public static void UseSlot(int index) {
+        var slot = Const.EquipmentSlots + index + (TabStrip.IsBackpackOpen ? Const.InventorySlots : 0);
+        PlayerTiles[slot].EquipOrUse();
+    }
+
+    public void TakeOrUse() {
+        if (IsEmpty || _dragging) return;
+
+        var freeTile = Owner == Map.LocalPlayer ? null : FindFreeTile();
+        if (ItemDesc.ObjectType == Const.HealthPotion && Map.LocalPlayer.HealthStackCount < Const.MaxPotions) {
+            Stack(Const.HealthPotionSlot);
+        } else if (ItemDesc.ObjectType == Const.MagicPotion && Map.LocalPlayer.MagicStackCount < Const.MaxPotions) {
+            Stack(Const.MagicPotionSlot);
+        } else if (freeTile != null) {
+            SwapWith(freeTile);
+        } else {
+            EquipOrUse();
+        }
+    }
+
+    private void Stack(byte potionSlot) {
+        SendSwap(Map.LocalPlayer, potionSlot);
+        ShowGuess(null);
+    }
+
+    private static ItemTile FindFreeTile() {
+        var end = Map.LocalPlayer.HasBackPack ? PlayerTiles.Length : Const.EquipmentSlots + Const.InventorySlots;
+        return PlayerTiles[Const.EquipmentSlots..end].FirstOrDefault(tile => tile.IsEmpty);
+    }
+
+    private void EquipOrUse() {
+        if (IsEmpty || _dragging) return;
+
+        var slot = Map.LocalPlayer.Properties.SlotTypes.IndexOf(ItemDesc.SlotType, 0, Const.EquipmentSlots);
+        if (slot != -1 && Owner == Map.LocalPlayer) {
+            SwapWith(PlayerTiles[slot]);
+        } else {
+            Consume();
+        }
+    }
+
+    private void Consume() {
+        if (!ItemDesc.TypeOfConsumable) return;
+
+        SendUseItem(Owner, SlotId);
+        if (ItemDesc.Consumable) ShowGuess(null);
+    }
+
+    private void Drop() {
+        if (Owner != Map.LocalPlayer) return; // only your own items, not from a chest or bag
+
+        var drop = InvDrop.CreatePacket();
+        drop.SlotObject = new ObjectSlot {
+            ObjectId = Owner.ObjectId,
+            SlotId = SlotId
+        };
+
+        Client.QueuePacket(drop);
+
+        ShowGuess(null);
     }
 
     private static bool CanSwapItems(ItemTile source, ItemTile target) {
@@ -380,15 +507,15 @@ public sealed class ItemTile : Sprite {
         return false;
     }
 
-    private static void useItem(int time, int objectId, byte slotId, ushort objectType, float itemUsePosX, float itemUsePosY, byte useType) {
+    public static void SendUseItem(Entity owner, byte slotId) {
         var packet = UseItem.CreatePacket();
 
-        packet.Time = time;
-        packet.SlotObject.ObjectId = objectId;
+        packet.Time = (int) Map.LastGameTime.TotalMs;
+        packet.SlotObject.ObjectId = owner.ObjectId;
         packet.SlotObject.SlotId = slotId;
-        packet.ItemUsePos.X = itemUsePosX;
-        packet.ItemUsePos.Y = itemUsePosY;
-        packet.UseType = useType;
+        packet.ItemUsePos.X = owner.Position.X;
+        packet.ItemUsePos.Y = owner.Position.Y;
+        packet.UseType = (byte) UseType.START_USE;
 
         Client.QueuePacket(packet);
     }

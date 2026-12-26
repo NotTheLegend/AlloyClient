@@ -62,6 +62,7 @@ public sealed class InteractPanel : Sprite {
         
         RemoveChild(_currentPanel);
         _currentPanel = panel;
+        TabIndex = panel is ContainerPanel ? -1 : 0; // the hud focus starts at an open bag
 
         if (_currentPanel == null)
             return;

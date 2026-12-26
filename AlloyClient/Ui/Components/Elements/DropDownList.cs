@@ -34,6 +34,7 @@ public sealed class DropDownList : UiElement {
 
         _list = new ScrollableContainerV(new ScrollableContainerConfig { Width = width });
         _list.IsModal = true;
+        _list.AddEventListener(Event.Cancel, Close);
         _list.AddChild(CreateArrow(height, 90));
 
         if (label != "") {

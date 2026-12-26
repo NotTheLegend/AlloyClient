@@ -36,6 +36,7 @@ public class Dialog : UiElement {
             AddButton(confirm, BoxWidth * 3 / 4, buttonY);
         }
 
+        AddEventListener(Event.Cancel, () => Choose(cancel ?? confirm));
         background.Resize(BoxWidth, buttonY + CutEdgeButton.ButtonHeight + 11);
     }
 
@@ -47,14 +48,16 @@ public class Dialog : UiElement {
         var button = AddChild(new CutEdgeButton(option.Text, ButtonWidth));
         button.X = x - ButtonWidth / 2;
         button.Y = y;
-        button.AddEventListener(MouseEvent.LeftClick, () => {
-            if (State != DialogState.Active) {
-                return;
-            }
+        button.AddEventListener(MouseEvent.LeftClick, () => Choose(option));
+    }
 
-            State = DialogState.Closed;
-            option.Callback?.Invoke();
-        });
+    private void Choose(DialogOption option) {
+        if (State != DialogState.Active) {
+            return;
+        }
+
+        State = DialogState.Closed;
+        option.Callback?.Invoke();
     }
 
     protected override void OnResize(ResizeEvent args) {

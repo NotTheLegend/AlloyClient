@@ -28,6 +28,7 @@ public sealed class HudView : Sprite {
         _minimap = new Minimap();
         _minimap.X = 5;
         _minimap.Y = 5;
+        _minimap.TabIndex = 1; // the items come first
         AddChild(_minimap);
 
         _details = new CharacterDetails();

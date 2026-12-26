@@ -17,6 +17,7 @@
     <ItemGroup>
       <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.11" />
       <PackageReference Include="OpenTK" Version="5.0.0-pre.16" />
+      <PackageReference Include="ppy.SDL3-CS" Version="2026.1217.0" />
     </ItemGroup>
     <ItemGroup>
       <None Remove="AdditionalFiles\Ui.frag" />

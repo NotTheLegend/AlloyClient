@@ -27,4 +27,5 @@ A lightweight game window and core OpenGL wrapper objects (such as textures, sha
 ## Alloy.UiLib
 A UI library modeled after Adobe Flash's ActionScript 3 display list and event system. 
 It is built around minimizing draw calls by batching vertex data instead of using individual textures. 
-It includes extras like a built-in GTween, UiAnchors and a simple vector graphics api, while omitting many Flash features such as filters.
+It includes extras like a built-in GTween, UiAnchors and a simple vector graphics api, while omitting many Flash features such as filters. 
+Controllers are read with SDL3, everything else about the window and input is OpenTK.

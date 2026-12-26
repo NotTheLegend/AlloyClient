@@ -55,8 +55,8 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Using items
 
 - **In:** both.
-- **Missing:** using items with the number keys, the health and magic potion keys, double click to equip/use/take, ctrl click to move between inventory and backpack, dropping an item on the inventory's background or the potion slots, putting dropped items into the open bag, and the key to switch tabs.
-- **Already here:** dragging to swap or drop, shift click to use, the backpack tab and the potion slots. The keys are read, but do nothing. Buying potions is left out on purpose.
+- **Missing:** ctrl click to move between inventory and backpack, dropping an item on the inventory's background or the potion slots, and putting dropped items into the open bag.
+- **Already here:** dragging to swap or drop, double click to equip/use/take, shift click to use, the keys for the slots, potions and tabs, and all of it with a controller. The slot keys equip like in Astrum, in Raccoon they only use items. Buying potions is left out on purpose.
 - **AS3 files:** `ui/panels/itemgrids/ItemGrid.as`, `itemtiles/InteractiveItemTile.as`, `game/MapUserInput.as`
 - **Files:** `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`, `AlloyClient/Game/Components/UserInput.cs`
 
@@ -161,12 +161,19 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 
 - **In:** both, except where noted.
 - **Missing:**
-  - Options that are in the menu but do nothing: performance stats, center player (and its key), switch tabs, backpack swap, reset map scale, bag priority, show chat, chat scale, particles and render distance. The item, potion and ability keys are listed under Using items and Abilities.
+  - Options that are in the menu but do nothing: performance stats, center player (and its key), backpack swap, reset map scale, bag priority, show chat, chat scale, particles and render distance. The ability key is listed under Abilities.
   - Options that aren't there: minimap zoom keys, quest portraits, shadows, text bubbles, trade and guild invite popups, health bars, weapon sounds, and hiding shots, damage and notifications of allies.
   - Astrum only: keys for the special ability, crouching, showing all stats and teleporting to places, lists for which players and allies to show, damage counter, tier tags, projectile outlines and quality.
   - Astrum also has the options on the title screen.
 - **AS3 files:** `ui/options/`, `parameters/Parameters.as`
 - **Files:** `AlloyClient/Game/Components/Options/OptionTabs.cs`, `AlloyClient/Settings.cs`
+
+## Controller button icons
+
+- **In:** neither, controllers are new here.
+- **Missing:** pictures of the buttons for Xbox, PlayStation and Switch controllers. The sprites have to be sourced first, then they go in an atlas.
+- **Already here:** the names of the buttons as text, in the options and on the inventory slots while Quick Actions is held.
+- **Files:** `AlloyClient/Game/Components/Options/Ui/ControllerNames.cs`, `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`
 
 ## Menu screens and account
 

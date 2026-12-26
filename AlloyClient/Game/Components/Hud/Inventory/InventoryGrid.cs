@@ -1,4 +1,6 @@
 ﻿using AlloyClient.Assets.XmlStructs;
+using AlloyClient.Game.Components.Options;
+using AlloyClient.Game.Components.Options.Ui;
 using AlloyClient.Game.Objects;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
@@ -53,6 +55,23 @@ public sealed class InventoryGrid : Sprite {
         }
     }
     
+    public void ShowQuickActions(bool isShown) {
+        foreach (var tile in _tiles) {
+            tile.SetButtonName("");
+        }
+
+        if (!isShown) {
+            return;
+        }
+
+        foreach (var button in OptionTabs.QuickActionButtons) {
+            var slot = Array.IndexOf(Settings.InventoryKeys, Settings.GetQuickAction(button).Input);
+            if (slot != -1) {
+                _tiles[slot].SetButtonName(ControllerNames.Get(button, Stage.Controller.Type));
+            }
+        }
+    }
+
     public void Update() {
         foreach (var tile in _tiles)
             tile.Refresh();

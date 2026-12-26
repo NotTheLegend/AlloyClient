@@ -23,6 +23,11 @@ public sealed class TooltipManager : UiContainer {
         _instance.AddChild(_current);
     }
     
+    public static void AddTooltip(Tooltip tooltip, DisplayObject target) {
+        tooltip.Target = target;
+        AddTooltip(tooltip);
+    }
+
     public static void RemoveTooltip(Tooltip tooltip) {
         if (_current != tooltip) return;
         _instance.RemoveChild(_current);

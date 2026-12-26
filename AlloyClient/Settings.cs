@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using Alloy.UiLib.Core;
 using AlloyClient.Data;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
@@ -100,11 +101,45 @@ public static class Settings {
     public static readonly InputSetting GraphicsTest = new(Scancode.F8); // debug: Polygon/Graphics test overlay
 
     // Mouse
-    public static readonly MouseSetting MouseLeft = new(PrimaryWeapon);
-    public static readonly MouseSetting MouseRight = new();
-    public static readonly MouseSetting MouseMiddle = new();
-    public static readonly MouseSetting Mouse4 = new();
-    public static readonly MouseSetting Mouse5 = new();
+    public static readonly ButtonSetting MouseLeft = new(PrimaryWeapon);
+    public static readonly ButtonSetting MouseRight = new();
+    public static readonly ButtonSetting MouseMiddle = new();
+    public static readonly ButtonSetting Mouse4 = new();
+    public static readonly ButtonSetting Mouse5 = new();
+
+    // Only for controllers
+    public static readonly InputSetting QuickActions = new();
+    public static readonly InputSetting HudFocus = new();
+    public static readonly InputSetting FreeCursor = new();
+
+    // Controller, the sticks and start can't be changed
+    public static readonly ButtonSetting ControllerSouth = new(Interact);
+    public static readonly ButtonSetting ControllerEast = new();
+    public static readonly ButtonSetting ControllerWest = new(HealthPotion);
+    public static readonly ButtonSetting ControllerNorth = new(MagicPotion);
+    public static readonly ButtonSetting ControllerSelect = new(Escape);
+    public static readonly ButtonSetting ControllerLeftShoulder = new(QuickActions);
+    public static readonly ButtonSetting ControllerRightShoulder = new(HudFocus);
+    public static readonly ButtonSetting ControllerLeftTrigger = new(Special);
+    public static readonly ButtonSetting ControllerRightTrigger = new(PrimaryWeapon);
+    public static readonly ButtonSetting ControllerLeftStick = new();
+    public static readonly ButtonSetting ControllerRightStick = new(FreeCursor);
+    public static readonly ButtonSetting ControllerDPadUp = new(AutoFire);
+    public static readonly ButtonSetting ControllerDPadDown = new(SwitchTabs);
+    public static readonly ButtonSetting ControllerDPadLeft = new(RotateLeft);
+    public static readonly ButtonSetting ControllerDPadRight = new(RotateRight);
+    public static readonly ButtonSetting ControllerTouchpad = new(Escape);
+    public static readonly ButtonSetting ControllerShare = new();
+    public static readonly ButtonSetting ControllerLeftPaddle1 = new();
+    public static readonly ButtonSetting ControllerLeftPaddle2 = new();
+    public static readonly ButtonSetting ControllerRightPaddle1 = new();
+    public static readonly ButtonSetting ControllerRightPaddle2 = new();
+
+    // What these do while the quick actions button is held
+    public static readonly ButtonSetting QuickWest = new(InvOne);
+    public static readonly ButtonSetting QuickSouth = new(InvTwo);
+    public static readonly ButtonSetting QuickEast = new(InvThree);
+    public static readonly ButtonSetting QuickNorth = new(InvFour);
     
     #endregion
     
@@ -163,11 +198,13 @@ public static class Settings {
     
     #endregion
     
+    public static readonly InputSetting[] InventoryKeys = [InvOne, InvTwo, InvThree, InvFour, InvFive, InvSix, InvSeven, InvEight];
+
     private static readonly InputSetting[] Inputs;
 
     private static readonly Dictionary<Scancode, InputSetting> KeyLookup = [];
 
-    private static readonly MouseSetting[] MouseButtons = [MouseLeft, MouseRight, MouseMiddle, Mouse4, Mouse5];
+    private static readonly ButtonSetting[] MouseButtons = [MouseLeft, MouseRight, MouseMiddle, Mouse4, Mouse5];
 
     private static readonly ReadOnlyDictionary<string, ISettingType> SettingsLookup;
 
@@ -212,6 +249,39 @@ public static class Settings {
     public static InputSetting GetInput(MouseButton button) => MouseButtons[button - MouseButton.Button1].Input;
 
     public static InputSetting GetInput(string name) => SettingsLookup.GetValueOrDefault(name) as InputSetting;
+
+    public static ButtonSetting GetSetting(ControllerButton button) => button switch {
+        ControllerButton.South => ControllerSouth,
+        ControllerButton.East => ControllerEast,
+        ControllerButton.West => ControllerWest,
+        ControllerButton.North => ControllerNorth,
+        ControllerButton.Select => ControllerSelect,
+        ControllerButton.LeftShoulder => ControllerLeftShoulder,
+        ControllerButton.RightShoulder => ControllerRightShoulder,
+        ControllerButton.LeftTrigger => ControllerLeftTrigger,
+        ControllerButton.RightTrigger => ControllerRightTrigger,
+        ControllerButton.LeftStick => ControllerLeftStick,
+        ControllerButton.RightStick => ControllerRightStick,
+        ControllerButton.DPadUp => ControllerDPadUp,
+        ControllerButton.DPadDown => ControllerDPadDown,
+        ControllerButton.DPadLeft => ControllerDPadLeft,
+        ControllerButton.DPadRight => ControllerDPadRight,
+        ControllerButton.Touchpad => ControllerTouchpad,
+        ControllerButton.Share => ControllerShare,
+        ControllerButton.LeftPaddle1 => ControllerLeftPaddle1,
+        ControllerButton.LeftPaddle2 => ControllerLeftPaddle2,
+        ControllerButton.RightPaddle1 => ControllerRightPaddle1,
+        ControllerButton.RightPaddle2 => ControllerRightPaddle2,
+        _ => null
+    };
+
+    public static ButtonSetting GetQuickAction(ControllerButton button) => button switch {
+        ControllerButton.West => QuickWest,
+        ControllerButton.South => QuickSouth,
+        ControllerButton.East => QuickEast,
+        ControllerButton.North => QuickNorth,
+        _ => null
+    };
 
     public static string GetName(InputSetting input) => SettingsLookup.FirstOrDefault(pair => pair.Value == input).Key;
 
@@ -408,7 +478,8 @@ public class InputSetting(Scancode def = Scancode.Unknown) : ISettingType {
     public override string ToString() => $"{Key}";
 }
 
-public class MouseSetting(InputSetting def = null) : ISettingType {
+// A mouse or controller button that does the same as a key
+public class ButtonSetting(InputSetting def = null) : ISettingType {
 
     private const string None = "None";
 

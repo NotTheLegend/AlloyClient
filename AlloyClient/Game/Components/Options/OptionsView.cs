@@ -19,7 +19,7 @@ public sealed class OptionsView : Overlay {
     private const int ListY = LineY + LineSize;
     private const int FooterHeight = 95;
     private const int TabX = 19;
-    private const int TabWidth = 144;
+    private const int TabGap = 66;
     private const int LeftX = 27;
     private const int RightX = 553;
     private const int RowHeight = 54;
@@ -32,6 +32,7 @@ public sealed class OptionsView : Overlay {
     private readonly TextButton[] _tabs = new TextButton[OptionTabs.All.Length];
     private readonly ScrollableContainerV _list;
     private Option[] _options = [];
+    private int _openTab;
 
     public OptionsView() {
         AddChild(_line);
@@ -39,8 +40,9 @@ public sealed class OptionsView : Overlay {
         _content.AddChild(new SimpleText(new TextConfig { Text = "Options", X = ContentWidth / 2, Y = 40, FontSize = 48, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3), Anchor = UiAnchor.Middle }));
         for (var i = 0; i < _tabs.Length; i++) {
             var index = i;
+            var x = i == 0 ? TabX : _tabs[i - 1].X + _tabs[i - 1].Width + TabGap;
             _tabs[i] = _content.AddChild(new TextButton(new TextButtonConfig {
-                Text = OptionTabs.All[i].Name, X = TabX + i * TabWidth, Y = LineY - 29, FontSize = 21, ActiveColor = 0xB3B3B3, HoverColor = 0xFFFFFF, InactiveColor = 0xFFC800, GlowStyle = new GlowStyle(Color.Black, 3), OnClicked = () => OpenTab(index)
+                Text = OptionTabs.All[i].Name, X = x, Y = LineY - 29, FontSize = 21, ActiveColor = 0xB3B3B3, HoverColor = 0xFFFFFF, InactiveColor = 0xFFC800, GlowStyle = new GlowStyle(Color.Black, 3), OnClicked = () => OpenTab(index)
             }));
         }
 
@@ -63,6 +65,7 @@ public sealed class OptionsView : Overlay {
 
     // The open one can't be clicked
     private void OpenTab(int index) {
+        _openTab = index;
         for (var i = 0; i < _tabs.Length; i++) {
             _tabs[i].SetState(i != index);
         }
@@ -104,16 +107,35 @@ public sealed class OptionsView : Overlay {
     }
 
     public override void CloseOverlay() {
-        Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
+        RemoveListeners();
         MouseChildren = false;
         base.CloseOverlay();
         UserInput.SetManualFocus(true);
         Settings.SaveSettings();
     }
 
-    protected override void OnAddedToStage() => Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
+    protected override void OnAddedToStage() {
+        Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
+        Stage.AddEventListener(ControllerEvent.ButtonDown, OnControllerDown);
+        Stage.AddEventListener(ControllerEvent.DeviceChanged, OnControllerChange);
+    }
 
-    protected override void OnRemovedFromStage() => Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
+    protected override void OnRemovedFromStage() => RemoveListeners();
+
+    private void RemoveListeners() {
+        Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
+        Stage.RemoveEventListener(ControllerEvent.ButtonDown, OnControllerDown);
+        Stage.RemoveEventListener(ControllerEvent.DeviceChanged, OnControllerChange);
+    }
+
+    private void OnControllerChange() => OpenTab(_openTab);
+
+    private void OnControllerDown(ControllerEvent args) {
+        if (args.Button == ControllerButton.Start) {
+            args.StopImmediatePropagation(); // the same button opens the menu
+            CloseOverlay();
+        }
+    }
 
     private void OnKeyDown(KeyboardEvent args) {
         var closesList = args.Code == Scancode.Escape && DropDownList.IsOpen;

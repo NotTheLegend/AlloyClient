@@ -11,6 +11,8 @@ public abstract class Tooltip : UiElement {
 
     private Container Contain;
 
+    public DisplayObject Target; // shown beside it instead of at the mouse
+
     public int ToolWidth;
     public int ToolHeight;
     
@@ -53,8 +55,15 @@ public abstract class Tooltip : UiElement {
     }
 
     private void OnEnterFrame() {
-        (X, Y) = Stage.Mouse.GetMousePosition();
-        Anchor = AnchorFromQuadrants(X < Stage.StageWidth / 2, Y < Stage.StageHeight / 2);
+        var mouse = Stage.Mouse.GetMousePosition();
+        var area = Target == null ? new Box2i(mouse, mouse) : Target.GetBounds(null);
+        var center = (area.Min + area.Max) / 2;
+        var isLeft = center.X < Stage.StageWidth / 2;
+        var isTop = center.Y < Stage.StageHeight / 2;
+
+        X = isLeft ? area.Max.X : area.Min.X;
+        Y = isTop ? area.Min.Y : area.Max.Y;
+        Anchor = AnchorFromQuadrants(isLeft, isTop);
     }
 
     private static UiAnchor AnchorFromQuadrants(bool x, bool y) => (x, y) switch {

@@ -1,5 +1,6 @@
 ﻿using Alloy.UiLib;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Input;
 using Alloy.Engine;
 using OpenTK.Graphics.OpenGL;
 
@@ -8,6 +9,8 @@ namespace AlloyClient.Display;
 public static class DisplayManager {
 
     private static Stage _stage;
+
+    public static ControllerState Controller => _stage.GetControllerState();
 
     public static void Init(Stage stage) {
         if (_stage != null)

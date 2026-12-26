@@ -33,6 +33,7 @@ public class NewCharacterScreen : ScreenBase {
     private readonly MenuBarButton _createButton;
     private readonly Container _goldCorner = new(); // stays under the login info
     private readonly SimpleText _gold;
+    private DisplayObject _focusedClass; // while its page is open
     private readonly TextTooltip _noSlotsTooltip = new("You don't have any free character slots.", 400);
 
     private static bool HasFreeSlot => !GlobalData.TryGet<CharacterListData>(out var list) || list.Characters.Length < list.MaxNumChars;
@@ -82,7 +83,8 @@ public class NewCharacterScreen : ScreenBase {
     private void OnClassSelect() {
         _details.SetClass(_classes.SelectedType);
         _skins.SetClass(_classes.SelectedType);
-        ShowPage(_classPage, _classes);
+        _focusedClass = Stage.Focus;
+        ShowPage(_classPage, _classes, _createButton);
     }
 
     private void OnSkinChange() {
@@ -97,19 +99,27 @@ public class NewCharacterScreen : ScreenBase {
         ScreenManager.FadeToScreen(new GameScreen(), Easing.SineInOut, 1000);
     }
 
+    public override DisplayObject MainTarget => _classes; // the first one
+
+    public override void OnCancel() => OnBack();
+
     private void OnBack() {
         if (_classPage.Visible) {
-            ShowPage(_classes, _classPage);
+            ShowPage(_classes, _classPage, _focusedClass ?? _classes);
         } else {
             ScreenManager.FadeTo(new CharacterListScreen());
         }
     }
 
-    private static void ShowPage(Container page, Container previous) {
+    private void ShowPage(Container page, Container previous, DisplayObject mainTarget) {
         previous.Visible = false;
         page.Visible = true;
         page.Alpha = 0;
         GTween.Add(Tween.New(page, Easing.SineInOut, FadeTime, 1f, EaseType.Alpha));
+
+        if (Stage.IsFocusVisible && !Stage.ShowFocus(mainTarget)) { // create can be disabled
+            Stage.ShowFocus(page);
+        }
     }
 
     protected override void OnResize(ResizeEvent args) {

@@ -1,4 +1,5 @@
-﻿using AlloyClient.Game;
+﻿using System.Collections.Generic;
+using AlloyClient.Game;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
@@ -15,6 +16,11 @@ public sealed class ScreenManager : UiContainer {
     private static Screen _prevScreen;
     private static Screen _currScreen = FadeScreen;
 
+    private static readonly Dictionary<Type, Vector2i> FocusPositions = []; // of the button that was used to leave each screen
+    private static Vector2i _returnPosition;
+    private static bool _isReturning;
+    private static bool _needsFocus;
+
     public ScreenManager() {
         _instance = this;
         FadeScreen.Visible = false;
@@ -23,25 +29,56 @@ public sealed class ScreenManager : UiContainer {
 
     protected override void OnAddedToStage() {
         Stage.AddEventListener(KeyboardEvent.KeyUp, OnKeyUp);
+        Stage.AddEventListener(Event.Cancel, OnCancel);
+        Stage.AddEventListener(ControllerEvent.ButtonDown, OnControllerDown);
     }
 
     protected override void OnRemovedFromStage() {
         Stage.RemoveEventListener(KeyboardEvent.KeyUp, OnKeyUp);
+        Stage.RemoveEventListener(Event.Cancel, OnCancel);
+        Stage.RemoveEventListener(ControllerEvent.ButtonDown, OnControllerDown);
     }
+    
+    public static void Update(GameTime gameTime) {
+        if (_needsFocus) {
+            _needsFocus = false;
+            RestoreFocus();
+        }
 
-    /// <summary>
-    /// Calls the current screens virtual update call, used for drawing the actual game
-    /// </summary>
-    public static void Update(GameTime gameTime) => _currScreen?.Update(gameTime);
-    /// <summary>
-    /// Calls the current screens virtual draw call, used for drawing the actual game
-    /// </summary>
+        _currScreen?.Update(gameTime);
+    }
+    
     public static void Draw(GameTime gameTime) => _currScreen?.Draw(gameTime);
 
     public static void SetScreen(Screen screen) {
+        SaveFocus(screen);
         RemovePrevious();
         _currScreen = screen;
         _instance.AddChild(_currScreen);
+        _needsFocus = true;
+    }
+
+    private static void SaveFocus(Screen next) {
+        var stage = _instance.Stage;
+        _isReturning = FocusPositions.Remove(next.GetType(), out _returnPosition);
+        if (next is GameScreen) {
+            FocusPositions.Clear(); // it's a new start after a game
+        } else if (!_isReturning && stage.IsFocusVisible && _currScreen.Contains(stage.Focus)) {
+            var bounds = stage.Focus.GetBounds(null);
+            FocusPositions[_currScreen.GetType()] = (bounds.Min + bounds.Max) / 2;
+        }
+    }
+
+    // The mouse doesn't need one
+    private static void RestoreFocus() {
+        var stage = _instance.Stage;
+        if (!stage.IsFocusUsed || stage.Modal != null || _currScreen.MainTarget == null) {
+            return;
+        }
+
+        if (!_isReturning || !stage.ShowFocusAt(_currScreen, _returnPosition)) {
+            stage.ShowFocus(_currScreen.MainTarget);
+        }
     }
 
     public static void SetPrevious() {
@@ -71,6 +108,18 @@ public sealed class ScreenManager : UiContainer {
         _instance.RemoveChild(_currScreen);
     }
 
+    private static void OnCancel() {
+        if (!FadeScreen.Visible) { // already on the way to another one
+            _currScreen.OnCancel();
+        }
+    }
+
+    private static void OnControllerDown(ControllerEvent args) {
+        if (FadeScreen.Visible) {
+            args.StopPropagation();
+        }
+    }
+
     private void OnKeyUp(KeyboardEvent args) {
         if ((args.Key == Key.Return && args.Alt) || Settings.FullscreenKey.Equals(args.Code)) {
             ToggleFullscreen();
@@ -84,8 +133,11 @@ public sealed class ScreenManager : UiContainer {
 }
 
 public abstract class Screen : UiContainer {
+    public virtual DisplayObject MainTarget => null; // where a controller starts, nothing has the focus without it
+
     public virtual void Update(GameTime gameTime) { }
     public virtual void Draw(GameTime gameTime) { }
+    public virtual void OnCancel() { } // the back button of a controller
 }
 
 public class FadeScreen : Screen {

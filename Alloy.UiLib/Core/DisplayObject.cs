@@ -190,7 +190,14 @@ public abstract class DisplayObject : EventManager {
     // move tooltip mode out into client rather than built in feature
     private Vector2i GetPositionWithAnchor() => _isDragging && !_dragUpdatesPosition ? Stage.Mouse.GetMousePosition() - _dragOffset : GetSelfPosition();
 
-    internal virtual void SetStageReference(Stage stage) => Stage = stage;
+    internal virtual void SetStageReference(Stage stage) {
+        if (IsModal) {
+            Stage?.Modals.Remove(this);
+            stage?.Modals.Add(this);
+        }
+
+        Stage = stage;
+    }
 
     /// <summary>
     /// In the coordinates of a container it's inside of, from the positions as they are now and not from the last update

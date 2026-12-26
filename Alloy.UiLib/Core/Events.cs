@@ -55,6 +55,7 @@ public class Event(EventType<Event> type, EventMod mods = EventMod.None) {
     public static readonly EventType<Event> Changed = "changed";
     public static readonly EventType<Event> Activate = "activate";
     public static readonly EventType<Event> Deactivate = "deactivate";
+    public static readonly EventType<Event> Cancel = "cancel"; // for the open modal, or the stage if there's none
 }
 
 /// <summary>
@@ -69,6 +70,17 @@ public class KeyboardEvent(EventType<KeyboardEvent> type, Key key, Scancode code
     
     public static readonly EventType<KeyboardEvent> KeyDown = "keyDown";
     public static readonly EventType<KeyboardEvent> KeyUp = "keyUp";
+}
+
+/// <summary>
+/// Controller events are *ONLY* dispatched on stage layer, if listeners are put on any other sprite they will not trigger!
+/// </summary>
+public class ControllerEvent(EventType<ControllerEvent> type, ControllerButton button = default) : Event(type.Id, EventMod.Bubble) {
+    public readonly ControllerButton Button = button; // only for down and up
+
+    public static readonly EventType<ControllerEvent> ButtonDown = "controllerButtonDown";
+    public static readonly EventType<ControllerEvent> ButtonUp = "controllerButtonUp";
+    public static readonly EventType<ControllerEvent> DeviceChanged = "controllerDeviceChanged";
 }
 
 public class MouseEvent(EventType<MouseEvent> type, Vector2i coords = new (), Vector2 delta = new (), bool shiftKey = false, bool ctrlKey = false, bool altKey = false, MouseButton button = MouseButton.Button1) : Event(type.Id, EventMod.Bubble) {
