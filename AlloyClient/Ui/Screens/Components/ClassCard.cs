@@ -116,6 +116,7 @@ public sealed class ClassCard : Sprite {
             DispatchEvent(new Event(Event.Changed));
 
             if (!response.Success) {
+                GlobalData.Remove<AppRequestFailedFlag>();
                 DialogManager.Enqueue(new Dialog("Purchase Error", response.Message, new DialogOption("Ok")));
             }
         });
