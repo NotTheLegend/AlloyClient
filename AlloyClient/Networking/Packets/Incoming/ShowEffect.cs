@@ -13,6 +13,7 @@ public class ShowEffect : IncomingPacket<ShowEffect> {
     public Position Pos1;
     public Position Pos2;
     public ARGB Color;
+    public int Duration;
 
     public override PacketId PacketId => PacketId.ShowEffect;
 
@@ -22,6 +23,7 @@ public class ShowEffect : IncomingPacket<ShowEffect> {
         Pos1.Reset();
         Pos2.Reset();
         Color.Reset();
+        Duration = 0;
     }
 
     public override void Read(ref SpanReader reader) {
@@ -44,6 +46,7 @@ public class ShowEffect : IncomingPacket<ShowEffect> {
                 TargetObjectId = reader.ReadInt32();
                 Pos1.Read(ref reader);
                 Color.Read(ref reader);
+                Duration = reader.ReadInt32();
                 break;
             case EffectType.Nova:
                 TargetObjectId = reader.ReadInt32();
@@ -151,7 +154,7 @@ public class ShowEffect : IncomingPacket<ShowEffect> {
                 Map.AddParticleEffect(RisingEffect.Heal(target, color));
                 break;
             case EffectType.Throw:
-                Map.AddParticleEffect(new ThrowEffect(target.Position, pos1, color));
+                Map.AddParticleEffect(new ThrowEffect(target.Position, pos1, color, Duration > 0 ? Duration : ThrowEffect.DefaultLifetime));
                 break;
             case EffectType.Nova: // the radius is where a position would be
                 WorldEffects.Nova(target.Position, Pos1.X, color);
