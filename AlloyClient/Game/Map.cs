@@ -478,8 +478,6 @@ public static class Map {
 
         if (en is Player p) {
             Players.TryAdd(p.ObjectId, p);
-            p.Ignored = PartyData.IgnoredPlayers.Contains(p.AccountId);
-            p.Locked = PartyData.LockedPlayers.Contains(p.AccountId);
         }
             
 
@@ -542,6 +540,8 @@ public static class Map {
         ConnectedObjectsChanged = true;
         
         Projectiles.Clear();
+        ParticleGenerators.Clear();
+        ParticleGenCount = 0;
 
         LocalPlayerId = 0;
         LocalPlayer = null;

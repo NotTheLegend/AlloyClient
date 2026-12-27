@@ -306,6 +306,8 @@ public class Player : Entity {
                     break;
                 case StatsType.AccountId:
                     AccountId = stat.Value;
+                    Locked = PartyData.LockedPlayers.Contains(AccountId);
+                    Ignored = PartyData.IgnoredPlayers.Contains(AccountId);
                     break;
                 case StatsType.NextLevelXp:
                     NextLevelExp = stat.Value;
