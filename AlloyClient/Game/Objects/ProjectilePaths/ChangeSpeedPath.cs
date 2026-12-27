@@ -40,7 +40,7 @@ public class ChangeSpeedPath : ProjectilePathSegment
         if (elapsedLifetimeMs > CooldownOffset) // cooldown offset -> end
         {
             elapsedLifetimeMs -= CooldownOffset;
-            var increments = Math.Min(elapsedLifetimeMs / Cooldown, Repeat);
+            var increments = Math.Min((int)(elapsedLifetimeMs / Cooldown), Repeat);
             for (var i = 1; i <= increments; i++)
                 dist += Cooldown * (Speed + (i * Increment)) / 1000f;
             var relElapsed = elapsedLifetimeMs - (Cooldown * increments);

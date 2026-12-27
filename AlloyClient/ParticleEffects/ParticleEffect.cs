@@ -1,4 +1,5 @@
-﻿using AlloyClient.Game.Objects;
+﻿using AlloyClient.Assets.XmlStructs;
+using AlloyClient.Game.Objects;
 
 namespace AlloyClient.ParticleEffects;
 
@@ -19,9 +20,10 @@ public abstract class ParticleEffect {
         return new Vector4(r / 255f, g / 255f, b / 255f, -1);
     }
 
-    public static ParticleEffect FromProperties(string effectName, Entity entity) {
-        return effectName switch {
+    public static ParticleEffect FromProperties(EffectProperties props, Entity entity) {
+        return props?.Id switch {
             "Fountain" => new FountainEffect(),
+            "CustomParticles" => new CustomParticlesEffect(props, entity),
             _ => null
         };
     }

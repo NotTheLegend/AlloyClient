@@ -1,4 +1,5 @@
 ﻿using System.Threading;
+using Microsoft.Extensions.Logging;
 using AlloyClient.Assets.Libraries;
 using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game;
@@ -55,7 +56,11 @@ public class ServerProjectileProps : IncomingPacket<ServerProjectileProps> {
     }
 
     public override void Handle() {
-        var objDesc = ObjectLibrary.TypeToObjectProps[ContainerType];
+        if (!ObjectLibrary.TypeToObjectProps.TryGetValue(ContainerType, out var objDesc)) {
+            Client.Logger.Log(LogLevel.Warning, $"[ServerProjectileProps] Unknown container: 0x{ContainerType:x4}");
+            return;
+        }
+
         objDesc.Projectiles[ProjId] = ProjectileProperties.FromServer(this);
     }
 

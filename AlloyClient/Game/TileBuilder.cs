@@ -1,5 +1,4 @@
 ﻿using System.Linq;
-using AlloyClient.Assets.Libraries;
 using AlloyClient.Rendering.VertexData;
 using AlloyClient.Utils;
 
@@ -130,7 +129,7 @@ public static class TileBuilder {
             }
         }
 
-        var texture = GroundLibrary.TypeToTextureData[self.Type];
+        var texture = self.TextureData;
         var edgeTexture = texture.EdgeTexture;
 
         if (!hasEdge || edgeTexture == null) {

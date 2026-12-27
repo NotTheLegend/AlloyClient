@@ -25,7 +25,7 @@ public class Notification : IncomingPacket<Notification> {
 
     public override void Handle() {
         if (Map.Entities.TryGetValue(ObjectId, out var entity)) {
-            NotificationLayer.AddNotification(entity, Message, Color.Rgb);
+            NotificationLayer.AddFromServer(entity, Message, Color.Rgb);
         }
     }
 

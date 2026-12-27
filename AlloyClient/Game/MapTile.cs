@@ -4,12 +4,16 @@ using AlloyClient.Assets.Libraries;
 using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game.Components;
 using AlloyClient.Game.Objects;
+using AlloyClient.Logging;
+using Microsoft.Extensions.Logging;
 using AlloyClient.Rendering;
 using AlloyClient.Rendering.VertexData;
 
 namespace AlloyClient.Game;
 
 public class MapTile(Vector2i position) {
+
+    private static readonly ILogger Logger = ILogger.CreateLogger(nameof(MapTile));
 
     public const int MaxTileData = 9;
 
@@ -44,8 +48,14 @@ public class MapTile(Vector2i position) {
 
     public void SetType(ushort type) {
         Type = type;
-        GroundProperties = GroundLibrary.TypeToGroundProps[type];
-        TextureData = GroundLibrary.TypeToTextureData[type];
+        var known = type;
+        if (!GroundLibrary.TypeToGroundProps.ContainsKey(type)) {
+            Logger.Log(LogLevel.Warning, $"Unknown ground type: 0x{type:x4}");
+            known = Const.DefaultTile; // looks and acts like nothing is there
+        }
+
+        GroundProperties = GroundLibrary.TypeToGroundProps[known];
+        TextureData = GroundLibrary.TypeToTextureData[known];
 
         var texture = TextureData.GetTexture(out _color, true);
         texture.RemovePadding();

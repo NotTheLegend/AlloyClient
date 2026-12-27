@@ -111,6 +111,7 @@ public class Entity {
     public readonly Dictionary<ProjectileKey, double> MultiHitUsed = [];
 
     public double NextNotification; // when the last one is out of the way
+    public double NextEffectText;
     
     
     
@@ -135,6 +136,9 @@ public class Entity {
     
     protected HpBar HpBar;
     protected EffectIcons EffectIcons;
+
+    private NameTag _debugName; // only made once the debug option needs it
+    private string _debugNameText;
     
     // functions
     
@@ -276,13 +280,29 @@ public class Entity {
     public virtual void Draw(List<EntityVertexData> targets, double time) {
         DrawEntity(targets, time);
         
+        var offset = SpriteBottom + BarOffset;
+        if (Settings.ShowEntityNames) {
+            DrawDebugName(targets, time, ref offset);
+        }
+
         if (Properties.Static) {
             return;
         }
 
-        var offset = SpriteBottom + BarOffset;
-
         DrawEntityComponents(targets, time, ref offset);
+    }
+
+    private void DrawDebugName(List<EntityVertexData> targets, double time, ref float heightOffset) {
+        var name = string.IsNullOrEmpty(Name) ? Properties.DisplayName : Name;
+        if (_debugName == null) {
+            _debugName = new NameTag(name, 0xFFFFFF);
+        } else if (name != _debugNameText) {
+            _debugName.SetName(name);
+        }
+
+        _debugNameText = name;
+        _debugName.Draw(RenderState.Position, RenderInfo.SortIdAlpha, heightOffset, targets, time);
+        heightOffset += _debugName.Height;
     }
     
     
@@ -442,8 +462,13 @@ public class Entity {
             return;
         }
 
+        var item = type == -1 ? null : ObjectLibrary.GetItem((ushort)type);
+        if (item == null && type != -1) {
+            Logger.Log(LogLevel.Warning, $"Unknown item type: 0x{type:x4}");
+        }
+
         // The server doesn't send the data again when it's the same as the previous item's
-        Equipment[slot] = type == -1 ? null : ItemData.Apply(ObjectLibrary.TypeToItem[(ushort)type], _itemDatas[slot]);
+        Equipment[slot] = item == null ? null : ItemData.Apply(item, _itemDatas[slot]);
     }
 
     private void SetItemData(int slot, string data) {

@@ -74,7 +74,7 @@ public class Update : IncomingPacket<Update> {
             }
 
             var entity = Entity.Create(props);
-            entity.Init(newObj.Id, newObj.ObjectType, props);
+            entity.Init(newObj.Id, props.ObjectType, props); // the placeholder's when the type is unknown
             
             Map.AddEntity(entity, newObj.Position);
 

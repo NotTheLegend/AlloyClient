@@ -310,6 +310,21 @@ public static class Map {
         
         #endregion
 
+        #region Ground objects
+
+        // Part of the floor: over the tiles, under everything else. There's no depth test yet, so they never cover anything
+        RenderTargets.Clear();
+        foreach (var entity in EntityStorage[ModelType.PbTile]) {
+            if (entity.Visible) {
+                entity.Draw(RenderTargets, gameTime.TotalMs);
+            }
+        }
+
+        Render.StartDrawEntity();
+        Render.FlushBufferEntity(RenderTargets);
+
+        #endregion
+
         #region Shadows
 
         Render.StartDrawShadow();
@@ -348,7 +363,7 @@ public static class Map {
         for (var i = 0; i < EntityStorage.Types.Length; i++) {
             var type = (ModelType)i;
             var list = EntityStorage.Types[i];
-            if (type is ModelType.Null or ModelType.PbObject or ModelType.Connected) continue;
+            if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected) continue;
 
             Render.SetEntityModel(type);
 

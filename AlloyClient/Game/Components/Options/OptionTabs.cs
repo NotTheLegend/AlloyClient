@@ -187,6 +187,9 @@ public static class OptionTabs {
             Toggle(Settings.AllyNotifications, "Show Ally Notifications", "This toggles whether text above other players is shown, like when they get healed", OptionsChanged.Send)
         ], [
             Toggle(Settings.AllyEntities, "Show Ally Summons", "This toggles whether what other players summon is shown, like decoys and pets", OptionsChanged.Send)
+        ], [
+            Toggle(Settings.ShowEntityNames, "Debug: Entity Names", "This toggles whether every entity's name is shown below its sprite"),
+            Toggle(Settings.DisableHitChecks, "Debug: No Hit Checks", "This toggles whether your client stops checking what shots hit. Yours won't damage enemies, but the server can still damage you")
         ]
     ];
 

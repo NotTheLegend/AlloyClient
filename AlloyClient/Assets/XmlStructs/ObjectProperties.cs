@@ -18,8 +18,9 @@ public class ObjectProperties {
     public readonly WhileMovingProperties WhileMoving;
 
     public readonly string Class;
+    public readonly string Group;
     public readonly string Model;
-    public readonly string Effect;
+    public readonly EffectProperties Effect;
     public readonly float Rotation;
     public readonly float AngleCorrection;
     public readonly int NumProjectiles;
@@ -76,8 +77,9 @@ public class ObjectProperties {
         ArcGap = e.GetValue("ArcGap", 11.25f);
 
         Class = e.GetValue<string>("Class");
+        Group = e.GetValue<string>("Group");
         Model = e.GetValue<string>("Model");
-        Effect = e.GetValue<string>("Effect");
+        Effect = e.GetElement("Effect", out var effect) ? new EffectProperties(effect) : null;
         Rotation = e.GetValue<float>("Rotation");
         AngleCorrection = e.GetValue<float>("AngleCorrection");
 

@@ -15,10 +15,10 @@ public class NameTag : EntityPart {
 
     private GlyphQuad[] _glyphs;
 
-    public NameTag(string name) {
+    public NameTag(string name, uint color = 0xFCDF00) {
         Extra = new EntityVertexInfo(EntityVertexType.Text, false);
         Rotation = new Vector4(0, 1, 1, -1);
-        Color = Color.RGB(0xFCDF00);
+        Color = Color.RGB(color);
         SetName(name);
     }
 

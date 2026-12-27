@@ -34,6 +34,7 @@ const float TypeText = 3.0;
 const float TypeBar = 4.0;
 const float TypeEffect = 5.0;
 const float TypeProjectile = 6.0;
+const float TypeGround = 7.0;
 
 vec2 map(vec2 base, vec2 uvMin, vec2 uvMax) {
     return vec2(base.x * (uvMax.x - uvMin.x) + uvMin.x, base.y * (uvMax.y - uvMin.y) + uvMin.y);
@@ -198,6 +199,15 @@ vec4 GetWall() {
     return color;
 }
 
+// Same way of picking texels as Ground.frag, so they line up with the tiles
+vec4 GetGround() {
+    vec2 texSize = vec2(textureSize(GameTexture, 0).xy);
+    vec2 frameOrigin = round(vsInput.UV.xy * texSize);
+    vec2 frameSize = round(vsInput.UV.zw * texSize);
+    vec2 texel = clamp(floor(vsInput.BaseUV * frameSize), vec2(0.0), frameSize - 1.0);
+    return texelFetch(GameTexture, ivec3(frameOrigin + texel, vsInput.UVLayer), 0);
+}
+
 // On-screen font size (px) where text switches from the small text AA to the regular one, same as Ui.frag
 const float SmallTextSizeLo = 14.0;
 const float SmallTextSizeHi = 18.0;
@@ -281,6 +291,8 @@ void main() {
         outputColor = GetGameObject();
     } else if (id == TypeWall) {
         outputColor = GetWall();
+    } else if (id == TypeGround) {
+        outputColor = GetGround();
     } else if (id == TypeText) {
         outputColor = GetText();
     } else if (id == TypeBar) {

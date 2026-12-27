@@ -103,6 +103,7 @@ public class Player : Entity {
     public readonly Signal PotionUpdate = new();
 
     public ushort Skin;
+    private bool _isHexed;
 
     public int PartyId;
 
@@ -150,7 +151,7 @@ public class Player : Entity {
         var pos = RenderState.Position;
         var info = RenderInfo.SortIdAlpha;
         
-        if (this != Map.LocalPlayer) {
+        if (this != Map.LocalPlayer || Settings.ShowEntityNames) {
             const float gap = 2 * Camera.EntityPixel;
             _nameTag.Draw(pos, info, heightOffset + gap, targets, time);
             heightOffset += gap + _nameTag.Height;
@@ -365,6 +366,23 @@ public class Player : Entity {
 
         #endregion
 
+        UpdateHexed();
+    }
+
+    // Hexed players look like something random
+    private void UpdateHexed() {
+        var isHexed = HasConditionEffect(ConditionEffect.Hexed);
+        if (isHexed == _isHexed) {
+            return;
+        }
+
+        _isHexed = isHexed;
+        var types = ObjectLibrary.HexableTypes;
+        if (isHexed && types.Count > 0) {
+            SetLook(types[Random.Shared.Next(types.Count)]);
+        } else {
+            SetSkin(Skin);
+        }
     }
 
     public override AtlasData GetTexture(double time, out bool attackFrame, out bool flipped) {
@@ -394,7 +412,13 @@ public class Player : Entity {
 
     private void SetSkin(ushort skin) {
         Skin = skin;
-        TextureData = ObjectLibrary.TypeToTextureData[skin == 0 ? Type : skin]; // 0 = classic
+        if (!_isHexed) {
+            SetLook(skin == 0 ? Type : skin); // 0 = classic
+        }
+    }
+
+    private void SetLook(ushort type) {
+        TextureData = ObjectLibrary.TypeToTextureData.GetValueOrDefault(type) ?? ObjectLibrary.TypeToTextureData[Type]; // classic when it's unknown
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
         RenderState.SetMask(TextureData.HasMaskData ? TextureData.MaskTextures.FaceRight[0] : new AtlasData());
         SetTexture(CurrentTexture, false);

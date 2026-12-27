@@ -77,9 +77,9 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 
 - **In:** both, the timers only in Astrum.
 - **Missing:**
-  - Looks: hallucinating, cursed, hexed, drunk (blurry screen), blind (gray screen) and darkness.
+  - Looks: hallucinating, cursed, drunk (blurry screen), blind (gray screen) and darkness.
   - Astrum only: a list of the active effects with the time left.
-- **Already here:** the effects on shooting and movement, the icons, and the looks of invisible, stasis, paused and petrify.
+- **Already here:** the effects on shooting and movement, the icons, and the looks of hexed, invisible, stasis, paused and petrify.
 - **AS3 files:** `util/ConditionEffect.as`, `objects/GameObject.as`, `objects/Player.as`, `ui/effects/ActiveEffectsDisplay.as` (Astrum)
 - **Files:** `AlloyClient/Game/ConditionEffect.cs`, `AlloyClient/Game/Objects/Player.cs`, `Entity.cs`
 
@@ -93,7 +93,7 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Particles and world effects
 
 - **In:** both.
-- **Missing:** inspired and fade to black from `ShowEffect`, throwing the sprite of an object instead of particles, effects from the XMLs other than the fountain (gas, vents, bubbles, custom particles), particles when a shot hits a wall, blood colors, and the death and level up effects.
+- **Missing:** inspired and fade to black from `ShowEffect`, throwing the sprite of an object instead of particles, effects from the XMLs other than the fountain and custom particles (gas, vents, bubbles), particles when a shot hits a wall, blood colors, and the death and level up effects.
 - **Already here:** fountain and hit effects, and everything else that's sent with `ShowEffect`.
 - **AS3 files:** `objects/particles/`, `kabam/rotmg/messaging/impl/GameServerConnection.as` (`onShowEffect`)
 - **Files:** `AlloyClient/ParticleEffects/`, `AlloyClient/Networking/Packets/Incoming/ShowEffect.cs`

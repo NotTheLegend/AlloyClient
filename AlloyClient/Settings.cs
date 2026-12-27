@@ -202,6 +202,10 @@ public static class Settings {
     public static readonly ValueSetting<bool> InventorySwap = new(true);
     public static readonly ValueSetting<bool> MovementInterpolation = new(true);
     public static readonly ValueSetting<bool> DynamicLighting = new(true);
+
+    // Debug
+    public static readonly ValueSetting<bool> ShowEntityNames = new(false);
+    public static readonly ValueSetting<bool> DisableHitChecks = new(false);
     
     #endregion
     

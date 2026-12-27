@@ -10,17 +10,23 @@ public sealed class GroundObject : Entity {
     public override ModelType ModelType => ModelType.PbTile;
     
     protected override void InitRenderState() {
-        RenderInfo = new EntityVertexInfo(EntityVertexType.Model, false);
-        RenderInfo.SortId = 1f;
+        RenderInfo = new EntityVertexInfo(EntityVertexType.Ground, false);
         
         SetTexture(CurrentTexture, false);
     }
 
-    public override void SetTexture(AtlasData texture, bool attackFrame) => RenderState.SetTexture(texture);
+    public override void SetTexture(AtlasData texture, bool attackFrame) {
+        texture.RemovePadding();
+        RenderState.SetTexture(texture);
+    }
 
     public override void UpdateDepth(in Matrix4 matrix) { }
 
     public override void Draw(List<EntityVertexData> targets, double time) {
+        if (!CurrentTexture.HasArea) {
+            return;
+        }
+
         RenderState.SetPosition(new Vector3((int)X, (int)Y, 0f));
         RenderState.SetInfo(RenderInfo);
         targets.Add(RenderState);

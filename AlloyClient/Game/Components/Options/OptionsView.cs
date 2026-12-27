@@ -23,6 +23,7 @@ public sealed class OptionsView : Overlay {
     private const int LeftX = 27;
     private const int RightX = 553;
     private const int RowHeight = 54;
+    private const int Columns = 2;
     private const int ButtonY = -50;
     private const int ButtonSize = 35;
 
@@ -70,7 +71,7 @@ public sealed class OptionsView : Overlay {
             _tabs[i].SetState(i != index);
         }
 
-        var rows = OptionTabs.All[index].Create();
+        var rows = OptionTabs.All[index].Create().SelectMany(row => row.Chunk(Columns)).ToArray(); // what doesn't fit in a row goes below it
         _options = rows.SelectMany(row => row).ToArray();
 
         _list.Content.RemoveChildren();

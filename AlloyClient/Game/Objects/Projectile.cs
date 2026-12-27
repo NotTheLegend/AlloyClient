@@ -52,6 +52,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
 
     private float _z;
     private float _rotation;
+    private float _direction; // stays the same while it's not moving
     private float _elapsed; // double
     private Vector2 _position;
 
@@ -59,6 +60,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         Path = path ?? projDesc.Path.Clone();
         Path.SetInfo(new ProjectileInfo() { LifetimeMs = Path.LifetimeMs, ProjId = id, ShootAngle = angle * MathHelper.DegToRad, StartPos = startPos});
         _position = _startPosition = startPos;
+        _direction = angle * MathHelper.DegToRad;
         
         /*===== new =====*/
         _key = new ProjectileKey(entity.ObjectId, id);
@@ -120,9 +122,12 @@ public sealed class Projectile : IResettable { // TODO: make struct
         if (_rotationSpeed != 0) {
             _rotation = _elapsed / _rotationSpeed;
         } else if (!_noRotation) {
-            var direction = newPos - _position;
-            var angle = MathF.Atan2(direction.Y, direction.X);
-            _rotation = angle - Settings.CameraAngle + _angleCorrection; // the camera turns the world the other way on screen
+            var movement = newPos - _position;
+            if (movement != Vector2.Zero) {
+                _direction = MathF.Atan2(movement.Y, movement.X);
+            }
+
+            _rotation = _direction - Settings.CameraAngle + _angleCorrection; // the camera turns the world the other way on screen
         }
 
         
@@ -130,7 +135,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     }
 
     public void FixedUpdate(in GameTime gameTime) {
-        if (HitTest(gameTime.TotalMs)) {
+        if (!Settings.DisableHitChecks && HitTest(gameTime.TotalMs)) {
             _elapsed = float.MaxValue;
             return;
         }
@@ -176,6 +181,8 @@ public sealed class Projectile : IResettable { // TODO: make struct
         return true;
     }
     
+    private bool IsPierced(Entity target) => _armorPiercing || target.HasConditionEffect(ConditionEffect.ArmorBroken);
+
     // What's left after the target's defense and effects, same as the server
     private int GetDamageDealt(Entity target) {
         if (_damage <= 0 || target.HasConditionEffect(ConditionEffect.Invulnerable)) {
@@ -184,7 +191,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
 
         var exposed = target.HasConditionEffect(ConditionEffect.Exposed) ? ExposedDefense : 0;
         int damage;
-        if (_armorPiercing || target.HasConditionEffect(ConditionEffect.ArmorBroken)) {
+        if (IsPierced(target)) {
             damage = _damage + exposed;
         } else {
             var defense = target.HasConditionEffect(ConditionEffect.Armored) ? target.Defense * 2 : target.Defense;
@@ -212,7 +219,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
             
                 Client.QueuePacket(hit);
             } else if (Settings.AllyDamage) {
-                NotificationLayer.AddStatusText(target, $"-{_damage}", 0xFF0000, 1000, 0);
+                NotificationLayer.AddDamage(target, _damage, IsPierced(target));
             }
             
             if (!_multiHit) {
@@ -231,7 +238,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
 
         Map.AddParticleEffect(new HitEffect(enemy, 0xFF0000));
         if (_showDamage && GetDamageDealt(enemy) is > 0 and var damage) {
-            NotificationLayer.AddStatusText(enemy, $"-{damage}", 0xFF0000, 1000, 0);
+            NotificationLayer.AddDamage(enemy, damage, IsPierced(enemy));
         }
 
         if (_reportHits) {

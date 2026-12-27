@@ -11,9 +11,11 @@ public static class ObjectLibrary {
 
     public static readonly Dictionary<string, ushort> IdToObjectType = new();
 
+    public static readonly List<ushort> HexableTypes = []; // what hexed players can look like
+
     public static readonly Dictionary<ushort, ItemDesc> TypeToItem = new();
 
-    public static ItemDesc GetItem(ushort type) => type == 0 ? null : TypeToItem[type];
+    public static ItemDesc GetItem(ushort type) => TypeToItem.GetValueOrDefault(type); // null for no item, or one that isn't known
 
     // The top byte is the type, the rest is a color or the index of a textile
     public static AtlasData GetDye(int id) {

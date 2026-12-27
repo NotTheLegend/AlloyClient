@@ -18,6 +18,7 @@ const float TypeText = 3.0;
 const float TypeBar = 4.0;
 const float TypeEffect = 5.0;
 const float TypeProjectile = 6.0;
+const float TypeGround = 7.0;
 
 // Matches EntityVertexData
 struct InstanceData {
@@ -58,13 +59,13 @@ bool IsSprite(float type) {
     return type == TypeGameObject || type == TypeEffect || type == TypeProjectile;
 }
 
-// Sprites and effect icons have pixels in both passes. Text is only in the blended one so its edges are smooth,
-// walls and bars only in the opaque one
+// Sprites and effect icons have pixels in both passes. Text is only in the blended one so its edges are smooth, and ground
+// objects because they can be see-through. Walls and bars only in the opaque one
 bool IsInPass(float type) {
     if (IsSprite(type)) {
         return true;
     }
-    return (type == TypeText) == (RenderPass == OutlineGlowPass);
+    return (type == TypeText || type == TypeGround) == (RenderPass == OutlineGlowPass);
 }
 
 // ---- Walls ----
@@ -111,6 +112,18 @@ void DrawWall(int vertex, int face, vec3 origin, float sortId) {
     vsOutput.BaseUV = WallUVs[corner];
     vsOutput.Zed = WallFaces[face * 4 + corner].z + origin.z;
     vsOutput.FaceShade = 0.75 + 0.25 * max(dot(WallNormals[face], LightDirection), 0.0); // same as Model.vert and Connected.vert
+}
+
+// ---- Ground objects ----
+
+void DrawGround(int vertex, vec3 origin) {
+    vec2 corner = WallUVs[WallCorners[vertex]];
+
+    gl_Position = vec4(vec3(corner, 0) + origin, 1) * FullMatrix;
+    gl_Position.z = 0.0; // there's no depth test for these
+
+    vsOutput.BaseUV = corner;
+    vsOutput.Zed = origin.z;
 }
 
 // ---- Quads facing the camera: everything else ----
@@ -220,6 +233,8 @@ void main() {
 
     if (type == TypeWall) {
         DrawWall(vertex, int(data.Scale.x), data.Position.xyz, sortId);
+    } else if (type == TypeGround) {
+        DrawGround(vertex, data.Position.xyz);
     } else {
         DrawQuad(vertex, type, data.Position.xyz, data.Scale, data.Rotation, sortId, uintBitsToFloat(data.TextureInfo.w));
     }

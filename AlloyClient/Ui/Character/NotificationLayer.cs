@@ -6,31 +6,48 @@ using AlloyClient.Game;
 
 namespace AlloyClient.Ui.Character;
 
-public record struct StatusData(Entity Owner, string Text, uint Color, int Lifetime, int OffsetTime);
+public record struct StatusData(Entity Owner, string Text, uint Color, int Lifetime, int OffsetTime, bool Scattered);
 
 public class NotificationLayer : Sprite {
-    private const double NotificationGap = 250;
-    private const double MaxDelay = 1000;
+    private const uint Red = 0xFF0000; // damage and condition effects
+    private const uint PiercedColor = 0x9000FF;
+    private const int Lifetime = 1000;
+    private const int EffectLifetime = 3000;
+    private const int EffectGap = 500;
 
     private static readonly Queue<StatusData> TextQueue = new();
     private readonly List<CharacterStatusText> _list = [];
     
-    public static void AddStatusText(Entity en, string text, uint color, int lifetime, int offsetTime) {
-        var data = new StatusData(en, text, color, lifetime, offsetTime);
-        TextQueue.Enqueue(data);
+    private static void AddStatusText(Entity en, string text, uint color, int lifetime, int offsetTime = 0, bool scattered = false) {
+        TextQueue.Enqueue(new StatusData(en, text, color, lifetime, offsetTime, scattered));
     }
 
-    // These show up one after another, so they don't cover each other
-    public static void AddNotification(Entity en, string text, uint color) {
+    public static void AddDamage(Entity en, int damage, bool pierced) => AddDamage(en, $"-{damage}", pierced ? PiercedColor : Red);
+
+    // All over the place, so they don't cover each other
+    private static void AddDamage(Entity en, string text, uint color) => AddStatusText(en, text, color, Lifetime, scattered: true);
+
+    // The server uses the same packet for all of them
+    public static void AddFromServer(Entity en, string text, uint color) {
+        if (text.StartsWith('-') && int.TryParse(text, out _)) {
+            AddDamage(en, text, color);
+        } else if (color == Red) {
+            AddStatusText(en, text, color, EffectLifetime, GetDelay(ref en.NextEffectText, EffectGap));
+        } else { // one at a time
+            AddStatusText(en, text, color, Lifetime, GetDelay(ref en.NextNotification, Lifetime));
+        }
+    }
+
+    private static int GetDelay(ref double next, int gap) {
         var now = Main.GetTime();
-        var start = Math.Clamp(en.NextNotification, now, now + MaxDelay);
-        en.NextNotification = start + NotificationGap;
-        AddStatusText(en, text, color, 1000, (int)(start - now));
+        var start = Math.Max(next, now);
+        next = start + gap;
+        return (int)(start - now);
     }
 
     public void Update(in GameTime gameTime, in Camera camera) {
         while (TextQueue.TryDequeue(out var data)) {
-            var child = new CharacterStatusText(data.Owner, data.Text, data.Color, data.Lifetime, data.OffsetTime + gameTime.TotalMs);
+            var child = new CharacterStatusText(data.Owner, data.Text, data.Color, data.Lifetime, data.OffsetTime + gameTime.TotalMs, data.Scattered);
             AddChild(child);
             _list.Add(child);
         }

@@ -15,30 +15,17 @@ public static class AssetParser {
     
     public static async Task LoadAssetsAsync() {
         using var _ = TimedScope.EnterScope(Logger, "Loaded assets in {0}");
-        await Task.WhenAll(Task.Run(ParseGround), Task.Run(ParseObjects));
+        await Task.Run(ParseXmls);
     }
 
-    private static void ParseGround() {
-        var path = File.ReadAllText("Content/Xmls/Ground.xml");
-        var groundContainer = XElement.Parse(path).Elements("Ground");
-        Parallel.ForEach(groundContainer, ground => {
-            var props = new GroundProperties(ground);
-            lock (GroundLibrary.TypeToGroundProps)
-                GroundLibrary.TypeToGroundProps.Add(props.ObjectType, props);
-            
-            lock (GroundLibrary.TypeToTextureData)
-                GroundLibrary.TypeToTextureData.Add(props.ObjectType, new TextureData(ground));
-            
-            lock (GroundLibrary.IdToTileType)
-                GroundLibrary.IdToTileType.Add(props.ObjectId, props.ObjectType);
-        });
-    }
-
-    private static void ParseObjects() {
+    // Grounds and objects can be in any of the files, the server reads them all too
+    private static void ParseXmls() {
         var xmlFiles = Directory.GetFiles("Content/Xmls", "*.xml");
         Parallel.ForEach(xmlFiles, xmlFile => {
-            var path = File.ReadAllText(xmlFile);
-            var objectContainer = XElement.Parse(path).Elements("Object");
+            var root = XElement.Parse(File.ReadAllText(xmlFile));
+            Parallel.ForEach(root.Elements("Ground"), ParseGround);
+
+            var objectContainer = root.Elements("Object");
             Parallel.ForEach(objectContainer, gameObject => {
                 var props = new ObjectProperties(gameObject);
                 lock (ObjectLibrary.TypeToObjectProps)
@@ -49,6 +36,11 @@ public static class AssetParser {
                 
                 lock (ObjectLibrary.IdToObjectType)
                     ObjectLibrary.IdToObjectType.TryAdd(props.ObjectId, props.ObjectType);
+
+                if (props.Group == "Hexable") {
+                    lock (ObjectLibrary.HexableTypes)
+                        ObjectLibrary.HexableTypes.Add(props.ObjectType);
+                }
 
                 if (props.Class == "Player") {
                     lock (ObjectLibrary.TypeToClassProps)
@@ -66,6 +58,18 @@ public static class AssetParser {
                 }
             });
         });
+    }
+
+    private static void ParseGround(XElement ground) {
+        var props = new GroundProperties(ground);
+        lock (GroundLibrary.TypeToGroundProps)
+            GroundLibrary.TypeToGroundProps.TryAdd(props.ObjectType, props);
+
+        lock (GroundLibrary.TypeToTextureData)
+            GroundLibrary.TypeToTextureData.TryAdd(props.ObjectType, new TextureData(ground));
+
+        lock (GroundLibrary.IdToTileType)
+            GroundLibrary.IdToTileType.TryAdd(props.ObjectId, props.ObjectType);
     }
 }
 
