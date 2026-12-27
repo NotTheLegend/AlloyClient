@@ -1,6 +1,8 @@
 ﻿using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
 using Alloy.UiLib.Rendering;
+using AlloyClient.Display;
+using AlloyClient.Ui.Components.Tooltips;
 
 namespace AlloyClient.Ui.Components.Buttons;
 
@@ -18,11 +20,15 @@ public struct IconButtonConfig {
     public bool GameObjectShade = false;
     public UiAnchor Anchor = UiAnchor.None;
     public Action OnClick = null;
+    public string Tooltip = "";
     
     public IconButtonConfig() { }
 }
 
 public class IconButton : Sprite {
+
+    private const int TooltipWidth = 240;
+
     private TextureInfo _texture;
 
     private readonly uint _activeColor;
@@ -37,6 +43,8 @@ public class IconButton : Sprite {
     private readonly Action _onClicked;
 
     private readonly bool _gameObjectShade;
+
+    private TextTooltip _tooltip;
 
     public IconButton(IconButtonConfig config) {
         _activeColor = config.ActiveColor;
@@ -55,8 +63,14 @@ public class IconButton : Sprite {
         _gameObjectShade = config.GameObjectShade;
 
         MouseEnabled = true;
-        
-        
+
+        if (config.Tooltip != "") {
+            AddEventListener(MouseEvent.MouseOver, () => TooltipManager.AddTooltip(_tooltip = new TextTooltip(config.Tooltip, TooltipWidth)));
+            AddEventListener(MouseEvent.MouseOut, HideTooltip);
+            AddEventListener(MouseEvent.LeftClick, HideTooltip);
+            AddEventListener(Event.RemovedFromStage, HideTooltip);
+        }
+
         FillData();
         Activate();
     }
@@ -101,6 +115,8 @@ public class IconButton : Sprite {
             Deactivate();
         }
     }
+
+    private void HideTooltip() => TooltipManager.RemoveTooltip(_tooltip);
 
     private void OnMouseOver() {
         SetColor(Color.RGB(_onHoverColor));

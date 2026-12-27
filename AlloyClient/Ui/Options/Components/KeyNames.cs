@@ -2,7 +2,7 @@
 using OpenTK.Platform;
 using OpenTK.Platform.Native.X11;
 
-namespace AlloyClient.Game.Components.Options.Ui;
+namespace AlloyClient.Ui.Options.Components;
 
 public static partial class KeyNames {
 

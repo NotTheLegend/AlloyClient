@@ -21,6 +21,8 @@ public sealed class ScreenManager : UiContainer {
     private static bool _isReturning;
     private static bool _needsFocus;
 
+    public static bool IsInGame => _currScreen is GameScreen;
+
     public ScreenManager() {
         _instance = this;
         FadeScreen.Visible = false;

@@ -1,8 +1,8 @@
 ﻿using Alloy.UiLib.Core;
-using AlloyClient.Game.Components.Options.Ui;
+using AlloyClient.Ui.Options.Components;
 using OpenTK.Platform;
 
-namespace AlloyClient.Game.Components.Options.OptionTypes;
+namespace AlloyClient.Ui.Options.OptionTypes;
 
 public sealed class KeyOption : Option {
 

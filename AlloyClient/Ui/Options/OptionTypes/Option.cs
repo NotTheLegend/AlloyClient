@@ -1,12 +1,12 @@
 ﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using AlloyClient.Display;
-using AlloyClient.Game.Components.Options.Ui;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Tooltips;
+using AlloyClient.Ui.Options.Components;
 using AlloyClient.Utils;
 
-namespace AlloyClient.Game.Components.Options.OptionTypes;
+namespace AlloyClient.Ui.Options.OptionTypes;
 
 public abstract class Option : Sprite {
 
@@ -40,13 +40,11 @@ public abstract class Option : Sprite {
         AddChild(Control);
 
         _resetButton = AddChild(new IconButton(new IconButtonConfig {
-            Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 44, false), X = -ResetSize - ResetGap, Y = (OptionBox.BoxHeight - ResetSize) / 2, Width = ResetSize, Height = ResetSize, OnClick = () => {
+            Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 44, false), X = -ResetSize - ResetGap, Y = (OptionBox.BoxHeight - ResetSize) / 2, Width = ResetSize, Height = ResetSize, Tooltip = "Reset this option to default", OnClick = () => {
                 _setting.ResetToDefault();
                 OnChanged();
             }
         }));
-        _resetButton.AddEventListener(MouseEvent.MouseOver, () => ShowTooltip(new TextTooltip("Reset this option to default", TooltipWidth)));
-        _resetButton.AddEventListener(MouseEvent.MouseOut, HideTooltip);
     }
 
     public void Refresh() {

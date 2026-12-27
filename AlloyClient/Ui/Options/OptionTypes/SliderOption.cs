@@ -1,9 +1,9 @@
 ﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
-using AlloyClient.Game.Components.Options.Ui;
 using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Ui.Options.Components;
 
-namespace AlloyClient.Game.Components.Options.OptionTypes;
+namespace AlloyClient.Ui.Options.OptionTypes;
 
 public sealed class SliderOption : Option {
 

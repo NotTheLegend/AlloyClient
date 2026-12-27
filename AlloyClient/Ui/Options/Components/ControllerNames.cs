@@ -1,6 +1,6 @@
 ﻿using Alloy.UiLib.Core;
 
-namespace AlloyClient.Game.Components.Options.Ui;
+namespace AlloyClient.Ui.Options.Components;
 
 public static class ControllerNames {
 

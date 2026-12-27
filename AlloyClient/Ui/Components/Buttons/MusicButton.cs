@@ -21,21 +21,27 @@ public class MusicButton : IconButton {
     private static readonly TextureInfo MusicOn = TextureHelper.FromGameAtlas("lofiInterfaceBig", 3, 3);
     private static readonly TextureInfo MusicOff = TextureHelper.FromGameAtlas("lofiInterfaceBig", 4, 3);
 
-    private bool _state;
+    private bool _isOn;
 
-    public MusicButton(MusicButtonConfig config) : base(new IconButtonConfig { Texture = MusicOff, Width = config.Width, Height = config.Height, Alpha = config.Alpha, Anchor = config.Anchor, GameObjectShade = false }) {
-        _state = Settings.PlayMusic.Value;
-
+    public MusicButton(MusicButtonConfig config) : base(new IconButtonConfig { Texture = MusicOff, Width = config.Width, Height = config.Height, Alpha = config.Alpha, Anchor = config.Anchor, GameObjectShade = false, Tooltip = "Turn the music on or off" }) {
         X = config.X;
         Y = config.Y;
-        ChangeTexture(_state ? MusicOn : MusicOff);
+        Refresh();
+        AddEventListener(Event.AddedToStage, () => AddEventListener(Event.EnterFrame, Refresh)); // it can be changed in the options too
+        AddEventListener(Event.RemovedFromStage, () => RemoveEventListener(Event.EnterFrame, Refresh));
+    }
+
+    private void Refresh() {
+        if (_isOn == Settings.PlayMusic) {
+            return;
+        }
+
+        _isOn = Settings.PlayMusic;
+        ChangeTexture(_isOn ? MusicOn : MusicOff);
     }
 
     protected override void OnLeftClick() {
-        _state = !_state;
-        ChangeTexture(_state ? MusicOn : MusicOff);
-        
-        Settings.PlayMusic.Set(_state);
+        Settings.PlayMusic.Set(!Settings.PlayMusic);
         Audio.MusicChannel.SetVolume(Settings.GetMusicVolume());
     }
 }

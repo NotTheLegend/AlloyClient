@@ -1,7 +1,7 @@
-﻿using AlloyClient.Game.Components.Options.Ui;
-using AlloyClient.Ui.Components.Elements;
+﻿using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Ui.Options.Components;
 
-namespace AlloyClient.Game.Components.Options.OptionTypes;
+namespace AlloyClient.Ui.Options.OptionTypes;
 
 // Only shows what a button does, it can't be changed
 public sealed class FixedOption : Option {

@@ -2,7 +2,7 @@
 using Alloy.UiLib.Core;
 using AlloyClient.Ui.Components.Elements;
 
-namespace AlloyClient.Game.Components.Options.Ui;
+namespace AlloyClient.Ui.Options.Components;
 
 public sealed class OptionBox : Sprite {
 

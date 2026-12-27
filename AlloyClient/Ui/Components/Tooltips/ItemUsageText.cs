@@ -3,8 +3,8 @@ using System.Linq;
 using AlloyClient.Assets.Libraries;
 using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game.Components.Hud.Inventory;
-using AlloyClient.Game.Components.Options.Ui;
 using AlloyClient.Game.Objects;
+using KeyNames = AlloyClient.Ui.Options.Components.KeyNames;
 
 namespace AlloyClient.Ui.Components.Tooltips;
 

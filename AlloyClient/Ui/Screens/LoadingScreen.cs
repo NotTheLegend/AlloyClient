@@ -5,6 +5,7 @@ using Alloy.UiLib.Extra;
 using AlloyClient.AppEngine;
 using AlloyClient.Assets;
 using AlloyClient.Display;
+using AlloyClient.Ui.Components.Graphics;
 
 namespace AlloyClient.Ui.Screens;
 
@@ -20,13 +21,13 @@ public class LoadingScreen : ScreenBase {
         _loadingText = CreateText("Loading");
         _loadingText.Anchor = UiAnchor.Middle;
         _loadingText.X = Settings.DefaultScreenWidth / 2;
-        _loadingText.Y = Settings.DefaultScreenHeight - 90;
+        _loadingText.Y = Settings.DefaultScreenHeight - MenuBar.CenterY;
         AddChild(_loadingText);
         
         _dotsText = CreateText("");
         _dotsText.Anchor = UiAnchor.MiddleLeft;
         _dotsText.X = _loadingText.X - _loadingText.Width / 2 + (int)(_loadingText.TextWidth * _loadingText.ScaleX);
-        _dotsText.Y = Settings.DefaultScreenHeight - 90;
+        _dotsText.Y = Settings.DefaultScreenHeight - MenuBar.CenterY;
         AddChild(_dotsText);
 
         _dotsTimer.AddEventListener(TimerEvent.Timer, () => _dotsText.SetText(new string('.', _dotsTimer.CurrentCount % 4)));
@@ -44,11 +45,11 @@ public class LoadingScreen : ScreenBase {
         base.OnResize(args);
         _loadingText.Scale = Stage.ScreenScale;
         _loadingText.X = Stage.StageWidth / 2;
-        _loadingText.Y = Stage.StageHeight - (int)(90 * Stage.ScreenScale.Y);
+        _loadingText.Y = Stage.StageHeight - (int)(MenuBar.CenterY * Stage.ScreenScale.Y);
         
         _dotsText.Scale = Stage.ScreenScale;
         _dotsText.X = _loadingText.X - _loadingText.Width / 2 + (int)(_loadingText.TextWidth * _loadingText.ScaleX);
-        _dotsText.Y = Stage.StageHeight - (int)(90 * Stage.ScreenScale.Y);
+        _dotsText.Y = Stage.StageHeight - (int)(MenuBar.CenterY * Stage.ScreenScale.Y);
     }
 
     private static SimpleText CreateText(string text) {

@@ -11,6 +11,7 @@ using AlloyClient.Game;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Dialogs;
 using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Ui.Components.Graphics;
 using AlloyClient.Ui.Screens.Components;
 
 namespace AlloyClient.Ui.Screens;
@@ -24,7 +25,7 @@ public class CharacterListScreen : ScreenBase {
     private const int TitleSize = 24;
     private const uint TitleColor = 0xB3B3B3;
     private const int ContentY = LineY + LineSize;
-    private const int FooterHeight = 85;
+    private const int FooterHeight = 95;
     private const int CharactersX = 24;
     private const int DividerX = 621;
     private const int NewsX = 637;
@@ -36,7 +37,6 @@ public class CharacterListScreen : ScreenBase {
 
     private const int PlayFontSize = 55;
     private const int FontSize = 35;
-    private const int ButtonY = -50;
     private const int ButtonGap = 50;
 
     private readonly ColorRect _line = new(new ColorRectConfig { Y = LineY, Height = LineSize, Color = Color.RGB(0x545454) });
@@ -105,7 +105,7 @@ public class CharacterListScreen : ScreenBase {
     private MenuBarButton AddButton(MenuBarButton button, UiAnchor anchor, int x) {
         button.Anchor = anchor;
         button.X = x;
-        button.Y = ButtonY;
+        button.Y = -MenuBar.CenterY;
         return _buttons.AddChild(button);
     }
 
@@ -235,7 +235,7 @@ public class CharacterListScreen : ScreenBase {
 
         _content.Scale = scale;
         _content.X = (args.Width - (int)(ContentWidth * scale.X)) / 2;
-        _divider.Resize(LineSize, height);
+        _divider.Resize(LineSize, height + 10); // down to the menu bar
         _characters.Resize(_characters.ViewWidth, height);
         _graveyard.Resize(_graveyard.ViewWidth, height);
         _news.Resize(_news.ViewWidth, height);

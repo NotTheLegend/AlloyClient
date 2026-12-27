@@ -4,6 +4,7 @@ using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Dialogs;
+using AlloyClient.Ui.Components.Graphics;
 
 namespace AlloyClient.Ui.Screens;
 
@@ -11,7 +12,6 @@ public class TitleScreen : ScreenBase {
     
     public const int PlayFontSize = 57;
     public const int FontSize = 35;
-    private const int ButtonsY = 56;
     private const int TextY = -14;
     
     private readonly Container _container = new();
@@ -56,7 +56,7 @@ public class TitleScreen : ScreenBase {
     protected override void OnResize(ResizeEvent args) {
         _container.Scale = Stage.ScreenScale;
         _container.X = Stage.StageWidth / 2 - (int)(_play.X * Stage.ScreenScale.X);
-        _container.Y = Stage.StageHeight - (int)(ButtonsY * Stage.ScreenScale.Y);
+        _container.Y = Stage.StageHeight - (int)(MenuBar.CenterY * Stage.ScreenScale.Y);
         base.OnResize(args);
     }
 

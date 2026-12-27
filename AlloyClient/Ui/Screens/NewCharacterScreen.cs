@@ -6,6 +6,7 @@ using AlloyClient.Display;
 using AlloyClient.Game;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Ui.Components.Graphics;
 using AlloyClient.Ui.Components.Tooltips;
 using AlloyClient.Ui.Screens.Components;
 using AlloyClient.Utils;
@@ -31,6 +32,7 @@ public class NewCharacterScreen : ScreenBase {
     private readonly ClassDetails _details = new();
     private readonly SkinList _skins = new();
     private readonly MenuBarButton _createButton;
+    private readonly MenuBarButton _backButton;
     private readonly Container _goldCorner = new(); // stays under the login info
     private readonly SimpleText _gold;
     private DisplayObject _focusedClass; // while its page is open
@@ -58,7 +60,6 @@ public class NewCharacterScreen : ScreenBase {
         _createButton = new MenuBarButton("create", 52, OnCreate);
         _createButton.Anchor = UiAnchor.Middle;
         _createButton.X = Settings.DefaultScreenWidth / 2 - SideMargin;
-        _createButton.Y = 667 - PanelY;
         _createButton.AddEventListener(MouseEvent.MouseOver, () => {
             if (!HasFreeSlot) {
                 TooltipManager.AddTooltip(_noSlotsTooltip);
@@ -67,10 +68,9 @@ public class NewCharacterScreen : ScreenBase {
         _createButton.AddEventListener(MouseEvent.MouseOut, () => TooltipManager.RemoveTooltip(_noSlotsTooltip));
         _classPage.AddChild(_createButton);
 
-        var backButton = _content.AddChild(new MenuBarButton("back", 30, OnBack));
-        backButton.Anchor = UiAnchor.MiddleLeft;
-        backButton.X = SideMargin;
-        backButton.Y = 674;
+        _backButton = _content.AddChild(new MenuBarButton("back", 30, OnBack));
+        _backButton.Anchor = UiAnchor.MiddleLeft;
+        _backButton.X = SideMargin;
 
         AddChild(_goldCorner);
         _gold = _goldCorner.AddChild(new SimpleText(new TextConfig { X = -36, Y = 40, FontSize = 18, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3), Anchor = UiAnchor.TopRight }));
@@ -128,6 +128,8 @@ public class NewCharacterScreen : ScreenBase {
         _content.Scale = scale;
         _content.X = (Stage.StageWidth - (int)(Settings.DefaultScreenWidth * scale.X)) / 2;
         _content.Y = (Stage.StageHeight - (int)(Settings.DefaultScreenHeight * scale.Y)) / 2;
+        _backButton.Y = (int)((Stage.StageHeight - _content.Y) / scale.Y) - MenuBar.CenterY; // the bar stays at the bottom in tall windows
+        _createButton.Y = _backButton.Y - PanelY;
         _goldCorner.Scale = scale;
         _goldCorner.X = Stage.StageWidth;
 

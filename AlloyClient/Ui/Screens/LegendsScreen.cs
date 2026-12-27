@@ -6,6 +6,7 @@ using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Ui.Components.Graphics;
 using AlloyClient.Ui.Screens.Components;
 
 namespace AlloyClient.Ui.Screens;
@@ -129,7 +130,7 @@ public class LegendsScreen : ScreenBase {
 
         _doneButton.Scale = scale;
         _doneButton.X = args.Width / 2;
-        _doneButton.Y = args.Height - (int)(50 * scale.Y);
+        _doneButton.Y = args.Height - (int)(MenuBar.CenterY * scale.Y);
 
         base.OnResize(args);
     }

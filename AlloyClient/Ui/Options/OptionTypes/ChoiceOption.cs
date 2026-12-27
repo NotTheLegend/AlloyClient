@@ -1,10 +1,10 @@
 ﻿using System.Linq;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
-using AlloyClient.Game.Components.Options.Ui;
 using AlloyClient.Ui.Components.Tooltips;
+using AlloyClient.Ui.Options.Components;
 
-namespace AlloyClient.Game.Components.Options.OptionTypes;
+namespace AlloyClient.Ui.Options.OptionTypes;
 
 public sealed class ChoiceOption<T> : Option {
 

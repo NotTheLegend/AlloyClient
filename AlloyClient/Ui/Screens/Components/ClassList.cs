@@ -22,7 +22,7 @@ public sealed class ClassList : Container {
         }));
 
         var list = AddChild(new ScrollableContainerV(new ScrollableContainerConfig {
-            X = NewCharacterScreen.SideMargin - Padding, Y = 98, Width = Columns * (ClassCard.CardWidth + Gap) + 24, Height = 546, Padding = Padding
+            X = NewCharacterScreen.SideMargin - Padding, Y = 98, Width = Columns * (ClassCard.CardWidth + Gap) + 24, Height = 522, Padding = Padding
         }));
         list.Content.X = Padding;
 

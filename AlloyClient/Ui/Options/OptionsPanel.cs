@@ -2,16 +2,19 @@
 using System.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
-using AlloyClient.Game.Components.Options.OptionTypes;
-using AlloyClient.Networking;
+using AlloyClient.Ui.Components;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Elements;
-using AlloyClient.Ui.Components.Panels;
+using AlloyClient.Ui.Components.Graphics;
+using AlloyClient.Ui.Options.OptionTypes;
 using OpenTK.Platform;
 
-namespace AlloyClient.Game.Components.Options;
+namespace AlloyClient.Ui.Options;
 
-public sealed class OptionsView : Overlay {
+/// <summary> Everything in the options, for the overlay in the game and the screen in the menus </summary>
+public sealed class OptionsPanel : UiContainer {
+
+    public static readonly EventType<Event> CloseEvent = "optionsClose";
 
     private const int ContentWidth = 1067;
     private const int LineY = 100;
@@ -24,7 +27,6 @@ public sealed class OptionsView : Overlay {
     private const int RightX = 553;
     private const int RowHeight = 54;
     private const int Columns = 2;
-    private const int ButtonY = -50;
     private const int ButtonSize = 35;
 
     private readonly ColorRect _line = new(new ColorRectConfig { Y = LineY, Height = LineSize, Color = Color.RGB(0x5E5E5E) });
@@ -35,7 +37,7 @@ public sealed class OptionsView : Overlay {
     private Option[] _options = [];
     private int _openTab;
 
-    public OptionsView() {
+    public OptionsPanel(string closeText) {
         AddChild(_line);
         AddChild(_content);
         _content.AddChild(new SimpleText(new TextConfig { Text = "Options", X = ContentWidth / 2, Y = 40, FontSize = 48, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3), Anchor = UiAnchor.Middle }));
@@ -50,17 +52,18 @@ public sealed class OptionsView : Overlay {
         _list = _content.AddChild(new ScrollableContainerV(new ScrollableContainerConfig { Y = ListY, Width = ContentWidth, Padding = 22 }));
 
         AddChild(_buttons);
-        AddButton("continue", 55, ContentWidth / 2, UiAnchor.Middle, CloseOverlay);
+        AddButton(closeText, 55, ContentWidth / 2, UiAnchor.Middle, Close);
         AddButton("reset to defaults", ButtonSize, LeftX, UiAnchor.MiddleLeft, ResetTab);
-        AddButton("back to home", ButtonSize, ContentWidth - LeftX, UiAnchor.MiddleRight, GoHome);
 
         OpenTab(0);
     }
 
+    public void AddHomeButton(Action onClicked) => AddButton("back to home", ButtonSize, ContentWidth - LeftX, UiAnchor.MiddleRight, onClicked);
+
     private void AddButton(string text, int fontSize, int x, UiAnchor anchor, Action onClicked) {
         var button = _buttons.AddChild(new MenuBarButton(text, fontSize, onClicked));
         button.X = x;
-        button.Y = ButtonY;
+        button.Y = -MenuBar.CenterY;
         button.Anchor = anchor;
     }
 
@@ -102,17 +105,10 @@ public sealed class OptionsView : Overlay {
         Refresh();
     }
 
-    private void GoHome() {
-        CloseOverlay();
-        Client.Disconnect();
-    }
-
-    public override void CloseOverlay() {
+    public void Close() {
         RemoveListeners();
-        MouseChildren = false;
-        base.CloseOverlay();
-        UserInput.SetManualFocus(true);
         Settings.SaveSettings();
+        DispatchEvent(new Event(CloseEvent));
     }
 
     protected override void OnAddedToStage() {
@@ -134,7 +130,7 @@ public sealed class OptionsView : Overlay {
     private void OnControllerDown(ControllerEvent args) {
         if (args.Button == ControllerButton.Start) {
             args.StopImmediatePropagation(); // the same button opens the menu
-            CloseOverlay();
+            Close();
         }
     }
 
@@ -145,7 +141,7 @@ public sealed class OptionsView : Overlay {
         }
 
         args.StopImmediatePropagation(); // the same key opens the menu
-        CloseOverlay();
+        Close();
     }
 
     protected override void OnResize(ResizeEvent args) {

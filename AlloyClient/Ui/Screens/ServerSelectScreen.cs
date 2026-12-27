@@ -7,6 +7,7 @@ using AlloyClient.Display;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Dialogs;
 using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Ui.Components.Graphics;
 using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.Screens;
@@ -65,7 +66,7 @@ public class ServerSelectScreen : ScreenBase {
         _doneButton = new MenuBarButton("done", 55, OnCancel);
         _doneButton.Anchor = UiAnchor.Middle;
         _doneButton.X = Settings.DefaultScreenWidth / 2;
-        _doneButton.Y = Settings.DefaultScreenHeight - 50;
+        _doneButton.Y = Settings.DefaultScreenHeight - MenuBar.CenterY;
         AddChild(_doneButton);
 
         _servers = new ScrollableContainerV(new ScrollableContainerConfig {
@@ -158,7 +159,7 @@ public class ServerSelectScreen : ScreenBase {
 
         _doneButton.Scale = scale;
         _doneButton.X = Stage.StageWidth / 2;
-        _doneButton.Y = Stage.StageHeight - (int)(50 * scale.Y);
+        _doneButton.Y = Stage.StageHeight - (int)(MenuBar.CenterY * scale.Y);
 
         _servers.Scale = scale;
         _servers.Y = _divider.Y + _divider.Height;

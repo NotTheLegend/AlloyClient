@@ -5,7 +5,6 @@ using AlloyClient.Game.Components.Testing;
 using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Game.Components.Hud.Panels;
-using AlloyClient.Game.Components.Options;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;
 using Alloy.UiLib.Core;
@@ -14,6 +13,7 @@ using Alloy.Engine;
 using AlloyClient.Display;
 using AlloyClient.Logging;
 using AlloyClient.Ui.Components.Panels;
+using AlloyClient.Ui.Options;
 using Microsoft.Extensions.Logging;
 using OpenTK.Platform;
 

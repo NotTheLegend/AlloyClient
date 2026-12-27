@@ -2,11 +2,11 @@
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using AlloyClient.Display;
-using AlloyClient.Game.Components.Options.OptionTypes;
-using AlloyClient.Game.Components.Options.Ui;
 using AlloyClient.Networking.Packets.Outgoing;
+using AlloyClient.Ui.Options.Components;
+using AlloyClient.Ui.Options.OptionTypes;
 
-namespace AlloyClient.Game.Components.Options;
+namespace AlloyClient.Ui.Options;
 
 public static class OptionTabs {
 
@@ -205,7 +205,7 @@ public static class OptionTabs {
 
     private static void ApplySfxVolume() => Audio.SfxChannel.SetVolume(Settings.GetSfxVolume());
 
-    private static void ApplyFrameRate() => Main.OnScreenChange.Dispatch(ScreenType.Game);
+    private static void ApplyFrameRate() => Main.OnScreenChange.Dispatch(ScreenManager.IsInGame ? ScreenType.Game : ScreenType.Menu);
 
     private static void ApplyFullscreenType() {
         if (Settings.FullscreenState) {

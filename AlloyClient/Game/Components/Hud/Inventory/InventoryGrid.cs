@@ -1,9 +1,9 @@
 ﻿using AlloyClient.Assets.XmlStructs;
-using AlloyClient.Game.Components.Options;
-using AlloyClient.Game.Components.Options.Ui;
 using AlloyClient.Game.Objects;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using AlloyClient.Ui.Options;
+using AlloyClient.Ui.Options.Components;
 
 namespace AlloyClient.Game.Components.Hud.Inventory;
 

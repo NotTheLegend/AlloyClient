@@ -168,16 +168,15 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
   - Options that are in the menu but do nothing: performance stats, center player (and its key), backpack swap, reset map scale, bag priority, show chat, chat scale and render distance.
   - Options that aren't there: minimap zoom keys, quest portraits, shadows, text bubbles, trade and guild invite popups, health bars, and weapon sounds.
   - Astrum only: keys for the special ability, crouching, showing all stats and teleporting to places, lists for which players and allies to show, damage counter, tier tags, projectile outlines and quality.
-  - Astrum also has the options on the title screen.
 - **AS3 files:** `ui/options/`, `parameters/Parameters.as`
-- **Files:** `AlloyClient/Game/Components/Options/OptionTabs.cs`, `AlloyClient/Settings.cs`
+- **Files:** `AlloyClient/Ui/Options/OptionTabs.cs`, `AlloyClient/Settings.cs`
 
 ## Controller button icons
 
 - **In:** neither, controllers are new here.
 - **Missing:** pictures of the buttons for Xbox, PlayStation and Switch controllers. The sprites have to be sourced first, then they go in an atlas.
 - **Already here:** the names of the buttons as text, in the options and on the inventory slots while Quick Actions is held.
-- **Files:** `AlloyClient/Game/Components/Options/Ui/ControllerNames.cs`, `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`
+- **Files:** `AlloyClient/Ui/Options/Components/ControllerNames.cs`, `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`
 
 ## Menu screens and account
 
