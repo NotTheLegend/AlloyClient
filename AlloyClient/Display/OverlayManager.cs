@@ -1,14 +1,14 @@
 ﻿using AlloyClient.Ui.Components.Panels;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Extra;
 using AlloyClient.Ui.Components;
-using AlloyClient.Utils;
 
 namespace AlloyClient.Display;
 
 public sealed class OverlayManager : UiContainer {
     
-    private static readonly ColorRect Overlay = new (new ColorRectConfig { Width = Settings.DefaultScreenWidth, Height = Settings.DefaultScreenHeight, Color = Color.RGB(0x2B2B2B), Alpha = 0.8f });
+    private static readonly ColorRect Overlay = new (new ColorRectConfig { Width = Settings.DefaultScreenWidth, Height = Settings.DefaultScreenHeight, Color = Color.RGB(0x2B2B2B), Alpha = 0f });
 
     private static OverlayManager Instance;
 
@@ -25,21 +25,21 @@ public sealed class OverlayManager : UiContainer {
     private void PrivateSet(Overlay sprite) {
         if (_current is null) {
             AddChild(Overlay);
-            Overlay.AddAlphaTween(0f, 0.8f, 250);
+            GTween.To(Overlay, TweenProperty.Alpha, 0.8f, 250);
             
             AddChild(_current = sprite);
-            _current.AddAlphaTween(0f, 1f, 250);
+            GTween.FromTo(_current, TweenProperty.Alpha, 0f, 1f, 250);
         } else {
             var previous = _current;
             _current = sprite;
-            previous.AddAlphaTween(1f, 0f, 150, onFinish: () => {
+            GTween.To(previous, TweenProperty.Alpha, 0f, 150, onDone: () => {
                 RemoveChild(previous);
                 if (_current != sprite) { // closed or replaced in the meantime
                     return;
                 }
 
                 AddChild(sprite);
-                sprite.AddAlphaTween(0f, 1f, 150);
+                GTween.FromTo(sprite, TweenProperty.Alpha, 0f, 1f, 150);
             });
         }
     }
@@ -51,12 +51,8 @@ public sealed class OverlayManager : UiContainer {
 
         var closing = _current;
         _current = null;
-        closing.AddAlphaTween(1f, 0f, 175, onFinish: () => RemoveChild(closing));
-        Overlay.AddAlphaTween(0.8f, 0f, 250, onFinish: () => {
-            if (_current is null) {
-                RemoveChild(Overlay);
-            }
-        });
+        GTween.To(closing, TweenProperty.Alpha, 0f, 175, onDone: () => RemoveChild(closing));
+        GTween.To(Overlay, TweenProperty.Alpha, 0f, 250, onDone: () => RemoveChild(Overlay));
     }
 
     protected override void OnResize(ResizeEvent args) => Overlay.Resize(args.Width, args.Height);

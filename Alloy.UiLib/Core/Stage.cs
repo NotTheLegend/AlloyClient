@@ -322,7 +322,7 @@ public sealed class Stage : DisplayContainer {
         var types = button.AsEventTypes();
         DispatchMouseEvent(types.Up, button);
 
-        if (_clickTargets[button - MouseButton.Button1] != _lastHighestSprite) {
+        if (_clickTargets[button - MouseButton.Button1] != _lastHighestSprite || !_lastHighestSprite.AcceptsClicks) {
             return;
         }
 

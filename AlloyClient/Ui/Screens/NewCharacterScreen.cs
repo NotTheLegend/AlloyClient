@@ -108,8 +108,7 @@ public class NewCharacterScreen : ScreenBase {
     private static void ShowPage(Container page, Container previous) {
         previous.Visible = false;
         page.Visible = true;
-        page.Alpha = 0;
-        GTween.Add(Tween.New(page, Easing.SineInOut, FadeTime, 1f, EaseType.Alpha));
+        GTween.FromTo(page, TweenProperty.Alpha, 0f, 1f, FadeTime);
     }
 
     protected override void OnResize(ResizeEvent args) {

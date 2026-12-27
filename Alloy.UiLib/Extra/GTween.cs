@@ -1,125 +1,113 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using Alloy.Common;
 using Alloy.Engine;
 using Alloy.UiLib.Core;
 
 namespace Alloy.UiLib.Extra;
 
+/// <summary>
+/// Moves a property of a display object to a value over time and dispatches <see cref="TweenEvent"/> on it.
+/// There's only one tween per object and property, a new one takes over from the current value
+/// </summary>
 public static class GTween {
-    
-    private static readonly Dictionary<Easing, Func<double, double>> Easings = new();
+
     private static readonly List<Tween> Tweens = [];
 
-    static GTween() {
-        Easings[Easing.Linear] = r => r;
-        Easings[Easing.SineInOut] = r => -0.5f * (Math.Cos(r * Math.PI) - 1);
-        Easings[Easing.BackInOut] = r => (r *= 2) < 1 ? 0.5f * (r * r * (3.59490f * r - 2.59490f)) : 0.5f * ((r -= 2) * r * (3.59490f * r + 2.59490f) + 2);
+    /// <param name="onDone"> Doesn't get called if another tween takes over, same for TweenDone </param>
+    public static void To(DisplayObject target, TweenProperty property, float end, int durationMs, Easing ease = Easing.SineInOut, Action onDone = null) {
+        Tweens.Find(t => t.IsRunning && t.Target == target && t.Property == property)?.Stop();
+
+        var tween = new Tween(target, property, end, durationMs, ease, onDone);
+        Tweens.Add(tween);
+        target.DispatchEvent(new TweenEvent(TweenEvent.TweenStart, tween));
     }
 
-    public static void Add(Tween tween) => Tweens.Add(tween);
+    public static void FromTo(DisplayObject target, TweenProperty property, float start, float end, int durationMs, Easing ease = Easing.SineInOut, Action onDone = null) {
+        Tween.SetValue(target, property, start);
+        To(target, property, end, durationMs, ease, onDone);
+    }
 
-    public static void Update(GameTime gameTime) {
-        var count = Tweens.Count;
-
-        if (count == 0) return;
-
+    internal static void Update(GameTime gameTime) {
+        var count = Tweens.Count; // the ones started by listeners begin next frame
         for (var i = 0; i < count; i++) {
-            ref var tween = ref CollectionsMarshal.AsSpan(Tweens)[i];
-            var ratio = Easings[tween.Ease](tween.TotalDt / tween.DurationMs);
-
-            if (tween.DeltaDelay < tween.DelayMs) {
-                tween.DeltaDelay += gameTime.ElapsedMs;
-
-                if (tween.DeltaDelay >= tween.DelayMs)
-                    tween.SetStart();
-                continue;
-            }
-
-            if (tween.TotalDt >= tween.DurationMs) {
-                tween.Sprite.TweenActive = false;
-                tween.Finished = true;
-                tween.OnFinish?.Invoke();
-            }
-
-
-            tween.TotalDt += gameTime.ElapsedMs;
-
-            var value = (tween.End - tween.Start) * ratio + tween.Start;
-
-            if (tween.Finished)
-                value = tween.End;
-
-            switch (tween.Type) {
-                case EaseType.X:
-                    tween.Sprite.X = (int)value;
-                    continue;
-                case EaseType.Y:
-                    tween.Sprite.Y = (int)value;
-                    continue;
-                case EaseType.Alpha:
-                    tween.Sprite.Alpha = (float)value;
-                    continue;
-            }
+            Tweens[i].Update(gameTime.ElapsedMs);
         }
 
-        Tweens.RemoveAll(tween => tween.Finished);
+        Tweens.RemoveAll(t => !t.IsRunning);
     }
 }
 
-public struct Tween {
-    public Easing Ease;
+public sealed class Tween {
 
-    public double TotalDt;
-    public float DurationMs;
-    public double DeltaDelay;
-    public int DelayMs;
+    public readonly DisplayObject Target;
+    public readonly TweenProperty Property;
 
-    public bool Finished;
+    internal bool IsRunning { get; private set; } = true;
 
-    public DisplayObject Sprite;
+    private readonly float _start;
+    private readonly float _end;
+    private readonly int _durationMs;
+    private readonly Easing _ease;
+    private readonly Action _onDone;
+    private double _elapsedMs;
 
-    public float Start;
-    public float End;
-    public EaseType Type;
-    public Action OnFinish;
+    internal Tween(DisplayObject target, TweenProperty property, float end, int durationMs, Easing ease, Action onDone) {
+        Target = target;
+        Property = property;
+        _start = GetValue(target, property);
+        _end = end;
+        _durationMs = durationMs;
+        _ease = ease;
+        _onDone = onDone;
+    }
 
-    //TODO: add a start param otherwise delay dont really work right
-    public static Tween New(DisplayObject sprite, Easing ease, int durationMs, float end, EaseType type, int delayMs = 0, Action onFinish = null) {
-        if (delayMs <= 0) {
-            sprite.TweenActive = true;
-            delayMs = 0;
+    internal void Stop() => IsRunning = false;
+
+    internal void Update(double elapsedMs) {
+        if (!IsRunning) {
+            return;
         }
-        
-        return new Tween {
-            Sprite = sprite,
-            Ease = ease,
-            DurationMs = durationMs,
-            DelayMs = delayMs,
-            Start = GetStart(sprite, type),
-            End = end,
-            Type = type,
-            OnFinish = onFinish
-        };
+
+        _elapsedMs += elapsedMs;
+        if (_elapsedMs < _durationMs) {
+            SetValue(Target, Property, _start + (_end - _start) * (float)Ease(_elapsedMs / _durationMs));
+            return;
+        }
+
+        SetValue(Target, Property, _end);
+        IsRunning = false;
+        Target.DispatchEvent(new TweenEvent(TweenEvent.TweenDone, this));
+        _onDone?.Invoke();
     }
 
-    public void SetStart() {
-        Start = GetStart(Sprite, Type);
-        Sprite.TweenActive = true;
-    }
+    private double Ease(double r) => _ease switch {
+        Easing.SineInOut => -0.5 * (Math.Cos(r * Math.PI) - 1),
+        Easing.BackInOut => (r *= 2) < 1 ? 0.5 * (r * r * (3.5949 * r - 2.5949)) : 0.5 * ((r -= 2) * r * (3.5949 * r + 2.5949) + 2),
+        _ => r
+    };
 
-    private static float GetStart(DisplayObject sprite, EaseType type) {
-        return type switch {
-            EaseType.X => sprite.X,
-            EaseType.Y => sprite.Y,
-            EaseType.Alpha => sprite.Alpha,
-            _ => throw new Exception()
-        };
+    private static float GetValue(DisplayObject target, TweenProperty property) => property switch {
+        TweenProperty.X => target.X,
+        TweenProperty.Y => target.Y,
+        _ => target.Alpha
+    };
+
+    internal static void SetValue(DisplayObject target, TweenProperty property, float value) {
+        switch (property) {
+            case TweenProperty.X:
+                target.X = (int)value;
+                break;
+            case TweenProperty.Y:
+                target.Y = (int)value;
+                break;
+            case TweenProperty.Alpha:
+                target.Alpha = value;
+                break;
+        }
     }
 }
 
-public enum EaseType {
+public enum TweenProperty {
     X,
     Y,
     Alpha

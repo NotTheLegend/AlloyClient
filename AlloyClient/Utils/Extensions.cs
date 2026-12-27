@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alloy.UiLib.Core;
-using Alloy.UiLib.Extra;
 
 namespace AlloyClient.Utils;
 
@@ -30,11 +29,6 @@ public static class Extensions {
             }
         
             return null;
-        }
-
-        public void AddAlphaTween(float start, float end, int duration, Easing easing = Easing.SineInOut, int delay = 0, Action onFinish = null) {
-            sprite.Alpha = start;
-            GTween.Add(Tween.New(sprite, easing, duration, end, EaseType.Alpha, delay, onFinish));
         }
     }
 

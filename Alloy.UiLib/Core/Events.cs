@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Alloy.UiLib.Extra;
 using OpenTK.Mathematics;
 using OpenTK.Platform;
 
@@ -125,6 +126,16 @@ public class FocusEvent(EventType<FocusEvent> type, FocusDirection direction = F
     public static readonly EventType<FocusEvent> FocusIn = "focusIn";
     public static readonly EventType<FocusEvent> FocusOut = "focusOut";
     public static readonly EventType<FocusEvent> FocusMove = "focusMove";
+}
+
+/// <summary>
+/// Dispatched on the object that gets tweened
+/// </summary>
+public class TweenEvent(EventType<TweenEvent> type, Tween tween) : Event(type.Id) {
+    public readonly Tween Tween = tween;
+
+    public static readonly EventType<TweenEvent> TweenStart = "tweenStart";
+    public static readonly EventType<TweenEvent> TweenDone = "tweenDone";
 }
 
 /// <summary>

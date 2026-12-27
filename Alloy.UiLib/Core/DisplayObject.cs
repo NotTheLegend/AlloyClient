@@ -147,8 +147,6 @@ public abstract class DisplayObject : EventManager {
     
     internal DisplayObject FocusBefore; // only for modals
 
-    internal bool TweenActive; // TODO: remove & rework tween functionality
-
     private protected virtual Bounds GetSelfBounds() => Bounds.Zero;
 
     private protected virtual void DoBoundsUpdate() {
@@ -207,6 +205,24 @@ public abstract class DisplayObject : EventManager {
     internal float StageAlpha => State.Alpha;
 
     internal bool IsShown => DisplayState.Visible;
+
+    // Checked as it is now, CanInteract is from the last update
+    internal bool AcceptsClicks {
+        get {
+            if (!Visible || !MouseEnabled) {
+                return false;
+            }
+
+            for (var obj = Parent; obj != null; obj = obj.Parent) {
+                var state = obj.GetDisplayState();
+                if (!state.Visible || !state.MouseChildren) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
 
     internal bool IsInside(DisplayObject container) {
         var obj = this;

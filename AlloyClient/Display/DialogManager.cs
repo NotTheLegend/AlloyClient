@@ -4,7 +4,6 @@ using AlloyClient.Ui.Components.Dialogs;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
 using AlloyClient.Ui.Components;
-using AlloyClient.Utils;
 
 namespace AlloyClient.Display;
 
@@ -35,26 +34,25 @@ public sealed class DialogManager : UiContainer {
 
         if (!_background.Visible) {
             _background.Visible = true;
-            _background.AddAlphaTween(0f, 0.6f, 250);
+            GTween.FromTo(_background, TweenProperty.Alpha, 0f, 0.6f, 250);
         }
         
         _current = dialog;
-        _current.Alpha = 0f;
         AddChild(_current);
-        GTween.Add(Tween.New(_current, Easing.SineInOut, 250, 1f, EaseType.Alpha));
+        GTween.FromTo(_current, TweenProperty.Alpha, 0f, 1f, 250);
         return true;
     }
 
     private void OnClosed() {
         _current.State = DialogState.Finished;
         if (Dialogs.Count == 0) {
-            _background.AddAlphaTween(0.6f, 0f, 250, onFinish: () => _background.Visible = false);
+            GTween.To(_background, TweenProperty.Alpha, 0f, 250, onDone: () => _background.Visible = false);
         }
 
-        GTween.Add(Tween.New(_current, Easing.SineInOut, 250, 0f, EaseType.Alpha, onFinish: () => {
+        GTween.To(_current, TweenProperty.Alpha, 0f, 250, onDone: () => {
             RemoveChild(_current);
             _current = null;
-        }));
+        });
     }
 
 }

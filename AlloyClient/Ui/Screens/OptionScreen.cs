@@ -14,8 +14,5 @@ public class OptionScreen : ScreenBase {
         _panel.AddEventListener(OptionsPanel.CloseEvent, GoBack);
     }
 
-    private void GoBack() {
-        MouseChildren = false;
-        ScreenManager.FadeTo(_previous);
-    }
+    private void GoBack() => ScreenManager.FadeTo(_previous);
 }

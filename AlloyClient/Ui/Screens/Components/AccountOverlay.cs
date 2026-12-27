@@ -37,12 +37,12 @@ public class AccountOverlay : Sprite {
         }
     }
     
-    private void OnLogin() {
-        GTween.Add(Tween.New(_container, Easing.SineInOut, 150, 0f, EaseType.Alpha, onFinish: () => {
-            CreateLogout();
-            GTween.Add(Tween.New(_container, Easing.SineInOut, 150, 1f, EaseType.Alpha));
-        }));
-    }
+    private void OnLogin() => FadeTo(CreateLogout);
+
+    private void FadeTo(Action create) => GTween.To(_container, TweenProperty.Alpha, 0f, 150, onDone: () => {
+        create();
+        GTween.To(_container, TweenProperty.Alpha, 1f, 150);
+    });
 
     private void CreateLogin() {
         _container.RemoveChildren();
@@ -100,10 +100,7 @@ public class AccountOverlay : Sprite {
         GlobalData.Logout();
 
         if (_isTitle) {
-            GTween.Add(Tween.New(_container, Easing.SineInOut, 150, 0f, EaseType.Alpha, onFinish: () => {
-                CreateLogin();
-                GTween.Add(Tween.New(_container, Easing.SineInOut, 150, 1f, EaseType.Alpha));
-            }));
+            FadeTo(CreateLogin);
         } else {
             ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 500);
         }
