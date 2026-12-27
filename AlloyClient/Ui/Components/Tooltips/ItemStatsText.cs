@@ -117,9 +117,9 @@ public sealed class ItemStatsText {
         }
 
         if (_item.Usable) {
-            var cost = GetMpCost(_item);
+            var cost = _item.MpToUse;
             if (cost > 0) {
-                AddNumber("MP Cost", cost, _equipped == null ? null : GetMpCost(_equipped), true);
+                AddNumber("MP Cost", cost, _equipped?.MpToUse, true);
             }
 
             AddNumber("Cooldown", _item.Cooldown, _equipped?.Cooldown, true, " secs");
@@ -146,7 +146,4 @@ public sealed class ItemStatsText {
     private static float GetAverageDamage(ProjectileDesc projectile) => (projectile.MinDamage + projectile.MaxDamage) / 2f;
 
     private static float GetRange(ProjectileDesc projectile) => MathF.Round(projectile.Speed * projectile.LifetimeMS / 10000f, 2);
-
-    // Stars pay when the key is released
-    private static int GetMpCost(ItemDesc item) => item.MultiPhase ? item.MpEndCost : item.MpCost;
 }

@@ -14,6 +14,7 @@ public sealed class EquippedGrid : Sprite {
 
     private static readonly CutEdges[] Cuts = [CutEdges.Left, CutEdges.None, CutEdges.None, CutEdges.Right];
     private readonly ItemTile[] _tileSlots = new ItemTile[4];
+    private readonly CooldownOverlay _cooldown;
 
     public EquippedGrid(Player owner) {
         var bg = new CutEdgeRect(new CutEdgeConfig { Width = GridWidth, Height = 56, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x676767) });
@@ -26,6 +27,10 @@ public sealed class EquippedGrid : Sprite {
             AddChild(slot);
             _tileSlots[i] = slot;
         }
+
+        AddChild(_cooldown = new CooldownOverlay(49));
+        _cooldown.X = _tileSlots[ItemUse.AbilitySlot].X;
+        _cooldown.Y = _tileSlots[ItemUse.AbilitySlot].Y;
     }
     
     public EquippedGrid(ItemDesc[] items, List<int> slotTypes) {
@@ -50,12 +55,11 @@ public sealed class EquippedGrid : Sprite {
     }
 
     private void UpdateAbilitySlot() {
-        var slot = _tileSlots[1];
-
-        if (slot.ItemDesc == null || slot.ItemDesc.ObjectType == 0)
-            return;
-
+        var slot = _tileSlots[ItemUse.AbilitySlot];
         var player = Map.LocalPlayer;
-        slot.SetDim(player.Mp < slot.ItemDesc.MpCost || !player.CanUseAbilities);
+        var isAbility = slot.ItemDesc is { Usable: true };
+
+        slot.SetDim(isAbility && (player.Mp < slot.ItemDesc.MpToUse || !player.CanUseAbilities));
+        _cooldown.Update(isAbility ? player.MsUntilAbility : 0, player.AbilityCooldown);
     }
 }

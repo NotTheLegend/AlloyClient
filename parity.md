@@ -47,8 +47,8 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Abilities
 
 - **In:** both, everything that's missing only in Astrum.
-- **Missing:** a cooldown on the slot, bars for sheath and quiver, and a guide while hovering the slot.
-- **Already here:** using the ability item, holding and releasing it, the MP and cooldown checks, and dimming the slot. The server shoots the projectiles.
+- **Missing:** bars for sheath and quiver, and a guide while hovering the slot.
+- **Already here:** using the ability item, holding and releasing it, the MP and cooldown checks, dimming the slot, and the cooldown on it. The server shoots the projectiles.
 - **AS3 files:** `objects/Player.as` (`useAltWeapon`), `map/mapoverlay/AbilityGuideOverlay.as` (Astrum)
 - **Files:** `AlloyClient/Game/Objects/Player.cs`, `AlloyClient/Game/Components/UserInput.cs`, `AlloyClient/Game/Components/Hud/Inventory/EquippedGrid.cs`
 

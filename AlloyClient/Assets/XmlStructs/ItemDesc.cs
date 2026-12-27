@@ -43,6 +43,7 @@ public class ItemDesc {
     public readonly int MpEndCost;
     public readonly bool MultiPhase; // does something else when the key is released
     public readonly int ManaCostPerSecond;
+    public int MpToUse => MultiPhase ? MpEndCost : MpCost; // stars pay when the key is released
     public readonly bool PermaPet;
     public readonly int Quantity;
     public readonly int QuantityLimit;

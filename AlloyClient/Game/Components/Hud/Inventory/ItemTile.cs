@@ -17,6 +17,8 @@ public sealed class ItemTile : Sprite {
 
     private const double GuessTime = 1000;
 
+    private static readonly ColorTransform DimColor = new(0.4f, 0.4f, 0.4f, 1f);
+
     private static double _rejectedAt;
 
     private static readonly ItemTile[] PlayerTiles = new ItemTile[Const.EquipmentSlots + Const.InventorySlots * 2];
@@ -170,7 +172,7 @@ public sealed class ItemTile : Sprite {
     }
 
     public void SetDim(bool isDim) {
-        _sprite.ColorTransformation = isDim ? Transforms.Dark : Transforms.Default;
+        _sprite.ColorTransformation = isDim ? DimColor : Transforms.Default;
     }
 
     private void UpdateTierTag() {
@@ -273,7 +275,7 @@ public sealed class ItemTile : Sprite {
     private void OnBeginDrag() {
         TakeOut();
         _sprite.AddEventListener(MouseEvent.LeftUp, OnEndDrag);
-        _sprite.StartDrag(false); // has to be on the stage already
+        _sprite.StartDrag(_dragStart, false); // has to be on the stage already
     }
 
     private void OnEndDrag(MouseEvent args) {

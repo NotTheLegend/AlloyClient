@@ -130,6 +130,14 @@ public class Sprite : DisplayContainer {
         _dragUpdatesPosition = updatePosition;
     }
     
+    /// <param name="grabPoint"> The part of the sprite that stays under the mouse, for drags that start after the mouse moved </param>
+    public void StartDrag(Vector2i grabPoint, bool updatePosition = true) {
+        StartDrag(updatePosition);
+        if (_isDragging) {
+            _dragOffset = grabPoint;
+        }
+    }
+    
     public void StartDrag(Box2i bounds, bool updatePosition = true) {
         StartDrag(updatePosition);
         _hasDragBounds = _isDragging;

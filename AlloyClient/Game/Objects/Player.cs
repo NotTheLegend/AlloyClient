@@ -122,6 +122,10 @@ public class Player : Entity {
     private double _nextAbilityAt;
     private bool _isHoldingAbility; // only for items that wait for the key to be released
 
+    public double AbilityCooldown { get; private set; } // ms
+
+    public double MsUntilAbility => Math.Max(0, _nextAbilityAt - Main.GetTime());
+
     public bool CanUseAbilities => !HasConditionEffect(ConditionEffect.Silenced) && !HasConditionEffect(ConditionEffect.Stasis) && !HasConditionEffect(ConditionEffect.Paused);
 
     private double _nextTeleportAt;
@@ -529,7 +533,8 @@ public class Player : Entity {
             return false;
         }
 
-        _nextAbilityAt = time + item.Cooldown * 1000;
+        AbilityCooldown = item.Cooldown * 1000;
+        _nextAbilityAt = time + AbilityCooldown;
         _isHoldingAbility = item.MultiPhase;
         ItemUse.Use(ObjectId, ItemUse.AbilitySlot, target);
         if (!item.MultiPhase) { // the others shoot when the key is released
