@@ -186,9 +186,7 @@ public class CharacterListScreen : ScreenBase {
         ScreenManager.FadeToScreen(new GameScreen(), Easing.SineInOut, 1000);
     }
 
-    public override DisplayObject MainTarget => _play;
-
-    public override void OnCancel() => ScreenManager.FadeTo(new TitleScreen());
+    private void OnCancel() => ScreenManager.FadeTo(new TitleScreen());
 
     private static void OpenClasses() => ScreenManager.FadeTo(new NewCharacterScreen());
 

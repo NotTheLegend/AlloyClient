@@ -1,5 +1,4 @@
-﻿using Alloy.UiLib.Core;
-using AlloyClient.Display;
+﻿using AlloyClient.Display;
 using AlloyClient.Ui.Options;
 
 namespace AlloyClient.Ui.Screens;
@@ -14,10 +13,6 @@ public class OptionScreen : ScreenBase {
         AddChild(_panel);
         _panel.AddEventListener(OptionsPanel.CloseEvent, GoBack);
     }
-
-    public override DisplayObject MainTarget => _panel;
-
-    public override void OnCancel() => _panel.Close();
 
     private void GoBack() {
         MouseChildren = false;

@@ -23,8 +23,6 @@ public sealed class OptionsView : Overlay {
         Client.Disconnect();
     }
 
-    protected override void OnCancel() => _panel.Close();
-
     public override void CloseOverlay() {
         MouseChildren = false;
         base.CloseOverlay();

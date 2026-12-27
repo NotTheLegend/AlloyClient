@@ -21,7 +21,6 @@ namespace AlloyClient.Game.Components.Hud.Inventory
         }
 
         public static readonly Signal OnSwitchTab = new();
-        public static readonly Signal<bool> OnQuickActions = new();
 
         public static bool IsBackpackOpen { get; private set; }
 
@@ -29,7 +28,6 @@ namespace AlloyClient.Game.Components.Hud.Inventory
         private readonly uint BackgroundColor = 7039594;
 
         private readonly Dictionary<TabTypes, CutEdgeRect> _tabs = new();
-        private readonly Dictionary<TabTypes, IconButton> _buttons = new();
         private TabTypes _selected;
         private readonly Sprite _tabRow;
 
@@ -57,16 +55,8 @@ namespace AlloyClient.Game.Components.Hud.Inventory
 
             OnTabSelected(TabTypes.Inventory);
 
-            AddEventListener(Event.AddedToStage, () =>
-            {
-                OnSwitchTab.Add(SelectNext);
-                OnQuickActions.Add(ShowQuickActions);
-            });
-            AddEventListener(Event.RemovedFromStage, () =>
-            {
-                OnSwitchTab.Remove(SelectNext);
-                OnQuickActions.Remove(ShowQuickActions);
-            });
+            AddEventListener(Event.AddedToStage, () => OnSwitchTab.Add(SelectNext));
+            AddEventListener(Event.RemovedFromStage, () => OnSwitchTab.Remove(SelectNext));
         }
 
         public void Update()
@@ -93,7 +83,7 @@ namespace AlloyClient.Game.Components.Hud.Inventory
             _tabRow.AddChild(tab);
             _tabs.Add(type, tab);
 
-            _buttons[type] = _tabRow.AddChild(new IconButton(new IconButtonConfig
+            _tabRow.AddChild(new IconButton(new IconButtonConfig
             {
                 Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 23 + (int)type, false),
                 Alpha = 1,
@@ -112,22 +102,10 @@ namespace AlloyClient.Game.Components.Hud.Inventory
             slots.Y = 114;
         }
 
-        private void ShowQuickActions(bool isShown)
-        {
-            _inventoryGrid.ShowQuickActions(isShown);
-            _backpackPanel.ShowQuickActions(isShown);
-        }
-
         private void SelectNext()
         {
             var types = _tabs.Keys.ToList();
-            var next = types[(types.IndexOf(_selected) + 1) % types.Count];
-            OnTabSelected(next);
-
-            if (Stage.Focus is ItemTile tile && (tile.Parent == _inventoryGrid || tile.Parent == _backpackPanel))
-            {
-                Stage.Focus = _buttons[next]; // the slot is hidden now
-            }
+            OnTabSelected(types[(types.IndexOf(_selected) + 1) % types.Count]);
         }
 
         private void OnTabSelected(TabTypes selected)

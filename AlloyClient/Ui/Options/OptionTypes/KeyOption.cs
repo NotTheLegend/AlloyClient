@@ -34,7 +34,6 @@ public sealed class KeyOption : Option {
         Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.AddEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         Stage.AddEventListener(MouseEvent.LeftDown, OnLeftDown, true);
-        Stage.AddEventListener(ControllerEvent.ButtonDown, OnControllerDown);
     }
 
     private void StopListening() {
@@ -48,7 +47,6 @@ public sealed class KeyOption : Option {
         Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
         Stage.RemoveEventListener(KeyboardEvent.KeyUp, OnKeyUp);
         Stage.RemoveEventListener(MouseEvent.LeftDown, OnLeftDown, true);
-        Stage.RemoveEventListener(ControllerEvent.ButtonDown, OnControllerDown);
         ShowValue();
     }
 
@@ -58,11 +56,6 @@ public sealed class KeyOption : Option {
         if (args.Target != _box) {
             StopListening();
         }
-    }
-
-    private void OnControllerDown(ControllerEvent args) {
-        args.PreventDefault();
-        StopListening();
     }
 
     private static void OnKeyDown(KeyboardEvent args) => args.PreventDefault();

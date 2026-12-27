@@ -35,8 +35,7 @@ public class Dialog : UiElement {
             AddButton(cancel, BoxWidth / 4, buttonY);
             AddButton(confirm, BoxWidth * 3 / 4, buttonY);
         }
-
-        AddEventListener(Event.Cancel, () => Choose(cancel ?? confirm));
+        
         background.Resize(BoxWidth, buttonY + CutEdgeButton.ButtonHeight + 11);
     }
 

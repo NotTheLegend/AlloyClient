@@ -74,8 +74,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         
         var settings = new UiSettings {
             DefaultScreen = new Vector2i(Settings.DefaultScreenWidth, Settings.DefaultScreenHeight),
-            Screen = Settings.ScreenSize,
-            Window = Window
+            Screen = Settings.ScreenSize
         };
         
         // Initializers

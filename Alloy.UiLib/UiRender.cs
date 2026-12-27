@@ -18,8 +18,6 @@ public class UiSettings {
     public required Vector2i DefaultScreen;
 
     public required Vector2i Screen;
-
-    public required WindowHandle Window;
 }
 
 public static class UiRender {
@@ -33,8 +31,6 @@ public static class UiRender {
     internal static bool IsFocused = true;
 
     internal static Stage Stage;
-
-    internal static WindowHandle Window;
     
     internal static Vector2i DefaultScreen;
     
@@ -55,7 +51,6 @@ public static class UiRender {
         LogFactory = logFactory;
         Logger = LogFactory.CreateLogger(nameof(UiRender));
         DefaultScreen = settings.DefaultScreen;
-        Window = settings.Window;
         Stage = stage = new Stage();
         
         Toolkit.Event.EventRaised += HandleEvents;

@@ -22,8 +22,6 @@ public class ChangePasswordFrame : Frame {
         RightButton.AddEventListener(MouseEvent.LeftClick, OnSubmit);
     }
 
-    protected override void OnCancel() => Return();
-
     private void Return() => OverlayManager.Set(_details);
 
     private void OnSubmit() {

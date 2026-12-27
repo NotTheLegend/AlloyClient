@@ -80,9 +80,7 @@ public class ServerSelectScreen : ScreenBase {
         LoadServers();
     }
 
-    public override DisplayObject MainTarget => _doneButton;
-
-    public override void OnCancel() => ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 1000);
+    private void OnCancel() => ScreenManager.FadeToScreen(new TitleScreen(), Easing.SineInOut, 1000);
 
     private void LoadServers() {
         _servers.Content.RemoveChildren();

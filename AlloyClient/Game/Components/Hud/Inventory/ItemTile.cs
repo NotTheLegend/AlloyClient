@@ -17,15 +17,9 @@ public sealed class ItemTile : Sprite {
 
     private const double GuessTime = 1000;
 
-    private const int CarryOffset = 8; // so the item below is still visible
-
     private static double _rejectedAt;
 
     private static readonly ItemTile[] PlayerTiles = new ItemTile[Const.EquipmentSlots + Const.InventorySlots * 2];
-
-    private static ItemTile _carried; // picked up with a controller, the item is shown at the focus
-
-    public static bool IsCarrying => _carried != null;
 
     public int Size = 50;
 
@@ -51,7 +45,6 @@ public sealed class ItemTile : Sprite {
     private readonly SimpleText _dosesText;
 
     private EquipmentToolTip _tooltip;
-    private ItemDesc _focusedItem; // the tooltip is shown for it because of the focus, not the mouse
 
     private Vector2i _dragStart;
     private bool _checkForDrag;
@@ -64,7 +57,6 @@ public sealed class ItemTile : Sprite {
     private readonly CutEdgeRect _background;
     private readonly ObjectRect _slotDetail;
     private readonly SimpleText _slotId;
-    private readonly SimpleText _buttonName;
 
     public ItemTile(Entity owner, byte slotId, bool interactive, CutEdges cut, bool oneWay, byte slotType = 0, int tileSize = 50, uint bgcolor = 0x545454) {
         Size = tileSize;
@@ -109,8 +101,6 @@ public sealed class ItemTile : Sprite {
         _tierText.Y = Size;
         AddChild(_tierText);
 
-        _buttonName = AddChild(new SimpleText(new TextConfig {X = Size - 2, Y = 1, FontSize = 12, FontType = FontType.Bold, Text = "", GlowStyle = new GlowStyle(Color.Black, 6), Anchor = UiAnchor.TopRight}));
-
         _dosesText = new SimpleText(new TextConfig {FontSize = 16, FontType = FontType.Bold, Text = "", GlowStyle = new GlowStyle(Color.Black, 6)});
         _dosesText.Visible = false;
         _dosesText.X = 3;
@@ -126,9 +116,6 @@ public sealed class ItemTile : Sprite {
         _sprite.MouseEnabled = true;
 
         if (Interactive) {
-            TabEnabled = true;
-            AddEventListener(MouseEvent.LeftClick, OnFocusClick);
-            AddEventListener(FocusEvent.FocusOut, UpdateFocusTooltip);
             _sprite.AddEventListener(MouseEvent.LeftDown, OnMouseDown);
             _sprite.AddEventListener(MouseEvent.LeftUp, OnMouseUp);
             AddEventListener(Event.EnterFrame, OnFrameEnter);
@@ -141,7 +128,6 @@ public sealed class ItemTile : Sprite {
     public static void RejectGuesses() => _rejectedAt = Main.GameTime.TotalMs;
     
     public void Refresh() {
-        UpdateFocusTooltip();
         if (_dragging) return;
 
         var item = Owner.Equipment[SlotId];
@@ -183,8 +169,6 @@ public sealed class ItemTile : Sprite {
         _slotId.SetText($"{slot}");
     }
 
-    public void SetButtonName(string name) => _buttonName.SetText(name);
-
     public void SetDim(bool isDim) {
         _sprite.ColorTransformation = isDim ? Transforms.Dark : Transforms.Default;
     }
@@ -213,11 +197,7 @@ public sealed class ItemTile : Sprite {
 
     private void ShowTooltip() {
         _tooltip = new EquipmentToolTip(ItemDesc, Owner, SlotId);
-        if (_focusedItem != null) {
-            TooltipManager.AddTooltip(_tooltip, Parent); // beside the grid, or it would cover the other slots
-        } else {
-            TooltipManager.AddTooltip(_tooltip);
-        }
+        TooltipManager.AddTooltip(_tooltip);
     }
 
     private void HideTooltip() {
@@ -230,15 +210,6 @@ public sealed class ItemTile : Sprite {
         if (ItemDesc == null || _tooltip == null || _dragging) return;
         HideTooltip();
         _pendingDouble = false;
-    }
-
-    private void UpdateFocusTooltip() {
-        var item = Stage?.Focus == this && Stage.IsFocusVisible && !IsCarrying ? ItemDesc : null;
-        if (item == _focusedItem) return;
-
-        _focusedItem = item;
-        HideTooltip();
-        if (item != null) ShowTooltip();
     }
 
     private void OnMouseDown(MouseEvent args) {
@@ -313,43 +284,6 @@ public sealed class ItemTile : Sprite {
         }
     }
 
-    private void OnFocusClick() {
-        if (!Stage.IsFocusVisible) return; // the mouse drags
-
-        var source = _carried;
-        if (source != null) {
-            _carried = null;
-            if (source.PutBack()) source.SwapWith(this);
-        } else if (ItemDesc != null) {
-            _carried = this;
-            TakeOut();
-        }
-    }
-
-    public static void UpdateCarried(Stage stage) {
-        if (_carried == null) return;
-
-        if (_carried.Stage == null || stage.Modal != null || stage.Focus == null || !stage.IsFocusVisible) {
-            StopCarrying();
-            return;
-        }
-
-        var position = stage.Focus.GetBounds(null).Min;
-        _carried._sprite.X = position.X - (int)(CarryOffset * stage.ScreenScale.X);
-        _carried._sprite.Y = position.Y - (int)(CarryOffset * stage.ScreenScale.Y);
-    }
-
-    public static void StopCarrying() {
-        _carried?.PutBack();
-        _carried = null;
-    }
-
-    public static void DropCarried() {
-        var source = _carried;
-        _carried = null;
-        if (source != null && source.PutBack()) source.Drop();
-    }
-
     private void TakeOut() {
         _dragging = true;
 
@@ -420,7 +354,7 @@ public sealed class ItemTile : Sprite {
         PlayerTiles[slot].EquipOrUse();
     }
 
-    public void TakeOrUse() {
+    private void TakeOrUse() {
         if (IsEmpty || _dragging) return;
 
         if (Owner == Map.LocalPlayer) {

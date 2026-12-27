@@ -17,8 +17,6 @@ public class TitleScreen : ScreenBase {
     private readonly Container _container = new();
 
     private readonly MenuBarButton _play;
-
-    public override DisplayObject MainTarget => _play;
     
     public TitleScreen() : base(ScreenBaseType.Title) {
         Overlay.EnableManagement(true);

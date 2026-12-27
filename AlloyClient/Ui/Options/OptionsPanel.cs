@@ -35,7 +35,6 @@ public sealed class OptionsPanel : UiContainer {
     private readonly TextButton[] _tabs = new TextButton[OptionTabs.All.Length];
     private readonly ScrollableContainerV _list;
     private Option[] _options = [];
-    private int _openTab;
 
     public OptionsPanel(string closeText) {
         AddChild(_line);
@@ -69,7 +68,6 @@ public sealed class OptionsPanel : UiContainer {
 
     // The open one can't be clicked
     private void OpenTab(int index) {
-        _openTab = index;
         for (var i = 0; i < _tabs.Length; i++) {
             _tabs[i].SetState(i != index);
         }
@@ -113,25 +111,12 @@ public sealed class OptionsPanel : UiContainer {
 
     protected override void OnAddedToStage() {
         Stage.AddEventListener(KeyboardEvent.KeyDown, OnKeyDown);
-        Stage.AddEventListener(ControllerEvent.ButtonDown, OnControllerDown);
-        Stage.AddEventListener(ControllerEvent.DeviceChanged, OnControllerChange);
     }
 
     protected override void OnRemovedFromStage() => RemoveListeners();
 
     private void RemoveListeners() {
         Stage.RemoveEventListener(KeyboardEvent.KeyDown, OnKeyDown);
-        Stage.RemoveEventListener(ControllerEvent.ButtonDown, OnControllerDown);
-        Stage.RemoveEventListener(ControllerEvent.DeviceChanged, OnControllerChange);
-    }
-
-    private void OnControllerChange() => OpenTab(_openTab);
-
-    private void OnControllerDown(ControllerEvent args) {
-        if (args.Button == ControllerButton.Start) {
-            args.StopImmediatePropagation(); // the same button opens the menu
-            Close();
-        }
     }
 
     private void OnKeyDown(KeyboardEvent args) {

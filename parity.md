@@ -56,7 +56,7 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 
 - **In:** both.
 - **Missing:** double click to unequip items, ctrl click to move between inventory and backpack, dropping an item on the inventory's background or the potion slots, and putting dropped items into the open bag.
-- **Already here:** dragging to swap or drop, double click to equip, use or take out of a bag, shift click to use, the keys for the slots, potions and tabs, and all of it with a controller. The slot keys equip like in Astrum, in Raccoon they only use items. Buying potions is left out on purpose.
+- **Already here:** dragging to swap or drop, double click to equip, use or take out of a bag, shift click to use, and the keys for the slots, potions and tabs. The slot keys equip like in Astrum, in Raccoon they only use items. Buying potions is left out on purpose.
 - **AS3 files:** `ui/panels/itemgrids/ItemGrid.as`, `itemtiles/InteractiveItemTile.as`, `game/MapUserInput.as`
 - **Files:** `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`, `ItemUse.cs`, `AlloyClient/Game/Components/UserInput.cs`
 
@@ -170,13 +170,6 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
   - Astrum only: keys for the special ability, crouching, showing all stats and teleporting to places, lists for which players and allies to show, damage counter, tier tags, projectile outlines and quality.
 - **AS3 files:** `ui/options/`, `parameters/Parameters.as`
 - **Files:** `AlloyClient/Ui/Options/OptionTabs.cs`, `AlloyClient/Settings.cs`
-
-## Controller button icons
-
-- **In:** neither, controllers are new here.
-- **Missing:** pictures of the buttons for Xbox, PlayStation and Switch controllers. The sprites have to be sourced first, then they go in an atlas.
-- **Already here:** the names of the buttons as text, in the options and on the inventory slots while Quick Actions is held.
-- **Files:** `AlloyClient/Ui/Options/Components/ControllerNames.cs`, `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`
 
 ## Menu screens and account
 

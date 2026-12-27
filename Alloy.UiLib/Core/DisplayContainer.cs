@@ -146,11 +146,9 @@ public abstract class DisplayContainer : DisplayObject {
         }
     }
 
-    internal bool IsUsable => Visible && MouseChildren;
-
     internal sealed override void CollectFocusTargets(List<DisplayObject> targets) {
         base.CollectFocusTargets(targets);
-        if (!IsUsable) {
+        if (!Visible || !MouseChildren) {
             return;
         }
 

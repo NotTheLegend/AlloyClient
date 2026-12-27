@@ -62,9 +62,7 @@ public class LegendsScreen : ScreenBase {
         OpenTab(_timespan);
     }
 
-    public override DisplayObject MainTarget => _doneButton;
-
-    public override void OnCancel() => ScreenManager.FadeTo(_createNext());
+    private void OnCancel() => ScreenManager.FadeTo(_createNext());
 
     private SimpleText AddText(string text, int fontSize) => AddChild(new SimpleText(new TextConfig {
         Text = text, FontSize = fontSize, FontType = FontType.Bold, Color = Color.RGB(TitleColor), GlowStyle = new GlowStyle(Color.Black, 3), Anchor = UiAnchor.Middle

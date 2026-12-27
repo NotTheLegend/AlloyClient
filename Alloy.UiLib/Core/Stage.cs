@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Alloy.Engine;
 using Alloy.UiLib.BuiltIn;
@@ -18,10 +17,6 @@ namespace Alloy.UiLib.Core;
 /// </summary>
 public sealed class Stage : DisplayContainer {
     
-    private const double FocusRepeatDelay = 400;
-    private const double FocusRepeatInterval = 100;
-    private const float CursorSpeed = 1.2f; // pixels per ms with the right stick pushed all the way
-
     private readonly Event _cachedEnterFrame = new Event(Event.EnterFrame);
 
     #region ReadonlyProperties
@@ -98,21 +93,6 @@ public sealed class Stage : DisplayContainer {
     public ref readonly MouseState Mouse => ref _mouse;
     private MouseState _mouse;
 
-
-    public ControllerState GetControllerState() => _controller;
-    public ref readonly ControllerState Controller => ref _controller;
-    private ControllerState _controller;
-    private readonly ControllerReader _controllerReader;
-    private bool _isControllerUsed; // it was the last input
-    private ControllerButton _repeatButton;
-    private double _nextRepeatTime = double.MaxValue;
-
-    public bool IsCursorFree { get; set; } = true; // the right stick moves the cursor, the focus if not
-    public Vector2 Cursor => Round(_cursor) == _mouse.GetMousePosition() ? _cursor : _mouse.GetMousePosition();
-    private Vector2 _cursor; // the mouse only has whole pixels
-    private bool _isCursorUsed; // the controller clicks there instead of on the focus
-    private bool _isCursorPressed;
-
     internal DisplayObject CurrentHighestSprite;
     private DisplayObject _lastHighestSprite;
     
@@ -139,11 +119,6 @@ public sealed class Stage : DisplayContainer {
     
     public bool IsFocusVisible { get; private set; }
 
-    public bool IsFocusUsed => _isControllerUsed && !_isCursorUsed; // by a controller, it was the last input
-
-    public DisplayObject Modal => Modals.LastOrDefault();
-    internal readonly List<DisplayObject> Modals = [];
-
     internal TextInput ActiveInput => Focus as TextInput;
 
     private readonly FocusOutline _focusOutline = new();
@@ -160,7 +135,6 @@ public sealed class Stage : DisplayContainer {
 
         _lastHighestSprite = this;
         CurrentHighestSprite = this;
-        _controllerReader = new ControllerReader(this);
     }
 
     internal void SetSize(Vector2i dim, Vector2 scale) {
@@ -171,9 +145,6 @@ public sealed class Stage : DisplayContainer {
     
     public void Update(GameTime gameTime) {
         GameTime = gameTime;
-        _controllerReader.Update();
-        UpdateCursor();
-        RepeatFocusMove();
         GTween.Update(gameTime);
         Timer.Update(gameTime);
 
@@ -213,28 +184,13 @@ public sealed class Stage : DisplayContainer {
         var args = new FocusEvent(FocusEvent.FocusMove, direction);
         Focus?.DispatchEvent(args);
 
-        ShowOn(args.IsDefaultPrevented ? Focus : FocusFinder.Find(GetFocusTargets(this), Focus, direction));
-    }
-
-    /// <summary>
-    /// Goes to the first one inside of the object, or the object itself. False if there's none
-    /// </summary>
-    public bool ShowFocus(DisplayObject root) => ShowOn(GetFocusTargets(root).FirstOrDefault());
-
-    /// <summary>
-    /// False if there's nothing at the position that can have the focus
-    /// </summary>
-    public bool ShowFocusAt(DisplayObject root, Vector2i position) => ShowOn(GetFocusTargets(root).FindLast(target => target.GetBounds(null).ContainsInclusive(position)));
-
-    private bool ShowOn(DisplayObject target) {
+        var target = args.IsDefaultPrevented ? Focus : FocusFinder.Find(GetFocusTargets(this), Focus, direction);
         if (target == null) {
-            return false;
+            return;
         }
 
         IsFocusVisible = true;
-        _isCursorUsed = false;
         Focus = target;
-        return true;
     }
 
     public void PressFocus() => _isFocusPressed = IsFocusVisible && Focus is { TabEnabled: true, MouseEnabled: true } && GetFocusTargets(this).Contains(Focus);
@@ -253,15 +209,6 @@ public sealed class Stage : DisplayContainer {
         Focus.DispatchEvent(new MouseEvent(MouseEvent.LeftClick, center, shiftKey: _keyboard.IsShiftDown(), ctrlKey: _keyboard.IsCtrlDown(), altKey: _keyboard.IsAltDown()));
     }
 
-    /// <summary>
-    /// Closes the open modal, or whatever the listener on the stage does if there's none
-    /// </summary>
-    public void Cancel() {
-        if (Modal is not DisplayContainer { IsUsable: false }) { // it could be closing already
-            (Modal ?? this).DispatchEvent(new Event(Event.Cancel));
-        }
-    }
-
     private static List<DisplayObject> GetFocusTargets(DisplayObject root) {
         var targets = new List<DisplayObject>();
         root.CollectFocusTargets(targets);
@@ -270,8 +217,7 @@ public sealed class Stage : DisplayContainer {
 
     internal void OnModalAdded(DisplayObject modal, DisplayObject focusBefore) {
         modal.FocusBefore = focusBefore;
-        if (Focus == null ? IsFocusUsed : !Focus.IsInside(modal)) {
-            IsFocusVisible |= IsFocusUsed;
+        if (Focus != null && !Focus.IsInside(modal)) {
             Focus = IsFocusVisible ? GetFocusTargets(modal).FirstOrDefault() : null;
         }
     }
@@ -304,118 +250,7 @@ public sealed class Stage : DisplayContainer {
         }
     }
 
-    private void HideFocus() {
-        IsFocusVisible = false;
-        _isControllerUsed = false;
-    }
-
-    private void OnFocusButton(ControllerButton button) {
-        if (IsCursorFree && button is >= ControllerButton.RightStickUp and <= ControllerButton.RightStickRight) {
-            return;
-        }
-
-        var direction = GetFocusDirection(button);
-        if (direction != FocusDirection.Next) {
-            _repeatButton = button;
-            _nextRepeatTime = GameTime.TotalMs + FocusRepeatDelay;
-            MoveFocus(direction);
-        } else if (button == ConfirmButton) {
-            if (_isCursorUsed) {
-                PressCursor();
-            } else if (Focus == null) {
-                MoveFocus(FocusDirection.Next);
-            } else if (IsFocusVisible) {
-                PressFocus();
-            } else {
-                IsFocusVisible = true;
-            }
-        } else if (button is ControllerButton.South or ControllerButton.East) {
-            Cancel();
-        }
-    }
-
-    private void RepeatFocusMove() {
-        if (GameTime.TotalMs >= _nextRepeatTime) {
-            _nextRepeatTime = GameTime.TotalMs + FocusRepeatInterval;
-            MoveFocus(GetFocusDirection(_repeatButton));
-        }
-    }
-
-    // Next = it's not a direction
-    private static FocusDirection GetFocusDirection(ControllerButton button) => button switch {
-        ControllerButton.DPadUp or ControllerButton.LeftStickUp or ControllerButton.RightStickUp => FocusDirection.Up,
-        ControllerButton.DPadDown or ControllerButton.LeftStickDown or ControllerButton.RightStickDown => FocusDirection.Down,
-        ControllerButton.DPadLeft or ControllerButton.LeftStickLeft or ControllerButton.RightStickLeft => FocusDirection.Left,
-        ControllerButton.DPadRight or ControllerButton.LeftStickRight or ControllerButton.RightStickRight => FocusDirection.Right,
-        _ => FocusDirection.Next
-    };
-
-    // A and B are the other way around on switch, A is still the one that confirms
-    public ControllerButton ConfirmButton => _controller.Type == ControllerType.Switch ? ControllerButton.East : ControllerButton.South;
-
     private bool IsPressKey(Key key) => (key is Key.Return or Key.KeypadEnter or Key.Space) && ActiveInput == null && !_keyboard.IsAltDown();
-
-    #endregion
-
-    #region Cursor
-
-    private void UpdateCursor() {
-        var stick = _controller.GetRightStick();
-        if (!IsCursorFree || stick == Vector2.Zero) {
-            return;
-        }
-
-        IsFocusVisible = false;
-        _isCursorUsed = true;
-        _nextRepeatTime = double.MaxValue;
-
-        var position = Cursor + stick * stick.Length * CursorSpeed * (float)GameTime.ElapsedMs * ScreenScale; // slower for small movements
-        MoveMouse(Vector2.Clamp(position, Vector2.Zero, Dimensions - Vector2.One));
-    }
-
-    /// <summary>
-    /// Moves the actual cursor too
-    /// </summary>
-    public void MoveMouse(Vector2 position) {
-        _cursor = position;
-        var pixel = Round(position);
-        if (pixel == _mouse.GetMousePosition()) {
-            return;
-        }
-
-        _mouse.SetPosition(pixel); // first, or the event from the window looks like the player moved it
-        DispatchMouseEvent(MouseEvent.MouseMove);
-        Toolkit.Window.ClientToScreen(UiRender.Window, pixel, out var screenPosition);
-        try {
-            Toolkit.Mouse.SetGlobalPosition(screenPosition);
-        } catch (System.ComponentModel.Win32Exception) { } // windows doesn't allow it with the lock screen or an admin prompt open
-    }
-
-    /// <summary>
-    /// Holds the left mouse button until the confirm button of the controller is let go
-    /// </summary>
-    public void PressCursor() {
-        _isCursorPressed = true;
-        PressMouse(MouseButton.Button1);
-    }
-
-    private void ReleaseCursor() {
-        if (_isCursorPressed) {
-            _isCursorPressed = false;
-            SetMouseButtonUp(MouseButton.Button1);
-        }
-    }
-
-    // Nothing gets clicked
-    private void CancelPress() {
-        _isFocusPressed = false;
-        if (_isCursorPressed) {
-            _clickTargets[0] = null;
-            ReleaseCursor();
-        }
-    }
-
-    private static Vector2i Round(Vector2 position) => new((int)MathF.Round(position.X), (int)MathF.Round(position.Y));
 
     #endregion
 
@@ -423,53 +258,10 @@ public sealed class Stage : DisplayContainer {
         if (!active) {
             // Releases are never reported without focus. No KeyUp for them, an option waiting for a key would take it
             _keyboard = default;
-            _controller.Release();
-            _nextRepeatTime = double.MaxValue;
-            CancelPress();
+            _isFocusPressed = false;
         }
 
         DispatchEvent(new Event(active ? Event.Activate : Event.Deactivate));
-    }
-
-    internal void SetController(ControllerType type, uint existingButtons) {
-        CancelPress();
-        for (var button = ControllerButton.South; button <= ControllerButton.RightStickRight; button++) {
-            SetControllerButton(button, false);
-        }
-
-        _controller = new ControllerState(type, existingButtons);
-        DispatchEvent(new ControllerEvent(ControllerEvent.DeviceChanged));
-    }
-
-    internal void SetControllerSticks(Vector2 left, Vector2 right) {
-        _controller.SetSticks(left, right);
-        _isControllerUsed |= left != Vector2.Zero || right != Vector2.Zero;
-    }
-
-    internal void SetControllerButton(ControllerButton button, bool isDown) {
-        if (!_controller.SetButton(button, isDown)) {
-            return;
-        }
-
-        if (isDown) {
-            _isControllerUsed = true;
-            _nextRepeatTime = double.MaxValue;
-            var args = new ControllerEvent(ControllerEvent.ButtonDown, button);
-            DispatchEvent(args);
-            if (!args.IsDefaultPrevented) {
-                OnFocusButton(button);
-            }
-        } else {
-            if (button == _repeatButton) {
-                _nextRepeatTime = double.MaxValue;
-            }
-
-            DispatchEvent(new ControllerEvent(ControllerEvent.ButtonUp, button));
-            if (button == ConfirmButton) {
-                ReleaseFocus();
-                ReleaseCursor();
-            }
-        }
     }
 
     internal void SetKeyDown(Key key, Scancode scancode) {
@@ -501,6 +293,10 @@ public sealed class Stage : DisplayContainer {
         if (IsPressKey(key)) {
             ReleaseFocus();
         }
+    }
+    
+    private void HideFocus() {
+        IsFocusVisible = false;
     }
 
     internal void SetMouseButtonDown(MouseButton button) {
