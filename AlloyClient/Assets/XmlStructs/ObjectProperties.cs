@@ -29,6 +29,7 @@ public class ObjectProperties {
     public readonly bool IsPlayer;
     public readonly bool IsEnemy;
     public readonly bool IsAlly;
+    public readonly bool IsInvincible; // always, without the condition effect
 
     public readonly bool EnemyOccupySquare;
     public readonly bool OccupySquare;
@@ -92,6 +93,7 @@ public class ObjectProperties {
         IsPlayer = e.GetValue<bool>("Player");
         IsEnemy = e.GetValue<bool>("Enemy");
         IsAlly = e.GetValue<bool>("Ally");
+        IsInvincible = e.HasElement("Invincible");
         
         if (IsPlayer) {
             PlayerProperties = new PlayerProperties(e);

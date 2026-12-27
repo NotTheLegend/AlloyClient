@@ -26,6 +26,8 @@ public class Player : Entity {
     public const float MaxSinkLevel = 18;
     
     public const int MaxProjectiles = 2000; // shots from the server have higher ids
+    private const float SkinHeight = 8f; // in pixels, skins with more of them are scaled down
+    private const float LargeSkinScale = 0.75f;
     private const float MoveThreshold = 0.4f;
     private const int FocusedSpeed = 15;
     private const float MinMoveSpeed = 0.004f;
@@ -433,6 +435,7 @@ public class Player : Entity {
         TextureData = ObjectLibrary.TypeToTextureData.GetValueOrDefault(type) ?? ObjectLibrary.TypeToTextureData[Type]; // classic when it's unknown
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
         RenderState.SetMask(TextureData.HasMaskData ? TextureData.MaskTextures.FaceRight[0] : new AtlasData());
+        TextureScale = !_isHexed && CurrentTexture.RawH() - SpriteAtlasData.Padding * 2 > SkinHeight ? LargeSkinScale : 1f;
         SetTexture(CurrentTexture, false);
     }
 

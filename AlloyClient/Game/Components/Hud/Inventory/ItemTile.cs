@@ -275,7 +275,7 @@ public sealed class ItemTile : Sprite {
     private void OnBeginDrag() {
         TakeOut();
         _sprite.AddEventListener(MouseEvent.LeftUp, OnEndDrag);
-        _sprite.StartDrag(_dragStart, false); // has to be on the stage already
+        _sprite.StartDrag(new Vector2i(Size / 2, Size / 2), false); // held by its center, has to be on the stage already
     }
 
     private void OnEndDrag(MouseEvent args) {

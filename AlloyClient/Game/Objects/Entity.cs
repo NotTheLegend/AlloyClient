@@ -136,7 +136,9 @@ public class Entity {
     protected EntityVertexData RenderState;
     protected EntityVertexInfo RenderInfo;
     
-    protected float SpriteBottom => SpriteAtlasData.Padding * Camera.EntityScale / 8 * (Size / DefaultScale);
+    protected float TextureScale = 1f; // on top of Size, for textures that shouldn't look bigger for having more pixels
+    
+    protected float SpriteBottom => SpriteAtlasData.Padding * Camera.EntityScale / 8 * (Size / DefaultScale) * TextureScale;
     protected const float BarOffset = 5 * Camera.EntityPixel;
     
     protected HpBar HpBar;
@@ -206,7 +208,7 @@ public class Entity {
     
     public virtual void SetTexture(AtlasData texture, bool attackFrame) {
         RenderState.SetTexture(texture);
-        RenderState.SetScale(EntityTexture.Create(texture, attackFrame).Scale);
+        RenderState.SetScale(EntityTexture.Create(texture, attackFrame).Scale * TextureScale);
     }
 
     public void UpdateVisibility(in Matrix4 matrix) {
@@ -265,7 +267,7 @@ public class Entity {
         HeightOffset = RenderState.GetHeightOffset(-0.5f, scale);
         
         RenderState.SetPosition(new Vector3(Position, Z) + GetScreenPosOffset());
-        RenderState.SetSink(GetSink(scale));
+        RenderState.SetSink(GetSink(scale * TextureScale));
         RenderState.SetRotation(new Vector4(MathF.Sin(-Rotation), MathF.Cos(-Rotation), scale, Flipped ? 1f : -1f));
         RenderState.SetInfo(RenderInfo);
         RenderState.SetFlash(GetFlashColor(time));
@@ -273,10 +275,17 @@ public class Entity {
         targets.Add(RenderState);
     }
 
+    private bool IsHpBarShown() {
+        if (MaxHp == 0 || Properties.NoMiniMap || Properties.IsInvincible || HasConditionEffect(ConditionEffect.Invincible)) {
+            return false;
+        }
+
+        return Properties.IsPlayer || Properties.IsEnemy && !HasConditionEffect(ConditionEffect.Invulnerable);
+    }
+
     protected virtual void DrawEntityComponents(List<EntityVertexData> targets, double time, ref float heightOffset) {
-        var canDrawBars = (Properties.IsEnemy || Properties.IsPlayer) && !HasConditionEffect(ConditionEffect.Invincible) && !Properties.NoMiniMap;
-        if (MaxHp != 0 && canDrawBars) {
-            HpBar.SetFill(1f * Hp / MaxHp);
+        if (IsHpBarShown()) {
+            HpBar.SetFill(Math.Clamp(1f * Hp / MaxHp, 0f, 1f));
             HpBar.Draw(RenderState.Position, (Vector2)RenderInfo, heightOffset, targets, time);
             heightOffset += HpBar.Height;
         }
@@ -292,7 +301,7 @@ public class Entity {
             DrawDebugName(targets, time, ref offset);
         }
 
-        if (Properties.Static) {
+        if (Properties.Static && !Properties.IsEnemy) {
             return;
         }
 

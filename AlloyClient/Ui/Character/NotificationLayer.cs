@@ -22,7 +22,11 @@ public class NotificationLayer : Sprite {
         TextQueue.Enqueue(new StatusData(en, text, color, lifetime, offsetTime, scattered));
     }
 
-    public static void AddDamage(Entity en, int damage, bool pierced) => AddDamage(en, $"-{damage}", pierced ? PiercedColor : Red);
+    public static void AddDamage(Entity en, int damage, bool pierced) {
+        if (damage > 0) {
+            AddDamage(en, $"-{damage}", pierced ? PiercedColor : Red);
+        }
+    }
 
     // All over the place, so they don't cover each other
     private static void AddDamage(Entity en, string text, uint color) => AddStatusText(en, text, color, Lifetime, scattered: true);
