@@ -98,6 +98,15 @@ public sealed class UserInput : DisplayObject {
         OverlayManager.Set(overlay);
     }
 
+    public static void EscapeToNexus() {
+        if (Map.Name == Const.NexusName || Client.IsReconnecting) {
+            return;
+        }
+
+        Client.QueuePacket(Escape.CreatePacket());
+        Client.IsReconnecting = true;
+    }
+
     private static bool IsInputDisabled() => !(_windowFocus && _manualFocus);
 
     private bool IsOverHud(Vector2i position) => position.X > Stage.StageWidth - HudView.HudWidth * Stage.ScreenScale.X;
@@ -240,11 +249,7 @@ public sealed class UserInput : DisplayObject {
                 _abilityDown = true;
                 break;
             case true when key == Settings.Escape:
-                if (Map.Name == "Nexus" || Client.IsReconnecting)
-                    break;
-                
-                Client.QueuePacket(Escape.CreatePacket());
-                Client.IsReconnecting = true;
+                EscapeToNexus();
                 break;
             case true when key == Settings.Interact:
                 if (Client.IsReconnecting)

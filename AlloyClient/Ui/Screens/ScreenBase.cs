@@ -23,7 +23,7 @@ public abstract class ScreenBase : Screen {
     private readonly ScreenGraphic _background;
     private readonly DarkenOverlay _darkenOverlay = new();
     private readonly MenuBar _menuBar = new();
-    private readonly Container _buttons = new(new ContainerConfig { X = 7, Y = 7 });
+    private readonly Container _topLeft = new(new ContainerConfig { X = 7, Y = 7 });
     protected readonly AccountOverlay Overlay;
     
     protected ScreenBase(ScreenBaseType baseType = ScreenBaseType.Other) {
@@ -35,27 +35,26 @@ public abstract class ScreenBase : Screen {
         }
         
         AddChild(_menuBar);
-        var optionsButton = _buttons.AddChild(new IconButton(new IconButtonConfig {
+        var optionsButton = _topLeft.AddChild(new IconButton(new IconButtonConfig {
             Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 5, 1), Width = ButtonSize, Height = ButtonSize, Tooltip = "Open the options", OnClick = () => ScreenManager.FadeTo(new OptionScreen(this))
         }));
         optionsButton.Visible = baseType != ScreenBaseType.Loading; // it goes on to the title by itself
-        _buttons.AddChild(new MusicButton(new MusicButtonConfig { X = ButtonSize + ButtonGap, Width = ButtonSize, Height = ButtonSize }));
-
-        //Todo guild/stars
+        _topLeft.AddChild(new MusicButton(new MusicButtonConfig { X = ButtonSize + ButtonGap, Width = ButtonSize, Height = ButtonSize }));
 
         Overlay = new AccountOverlay(baseType == ScreenBaseType.Title);
         Overlay.X = Settings.DefaultScreenWidth - 10;
         Overlay.Y = 10;
         Overlay.Anchor = UiAnchor.TopRight;
 
-        _buttons.TabIndex = Overlay.TabIndex = 1; // after the screen itself
+        _topLeft.TabIndex = Overlay.TabIndex = 1; // after the screen itself
 
         if (baseType != ScreenBaseType.Options) {
-            AddChild(_buttons);
+            AddChild(_topLeft);
         }
 
         if (baseType is ScreenBaseType.Title or ScreenBaseType.Other) {
             AddChild(Overlay);
+            _topLeft.AddChild(new RankOverlay()).X = (ButtonSize + ButtonGap) * 2;
         }
     }
 
@@ -64,7 +63,7 @@ public abstract class ScreenBase : Screen {
         _background.OnResize(args);
         _darkenOverlay.OnResize(args);
         _menuBar.OnResize(args);
-        _buttons.Scale = scale;
+        _topLeft.Scale = scale;
         Overlay.Scale = scale;
         Overlay.X = (int)(Stage.StageWidth - 10 * scale.X);
     }

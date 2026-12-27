@@ -1,13 +1,22 @@
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using AlloyClient.Ui.Components.Buttons;
+using AlloyClient.Ui.Options;
 using AlloyClient.Utils;
 
 namespace AlloyClient.Game.Components.Hud;
 
 public sealed class CharacterDetails : Sprite {
-    
+
+    private const int NameX = 40;
+    private const int ButtonSize = 24;
+    private const int ButtonGap = 4;
+    private const int OptionsX = Minimap.MapSize - ButtonSize;
+    private const int NexusX = OptionsX - ButtonGap - ButtonSize;
+
     private readonly ObjectRect _skin;
     private readonly SimpleText _name;
+    private readonly IconButton _nexusButton;
 
     public CharacterDetails() {
         _skin = new ObjectRect(new ObjectRectConfig { Width = 30, Height = 30 });
@@ -18,13 +27,22 @@ public sealed class CharacterDetails : Sprite {
             Text = "test",
             FontSize = 25,
             FontType = FontType.Bold,
-            X = 40,
+            X = NameX,
             Y = 20,
             Color = Color.RGB(0xdadada),
             Anchor = UiAnchor.MiddleLeft
         });
         AddChild(_name);
+
+        _nexusButton = AddButton(6, NexusX, "Nexus", Settings.Escape, UserInput.EscapeToNexus);
+        AddButton(5, OptionsX, "Options", Settings.Options, () => UserInput.OpenOverlay.Dispatch(new OptionsView()));
     }
+
+    private IconButton AddButton(int icon, int x, string tooltip, InputSetting hotkey, Action onClick) => AddChild(new IconButton(new IconButtonConfig {
+        Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", icon, 1), X = x, Y = 8, Width = ButtonSize, Height = ButtonSize, InactiveColor = 0x6B6B6B, Tooltip = tooltip, Hotkey = hotkey, OnClick = onClick
+    }));
+
+    public void OnNewMap() => _nexusButton.SetState(Map.Name != Const.NexusName);
 
     public void Update() {
         var player = Map.LocalPlayer;
@@ -33,6 +51,7 @@ public sealed class CharacterDetails : Sprite {
         var mask = textures.HasMaskData ? textures.MaskTextures.FaceRight[0] : new AtlasData();
 
         _name.SetText(player.Name);
+        _name.Scale = new Vector2(Math.Min(1, (NexusX - ButtonGap - NameX) / _name.TextWidth));
         _skin.SetTexture(TextureHelper.Create(skin, TextureType.GameAtlas), mask);
         _skin.SetDyes(player.DyeTextureR, player.DyeTextureG, player.DyeTextureB);
     }

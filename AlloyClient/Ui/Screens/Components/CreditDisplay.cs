@@ -7,12 +7,15 @@ namespace AlloyClient.Ui.Screens.Components;
 
 public sealed class CreditDisplay : Container {
 
-    private const int IconSize = 24;
+    public const int IconSize = 24;
+
     private const int Gap = 10;
 
     private readonly SimpleText _gold;
     private readonly SimpleText _fame;
     private readonly ObjectRect _fameIcon;
+    private int _lastGold = -1;
+    private int _lastFame = -1;
 
     public CreditDisplay() {
         AddIcon(0xE1).X = -IconSize;
@@ -24,12 +27,20 @@ public sealed class CreditDisplay : Container {
     }
 
     public void Update() {
-        if (!GlobalData.TryGet<AccountData>(out var account)) {
+        if (GlobalData.TryGet<AccountData>(out var account)) {
+            Update(account.Stats.Credits, account.Stats.Fame);
+        }
+    }
+
+    public void Update(int gold, int fame) {
+        if (gold == _lastGold && fame == _lastFame) {
             return;
         }
 
-        _gold.SetText($"{account.Stats.Credits}");
-        _fame.SetText($"{account.Stats.Fame}");
+        _lastGold = gold;
+        _lastFame = fame;
+        _gold.SetText($"{gold}");
+        _fame.SetText($"{fame}");
         _fameIcon.X = _gold.X - _gold.Width - Gap - IconSize;
         _fame.X = _fameIcon.X - 2;
     }

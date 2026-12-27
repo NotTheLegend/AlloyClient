@@ -7,17 +7,20 @@ using Alloy.UiLib.Core;
 using Alloy.UiLib.Signals;
 using AlloyClient.Game.Components.Hud;
 using AlloyClient.Game.Components.Hud.Chat;
+using AlloyClient.Game.Objects;
 using AlloyClient.Rendering;
 using AlloyClient.Ui.Character;
 using AlloyClient.Ui.Chat;
 using AlloyClient.Ui.Components.Elements;
 using AlloyClient.Ui.Screens;
+using AlloyClient.Ui.Screens.Components;
 
 namespace AlloyClient.Game;
 
 public sealed class GameScreen : Screen {
 
     public const double FixedUpdateStep = 1000d / 60;
+    private const int DisplayMargin = 7;
 
     public static GameScreen GameSprite;
 
@@ -29,6 +32,9 @@ public sealed class GameScreen : Screen {
     private readonly HudView _hud;
     private readonly ChatBox _chat;
     private readonly DebugStats _debugStats;
+    private readonly RankView _rank;
+    private readonly CreditDisplay _credits;
+    private readonly IdleWatcher _idleWatcher = new();
 
     private double _fixedUpdateElapsed;
     private Camera _camera;
@@ -45,13 +51,24 @@ public sealed class GameScreen : Screen {
         AddChild(_hud = new HudView());
         AddChild(_chat= new ChatBox());
         AddChild(_debugStats = new DebugStats());
+        AddChild(_rank = new RankView());
+        AddChild(_credits = new CreditDisplay());
+        _rank.Visible = _credits.Visible = false; // until we're in a map that has them
         
         GameSprite = this; // TODO: remove this ;-;
     }
 
-    protected override void OnAddedToStage() => PlayerDied.Set(OnPlayerDied);
+    protected override void OnAddedToStage() {
+        PlayerDied.Set(OnPlayerDied);
+        Stage.AddEventListener(MouseEvent.MouseMove, _idleWatcher.Reset);
+        Stage.AddEventListener(KeyboardEvent.KeyDown, _idleWatcher.Reset);
+    }
 
-    protected override void OnRemovedFromStage() => PlayerDied.Remove();
+    protected override void OnRemovedFromStage() {
+        PlayerDied.Remove();
+        Stage.RemoveEventListener(MouseEvent.MouseMove, _idleWatcher.Reset);
+        Stage.RemoveEventListener(KeyboardEvent.KeyDown, _idleWatcher.Reset);
+    }
 
     private void OnPlayerDied(int accountId, int charId) {
         if (_deathScreen != null) {
@@ -72,7 +89,7 @@ public sealed class GameScreen : Screen {
         var isDisconnected = Client.IsDisconnected; // checked first, so the packets before it still get handled
         Client.HandleIncomingPackets();
 
-        if (isDisconnected || _deathScreen != null) {
+        if (isDisconnected || _deathScreen != null || _idleWatcher.Update(gameTime.ElapsedMs)) {
             Leave();
             return;
         }
@@ -104,6 +121,7 @@ public sealed class GameScreen : Screen {
         _chatLayer.Update(gameTime, _camera);
         _notificationLayer.Update(gameTime, _camera);
         _hud.Update();
+        UpdateDisplays(player);
         _debugStats.Update(gameTime);
 
         _fixedUpdateElapsed += gameTime.ElapsedMs;
@@ -115,6 +133,13 @@ public sealed class GameScreen : Screen {
         
         Map.Update(gameTime, _camera);
         PartyData.Update(gameTime.TotalMs);
+    }
+
+    private void UpdateDisplays(Player player) {
+        _rank.Visible = Map.ShowDisplays;
+        _rank.Update(player.Stars, player.Guild, player.GuildRank);
+        _credits.Visible = Map.Name is Const.NexusName or Const.VaultName;
+        _credits.Update(player.Credits, player.Fame);
     }
 
     public override void Draw(GameTime gameTime) {
@@ -135,6 +160,15 @@ public sealed class GameScreen : Screen {
         _chat.Y = height - 0;
         _chat.Scale = Stage.ScreenScale;
 
+        // Same place as in the menus
+        _rank.X = _rank.Y = DisplayMargin;
+        _rank.Scale = Stage.ScreenScale;
+
+        _debugStats.Y = DisplayMargin + (int)((RankText.TextHeight + 4) * Stage.ScreenScale.Y);
         _debugStats.Scale = Stage.ScreenScale;
+
+        _credits.X = width - (int)((HudView.HudWidth + DisplayMargin) * Stage.ScreenScale.X);
+        _credits.Y = DisplayMargin + (int)((RankText.TextHeight - CreditDisplay.IconSize) / 2 * Stage.ScreenScale.Y);
+        _credits.Scale = Stage.ScreenScale;
     }
 }

@@ -3,6 +3,7 @@ using Alloy.UiLib.Data;
 using Alloy.UiLib.Rendering;
 using AlloyClient.Display;
 using AlloyClient.Ui.Components.Tooltips;
+using AlloyClient.Ui.Options.Components;
 
 namespace AlloyClient.Ui.Components.Buttons;
 
@@ -21,6 +22,7 @@ public struct IconButtonConfig {
     public UiAnchor Anchor = UiAnchor.None;
     public Action OnClick = null;
     public string Tooltip = "";
+    public InputSetting Hotkey = null; // shown in the tooltip
     
     public IconButtonConfig() { }
 }
@@ -65,7 +67,7 @@ public class IconButton : Sprite {
         MouseEnabled = true;
 
         if (config.Tooltip != "") {
-            AddEventListener(MouseEvent.MouseOver, () => TooltipManager.AddTooltip(_tooltip = new TextTooltip(config.Tooltip, TooltipWidth)));
+            AddEventListener(MouseEvent.MouseOver, () => TooltipManager.AddTooltip(_tooltip = CreateTooltip(config)));
             AddEventListener(MouseEvent.MouseOut, HideTooltip);
             AddEventListener(MouseEvent.LeftClick, HideTooltip);
             AddEventListener(Event.RemovedFromStage, HideTooltip);
@@ -74,6 +76,10 @@ public class IconButton : Sprite {
         FillData();
         Activate();
     }
+
+    private static TextTooltip CreateTooltip(IconButtonConfig config) => config.Hotkey == null
+        ? new TextTooltip(config.Tooltip, TooltipWidth)
+        : new TextTooltip(config.Tooltip, $"Hotkey: {KeyNames.Get(config.Hotkey.Key)}", TooltipWidth);
 
     private void FillData() {
         var data = GetGraphicsBuffer(6);

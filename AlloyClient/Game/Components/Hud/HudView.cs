@@ -42,6 +42,8 @@ public sealed class HudView : Sprite {
     }
 
     public void CreatePlayerDependentAssets() {
+        _details.OnNewMap();
+
         RemoveChild(_equippedGrid);
         RemoveChild(_inventoryGrid);
         RemoveChild(_interactPanel);

@@ -25,9 +25,14 @@ public class TitleScreen : ScreenBase {
         editor.Y = TextY;
         _container.AddChild(editor);
         
+        var credits = new MenuBarButton("credits", FontSize, () => ScreenManager.FadeTo(new CreditsScreen()));
+        credits.Y = TextY;
+        credits.X = editor.Width + 50;
+        _container.AddChild(credits);
+        
         var servers = new MenuBarButton("servers", FontSize, () => ScreenManager.FadeTo(new ServerSelectScreen()));
         servers.Y = TextY;
-        servers.X = editor.Width + 50;
+        servers.X = credits.X + credits.Width + 50;
         _container.AddChild(servers);
         
         _play = new MenuBarButton("play", PlayFontSize, OnPlay, true);

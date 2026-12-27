@@ -139,10 +139,12 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 
 ## HUD displays
 
-- **In:** both, except where noted.
-- **Missing:** the player's stars and guild at the top left, gold and fame in the Nexus and vault, and the buttons for Nexus and options. Astrum adds the map's name and difficulty and an icon for being in combat. Raccoon adds a display for dungeon keys.
-- **AS3 files:** `game/GameSprite.as`, `kabam/rotmg/ui/view/`
-- **Files:** `AlloyClient/Game/GameScreen.cs`, `AlloyClient/Game/Components/Hud/HudView.cs`
+- **In:** Raccoon.
+- **Missing:** the display for dungeon keys.
+- **Waiting for:** the server to say which ones you have. AlloyServer has nothing for it, and `GlobalNotification` has no packet id.
+- **Already here:** the pictures (`Content/Ui/KeysView`).
+- **AS3 files:** `kabam/rotmg/ui/view/KeysView.as`, `kabam/rotmg/messaging/impl/GameServerConnection.as` (`onGlobalNotification`)
+- **Files:** `AlloyClient/Networking/Packets/Incoming/GlobalNotification.cs`, `AlloyClient/Game/GameScreen.cs`
 
 ## Panels of interactive objects
 
@@ -155,7 +157,7 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Tooltips
 
 - **In:** both.
-- **Missing:** the tooltips for ranks (stars) and classes.
+- **Missing:** the tooltip for classes.
 - **Already here:** the item tooltip, compared with the equipped item.
 - **AS3 files:** `ui/tooltip/`
 - **Files:** `AlloyClient/Ui/Components/Tooltips/`
@@ -169,11 +171,3 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
   - Astrum only: keys for the special ability, crouching, showing all stats and teleporting to places, lists for which players and allies to show, damage counter, tier tags, projectile outlines and quality.
 - **AS3 files:** `ui/options/`, `parameters/Parameters.as`
 - **Files:** `AlloyClient/Ui/Options/OptionTabs.cs`, `AlloyClient/Settings.cs`
-
-## Menu screens and account
-
-- **In:** both, except where noted.
-- **Missing:** the player's stars and guild at the top left of the menu screens. Raccoon adds resetting a forgotten password, buying gold, the credits screen, a warning and disconnect after being idle for 20 minutes.
-- **Already here:** login, register, change password, characters, classes, skins, servers, legends and graveyard.
-- **AS3 files:** `screens/AccountScreen.as`, `account/ui/`, `game/IdleWatcher.as`, `ui/PicView.as` (Raccoon)
-- **Files:** `AlloyClient/Ui/Screens/ScreenBase.cs`
