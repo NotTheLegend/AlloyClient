@@ -83,6 +83,7 @@ public class TextButton : Sprite {
     }
 
     private void OnLeftClick() {
+        Audio.PlayEffect("button_click");
         _onClicked?.Invoke();
     }
 }

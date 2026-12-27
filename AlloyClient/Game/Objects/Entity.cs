@@ -21,6 +21,9 @@ public class Entity {
     public const float DefaultScale = 100f;
 
     private const float InvisibleAlpha = 0.4f;
+    private const float LootSoundDistance = 10;
+    private const float DeathSoundDistance = 15; // the server sends everything within 20
+    private const double DeathSoundTime = 1000;
     private static readonly uint FrozenColor = new Color((byte)0x80, (byte)0x80, (byte)0x80, (byte)0xA0).PackedValue;
     
     
@@ -112,6 +115,8 @@ public class Entity {
 
     public double NextNotification; // when the last one is out of the way
     public double NextEffectText;
+
+    private double _lastHit = double.MinValue;
     
     
     
@@ -628,12 +633,35 @@ public class Entity {
     private void SetAltTexture(int index) {
     }
 
+    public void OnHit() {
+        _lastHit = Main.GetTime();
+        Audio.PlayEffect(Properties.HitSound);
+    }
+
+    /// <summary> The server doesn't always say what died, but whatever disappears right after a hit most likely did </summary>
+    public void OnDropped(bool died) {
+        died |= Main.GetTime() - _lastHit < DeathSoundTime;
+        if (this is Player) { // could also have left
+            died = Hp <= 0;
+        }
+
+        if (died && IsNearPlayer(DeathSoundDistance)) {
+            Audio.PlayEffect(Properties.DeathSound);
+        }
+    }
+
+    private bool IsNearPlayer(float distance) => Map.LocalPlayer != null && Vector2.Distance(Position, Map.LocalPlayer.Position) < distance;
+
     public void OnAddedToMap(Position position) {
         PositionAtTick = Position;
         TickPosition = Position;
 
         if (!MoveTo(position.X, position.Y)) {
             Logger.Log(LogLevel.Warning, $"Failed to add entity {ObjectId} to map.");
+        }
+
+        if (Properties.Loot && IsNearPlayer(LootSoundDistance)) {
+            Audio.PlayEffect("loot_appears");
         }
 
         // Add entity's effect

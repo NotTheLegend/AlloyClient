@@ -53,7 +53,14 @@ public sealed class GameScreen : Screen {
 
     protected override void OnRemovedFromStage() => PlayerDied.Remove();
 
-    private void OnPlayerDied(int accountId, int charId) => _deathScreen ??= new FameScreen(accountId, charId);
+    private void OnPlayerDied(int accountId, int charId) {
+        if (_deathScreen != null) {
+            return;
+        }
+
+        _deathScreen = new FameScreen(accountId, charId);
+        Audio.PlayEffect(Map.LocalPlayer?.Properties.DeathSound);
+    }
 
     public void CreatePlayerDependentAssets() => _hud.CreatePlayerDependentAssets(); // TODO: remove this ;-;
 

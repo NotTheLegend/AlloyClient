@@ -140,6 +140,9 @@ public static class OptionTabs {
         ], [
             Toggle(Settings.PlaySfx, "Play Sound Effects", "This toggles whether sound effects are played", ApplySfxVolume),
             new SliderOption(Settings.SfxVolume, 0f, 1f, Percent, "Effects Volume", "Changes how loud sound effects are", ApplySfxVolume)
+        ], [
+            Toggle(Settings.PlayWeaponSounds, "Play Weapon Sounds", "This toggles whether weapon sounds are played", ApplyWeaponVolume),
+            new SliderOption(Settings.WeaponVolume, 0f, 1f, Percent, "Weapon Volume", "Changes how loud your weapon is", ApplyWeaponVolume)
         ]
     ];
 
@@ -172,6 +175,8 @@ public static class OptionTabs {
     private static void ApplyMusicVolume() => Audio.MusicChannel.SetVolume(Settings.GetMusicVolume());
 
     private static void ApplySfxVolume() => Audio.SfxChannel.SetVolume(Settings.GetSfxVolume());
+
+    private static void ApplyWeaponVolume() => Audio.WeaponChannel.SetVolume(Settings.GetWeaponVolume());
 
     private static void ApplyFrameRate() => Main.OnScreenChange.Dispatch(ScreenManager.IsInGame ? ScreenType.Game : ScreenType.Menu);
 

@@ -158,7 +158,7 @@ public sealed class UserInput : DisplayObject {
     // Keeps trying while the key is down, until there's enough mp and the cooldown is over
     private void UpdateAbility(in GameTime gameTime, in Camera camera) {
         if ((_abilityPressed || _abilityDown) && !_abilityUsed && !IsInputDisabled()) {
-            _abilityUsed = Map.LocalPlayer.UseAbility(camera.ScreenToWorld(_mousePosition, Stage.Dimensions).Xy, gameTime.TotalMs);
+            _abilityUsed = Map.LocalPlayer.UseAbility(camera.ScreenToWorld(_mousePosition, Stage.Dimensions).Xy, gameTime.TotalMs, _abilityPressed);
         }
 
         _abilityPressed = false;

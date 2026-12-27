@@ -47,7 +47,7 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Abilities
 
 - **In:** both, everything that's missing only in Astrum.
-- **Missing:** a cooldown on the slot, bars for sheath and quiver, and a guide while hovering the slot. The sounds for errors and no mana are listed under Sound effects.
+- **Missing:** a cooldown on the slot, bars for sheath and quiver, and a guide while hovering the slot.
 - **Already here:** using the ability item, holding and releasing it, the MP and cooldown checks, and dimming the slot. The server shoots the projectiles.
 - **AS3 files:** `objects/Player.as` (`useAltWeapon`), `map/mapoverlay/AbilityGuideOverlay.as` (Astrum)
 - **Files:** `AlloyClient/Game/Objects/Player.cs`, `AlloyClient/Game/Components/UserInput.cs`, `AlloyClient/Game/Components/Hud/Inventory/EquippedGrid.cs`
@@ -106,15 +106,14 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 - **AS3 files:** `map/mapoverlay/`, `objects/Player.as`
 - **Files:** `AlloyClient/Networking/Packets/Incoming/GlobalNotification.cs`, `AlloyClient/Ui/Character/NotificationLayer.cs`
 
-## Sound effects and music
+## Music
 
 - **In:** both.
-- **Missing:**
-  - Sound effects: button clicks, errors, moving items, potions, no mana, loot, level up, weapon shots, monster hits and deaths (set in the XMLs), and the `PlaySound` packet.
-  - Music: only one song plays everywhere. Astrum gets a song per map from the server (`MapInfo`) and has one for the death screen.
-- **Already here:** the audio engine with volumes, fades and device selection. The death screen has a sound.
-- **AS3 files:** `sound/`, `objects/ObjectProperties.as`
-- **Files:** `AlloyClient/Main.cs`, `AlloyClient/Networking/Packets/Incoming/PlaySound.cs`
+- **Missing:** only one song plays everywhere. Astrum's server sends a song per map in `MapInfo`.
+- **Waiting for:** AlloyServer to send it too, it already has a name for most worlds (`World.Music`) but `MapInfo` leaves it out. There are no files for them yet either.
+- **Already here:** the audio engine with volumes, fades and device selection, and all sound effects.
+- **AS3 files:** `sound/`
+- **Files:** `AlloyClient/Main.cs`, `AlloyClient/Networking/Packets/Incoming/MapInfo.cs`
 
 ## Object looks
 
@@ -166,7 +165,7 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 - **In:** both, except where noted.
 - **Missing:**
   - Options that are in the menu but do nothing: performance stats, center player (and its key), backpack swap, reset map scale, bag priority, show chat, chat scale and render distance.
-  - Options that aren't there: minimap zoom keys, quest portraits, shadows, text bubbles, trade and guild invite popups, health bars, and weapon sounds.
+  - Options that aren't there: minimap zoom keys, quest portraits, shadows, text bubbles, trade and guild invite popups, and health bars.
   - Astrum only: keys for the special ability, crouching, showing all stats and teleporting to places, lists for which players and allies to show, damage counter, tier tags, projectile outlines and quality.
 - **AS3 files:** `ui/options/`, `parameters/Parameters.as`
 - **Files:** `AlloyClient/Ui/Options/OptionTabs.cs`, `AlloyClient/Settings.cs`

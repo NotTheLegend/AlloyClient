@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.Collections.Generic;
 using AlloyClient.Assets.Libraries;
 using AlloyClient.Game;
 using AlloyClient.Game.Objects;
@@ -16,7 +17,7 @@ public class Update : IncomingPacket<Update> {
     // Not shared, the network thread can be reading the next packet while this one is being handled
     private TileDef[]  _tilesBuffer   = new TileDef[256];
     private ObjectDef[] _newObjsBuffer = new ObjectDef[256];
-    private int[]       _dropsBuffer   = new int[256];
+    private (int Id, bool Died)[] _dropsBuffer = new (int, bool)[256];
     private StatData[]  _statsPool     = new StatData[1024];
 
     public int TileCount;
@@ -25,7 +26,7 @@ public class Update : IncomingPacket<Update> {
 
     public TileDef[]  Tiles   => _tilesBuffer;
     public ObjectDef[] NewObjs => _newObjsBuffer;
-    public int[]       Drops   => _dropsBuffer;
+    public (int Id, bool Died)[] Drops => _dropsBuffer;
 
     public override void Reset() {
         TileCount = NewObjCount = DropCount = 0;
@@ -49,8 +50,7 @@ public class Update : IncomingPacket<Update> {
         DropCount = reader.ReadInt16();
         EnsureCapacity(ref _dropsBuffer, DropCount);
         for (int i = 0; i < DropCount; i++) {
-            _dropsBuffer[i] = reader.ReadInt32();
-            _ = reader.ReadBoolean();
+            _dropsBuffer[i] = (reader.ReadInt32(), reader.ReadBoolean());
         }
     }
     
@@ -89,8 +89,10 @@ public class Update : IncomingPacket<Update> {
             }
         }
 
-        for (int i = 0; i < DropCount; i++)
-            Map.RemoveEntity(Drops[i]);
+        for (int i = 0; i < DropCount; i++) {
+            Map.Entities.GetValueOrDefault(Drops[i].Id)?.OnDropped(Drops[i].Died);
+            Map.RemoveEntity(Drops[i].Id);
+        }
     }
 
     public override string ToString() {

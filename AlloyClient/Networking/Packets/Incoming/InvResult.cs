@@ -18,6 +18,7 @@ public class InvResult : IncomingPacket<InvResult> {
     public override void Handle() {
         if (Result != 0) { // temp fix for rejected swaps till server is more fleshed out
             ItemTile.RejectGuesses();
+            Audio.PlayEffect("error");
         }
     }
 

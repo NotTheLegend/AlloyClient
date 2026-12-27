@@ -220,6 +220,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
                 Client.QueuePacket(hit);
             } else if (Settings.AllyDamage) {
                 NotificationLayer.AddDamage(target, _damage, IsPierced(target));
+                target.OnHit();
             }
             
             if (!_multiHit) {
@@ -237,8 +238,11 @@ public sealed class Projectile : IResettable { // TODO: make struct
         }
 
         Map.AddParticleEffect(new HitEffect(enemy, 0xFF0000));
-        if (_showDamage && GetDamageDealt(enemy) is > 0 and var damage) {
-            NotificationLayer.AddDamage(enemy, damage, IsPierced(enemy));
+        if (_showDamage) {
+            if (GetDamageDealt(enemy) is > 0 and var damage) {
+                NotificationLayer.AddDamage(enemy, damage, IsPierced(enemy));
+            }
+            enemy.OnHit();
         }
 
         if (_reportHits) {

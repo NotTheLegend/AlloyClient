@@ -142,9 +142,11 @@ public static class Settings {
     public static readonly ValueSetting<float> MasterVolume = new(0.5f);
     public static readonly ValueSetting<float> MusicVolume = new(1f);
     public static readonly ValueSetting<float> SfxVolume = new(1f);
+    public static readonly ValueSetting<float> WeaponVolume = new(0.75f);
     public static readonly ValueSetting<bool> PlayMaster = new(true);
     public static readonly ValueSetting<bool> PlayMusic = new(true);
     public static readonly ValueSetting<bool> PlaySfx = new(true);
+    public static readonly ValueSetting<bool> PlayWeaponSounds = new(true);
     
     // Chat
     public static readonly ValueSetting<bool> ChatVisible = new(true);
@@ -234,6 +236,8 @@ public static class Settings {
     public static float GetMusicVolume() => PlayMusic ? MusicVolume : 0;
 
     public static float GetSfxVolume() => PlaySfx ? SfxVolume : 0;
+
+    public static float GetWeaponVolume() => PlayWeaponSounds ? WeaponVolume : 0;
     
     #region SettingParsing
     

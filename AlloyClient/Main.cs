@@ -88,6 +88,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         Audio.SetMasterVolume(Settings.GetMasterVolume());
         Audio.MusicChannel.SetVolume(Settings.GetMusicVolume());
         Audio.SfxChannel.SetVolume(Settings.GetSfxVolume());
+        Audio.WeaponChannel.SetVolume(Settings.GetWeaponVolume());
         
         // Signals
         OnQuit.Add(Exit);

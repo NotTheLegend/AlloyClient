@@ -31,6 +31,7 @@ public class NotificationLayer : Sprite {
     public static void AddFromServer(Entity en, string text, uint color) {
         if (text.StartsWith('-') && int.TryParse(text, out _)) {
             AddDamage(en, text, color);
+            en.OnHit();
         } else if (color == Red) {
             AddStatusText(en, text, color, EffectLifetime, GetDelay(ref en.NextEffectText, EffectGap));
         } else { // one at a time

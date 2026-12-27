@@ -1,4 +1,5 @@
 ﻿using AlloyClient.Assets.Libraries;
+using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game.Objects.Enums;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Enums;
@@ -252,7 +253,12 @@ public class Player : Entity {
     }
 
     public override void UpdateStats(StatData[] statData, int offset, int count) {
+        var oldLevel = Level;
         base.UpdateStats(statData, offset, count);
+
+        if (this == Map.LocalPlayer && Level > oldLevel) {
+            Audio.PlayEffect("level_up");
+        }
 
         #region Parse StatData
 
@@ -485,6 +491,8 @@ public class Player : Entity {
         var objProps =  ObjectLibrary.TypeToObjectProps[projType];
         var projProps = props.Projectiles[0];
 
+        Audio.PlayWeaponEffect(props.ShootSound);
+
         for (int i = 0; i < item.NumProjectiles; i++) {
             var arc = MathHelper.DegreesToRadians(item.ArcGap) * (item.NumProjectiles - 1);
             var startAngle = AttackAngle - arc / 2;
@@ -504,13 +512,36 @@ public class Player : Entity {
     }
 
     /// <summary> Returns whether it was used, the server does the rest </summary>
-    public bool UseAbility(Vector2 target, double time) {
+    /// <param name="isFirstTry"> It's tried again every frame while the key is down, without a sound </param>
+    public bool UseAbility(Vector2 target, double time, bool isFirstTry) {
         var item = Equipment[ItemUse.AbilitySlot];
-        if (item is not { Usable: true } || time < _nextAbilityAt || Mp < item.MpCost || !CanUseAbilities) {
+        if (item is not { Usable: true } || !CanUseAbilities) {
             return false;
         }
 
         target = GetUsePosition(target);
+        var isReady = time >= _nextAbilityAt && CanLand(item, target);
+        if (!isReady || Mp < item.MpCost) {
+            if (isFirstTry) {
+                Audio.PlayEffect(isReady ? "no_mana" : "error");
+            }
+
+            return false;
+        }
+
+        _nextAbilityAt = time + item.Cooldown * 1000;
+        _isHoldingAbility = item.MultiPhase;
+        ItemUse.Use(ObjectId, ItemUse.AbilitySlot, target);
+        if (!item.MultiPhase) { // the others shoot when the key is released
+            PlayAbilitySound(item);
+        }
+
+        return true;
+    }
+
+    private static void PlayAbilitySound(ItemDesc item) => Audio.PlayEffect(ObjectLibrary.TypeToObjectProps[item.ObjectType].Sounds.GetValueOrDefault(0));
+
+    private bool CanLand(ItemDesc item, Vector2 target) {
         foreach (var effect in item.ActivateEffects) {
             if (effect.Effect != "Teleport") {
                 continue;
@@ -522,9 +553,6 @@ public class Player : Entity {
             }
         }
 
-        _nextAbilityAt = time + item.Cooldown * 1000;
-        _isHoldingAbility = item.MultiPhase;
-        ItemUse.Use(ObjectId, ItemUse.AbilitySlot, target);
         return true;
     }
 
@@ -535,6 +563,17 @@ public class Player : Entity {
 
         _isHoldingAbility = false;
         ItemUse.Use(ObjectId, ItemUse.AbilitySlot, GetUsePosition(target), UseType.END_USE);
+
+        var item = Equipment[ItemUse.AbilitySlot];
+        if (item == null) {
+            return;
+        }
+
+        if (Mp < item.MpEndCost) {
+            Audio.PlayEffect("no_mana");
+        } else {
+            PlayAbilitySound(item);
+        }
     }
 
     private Vector2 GetUsePosition(Vector2 target) {

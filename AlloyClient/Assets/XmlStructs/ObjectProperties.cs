@@ -57,6 +57,12 @@ public class ObjectProperties {
     public readonly bool LockedPortal;
     public readonly bool RealmPortal;
     
+    public readonly bool Loot;
+    public readonly string HitSound;
+    public readonly string DeathSound;
+    public readonly string ShootSound;
+    public readonly Dictionary<int, string> Sounds; // played by abilities and the server
+
     public readonly List<int> SlotTypes;
     public readonly List<ushort?> Equipment;
 
@@ -125,6 +131,18 @@ public class ObjectProperties {
         PlayerClassType = e.GetValue<ushort>("PlayerClassType");
         Skin = e.GetValue<bool>("Skin");
         NoSkinSelect = e.HasElement("NoSkinSelect");
+
+        Loot = e.HasElement("Loot");
+        if (Class is "Character" or "Player") { // nothing else has a sound for it
+            HitSound = e.GetValue("HitSound", "monster/default_hit");
+            DeathSound = e.GetValue("DeathSound", "monster/default_death");
+        }
+        ShootSound = e.GetValue<string>("OldSound"); // weapons have a <Sound> too, but it's never used
+
+        Sounds = [];
+        foreach (var sound in e.Elements("Sound")) {
+            Sounds[sound.GetAttribute<int>("id")] = sound.Value;
+        }
 
         SlotTypes = [];
         var slotTypes = e.GetValue<string>("SlotTypes");

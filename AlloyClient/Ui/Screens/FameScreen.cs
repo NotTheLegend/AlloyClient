@@ -40,8 +40,8 @@ public class FameScreen : ScreenBase {
 
     // You just died: the scores come in one by one, then it's on to the legends and the characters
     public FameScreen(int accountId, int charId) : this(accountId, charId, true, () => ScreenManager.FadeTo(new LegendsScreen(() => new CharacterListScreen()))) {
-        Audio.SfxChannel.Play("Effects/death_screen.ogg");
         _lineTimer.AddEventListener(TimerEvent.Timer, ShowNextLine);
+        AddEventListener(Event.AddedToStage, () => Audio.PlayEffect("death_screen"));
         AddEventListener(Event.AddedToStage, _lineTimer.Start);
         AddEventListener(Event.RemovedFromStage, _lineTimer.Stop);
     }

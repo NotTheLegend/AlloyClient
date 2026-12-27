@@ -101,6 +101,7 @@ internal class InternalAudioEngine {
     private readonly Dictionary<TrackLookup, Track> _tracks = [];
     private readonly Dictionary<string, StaticBuffer> _staticBuffers = [];
     private readonly Dictionary<string, StreamBuffer> _vorbisBuffer = [];
+    private readonly HashSet<string> _unplayable = []; // only tried and logged once
 
     public InternalAudioEngine(ILogger log, string localContentPath, bool isOpenAlSoft, CancellationToken cancelToken) {
         _log = log;
@@ -331,7 +332,8 @@ internal class InternalAudioEngine {
             return;
         }
         
-        if (!TryLoad(command.FilePath, command.Mode)) {
+        if (_unplayable.Contains(command.FilePath) || !TryLoad(command.FilePath, command.Mode)) {
+            _unplayable.Add(command.FilePath);
             Pools.Sources.Push(source);
             return;
         }
@@ -430,5 +432,6 @@ internal class InternalAudioEngine {
             buffer.Vorbis.Dispose();
         }
         _vorbisBuffer.Clear();
+        _unplayable.Clear();
     }
 }

@@ -32,6 +32,7 @@ public static class ItemUse {
         swap.SlotObj1 = new ObjectSlot { ObjectId = from.ObjectId, SlotId = fromSlot };
         swap.SlotObj2 = new ObjectSlot { ObjectId = to.ObjectId, SlotId = toSlot };
         Client.QueuePacket(swap);
+        Audio.PlayEffect("inventory_move_item");
     }
 
     /// <summary>
@@ -118,17 +119,13 @@ public static class ItemUse {
 
     // The ones in the inventory are only used when the potion slot is empty
     private static void UsePotion(Player player, byte potionSlot, int count, ushort potionType) {
-        if (count > 0) {
-            Use(player.ObjectId, potionSlot, player.Position);
+        var slot = count > 0 ? potionSlot : Array.FindIndex(player.Equipment, Const.EquipmentSlots, item => item?.ObjectType == potionType);
+        if (slot < 0) {
             return;
         }
 
-        for (byte i = Const.EquipmentSlots; i < player.Equipment.Length; i++) {
-            if (player.Equipment[i]?.ObjectType == potionType) {
-                Use(player.ObjectId, i, player.Position);
-                return;
-            }
-        }
+        Use(player.ObjectId, (byte)slot, player.Position);
+        Audio.PlayEffect("use_potion");
     }
 
     public static bool IsUsableBy(Player player, ItemDesc item) => item.SlotType == ItemConstants.PotionType || player.Properties.SlotTypes.Contains(item.SlotType);

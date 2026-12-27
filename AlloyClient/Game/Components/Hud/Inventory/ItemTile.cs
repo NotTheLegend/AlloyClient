@@ -376,9 +376,13 @@ public sealed class ItemTile : Sprite {
     }
 
     private void Consume() {
-        if (!ItemDesc.TypeOfConsumable) return;
+        if (!ItemDesc.TypeOfConsumable) {
+            Audio.PlayEffect("error");
+            return;
+        }
 
         ItemUse.Use(Owner.ObjectId, SlotId, Owner.Position);
+        Audio.PlayEffect("use_potion");
         if (ItemDesc.Consumable && ItemDesc.Doses <= 1) ShowGuess(null); // or there are doses left
     }
 
