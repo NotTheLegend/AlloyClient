@@ -8,6 +8,7 @@ using AlloyClient.Display;
 using AlloyClient.Ui.Components.Buttons;
 using AlloyClient.Ui.Components.Dialogs;
 using AlloyClient.Ui.Components.Elements;
+using AlloyClient.Ui.Components.Tooltips;
 using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.Screens.Components;
@@ -22,7 +23,7 @@ public sealed class ClassCard : Sprite {
     private const uint DimColor = 0xB3B3B3;
     private const uint DoneColor = 0x55FF55;
 
-    private static readonly ColorTransform LockedSprite = new(0.3f, 0.3f, 0.3f, 1f);
+    public static readonly ColorTransform LockedSprite = new(0.3f, 0.3f, 0.3f, 1f);
 
     public readonly ushort Type;
 
@@ -32,6 +33,7 @@ public sealed class ClassCard : Sprite {
     private readonly ClassSprite _sprite;
     private readonly SimpleText _name;
     private readonly Container _info = new();
+    private ClassTooltip _tooltip;
 
     public ClassCard(ushort type) {
         Type = type;
@@ -44,8 +46,15 @@ public sealed class ClassCard : Sprite {
         AddChild(_info);
         Update();
 
-        AddEventListener(MouseEvent.MouseOver, () => SetOver(true));
-        AddEventListener(MouseEvent.MouseOut, () => SetOver(false));
+        AddEventListener(MouseEvent.MouseOver, () => {
+            SetOver(true);
+            ShowTooltip();
+        });
+        AddEventListener(MouseEvent.MouseOut, () => {
+            SetOver(false);
+            HideTooltip();
+        });
+        AddEventListener(Event.RemovedFromStage, HideTooltip);
     }
 
     private void Update() {
@@ -102,6 +111,15 @@ public sealed class ClassCard : Sprite {
         }
     }
 
+    private void ShowTooltip() => TooltipManager.AddTooltip(_tooltip = new ClassTooltip(Type));
+
+    private void HideTooltip() {
+        if (_tooltip != null) {
+            TooltipManager.RemoveTooltip(_tooltip);
+            _tooltip = null;
+        }
+    }
+
     private void Purchase(BuyButton button, int price) {
         if (GlobalData.TryGet<AccountData>(out var account) && account.Stats.Credits < price) {
             DialogManager.Enqueue(new Dialog("Not Enough Gold", "You do not have enough gold for this class.", new DialogOption("Ok")));
@@ -114,6 +132,9 @@ public sealed class ClassCard : Sprite {
         AddEventListener(AppRequests.PurchaseClass(Type), response => {
             Update();
             DispatchEvent(new Event(Event.Changed));
+            if (_tooltip != null) {
+                ShowTooltip(); // it has other text once the class is unlocked
+            }
 
             if (!response.Success) {
                 GlobalData.Remove<AppRequestFailedFlag>();

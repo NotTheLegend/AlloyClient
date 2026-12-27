@@ -168,11 +168,7 @@ public sealed class SkinList : UiContainer {
             }
         });
         rect.AddEventListener(MouseEvent.MouseMove, () => SetHovered(rect));
-        rect.AddEventListener(MouseEvent.MouseOut, () => {
-            if (_hovered == rect) { // the next one gets its mouse over before this
-                SetHovered(null);
-            }
-        });
+        rect.AddEventListener(MouseEvent.MouseOut, () => SetHovered(null));
         _skins.Add(rect);
 
         if (skin == SelectedSkin) {

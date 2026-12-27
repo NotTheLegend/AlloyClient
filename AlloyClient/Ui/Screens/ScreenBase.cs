@@ -35,11 +35,13 @@ public abstract class ScreenBase : Screen {
         }
         
         AddChild(_menuBar);
-        var optionsButton = _topLeft.AddChild(new IconButton(new IconButtonConfig {
-            Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 5, 1), Width = ButtonSize, Height = ButtonSize, Tooltip = "Open the options", OnClick = () => ScreenManager.FadeTo(new OptionScreen(this))
-        }));
-        optionsButton.Visible = baseType != ScreenBaseType.Loading; // it goes on to the title by itself
-        _topLeft.AddChild(new MusicButton(new MusicButtonConfig { X = ButtonSize + ButtonGap, Width = ButtonSize, Height = ButtonSize }));
+        var hasOptions = baseType != ScreenBaseType.Loading; // it goes on to the title by itself
+        if (hasOptions) {
+            _topLeft.AddChild(new IconButton(new IconButtonConfig {
+                Texture = TextureHelper.FromGameAtlas("lofiInterfaceBig", 5, 1), Width = ButtonSize, Height = ButtonSize, Tooltip = "Open the options", OnClick = () => ScreenManager.FadeTo(new OptionScreen(this))
+            }));
+        }
+        _topLeft.AddChild(new MusicButton(new MusicButtonConfig { X = hasOptions ? ButtonSize + ButtonGap : 0, Width = ButtonSize, Height = ButtonSize }));
 
         Overlay = new AccountOverlay(baseType == ScreenBaseType.Title);
         Overlay.X = Settings.DefaultScreenWidth - 10;

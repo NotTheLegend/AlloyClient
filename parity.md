@@ -154,14 +154,6 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 - **AS3 files:** `objects/`, `ui/panels/`
 - **Files:** `AlloyClient/Game/Components/Hud/InteractPanel.cs`
 
-## Tooltips
-
-- **In:** both.
-- **Missing:** the tooltip for classes.
-- **Already here:** the item tooltip, compared with the equipped item.
-- **AS3 files:** `ui/tooltip/`
-- **Files:** `AlloyClient/Ui/Components/Tooltips/`
-
 ## Options
 
 - **In:** both, except where noted.

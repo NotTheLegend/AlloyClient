@@ -32,7 +32,6 @@ public sealed class SellableObjectPanel : Panel {
 
     private ushort _soldType;
 
-    private object _hovered;
     private Tooltip _tooltip;
 
     public SellableObjectPanel(SellableObject owner) {
@@ -54,8 +53,8 @@ public sealed class SellableObjectPanel : Panel {
             Y = RequirementY, FontSize = 19, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3), MaxWidth = InteractPanel.PanelWidth, Layout = new TextLayout(TextAlign.Center)
         }));
 
-        AddEventListener(MouseEvent.MouseOver, OnMouseOver);
-        AddEventListener(MouseEvent.MouseOut, OnMouseOut);
+        AddEventListener(MouseEvent.MouseOver, ShowTooltip);
+        AddEventListener(MouseEvent.MouseOut, HideTooltip);
         AddEventListener(Event.RemovedFromStage, HideTooltip);
 
         Update();
@@ -110,20 +109,6 @@ public sealed class SellableObjectPanel : Panel {
         }
 
         return player.GuildRank < _owner.GuildRankRequired ? $"%[color=0xFF0000]{(GuildRank)_owner.GuildRankRequired} Rank Required" : "";
-    }
-
-    private void OnMouseOver(MouseEvent args) {
-        _hovered = args.Target;
-        if (_tooltip == null) {
-            ShowTooltip();
-        }
-    }
-
-    // going to the button sends its MouseOver first
-    private void OnMouseOut(MouseEvent args) {
-        if (args.Target == _hovered) {
-            HideTooltip();
-        }
     }
 
     private void ShowTooltip() {

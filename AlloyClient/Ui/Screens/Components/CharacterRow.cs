@@ -21,7 +21,6 @@ public abstract class CharacterRow : Sprite {
     private readonly Container _tagLine = new();
     private readonly uint _color;
     private readonly uint _overColor;
-    private int _over; // the mouse gets to the next child before it leaves the last one
 
     protected CharacterRow(uint color, uint overColor, string title) {
         _color = color;
@@ -31,8 +30,8 @@ public abstract class CharacterRow : Sprite {
         AddChild(new SimpleText(new TextConfig { Text = title, X = IconWidth, Y = 7, FontSize = 24, FontType = FontType.Bold, GlowStyle = new GlowStyle(Color.Black, 3) }));
         AddChild(_tagLine);
 
-        AddEventListener(MouseEvent.MouseOver, () => ChangeOver(1));
-        AddEventListener(MouseEvent.MouseOut, () => ChangeOver(-1));
+        AddEventListener(MouseEvent.MouseOver, () => SetOver(true));
+        AddEventListener(MouseEvent.MouseOut, () => SetOver(false));
     }
     
     public void SetStatus(string text) {
@@ -51,9 +50,4 @@ public abstract class CharacterRow : Sprite {
     private void AddTagLineText(string text, int x) => _tagLine.AddChild(new SimpleText(new TextConfig {
         Text = text, X = x, Y = TagLineY, FontSize = 19, Color = Color.RGB(TagLineColor), GlowStyle = new GlowStyle(Color.Black, 3)
     }));
-
-    private void ChangeOver(int change) {
-        _over += change;
-        SetOver(_over > 0);
-    }
 }

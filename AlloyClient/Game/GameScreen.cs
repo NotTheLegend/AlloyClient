@@ -140,6 +140,7 @@ public sealed class GameScreen : Screen {
         _rank.Update(player.Stars, player.Guild, player.GuildRank);
         _credits.Visible = Map.Name is Const.NexusName or Const.VaultName;
         _credits.Update(player.Credits, player.Fame);
+        _debugStats.Y = _rank.Visible ? DisplayMargin + (int)((RankText.TextHeight + 4) * Stage.ScreenScale.Y) : 0;
     }
 
     public override void Draw(GameTime gameTime) {
@@ -164,7 +165,6 @@ public sealed class GameScreen : Screen {
         _rank.X = _rank.Y = DisplayMargin;
         _rank.Scale = Stage.ScreenScale;
 
-        _debugStats.Y = DisplayMargin + (int)((RankText.TextHeight + 4) * Stage.ScreenScale.Y);
         _debugStats.Scale = Stage.ScreenScale;
 
         _credits.X = width - (int)((HudView.HudWidth + DisplayMargin) * Stage.ScreenScale.X);

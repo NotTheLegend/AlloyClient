@@ -50,13 +50,7 @@ public sealed class CharacterTooltip : Tooltip {
 
         var divider = AddNext(new ColorRect(new ColorRectConfig { Width = EquippedGrid.GridWidth, Height = 2, Color = Color.RGB(0x1C1C1C) }), 8);
 
-        var fame = ClassUtils.GetBestFame(character.ObjectType);
-        AddNext(AddText($"{FameUtils.FameToStar(fame)} of {FameUtils.StarFameRequirements.Length} Class Quests Completed\nBest Level Achieved: {ClassUtils.GetBestLevel(character.ObjectType)}\nBest Fame Achieved: {fame}", 16, FontType.Normal, 0x5EB531), 4);
-
-        var nextFame = FameUtils.NextStarFame(fame, 0);
-        if (nextFame > 0) {
-            AddNext(AddText($"Next Goal: Earn {nextFame} Fame\n  with a {properties.DisplayName}", 15, FontType.Normal, 0xFC8642), 4);
-        }
+        AddNext(new ClassQuestText(character.ObjectType), 4);
 
         var width = Math.Max(EquippedGrid.GridWidth, info.X + info.Width - Margin);
         divider.Resize(width, 2);

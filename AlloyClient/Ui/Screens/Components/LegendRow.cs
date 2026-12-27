@@ -28,7 +28,6 @@ public sealed class LegendRow : Sprite {
     private const uint FirstColor = 0xFDFF8F;
 
     private readonly ColorRect _background;
-    private int _over; // the mouse gets to the next child before it leaves the last one
 
     public LegendRow(Legend legend, int place) {
         TabEnabled = true;
@@ -48,8 +47,8 @@ public sealed class LegendRow : Sprite {
         AlignRight(AddText($"{legend.TotalFame}", FameX, color));
         AddChild(new ObjectRect(new ObjectRectConfig { Texture = TextureHelper.FromGameAtlas("lofiObj3", 0xE0), X = FameX + 2, Y = (RowHeight - FameIconSize) / 2, Width = FameIconSize, Height = FameIconSize }));
 
-        AddEventListener(MouseEvent.MouseOver, () => ChangeOver(1));
-        AddEventListener(MouseEvent.MouseOut, () => ChangeOver(-1));
+        AddEventListener(MouseEvent.MouseOver, () => _background.Alpha = 0.4f);
+        AddEventListener(MouseEvent.MouseOut, () => _background.Alpha = 0);
     }
 
     private SimpleText AddText(string text, int x, uint color) => AddChild(new SimpleText(new TextConfig {
@@ -57,9 +56,4 @@ public sealed class LegendRow : Sprite {
     }));
 
     private static void AlignRight(SimpleText text) => text.X -= (int)text.TextWidth;
-
-    private void ChangeOver(int change) {
-        _over += change;
-        _background.Alpha = _over > 0 ? 0.4f : 0;
-    }
 }
