@@ -239,6 +239,7 @@ public sealed class SkinList : UiContainer {
             UpdateOwned();
 
             if (!response.Success) {
+                GlobalData.Remove<AppRequestFailedFlag>();
                 DialogManager.Enqueue(new Dialog("Purchase Error", response.Message, new DialogOption("Ok")));
             }
         });

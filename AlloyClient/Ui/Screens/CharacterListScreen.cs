@@ -84,10 +84,6 @@ public class CharacterListScreen : ScreenBase {
     // Not while the last screen is still fading out, the game server could be saving our progress
     protected override void OnAddedToStage() {
         AddEventListener(AppRequests.GetCharList(), () => {
-            if (Stage == null) {
-                return;
-            }
-
             ShowData();
             ShowNews();
             CheckForAppFailure();

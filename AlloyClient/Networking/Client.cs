@@ -232,8 +232,6 @@ public static class Client {
         if (State != ConnectionState.Disconnected) {
             State = ConnectionState.Disconnected;
 
-            Reset();
-
             _tcp?.Close();
             _socket?.Close();
 

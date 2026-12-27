@@ -130,6 +130,10 @@ public static class AppRequests {
             return new AppResponse { Success = false, Message = "The server doesn't support this yet." };
         }
 
+        if (!response.StartsWith('<')) {
+            return new AppResponse { Success = false, Message = response };
+        }
+
         var xml = XElement.Parse(response);
 
         if (xml.Name == "Error") {

@@ -224,7 +224,7 @@ public class ChatBox : DisplayContainer {
             ScrollSentMessages(1);
         } else if (args.Code == Scancode.DownArrow) {
             ScrollSentMessages(-1);
-        } else if (args.Code == Scancode.Tab) { // not the tell key's setting, that could be a letter
+        } else if (args.Code == Scancode.Tab && (!_chatInput.HasText(true) || _chatInput.Text.StartsWith("/tell "))) { // not the tell key's setting, that could be a letter
             ShowRecentTell(args.Shift ? 1 : -1);
         }
     }
