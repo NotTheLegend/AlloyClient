@@ -30,9 +30,4 @@ public class AcceleratePath : ProjectilePathSegment
         p.Y = dist * MathF.Sin(Angle);
         return p;
     }
-
-    public override ProjectilePathSegment Clone()
-    {
-        return new AcceleratePath(Speed, _angle, _lifetimeMs, TimeOffset);
-    }
 }

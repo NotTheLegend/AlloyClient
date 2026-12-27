@@ -60,9 +60,4 @@ public class ChangeSpeedPath : ProjectilePathSegment
         CooldownOffset = rdr.ReadInt32();
         Repeat = rdr.ReadInt32();
     }
-
-    public override ProjectilePathSegment Clone()
-    {
-        return new ChangeSpeedPath(Speed, Increment, Cooldown, _angle, _lifetimeMs, CooldownOffset, Repeat, TimeOffset);
-    }
 }

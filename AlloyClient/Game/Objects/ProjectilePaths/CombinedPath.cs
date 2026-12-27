@@ -58,6 +58,7 @@ public class CombinedPath : ProjectilePathSegment
             _segments[i] = ReadNew(ref rdr);
         }
 
+        _lifetimeMs = _segments.Max(i => i.TimeOffset + i.LifetimeMs);
         TimeOffset = rdr.ReadInt32();
         _mods = rdr.ReadInt32();
     }
@@ -73,6 +74,8 @@ public class CombinedPath : ProjectilePathSegment
     
     public override ProjectilePathSegment Clone()
     {
-        return new CombinedPath(TimeOffset, (ProjectilePathSegment[])_segments.Clone());
+        var ret = (CombinedPath)base.Clone();
+        ret._segments = _segments.Select(i => i.Clone()).ToArray();
+        return ret;
     }
 }

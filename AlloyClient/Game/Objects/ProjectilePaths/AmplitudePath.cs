@@ -47,9 +47,4 @@ public class AmplitudePath : ProjectilePathSegment
         amplitude = rdr.ReadSingle();
         frequency = rdr.ReadSingle();
     }
-
-    public override ProjectilePathSegment Clone()
-    {
-        return new AmplitudePath(Speed, amplitude, frequency, _angle, _lifetimeMs, TimeOffset);
-    }
 }

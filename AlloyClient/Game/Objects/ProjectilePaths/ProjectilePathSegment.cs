@@ -141,7 +141,7 @@ public class ProjectilePathSegment
     /// <returns>A new instance of the segment with the same values.</returns>
     public virtual ProjectilePathSegment Clone()
     {
-        return new ProjectilePathSegment(0, 0);
+        return (ProjectilePathSegment)MemberwiseClone();
     }
     
     public virtual void SetInfo(ProjectileInfo info)

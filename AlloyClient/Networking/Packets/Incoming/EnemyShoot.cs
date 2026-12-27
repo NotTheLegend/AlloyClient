@@ -49,8 +49,13 @@ public class EnemyShoot : IncomingPacket<EnemyShoot> {
     }
 
     public override void Handle() {
-        if (!Map.Entities.TryGetValue(OwnerId, out var en))
+        if (!Map.Entities.TryGetValue(OwnerId, out var en)) {
+            PlayerTimeline.OnVolley(Vector2.Zero);
             return;
+        }
+
+        var startPos = en.GetShownPosition(PlayerTimeline.Now) + new Vector2(Offset.X, Offset.Y);
+        PlayerTimeline.OnVolley(startPos);
 
         var containerDesc = en.Properties;
         if (!containerDesc.Projectiles.TryGetValue(ProjectileIndex, out var projProps)) {
@@ -64,7 +69,6 @@ public class EnemyShoot : IncomingPacket<EnemyShoot> {
         }
         
         var objProps = ObjectLibrary.TypeToObjectProps[objType];
-        var startPos = en.Position + new Vector2(Offset.X, Offset.Y);
         for (var i = 0; i < NumShots; i++) {
             var proj = ObjectPools.Projectiles.Pop();
             proj.Reset((ushort)(FirstBulletId + i), Damage, Angle + AngleInc * i, en, objProps, projProps, Path.Clone(), startPos);

@@ -24,7 +24,7 @@ public static class Settings {
     private static readonly string AccountFilePath;
     private static readonly string SettingsFilePath;
 
-    public const string BuildVersion = "0.3.3";
+    public const string BuildVersion = "0.3.4";
     public const string BuildLabel = $"Alloy v{BuildVersion}";
 
     public const string AppEngineAddress = "127.0.0.1";
@@ -169,7 +169,6 @@ public static class Settings {
     public static readonly ValueSetting<bool> ToggleLeftToMax = new(true);
     public static readonly ValueSetting<bool> ToggleBarText = new(true);
     public static readonly ValueSetting<bool> InventorySwap = new(true);
-    public static readonly ValueSetting<bool> MovementInterpolation = new(true);
     public static readonly ValueSetting<bool> DynamicLighting = new(true);
 
     // Debug

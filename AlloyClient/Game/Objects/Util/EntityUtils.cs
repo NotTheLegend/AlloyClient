@@ -63,16 +63,17 @@ public static class EntityUtils {
         return closestEntity;
     }
     
-    public static Entity GetClosestPlayer(Vector2 position, float radius) {
+    /// <summary> Doesn't include our player. The time is from the <see cref="PlayerTimeline"/> </summary>
+    public static Player GetClosestAlly(Vector2 position, float radius, int time) {
         radius *= radius;
-        Entity en = null;
+        Player en = null;
         var enDist = float.MaxValue;
 
         foreach (var (id, entity) in Map.Players) {
-            if (entity.IsUntouchable)
+            if (entity == Map.LocalPlayer || entity.IsUntouchable)
                 continue;
 
-            Vector2.DistanceSquared(position, entity.Position, out var dist);
+            var dist = Vector2.DistanceSquared(position, entity.GetShownPosition(time));
             
             if (dist > radius || dist >= enDist)
                 continue;

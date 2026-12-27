@@ -1,5 +1,4 @@
 ﻿using AlloyClient.Game;
-using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.Networking.Structs.DataObjects;
 
 namespace AlloyClient.Networking.Packets.Incoming;
@@ -21,16 +20,12 @@ public class Goto : IncomingPacket<Goto> {
     }
 
     public override void Handle() {
-        if (ObjectId == Map.LocalPlayer.ObjectId) {
-            Map.LocalPlayer.MoveTo(Pos.X, Pos.Y);
-            Map.LocalPlayer.TickPosition.X = Pos.X;
-            Map.LocalPlayer.TickPosition.Y = Pos.Y;
-            Map.LocalPlayer.PositionAtTick.X = Pos.X;
-            Map.LocalPlayer.PositionAtTick.Y = Pos.Y;
-
-            var gt = GotoAck.CreatePacket();
-            Client.QueuePacket(gt);
+        if (Map.LocalPlayer == null || ObjectId != Map.LocalPlayer.ObjectId) {
+            return;
         }
+
+        PlayerTimeline.OnTeleport(new Vector2(Pos.X, Pos.Y)); // also tells the server
+        Map.LocalPlayer.MoveTo(Pos.X, Pos.Y);
     }
 
     public override string ToString() {

@@ -48,25 +48,7 @@ public class TileMap {
         chunk.SetDirty();
     }
 
-    // version changes whenever the data does
-    public bool GetChunkData(Vector2i chunkCoords, out ReadOnlySpan<TileData> data, out int version) {
-        if (!_chunks.TryGetValue(chunkCoords, out var chunk)) {
-            data = default;
-            version = 0;
-            return false;
-        }
-
-        data = chunk.GetTileData();
-
-        // this should never trigger
-        if (data.Length > ChunkRenderSize) {
-            Logger.Error($"Chunk data exceeds expected maximum length {data.Length}/{ChunkRenderSize}");
-            data = data[..ChunkRenderSize];
-        }
-        
-        version = chunk.Version;
-        return true;
-    }
+    public bool TryGetChunk(Vector2i chunkCoords, out TileChunk chunk) => _chunks.TryGetValue(chunkCoords, out chunk);
     
     public void Clear() => _chunks.Clear();
     
@@ -84,48 +66,43 @@ public class TileMap {
         return chunk.Get(coords);
     }
     
-    private class TileChunk {
+    public class TileChunk {
+        
+        // Shared, it's only needed until the data is uploaded. One for each chunk takes a lot of memory
+        private static readonly TileData[] Buffer = new TileData[ChunkDataSize];
         
         private readonly MapTile[] _tiles = new MapTile[ChunkArea];
-        
-        private readonly TileData[] _data = new TileData[ChunkDataSize];
 
-        private bool _dirty;
+        public int Version { get; private set; } = ++_nextVersion; // changes whenever the tiles do
 
-        private int _renderCount;
-
-        public int Version { get; private set; } = ++_nextVersion;
+        public int RenderCount { get; private set; } // from the last BuildData
 
         public MapTile Get(Vector2i coords) {
             var index = (coords.Y % ChunkSize) * ChunkSize + (coords.X % ChunkSize);
             return _tiles[index] ?? (_tiles[index] = new MapTile(coords));
         }
 
-        public void SetDirty() => _dirty = true;
+        public void SetDirty() => Version = ++_nextVersion;
 
-        public ReadOnlySpan<TileData> GetTileData() {
-            if (!_dirty) {
-                return new ReadOnlySpan<TileData>(_data, 0, _renderCount);
-            }
-
+        /// <summary> Only valid until the next chunk is built </summary>
+        public ReadOnlySpan<TileData> BuildData() {
             var count = 0;
             foreach (var tile in _tiles) {
                 if (tile is null || tile.Type == Const.DefaultTile) {
                     continue;
                 }
 
-                var chunkData = _data.AsSpan(count);
-                var tileData = tile.DrawTile();
-                
-                tileData.CopyTo(chunkData);
-                count += tileData.Length;
+                count += tile.CopyTileData(Buffer.AsSpan(count));
             }
 
-            _renderCount = count;
-            _dirty = false;
-            Version = ++_nextVersion;
-            
-            return new ReadOnlySpan<TileData>(_data, 0, _renderCount);
+            // this should never trigger
+            if (count > ChunkRenderSize) {
+                Logger.Error($"Chunk data exceeds expected maximum length {count}/{ChunkRenderSize}");
+                count = ChunkRenderSize;
+            }
+
+            RenderCount = count;
+            return Buffer.AsSpan(0, count);
         }
     }
 }
@@ -171,8 +148,6 @@ public static class Map {
 
     public static int LocalPlayerId;
     public static Player LocalPlayer;
-
-    public static int LastTickId;
 
     private static int _particleCount;
     private static readonly ParticleData[] Particles = new ParticleData[30000];
@@ -252,6 +227,18 @@ public static class Map {
         }
     }
 
+    public static void AdvanceProjectiles(TimedPosition from, TimedPosition to) {
+        foreach (var projectile in Projectiles) {
+            projectile.Advance(from, to);
+        }
+    }
+
+    public static void OnPlayerTeleport(Vector2 position) {
+        foreach (var projectile in Projectiles) {
+            projectile.OnPlayerTeleport(position);
+        }
+    }
+
     public static void FixedUpdate(in GameTime gameTime) {
         foreach (var projectile in Projectiles) {
             projectile.FixedUpdate(in gameTime);
@@ -290,20 +277,28 @@ public static class Map {
 
         for (var i = 0; i < VisibleChunks; i++) {
             var coords = firstChunk + new Vector2i(i % ViewDiameterX, i / ViewDiameterX);
-            if (!Tiles.GetChunkData(coords, out var data, out var version) || data.Length == 0) {
+            if (!Tiles.TryGetChunk(coords, out var chunk)) {
                 continue;
             }
 
             var slot = ChunkToSlot(coords);
-            if (SlotVersions[slot] != version) {
-                Render.UploadTileChunk(slot, data);
-                SlotVersions[slot] = version;
+            if (SlotVersions[slot] != chunk.Version) {
+                var data = chunk.BuildData();
+                if (data.Length > 0) {
+                    Render.UploadTileChunk(slot, data);
+                }
+
+                SlotVersions[slot] = chunk.Version;
+            }
+
+            if (chunk.RenderCount == 0) {
+                continue;
             }
 
             DrawFirst[draws] = slot * TileMap.ChunkRenderSize * 6;
-            DrawCount[draws] = data.Length * 6;
+            DrawCount[draws] = chunk.RenderCount * 6;
             draws++;
-            tileCount += data.Length;
+            tileCount += chunk.RenderCount;
         }
 
         Render.DrawTileChunks(DrawFirst.AsSpan(0, draws), DrawCount.AsSpan(0, draws), tileCount);
@@ -521,6 +516,8 @@ public static class Map {
     }
 
     public static void Reset() { 
+        PlayerTimeline.Reset();
+
         Height = 0;
         Name = null;
         DisplayName = null;
@@ -546,8 +543,6 @@ public static class Map {
         LocalPlayerId = 0;
         LocalPlayer = null;
 
-        LastTickId = 0;
-        
         Tiles.Clear();
     }
 

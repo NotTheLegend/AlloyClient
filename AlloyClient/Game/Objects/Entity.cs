@@ -22,6 +22,7 @@ public class Entity {
     public const float DefaultScale = 100f;
 
     private const float InvisibleAlpha = 0.4f;
+    private const float TickMs = 50; // between the server's ticks
     private const float LootSoundDistance = 10;
     private const float DeathSoundDistance = 15; // the server sends everything within 20
     private const double DeathSoundTime = 1000;
@@ -43,11 +44,10 @@ public class Entity {
     public bool Flying;
 
     public Vector2 MovementVector;
-    public Vector2 TickPosition;
-    public Vector2 PositionAtTick;
 
-    public int LastTickId;
-    public double LastTickUpdateTime;
+    // Our own player doesn't use these
+    private Glide _glide;
+    private Glide _lastGlide; // from the previous tick
 
     public MapTile Tile;
     public ObjectProperties Properties;
@@ -365,39 +365,12 @@ public class Entity {
     }
 
     public virtual bool Update(double time, double dt) {
-        var moving = false;
-        if (Settings.MovementInterpolation) {
-            var dx = TickPosition.X - Position.X;
-            var dy = TickPosition.Y - Position.Y;
-            var distSqr = dx * dx + dy * dy;
-
-            if (distSqr > 0.0001) {
-                var tickDt = dt * 0.004;
-                var pX = tickDt * TickPosition.X + (1 - tickDt) * Position.X;
-                var pY = tickDt * TickPosition.Y + (1 - tickDt) * Position.Y;
-                MoveTo((float) pX, (float) pY);
-                moving = true;
-            } else {
-                MovementVector.X = 0;
-                MovementVector.Y = 0;
-            }
+        var moving = Vector2.DistanceSquared(Position, _glide.To) > 0.0001f;
+        if (moving) {
+            var position = _glide.GetPosition(PlayerTimeline.Time);
+            MoveTo(position.X, position.Y);
         } else {
-            if (MovementVector is not {X: 0, Y: 0}) {
-                if (LastTickId >= Map.LastTickId) {
-                    var tickDt = time - LastTickUpdateTime;
-                    var pX = PositionAtTick.X + tickDt * MovementVector.X;
-                    var pY = PositionAtTick.Y + tickDt * MovementVector.Y;
-                    MoveTo((float) pX, (float) pY);
-                    moving = true;
-                } else {
-                    MovementVector.X = 0;
-                    MovementVector.Y = 0;
-                    MoveTo(TickPosition.X, TickPosition.Y);
-                }
-            } else {
-                MovementVector.X = 0;
-                MovementVector.Y = 0;
-            }
+            MovementVector = Vector2.Zero;
         }
 
         var whileMoving = Properties.WhileMoving;
@@ -458,23 +431,24 @@ public class Entity {
         return true;
     }
 
-    public void OnTickPosition(float x, float y, double tickTime, int tickId, bool isPlayer) {
-        if (!Settings.MovementInterpolation && LastTickId < Map.LastTickId && !isPlayer) {
-            MoveTo(TickPosition.X, TickPosition.Y);
+    public void OnTickPosition(Vector2 position) {
+        if (this == Map.LocalPlayer) {
+            return;
         }
 
-        TickPosition.X = x;
-        TickPosition.Y = y;
-        LastTickId = tickId;
-        LastTickUpdateTime = tickTime;
-        PositionAtTick.X = Position.X;
-        PositionAtTick.Y = Position.Y;
-
-        if (!isPlayer) {
-            MovementVector.X = (float)((TickPosition.X - PositionAtTick.X) / tickTime);
-            MovementVector.Y = (float)((TickPosition.Y - PositionAtTick.Y) / tickTime);
+        var time = PlayerTimeline.Now;
+        if (time > _glide.StartTime) { // more than one tick can be handled at the same time
+            _lastGlide = _glide;
+            _glide = new Glide(_glide.GetPosition(time), position, time);
+        } else {
+            _glide = _glide with { To = position };
         }
+
+        MovementVector = (_glide.To - _glide.From) / TickMs;
     }
+
+    /// <summary> Where it is at some point of the <see cref="PlayerTimeline"/>, <see cref="Position"/> is only from the last frame. It can't be older than the previous tick </summary>
+    public Vector2 GetShownPosition(int time) => time >= _glide.StartTime ? _glide.GetPosition(time) : _lastGlide.GetPosition(time);
 
     private void SetItemType(int slot, int type) {
         if (type == (Equipment[slot]?.ObjectType ?? -1)) {
@@ -669,8 +643,8 @@ public class Entity {
     private bool IsNearPlayer(float distance) => Map.LocalPlayer != null && Vector2.Distance(Position, Map.LocalPlayer.Position) < distance;
 
     public void OnAddedToMap(Position position) {
-        PositionAtTick = Position;
-        TickPosition = Position;
+        var start = new Vector2(position.X, position.Y);
+        _glide = _lastGlide = new Glide(start, start, PlayerTimeline.Now);
 
         if (!MoveTo(position.X, position.Y)) {
             Logger.Log(LogLevel.Warning, $"Failed to add entity {ObjectId} to map.");

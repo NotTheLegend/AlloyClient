@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using AlloyClient.Assets;
 using AlloyClient.Assets.Libraries;
 using AlloyClient.Assets.XmlStructs;
@@ -15,7 +14,10 @@ public class MapTile(Vector2i position) {
 
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(MapTile));
 
-    public const int MaxTileData = 9;
+    private const int MaxExtras = 8;
+    public const int MaxTileData = MaxExtras + 1;
+
+    private static readonly TileData[] BuildBuffer = new TileData[MaxExtras];
 
     public readonly int X = position.X;
     public readonly int Y = position.Y;
@@ -24,7 +26,7 @@ public class MapTile(Vector2i position) {
     public GroundProperties GroundProperties = GroundLibrary.TypeToGroundProps[Const.DefaultTile];
     public TextureData TextureData = GroundLibrary.TypeToTextureData[Const.DefaultTile];
     
-    public int Sink => GroundProperties.Sink ? (_dataCount > 1 ? 6 : 12) : 0;
+    public int Sink => GroundProperties.Sink ? (_extraCount > 0 ? 6 : 12) : 0;
 
     public Entity OccupiedObject { 
         get;
@@ -33,8 +35,9 @@ public class MapTile(Vector2i position) {
 
     private Color _color;
 
-    private RenderData _data;
-    private int _dataCount;
+    private TileData _ground;
+    private TileData[] _extras; // blends and edges, most tiles don't have any
+    private int _extraCount;
 
     private void SetMinimapColor(Entity entity) {
         if (entity != null && entity.Properties.Static && entity.Properties.OccupySquare && !entity.Properties.NoMiniMap) {
@@ -44,7 +47,12 @@ public class MapTile(Vector2i position) {
         }
     }
 
-    public ReadOnlySpan<TileData> DrawTile() => _data.AsSpan(0, _dataCount);
+    /// <returns> How many were copied </returns>
+    public int CopyTileData(Span<TileData> target) {
+        target[0] = _ground;
+        _extras.AsSpan(0, _extraCount).CopyTo(target[1..]);
+        return _extraCount + 1;
+    }
 
     public void SetType(ushort type) {
         Type = type;
@@ -84,16 +92,21 @@ public class MapTile(Vector2i position) {
         }
         
         // can be shrunk down to 48 bytes by making posOff vec4short & animate vec4h
-        _data[0] = new TileData(new Vector4(X, Y, offx, offy), texture.ToVector4(), animate, new Vector4(-1)) { UVLayer = texture.Index };
-        _dataCount = 1;
+        _ground = new TileData(new Vector4(X, Y, offx, offy), texture.ToVector4(), animate, new Vector4(-1)) { UVLayer = texture.Index };
+        _extraCount = 0;
     }
 
     public void Rebuild(Span<MapTile> tiles) {
-        _dataCount = TileBuilder.Build(this, _data.AsSpan(1, 8), tiles) + 1;
+        _extraCount = TileBuilder.Build(this, BuildBuffer, tiles);
+        if (_extraCount > (_extras?.Length ?? 0)) {
+            _extras = new TileData[_extraCount];
+        }
+
+        BuildBuffer.AsSpan(0, _extraCount).CopyTo(_extras);
     }
 
     public TileData CloneWithBlend(int x, int y, AtlasData mask) {
-        var tile = _data[0];
+        var tile = _ground;
         tile.Position.X = x;
         tile.Position.Y = y;
         tile.Mask = mask.ToVector4();
@@ -102,7 +115,7 @@ public class MapTile(Vector2i position) {
     }
     
     public TileData CloneWithEdge(AtlasData uv, bool swizzle = false) {
-        var tile = _data[0];
+        var tile = _ground;
         tile.Position.Z = tile.Position.W = 0; // only the ground itself is offset and animated, edges have to stay at the border
         tile.Animate = Vector4.Zero;
         tile.UV = uv.ToVector4();
@@ -113,14 +126,5 @@ public class MapTile(Vector2i position) {
 
     public bool IsWalkable() {
         return !GroundProperties.NoWalk && (OccupiedObject == null || !OccupiedObject.Properties.OccupySquare);
-    }
-    
-    [System.Runtime.CompilerServices.InlineArray(MaxTileData)]
-    private struct RenderData {
-        private TileData _;
-
-        public Span<TileData> AsSpan() => MemoryMarshal.CreateSpan(ref _, 9);
-        
-        public Span<TileData> AsSpan(int offset, int length) => MemoryMarshal.CreateSpan(ref _, 9).Slice(offset, length);
     }
 }

@@ -27,9 +27,4 @@ public class LinePath : ProjectilePathSegment
         p.Y = dist * MathF.Sin(Angle);
         return p;
     }
-
-    public override ProjectilePathSegment Clone()
-    {
-        return new LinePath(Speed, _angle, _lifetimeMs, TimeOffset);
-    }
 }

@@ -1,26 +1,19 @@
-﻿namespace AlloyClient.Networking.Structs.DataObjects;
+namespace AlloyClient.Networking.Structs.DataObjects;
 
-public struct TimedPosition : IDataObject {
-    
-    public int Time;
-    public Position Position;
+/// <summary> Where something was at some point of the <see cref="Game.PlayerTimeline"/> </summary>
+public readonly record struct TimedPosition(int Time, Vector2 Position) {
 
-    public void Reset() {
-        Time = 0;
-        Position.Reset();
-    }
+    public static Vector2 Lerp(TimedPosition from, TimedPosition to, int time) {
+        if (from.Time == to.Time) {
+            return to.Position;
+        }
 
-    public void Read(ref SpanReader reader) {
-        Time = reader.ReadInt32();
-        Position.Read(ref reader);
+        return Vector2.Lerp(from.Position, to.Position, Math.Clamp((time - from.Time) / (float)(to.Time - from.Time), 0f, 1f));
     }
 
     public void Write(ref SpanWriter writer) {
         writer.Write(Time);
-        Position.Write(ref writer);
-    }
-
-    public override string ToString() {
-        return $"Time: {Time}, Position: {Position}";
+        writer.Write(Position.X);
+        writer.Write(Position.Y);
     }
 }

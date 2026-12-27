@@ -21,6 +21,8 @@ public interface IOutgoingPacket : IPacket {
 }
 
 public abstract class BasePacket<T> : IPacket where T : BasePacket<T>, new() {
+    private const int MaxPooled = 32; // some keep big buffers, and a lot of packets can be waiting at once after a freeze
+    
     private static readonly ConcurrentQueue<T> PacketPool = new();
 
     public static T CreatePacket() {
@@ -34,6 +36,10 @@ public abstract class BasePacket<T> : IPacket where T : BasePacket<T>, new() {
     }
 
     public void ReturnPacket() {
+        if (PacketPool.Count >= MaxPooled) {
+            return;
+        }
+
         Reset();
         PacketPool.Enqueue((T)this);
     }
