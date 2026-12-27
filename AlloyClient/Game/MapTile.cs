@@ -103,6 +103,8 @@ public class MapTile(Vector2i position) {
     
     public TileData CloneWithEdge(AtlasData uv, bool swizzle = false) {
         var tile = _data[0];
+        tile.Position.Z = tile.Position.W = 0; // only the ground itself is offset and animated, edges have to stay at the border
+        tile.Animate = Vector4.Zero;
         tile.UV = uv.ToVector4();
         tile.UVLayer = uv.Index;
         tile.Swizzle = swizzle ? 1 : 0;
