@@ -268,7 +268,8 @@ public class Entity {
     }
 
     protected virtual void DrawEntityComponents(List<EntityVertexData> targets, double time, ref float heightOffset) {
-        if (MaxHp != 0) {
+        var canDrawBars = (Properties.IsEnemy || Properties.IsPlayer) && !HasConditionEffect(ConditionEffect.Invincible) && !Properties.NoMiniMap;
+        if (MaxHp != 0 && canDrawBars) {
             HpBar.SetFill(1f * Hp / MaxHp);
             HpBar.Draw(RenderState.Position, (Vector2)RenderInfo, heightOffset, targets, time);
             heightOffset += HpBar.Height;
