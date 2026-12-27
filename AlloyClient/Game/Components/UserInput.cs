@@ -8,6 +8,7 @@ using AlloyClient.Networking.Packets.Outgoing;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Signals;
 using Alloy.Engine;
+using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Logging;
 using AlloyClient.Ui.Components.Panels;
@@ -262,7 +263,10 @@ public sealed class UserInput : DisplayObject {
             case true when key == Settings.Options:
                 OnOpenOverlay(new OptionsView());
                 break;
-            case true when key == Settings.GraphicsTest:
+            case true when key == Settings.ItemMenu && AccountData.HasCreativeRank:
+                OnOpenOverlay(new ItemMenuView());
+                break;
+            case true when key == Settings.GraphicsTest && AccountData.HasAdminRank:
                 OnOpenOverlay(new GraphicsTestView());
                 break;
             // Inventory //

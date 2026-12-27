@@ -7,6 +7,7 @@ using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.Networking.Structs.DataObjects;
 using System.Collections.Generic;
 using System.Linq;
+using AlloyClient.Data;
 using AlloyClient.Rendering;
 using AlloyClient.Game.Objects.Components;
 using AlloyClient.Rendering.VertexData;
@@ -158,7 +159,7 @@ public class Player : Entity {
         var pos = RenderState.Position;
         var info = RenderInfo.SortIdAlpha;
         
-        if (this != Map.LocalPlayer || Settings.ShowEntityNames) {
+        if (this != Map.LocalPlayer || Settings.ShowEntityNames && AccountData.HasAdminRank) {
             const float gap = 2 * Camera.EntityPixel;
             _nameTag.Draw(pos, info, heightOffset + gap, targets, time);
             heightOffset += gap + _nameTag.Height;

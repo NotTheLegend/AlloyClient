@@ -6,6 +6,7 @@ using AlloyClient.Game.Objects.Enums;
 using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.ParticleEffects;
+using AlloyClient.Data;
 using AlloyClient.Rendering;
 using AlloyClient.Utils;
 using AlloyClient.Game.Objects.Components;
@@ -100,6 +101,8 @@ public class Entity {
     public int CustomTexture;
 
     public bool PortalUsable = true;
+
+    public int OwnerAccountId = -1; // only containers have an owner, -1 is for everyone
 
     #endregion
     
@@ -297,7 +300,7 @@ public class Entity {
         DrawEntity(targets, time);
         
         var offset = SpriteBottom + BarOffset;
-        if (Settings.ShowEntityNames) {
+        if (Settings.ShowEntityNames && AccountData.HasAdminRank) {
             DrawDebugName(targets, time, ref offset);
         }
 
@@ -569,6 +572,9 @@ public class Entity {
                     break;
                 case StatsType.HasBackpack:
                     //todo
+                    break;
+                case StatsType.AccountId when Properties.Container:
+                    OwnerAccountId = stat.Value;
                     break;
                 case StatsType.PortalUsable:
                     PortalUsable = stat.Value != 0;

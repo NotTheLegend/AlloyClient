@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using AlloyClient.Data;
 using AlloyClient.Game.Objects;
 
 namespace AlloyClient.Game.Components.Hud.Chat;
@@ -10,6 +11,9 @@ public static class ChatBoxCommands {
         switch (args[0]) {
             case "/mscale":
                 SetMapScale(args);
+                return true;
+            case "/items" when AccountData.HasCreativeRank:
+                UserInput.OpenOverlay.Dispatch(new ItemMenuView());
                 return true;
             default:
                 return false;

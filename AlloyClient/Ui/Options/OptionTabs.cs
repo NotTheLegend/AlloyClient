@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.Ui.Options.Components;
@@ -68,7 +69,13 @@ public static class OptionTabs {
             new KeyOption(Settings.SetBagPriority, "Bag Priority", "This key will toggle whether bags are easier to interact with")
         ], [
             new KeyOption(Settings.FullscreenKey, "Fullscreen", "This key will toggle fullscreen mode")
-        ]
+        ],
+        ..OnlyIf(AccountData.HasCreativeRank,
+            new KeyOption(Settings.ItemMenu, "Item Menu", "This key will bring up a list of every item to choose from")
+        ),
+        ..OnlyIf(AccountData.HasAdminRank,
+            new KeyOption(Settings.GraphicsTest, "Debug: Graphics Test", "This key will bring up the graphics test")
+        )
     ];
 
     private static KeyOption[] CreateKeys() {
@@ -158,11 +165,15 @@ public static class OptionTabs {
             Toggle(Settings.AllyNotifications, "Show Ally Notifications", "This toggles whether text above other players is shown, like when they get healed", OptionsChanged.Send)
         ], [
             Toggle(Settings.AllyEntities, "Show Ally Summons", "This toggles whether what other players summon is shown, like decoys and pets", OptionsChanged.Send)
-        ], [
+        ],
+        ..OnlyIf(AccountData.HasAdminRank,
             Toggle(Settings.ShowEntityNames, "Debug: Entity Names", "This toggles whether every entity's name is shown below its sprite"),
             Toggle(Settings.DisableHitChecks, "Debug: No Hit Checks", "This toggles whether your client stops checking what shots hit. Yours won't damage enemies, but the server can still damage you")
-        ]
+        )
     ];
+
+    /// <summary> A row that accounts without the rank don't see. Whatever it changes has to check the rank too, the settings are kept when switching accounts </summary>
+    private static Option[][] OnlyIf(bool hasRank, params Option[] row) => hasRank ? [row] : [];
 
     private static ChoiceOption<bool> Toggle(ValueSetting<bool> setting, string label, string description, Action onChange = null) => new(setting, [true, false], value => value ? "On" : "Off", label, description, onChange);
 

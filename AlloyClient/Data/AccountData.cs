@@ -4,6 +4,19 @@ using System.Xml.Linq;
 namespace AlloyClient.Data;
 
 public sealed class AccountData : IGlobalData {
+
+    // Same as the server's
+    private const int CreativeRank = 50;
+    private const int AdminRank = 100;
+
+    /// <summary> Whether the current account can use the debug features </summary>
+    public static bool HasAdminRank => HasRank(AdminRank);
+
+    /// <summary> Whether the current account can use /give and the other creative commands </summary>
+    public static bool HasCreativeRank => HasRank(CreativeRank);
+
+    private static bool HasRank(int rank) => GlobalData.TryGet<AccountData>(out var account) && (account.Admin || account.Rank >= rank);
+
     public readonly int AccountId;
 
     public readonly int Rank;

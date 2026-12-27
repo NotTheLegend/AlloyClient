@@ -5,6 +5,7 @@ using AlloyClient.Game.Objects.Util;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.ParticleEffects;
+using AlloyClient.Data;
 using AlloyClient.Rendering;
 using AlloyClient.Ui.Character;
 using AlloyClient.Utils;
@@ -138,7 +139,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     }
 
     public void FixedUpdate(in GameTime gameTime) {
-        if (!Settings.DisableHitChecks && HitTest(gameTime.TotalMs)) {
+        if (!(Settings.DisableHitChecks && AccountData.HasAdminRank) && HitTest(gameTime.TotalMs)) {
             _elapsed = float.MaxValue;
             return;
         }

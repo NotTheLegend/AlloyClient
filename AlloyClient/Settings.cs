@@ -98,6 +98,7 @@ public static class Settings {
     public static readonly InputSetting ResetMScale = new(Scancode.Unknown);
     public static readonly InputSetting SetBagPriority = new(Scancode.Unknown);
     public static readonly InputSetting FullscreenKey = new(Scancode.F11);
+    public static readonly InputSetting ItemMenu = new(Scancode.F7);
     public static readonly InputSetting GraphicsTest = new(Scancode.F8); // debug: Polygon/Graphics test overlay
 
     // Mouse

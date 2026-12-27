@@ -1,5 +1,6 @@
 ﻿using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Display;
+using AlloyClient.Game.Components.Hud.Panels;
 using AlloyClient.Game.Objects;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;
@@ -37,7 +38,7 @@ public sealed class ItemTile : Sprite {
 
     public ItemDesc ItemDesc;
 
-    private bool IsEmpty => (ItemDesc?.ObjectType ?? 0) == 0;
+    public bool IsEmpty => (ItemDesc?.ObjectType ?? 0) == 0;
 
     private ItemDesc _serverItem; // what the server last sent for this slot
     private double _guessedAt; // when ItemDesc was changed without the server confirming it yet
@@ -390,6 +391,12 @@ public sealed class ItemTile : Sprite {
 
     private void Drop() {
         if (Owner != Map.LocalPlayer) return; // only your own items, not from a chest or bag
+
+        // Goes in the container that's open, a new bag is only for when it doesn't fit
+        if (ContainerPanel.FindTileFor(ItemDesc) is { } tile) {
+            SwapWith(tile);
+            return;
+        }
 
         var drop = InvDrop.CreatePacket();
         drop.SlotObject = new ObjectSlot {
