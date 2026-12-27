@@ -13,9 +13,13 @@ public class NameTag : EntityPart {
         get => _height * 1.75f;
     }
 
+    public float LineHeight { get; private set; }
+
+    private readonly float _size; // tiles per em
     private GlyphQuad[] _glyphs;
 
-    public NameTag(string name, uint color = 0xFCDF00) {
+    public NameTag(string name, uint color = 0xFCDF00, float fontSize = 12.5f) {
+        _size = fontSize * Camera.EntityPixel;
         Extra = new EntityVertexInfo(EntityVertexType.Text, false);
         Rotation = new Vector4(0, 1, 1, -1);
         Color = Color.RGB(color);
@@ -26,12 +30,11 @@ public class NameTag : EntityPart {
         if (string.IsNullOrEmpty(name))
             name = "Default";
 
-        const float size = 12.5f * Camera.EntityPixel; // tiles per em
-        
         var font = UiRender.GetFont(FontType.Bold);
         _glyphs = new GlyphQuad[name.Length];
 
-        _height = font.Ascender * size;
+        _height = font.Ascender * _size;
+        LineHeight = font.LineHeight * _size;
         
         var penX = 0f;
         for (var i = 0; i < name.Length; i++) {
@@ -42,10 +45,10 @@ public class NameTag : EntityPart {
             // y0 is the top of the glyph, glyph positions go up from the baseline but the offset goes down
             var pos = glyph.Position;
             _glyphs[i].Scale = new Vector4(
-                (pos.X1 - pos.X0) * size,
-                (pos.Y0 - pos.Y1) * size,
-                penX + (pos.X0 + pos.X1) / 2f * size,
-                _height - (pos.Y0 + pos.Y1) / 2f * size
+                (pos.X1 - pos.X0) * _size,
+                (pos.Y0 - pos.Y1) * _size,
+                penX + (pos.X0 + pos.X1) / 2f * _size,
+                _height - (pos.Y0 + pos.Y1) / 2f * _size
             );
 
             var uv = glyph.UV;
@@ -57,7 +60,7 @@ public class NameTag : EntityPart {
                 Index = glyph.TextureIndex
             };
 
-            penX += font.GetCharWidth(size, name[i], i + 1 < name.Length ? name[i + 1] : '\0');
+            penX += font.GetCharWidth(_size, name[i], i + 1 < name.Length ? name[i + 1] : '\0');
         }
 
         for (var i = 0; i < _glyphs.Length; i++) {

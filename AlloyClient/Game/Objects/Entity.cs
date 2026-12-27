@@ -170,6 +170,7 @@ public class Entity {
             "Merchant" => new Merchant(props.ObjectType),
             "GuildMerchant" => new GuildMerchant(props),
             "ClosedVaultChest" => new ClosedVaultChest(),
+            "Sign" => new Sign(),
             _ => new Entity()
         };
     }

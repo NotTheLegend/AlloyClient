@@ -146,14 +146,6 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 - **AS3 files:** `kabam/rotmg/ui/view/KeysView.as`, `kabam/rotmg/messaging/impl/GameServerConnection.as` (`onGlobalNotification`)
 - **Files:** `AlloyClient/Networking/Packets/Incoming/GlobalNotification.cs`, `AlloyClient/Game/GameScreen.cs`
 
-## Panels of interactive objects
-
-- **In:** both, except where noted.
-- **Missing:** "Change Characters" (`CharacterChanger`), the empty gift chest (`ClosedGiftChest`), signs (`Sign`), and in Raccoon choosing a name (`NameChanger`) and buying gold (`MoneyChanger`). The panels for guilds are listed under Guilds.
-- **Already here:** portals, containers, merchants, vault chests and the wardrobe.
-- **AS3 files:** `objects/`, `ui/panels/`
-- **Files:** `AlloyClient/Game/Components/Hud/InteractPanel.cs`
-
 ## Options
 
 - **In:** both, except where noted.
