@@ -148,7 +148,7 @@ public sealed class Stage : DisplayContainer {
 
     private readonly FocusOutline _focusOutline = new();
     private bool _isFocusPressed;
-    private bool _isKeyHandled;
+    private bool _isKeyDefaultPrevented;
 
     private readonly DisplayObject[] _clickTargets = new DisplayObject[5]; // one for each button, OpenTK only reports 5 on Windows and Linux
 
@@ -213,7 +213,7 @@ public sealed class Stage : DisplayContainer {
         var args = new FocusEvent(FocusEvent.FocusMove, direction);
         Focus?.DispatchEvent(args);
 
-        ShowOn(args.Stop ? Focus : FocusFinder.Find(GetFocusTargets(this), Focus, direction));
+        ShowOn(args.IsDefaultPrevented ? Focus : FocusFinder.Find(GetFocusTargets(this), Focus, direction));
     }
 
     /// <summary>
@@ -456,7 +456,7 @@ public sealed class Stage : DisplayContainer {
             _nextRepeatTime = double.MaxValue;
             var args = new ControllerEvent(ControllerEvent.ButtonDown, button);
             DispatchEvent(args);
-            if (!args.Stop) {
+            if (!args.IsDefaultPrevented) {
                 OnFocusButton(button);
             }
         } else {
@@ -477,15 +477,15 @@ public sealed class Stage : DisplayContainer {
             var args = new KeyboardEvent(KeyboardEvent.KeyDown, key, scancode, _keyboard.IsCtrlDown(), _keyboard.IsShiftDown(), _keyboard.IsAltDown());
             DispatchEvent(args);
 
-            _isKeyHandled = args.Stop;
-            if (!_isKeyHandled && IsPressKey(key)) {
+            _isKeyDefaultPrevented = args.IsDefaultPrevented;
+            if (!_isKeyDefaultPrevented && IsPressKey(key)) {
                 PressFocus();
             }
         }
 
         if (_manualTextInput.OnManualTextInputDown(key, GameTime.TotalMs)) {
             ActiveInput?.OnManualTextInput(key);
-            if (!_isKeyHandled) {
+            if (!_isKeyDefaultPrevented) {
                 OnFocusKey(key);
             }
         }

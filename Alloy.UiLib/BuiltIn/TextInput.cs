@@ -536,7 +536,7 @@ public sealed class TextInput : CompositeShape {
 
     private static void OnFocusMove(FocusEvent args) {
         if (args.Direction is FocusDirection.Left or FocusDirection.Right) { // they move the caret
-            args.StopPropagation();
+            args.PreventDefault();
         }
     }
     

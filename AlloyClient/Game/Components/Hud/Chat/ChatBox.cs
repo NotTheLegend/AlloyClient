@@ -217,7 +217,7 @@ public class ChatBox : DisplayContainer {
     }
     
     private void OnKeyDown(KeyboardEvent args) {
-        args.StopPropagation(); // tab would move the focus
+        args.PreventDefault();
         if (args.Code == Settings.Chat.Key) {
             HandleChatKey();
         } else if (args.Code == Scancode.UpArrow) {

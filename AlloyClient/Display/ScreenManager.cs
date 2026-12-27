@@ -118,7 +118,7 @@ public sealed class ScreenManager : UiContainer {
 
     private static void OnControllerDown(ControllerEvent args) {
         if (FadeScreen.Visible) {
-            args.StopPropagation();
+            args.PreventDefault();
         }
     }
 

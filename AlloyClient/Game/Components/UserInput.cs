@@ -175,7 +175,7 @@ public sealed class UserInput : DisplayObject {
     // The chat would lose the focus to the hud
     private void OnFocusMove(FocusEvent args) {
         if (!_isHudFocused && Stage.Modal == null) {
-            args.StopPropagation();
+            args.PreventDefault();
         }
     }
 
@@ -192,7 +192,7 @@ public sealed class UserInput : DisplayObject {
             return; // the stage does the rest
         }
 
-        args.StopPropagation(); // or it would use the ui as well
+        args.PreventDefault();
         if (quickAction == null && _isCursorFree && args.Button == Stage.ConfirmButton && IsOverHud(Stage.Mouse.GetMousePosition())) {
             Stage.PressCursor();
             return;
@@ -340,7 +340,7 @@ public sealed class UserInput : DisplayObject {
 
     private void OnKeyDown(KeyboardEvent args) {
         if (!IsInputDisabled()) {
-            args.StopPropagation(); // or tab and enter would use the ui as well
+            args.PreventDefault();
         }
 
         OnInputDown(Settings.GetInput(args.Code));

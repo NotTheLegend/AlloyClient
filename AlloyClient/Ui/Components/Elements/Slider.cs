@@ -73,7 +73,7 @@ public sealed class Slider : Sprite {
             return;
         }
 
-        args.StopPropagation();
+        args.PreventDefault();
         var step = (_max - _min) * FocusStep;
         SetValue(Value + (args.Direction == FocusDirection.Left ? -step : step));
         DispatchEvent(new Event(Event.Changed));

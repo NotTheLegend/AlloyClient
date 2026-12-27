@@ -47,6 +47,14 @@ public class Event(EventType<Event> type, EventMod mods = EventMod.None) {
     
     public void StopImmediatePropagation() => ImmediateStop = Stop = true;
     
+    public bool IsDefaultPrevented { get; private set; }
+    
+    /// <summary>
+    /// Only KeyDown, ButtonDown and FocusMove have a default: moving, pressing or closing something with the focus.
+    /// Other listeners still get the event, and typing in a <see cref="BuiltIn.TextInput"/> still works
+    /// </summary>
+    public void PreventDefault() => IsDefaultPrevented = true;
+    
     public static readonly EventType<Event> AddedToStage = "addedToStage";
     public static readonly EventType<Event> RemovedFromStage = "removedFromStage";
     public static readonly EventType<Event> Added = "added";

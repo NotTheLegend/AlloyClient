@@ -61,11 +61,11 @@ public sealed class KeyOption : Option {
     }
 
     private void OnControllerDown(ControllerEvent args) {
-        args.StopPropagation();
+        args.PreventDefault();
         StopListening();
     }
 
-    private static void OnKeyDown(KeyboardEvent args) => args.StopPropagation(); // or it moves the focus as well
+    private static void OnKeyDown(KeyboardEvent args) => args.PreventDefault();
 
     private void OnKeyUp(KeyboardEvent args) {
         StopListening();
