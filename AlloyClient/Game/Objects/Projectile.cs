@@ -39,6 +39,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     private bool _reportHits; // readonly
     private bool _showDamage; // readonly
     private EntityTexture _texture; // readonly
+    private uint _color; // readonly
     private float _size; // readonly
     private float _shadowSize; // readonly
     private float _angleCorrection; // readonly
@@ -69,6 +70,8 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _reportHits = entity == Map.LocalPlayer && !isServerShot;
         _showDamage = entity == Map.LocalPlayer || Settings.AllyDamage;
         _texture = EntityTexture.CreateProjectile(GetTexture(objDesc.ObjectType));
+        var color = ObjectLibrary.TypeToTextureData[objDesc.ObjectType].DominantColor;
+        _color = (uint)(color.R << 16 | color.G << 8 | color.B);
         _size = (projDesc.Size >= 0 ? projDesc.Size : 100) / Entity.DefaultScale; // 0 is invisible
         _shadowSize = ShadowScale * Camera.EntityScale * (objDesc.ShadowSize / Entity.DefaultScale);
         _angleCorrection = objDesc.AngleCorrection * MathHelper.PiOver4;
@@ -131,7 +134,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         }
 
         
-        return MoveTo(newPos);
+        return MoveTo(newPos, (float)gameTime.ElapsedMs / 1000);
     }
 
     public void FixedUpdate(in GameTime gameTime) {
@@ -161,24 +164,33 @@ public sealed class Projectile : IResettable { // TODO: make struct
 
     public ShadowData DrawShadow() => new (_position, _shadowSize, Color.Black);
     
-    private bool MoveTo(Vector2 pos) {
+    private bool MoveTo(Vector2 pos, float dt) {
         if (Vector2.Truncate(pos) != Vector2.Truncate(_position)) {
             var tile = Map.LookupTile(pos);
-
-            if (tile == null || tile.Type == 0xFF) {
-                return false; // TODO: hit effect
-            }
-        
-            if (tile.OccupiedObject != null) {
-                var obj = tile.OccupiedObject.Properties;
-                if ((!obj.IsEnemy || _damagePlayers) && (obj.EnemyOccupySquare || !_passesCover && obj.OccupySquare)) {
-                    return false; // TODO: hit effect
+            if (IsBlocked(tile)) {
+                if (tile?.OccupiedObject != null) {
+                    WorldEffects.Collision(_position, (pos - _position) / dt, _color); // from where it was, the wall would hide them
                 }
+
+                return false;
             }
         }
         
         _position = pos;
         return true;
+    }
+
+    private bool IsBlocked(MapTile tile) {
+        if (tile == null || tile.Type == 0xFF) {
+            return true;
+        }
+
+        if (tile.OccupiedObject == null) {
+            return false;
+        }
+
+        var obj = tile.OccupiedObject.Properties;
+        return (!obj.IsEnemy || _damagePlayers) && (obj.EnemyOccupySquare || !_passesCover && obj.OccupySquare);
     }
     
     private bool IsPierced(Entity target) => _armorPiercing || target.HasConditionEffect(ConditionEffect.ArmorBroken);

@@ -93,7 +93,7 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Particles and world effects
 
 - **In:** both.
-- **Missing:** inspired and fade to black from `ShowEffect`, throwing the sprite of an object instead of particles, effects from the XMLs other than the fountain and custom particles (gas, vents, bubbles), particles when a shot hits a wall, blood colors, and the death and level up effects.
+- **Missing:** inspired and fade to black from `ShowEffect`, throwing the sprite of an object instead of particles, effects from the XMLs other than the fountain and custom particles (gas, vents, bubbles), blood colors, and the death and level up effects.
 - **Already here:** fountain and hit effects, and everything else that's sent with `ShowEffect`.
 - **AS3 files:** `objects/particles/`, `kabam/rotmg/messaging/impl/GameServerConnection.as` (`onShowEffect`)
 - **Files:** `AlloyClient/ParticleEffects/`, `AlloyClient/Networking/Packets/Incoming/ShowEffect.cs`

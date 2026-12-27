@@ -12,6 +12,7 @@ public class SparkEffect : ParticleEffect {
 
     private float _dx;
     private float _dy;
+    private readonly bool _shrinks = true;
 
     public SparkEffect(int size, uint color, int lifetime, float z, Vector2 start, Vector2 end) {
         _startingSize = size;
@@ -21,11 +22,12 @@ public class SparkEffect : ParticleEffect {
         _particle = new ParticleData(new Vector3(start, z), GetColor(color));
     }
 
-    public SparkEffect(int size, uint color, int lifetime, float z, float dx, float dy, float x, float y) {
+    public SparkEffect(int size, uint color, int lifetime, float z, float dx, float dy, float x, float y, bool shrinks = true) {
         _startingSize = size;
         _lifeTime = _timeLeft = lifetime;
         _dx = dx;
         _dy = dy;
+        _shrinks = shrinks;
         _particle = new ParticleData(new Vector3(x, y, z), GetColor(color));
     }
 
@@ -36,7 +38,7 @@ public class SparkEffect : ParticleEffect {
         var delta = (float)(dt / 1000.0);
         _particle.Position.X += _dx * delta;
         _particle.Position.Y += _dy * delta;
-        _particle.Position.W = (float)(_timeLeft / _lifeTime * _startingSize / 100d);
+        _particle.Position.W = (float)((_shrinks ? _timeLeft / _lifeTime : 1d) * _startingSize / 100d);
 
         Map.AddParticle(_particle);
         return true;

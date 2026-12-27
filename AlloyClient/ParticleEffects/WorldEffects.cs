@@ -12,6 +12,7 @@ public static class WorldEffects {
     private const int LinePoints = 30;
     private const int PoisonPoints = 10;
     private const int LightningSize = 200;
+    private const int CollisionPoints = 3;
 
     // Bigger ones get more particles
     public static void Nova(Vector2 center, float radius, uint color) {
@@ -67,6 +68,17 @@ public static class WorldEffects {
         var points = GetCount(PoisonPoints);
         for (var i = 0; i < points; i++) {
             AddSpark(position, 100, color, 400, 4f, 0.75f);
+        }
+    }
+
+    /// <summary> A shot that hit something, it bounces back a bit </summary>
+    /// <param name="velocity"> Of the shot, in tiles per second </param>
+    public static void Collision(Vector2 position, Vector2 velocity, uint color) {
+        var points = GetCount(CollisionPoints);
+        for (var i = 0; i < points; i++) {
+            var spread = new Vector2(Random.Shared.PlusMinus(1.6f), Random.Shared.PlusMinus(1.6f));
+            var speed = velocity * -0.13f + spread;
+            Map.AddParticleEffect(new SparkEffect(100, color, Random.Shared.Next(200, 300), 0.5f, speed.X, speed.Y, position.X, position.Y, false));
         }
     }
 
