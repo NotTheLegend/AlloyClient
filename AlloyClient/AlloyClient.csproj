@@ -46,29 +46,29 @@
     
     <ItemGroup>
       <None Remove="AdditionalFiles\Shadow.vert" />
-      <EmbeddedResource Include="AdditionalFiles\Shadow.vert" />
+      <EmbeddedResource Include="Shaders\Shadow.vert" />
       <None Remove="AdditionalFiles\Shadow.frag" />
-      <EmbeddedResource Include="AdditionalFiles\Shadow.frag" />
+      <EmbeddedResource Include="Shaders\Shadow.frag" />
       <None Remove="AdditionalFiles\Particle.vert" />
-      <EmbeddedResource Include="AdditionalFiles\Particle.vert" />
+      <EmbeddedResource Include="Shaders\Particle.vert" />
       <None Remove="AdditionalFiles\Particle.frag" />
-      <EmbeddedResource Include="AdditionalFiles\Particle.frag" />
+      <EmbeddedResource Include="Shaders\Particle.frag" />
       <None Remove="AdditionalFiles\Object.vert" />
-      <EmbeddedResource Include="AdditionalFiles\Object.vert" />
+      <EmbeddedResource Include="Shaders\Object.vert" />
       <None Remove="AdditionalFiles\Object.frag" />
-      <EmbeddedResource Include="AdditionalFiles\Object.frag" />
+      <EmbeddedResource Include="Shaders\Object.frag" />
       <None Remove="AdditionalFiles\Connected.vert" />
-      <EmbeddedResource Include="AdditionalFiles\Connected.vert" />
+      <EmbeddedResource Include="Shaders\Connected.vert" />
       <None Remove="AdditionalFiles\Connected.frag" />
-      <EmbeddedResource Include="AdditionalFiles\Connected.frag" />
+      <EmbeddedResource Include="Shaders\Connected.frag" />
       <None Remove="AdditionalFiles\Model.vert" />
-      <EmbeddedResource Include="AdditionalFiles\Model.vert" />
+      <EmbeddedResource Include="Shaders\Model.vert" />
       <None Remove="AdditionalFiles\Model.frag" />
-      <EmbeddedResource Include="AdditionalFiles\Model.frag" />
+      <EmbeddedResource Include="Shaders\Model.frag" />
       <None Remove="AdditionalFiles\Ground.vert" />
-      <EmbeddedResource Include="AdditionalFiles\Ground.vert" />
+      <EmbeddedResource Include="Shaders\Ground.vert" />
       <None Remove="AdditionalFiles\Ground.frag" />
-      <EmbeddedResource Include="AdditionalFiles\Ground.frag" />
+      <EmbeddedResource Include="Shaders\Ground.frag" />
     </ItemGroup>
     
     <Target Name="RestoreDotnetTools" BeforeTargets="Restore">
