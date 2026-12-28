@@ -25,6 +25,12 @@ public static class AssetParser {
             var root = XElement.Parse(File.ReadAllText(xmlFile));
             Parallel.ForEach(root.Elements("Ground"), ParseGround);
 
+            foreach (var region in root.Elements("Region")) {
+                var props = new RegionProperties(region);
+                lock (RegionLibrary.TypeToRegion)
+                    RegionLibrary.TypeToRegion.TryAdd(props.Type, props);
+            }
+
             var objectContainer = root.Elements("Object");
             Parallel.ForEach(objectContainer, gameObject => {
                 var props = new ObjectProperties(gameObject);

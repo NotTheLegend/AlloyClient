@@ -17,6 +17,9 @@ public interface IIncomingPacket : IPacket {
 }
 
 public interface IOutgoingPacket : IPacket {
+    /// <summary> At least as many bytes as it writes, only for the ones that can be really big </summary>
+    int MaxSize => 0;
+
     void Write(ref SpanWriter writer);
 }
 
@@ -55,6 +58,8 @@ public abstract class IncomingPacket<T> : BasePacket<T>, IIncomingPacket where T
 }
 
 public abstract class OutgoingPacket<T> : BasePacket<T>, IOutgoingPacket where T : OutgoingPacket<T>, new() {
+    public virtual int MaxSize => 0;
+
     public abstract void Write(ref SpanWriter writer);
 }
 

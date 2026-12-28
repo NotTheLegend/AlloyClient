@@ -1,5 +1,6 @@
 ﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Data;
+using AlloyClient.Ui.MapEditor;
 using AlloyClient.Utils;
 
 namespace AlloyClient.Ui;
@@ -26,8 +27,12 @@ public static class SliceLibrary {
         CreateSlice(TooltipBackgroundLarge, 30, 30, "tooltipBackgroundLarge");
         CreateSlice(TooltipBackgroundMedium, 20, 20, "tooltipBackgroundMedium");
         CreateSlice(TooltipBackgroundSmall, 10, 10, "tooltipBackgroundSmall");
+
+        EditorStyle.LoadSlices(CreateSlice);
     }
     
+    private static void CreateSlice(string lookup, int x, int y) => CreateSlice(lookup, x, y, lookup, false);
+
     private static void CreateSlice(string lookup, int x, int y, string atlasLookup, bool padding = true, int lookupIndex = 0) {
         if (SliceLookup.CheckLookup(lookup)) throw new Exception($"Already contains data for lookup: {lookup}");
         

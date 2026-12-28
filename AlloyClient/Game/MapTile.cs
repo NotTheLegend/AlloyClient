@@ -63,6 +63,16 @@ public class MapTile(Vector2i position) {
         _walls = isWall ? _walls | bit : _walls & ~bit;
     }
 
+    /// <param name="tiles"> The 9 around it, same as in <see cref="Rebuild"/> </param>
+    public void FindWalls(ReadOnlySpan<MapTile> tiles) {
+        _walls = 0;
+        for (var i = 0; i < tiles.Length; i++) {
+            if (IsWall(tiles[i]?.OccupiedObject)) {
+                _walls |= 1 << i;
+            }
+        }
+    }
+
     private void SetMinimapColor(Entity entity) {
         if (entity != null && entity.Properties.Static && entity.Properties.OccupySquare && !entity.Properties.NoMiniMap) {
             MinimapTexture.UncoverTile(X, Y, entity.GetDominateColor());

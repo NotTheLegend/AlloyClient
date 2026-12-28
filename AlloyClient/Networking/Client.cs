@@ -20,6 +20,10 @@ public static class Client {
     public const int RECV_BUFFER_SIZE = 0x40000;
     public const int SEND_BUFFER_SIZE = 0x10000;
 
+    // Same as the server's
+    private const int NexusId = -1;
+    private const int TestMapId = -2;
+
     public static readonly ILogger Logger = ILogger.CreateLogger(nameof(Client));
 
     private static readonly ConcurrentQueue<IIncomingPacket> IncomingQueue = new();
@@ -56,7 +60,8 @@ public static class Client {
         _receiveState.Reset();
     }
 
-    public static async void Connect(string ip, ushort port) {
+    /// <param name="testMap"> A .jm map from the editor, to enter it instead of the usual world. Null for that one </param>
+    public static async void Connect(string ip, ushort port, string testMap = null) {
         IsDisconnected = false;
         Reset();
 
@@ -100,7 +105,7 @@ public static class Client {
 
         Logger.Log(LogLevel.Information, "Connected to server.");
 
-        SendHello();
+        SendHello(testMap);
 
         Task.Run(ReceiveLoop);
     }
@@ -210,11 +215,13 @@ public static class Client {
                 break;
             }
 
-            if (_sendState.OnDataSent(args))
-                if (_socket.SendAsync(_sendSAEA))
-                    break;
+            if (!_sendState.OnDataSent(args)) {
+                break;
+            }
 
-            break;
+            if (_socket.SendAsync(_sendSAEA)) { // continues here once it's done
+                break;
+            }
         }
     }
 
@@ -241,14 +248,14 @@ public static class Client {
         IsDisconnected = true;
     }
 
-    private static void SendHello() {
+    private static void SendHello(string testMap) {
         var login = GlobalData.Get<LoginData>();
         var hello = Hello.CreatePacket();
         hello.BuildVersion = Settings.BuildVersion;
-        hello.GameId = -1;
+        hello.GameId = testMap == null ? NexusId : TestMapId;
         hello.Username = login.Username;
         hello.Password = login.Password;
-        hello.MapJSON = "";
+        hello.MapJSON = testMap ?? "";
         QueuePacket(hello);
     }
 }

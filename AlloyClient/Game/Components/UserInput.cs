@@ -100,6 +100,10 @@ public sealed class UserInput : DisplayObject {
     }
 
     public static void EscapeToNexus() {
+        if (GameScreen.GameSprite.LeaveTestMap()) {
+            return;
+        }
+
         if (Map.Name == Const.NexusName || Client.IsReconnecting) {
             return;
         }

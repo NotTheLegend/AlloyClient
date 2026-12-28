@@ -15,7 +15,8 @@ using OpenTK.Graphics.OpenGL;
 
 namespace AlloyClient.Game;
 
-public class TileMap {
+/// <param name="createChunks"> Whether looking at a tile is enough to load its chunk. Without it, only the ones from <see cref="AddChunk"/> have tiles </param>
+public class TileMap(bool createChunks = true) {
     
     public const int ChunkSize = 16;
     public const int ChunkArea = ChunkSize * ChunkSize;
@@ -30,6 +31,8 @@ public class TileMap {
     private int _height;
     
     private readonly Dictionary<Vector2i, TileChunk> _chunks = [];
+
+    public bool HasBlends = true; // the ones that can't be seen without it always have them
 
     public MapTile this[Vector2i coords] => Get(coords);
 
@@ -50,6 +53,10 @@ public class TileMap {
 
     public bool TryGetChunk(Vector2i chunkCoords, out TileChunk chunk) => _chunks.TryGetValue(chunkCoords, out chunk);
     
+    public void AddChunk(Vector2i chunkCoords) => _chunks[chunkCoords] = new TileChunk();
+
+    public void RemoveChunk(Vector2i chunkCoords) => _chunks.Remove(chunkCoords);
+
     public void Clear() => _chunks.Clear();
     
     private MapTile Get(Vector2i coords) {
@@ -60,6 +67,10 @@ public class TileMap {
         var chunkId = new Vector2i(coords.X / ChunkSize, coords.Y / ChunkSize);
 
         if (!_chunks.TryGetValue(chunkId, out var chunk)) {
+            if (!createChunks) {
+                return null;
+            }
+
             chunk = _chunks[chunkId] = new TileChunk();
         }
 
@@ -143,7 +154,8 @@ public static class Map {
     public static bool AllowPlayerTeleport;
     public static bool ShowDisplays;
     
-    private static readonly TileMap Tiles = new ();
+    private static readonly TileMap GameTiles = new ();
+    private static TileMap Tiles = GameTiles;
     public static readonly RenderStorage EntityStorage = new();
     public static readonly Dictionary<int, Player> Players = new();
     public static readonly Dictionary<int, Entity> Entities = new(); // todo: add players to separate dic for minimap prio
@@ -254,11 +266,7 @@ public static class Map {
         }
     }
     
-    private static readonly int[] SlotVersions = new int[VisibleChunks];
-    private static readonly int[] DrawFirst = new int[VisibleChunks];
-    private static readonly int[] DrawCount = new int[VisibleChunks];
-    private static readonly int[] TopFirst = new int[VisibleChunks];
-    private static readonly int[] TopCount = new int[VisibleChunks];
+    private static TileChunkRenderer _chunkRenderer; // needs the window, so it's made for the first frame
 
     private static Vector2i _cameraChunk;
 
@@ -269,69 +277,33 @@ public static class Map {
         return Math.Abs(offset.X) <= ViewRadiusX && Math.Abs(offset.Y) <= ViewRadiusY;
     }
 
-    private static int ChunkToSlot(Vector2i coords) {
-        return ChunkMod(coords.X, ViewDiameterX) + ChunkMod(coords.Y, ViewDiameterY) * ViewDiameterX;
-        static int ChunkMod(int value, int size) => (value % size + size) % size;
+    public static bool IsEditing => Tiles != GameTiles;
+
+    /// <summary> Everything that looks at the tiles uses these from now on, null for the ones of the game </summary>
+    public static void UseTiles(TileMap tiles) {
+        Tiles = tiles ?? GameTiles;
+        ConnectedObjectsChanged = true;
     }
 
     public static void Draw(in GameTime gameTime, in Camera camera) {
+        _chunkRenderer ??= new TileChunkRenderer(ViewDiameterX, ViewDiameterY);
+        Draw(gameTime, camera, _chunkRenderer, _cameraChunk - new Vector2i(ViewRadiusX, ViewRadiusY), EntityStorage);
+    }
+
+    /// <param name="firstChunk"> The one at the top left, the renderer knows how many are after it </param>
+    public static void Draw(in GameTime gameTime, in Camera camera, TileChunkRenderer chunks, Vector2i firstChunk, RenderStorage storage) {
         GL.Disable(EnableCap.DepthTest);
         GL.Disable(EnableCap.CullFace);
 
         LastGameTime = gameTime;
 
-        #region Tile
-        
-        var firstChunk = _cameraChunk - new Vector2i(ViewRadiusX, ViewRadiusY);
-        var draws = 0;
-        var topDraws = 0;
-        var tileCount = 0;
-
-        for (var i = 0; i < VisibleChunks; i++) {
-            var coords = firstChunk + new Vector2i(i % ViewDiameterX, i / ViewDiameterX);
-            if (!Tiles.TryGetChunk(coords, out var chunk)) {
-                continue;
-            }
-
-            var slot = ChunkToSlot(coords);
-            if (SlotVersions[slot] != chunk.Version) {
-                var data = chunk.BuildData();
-                if (data.Length > 0) {
-                    Render.UploadTileChunk(slot, data);
-                }
-
-                if (chunk.TopCount > 0) {
-                    Render.UploadTopChunk(slot, chunk.Tops);
-                }
-
-                SlotVersions[slot] = chunk.Version;
-            }
-
-            if (chunk.RenderCount == 0) {
-                continue;
-            }
-
-            DrawFirst[draws] = slot * TileMap.ChunkRenderSize * 6;
-            DrawCount[draws] = chunk.RenderCount * 6;
-            draws++;
-            tileCount += chunk.RenderCount;
-
-            if (chunk.TopCount > 0) {
-                TopFirst[topDraws] = Render.GetTopStart(slot) * 6;
-                TopCount[topDraws] = chunk.TopCount * 6;
-                topDraws++;
-            }
-        }
-
-        Render.DrawTileChunks(DrawFirst.AsSpan(0, draws), DrawCount.AsSpan(0, draws), tileCount);
-        
-        #endregion
+        chunks.Draw(Tiles, firstChunk);
 
         #region Ground objects
 
         // Part of the floor: over the tiles, under everything else. There's no depth test yet, so they never cover anything
         RenderTargets.Clear();
-        foreach (var entity in EntityStorage[ModelType.PbTile]) {
+        foreach (var entity in storage[ModelType.PbTile]) {
             if (entity.Visible) {
                 entity.Draw(RenderTargets, gameTime.TotalMs);
             }
@@ -346,7 +318,7 @@ public static class Map {
 
         Render.StartDrawShadow();
 
-        foreach (var entity in EntityStorage[ModelType.PbObject]) {
+        foreach (var entity in storage[ModelType.PbObject]) {
             if (entity.Visible) {
                 entity.DrawShadow();
             }
@@ -377,9 +349,9 @@ public static class Map {
         
         Render.StartDrawModel();
 
-        for (var i = 0; i < EntityStorage.Types.Length; i++) {
+        for (var i = 0; i < storage.Types.Length; i++) {
             var type = (ModelType)i;
-            var list = EntityStorage.Types[i];
+            var list = storage.Types[i];
             if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected) continue;
 
             Render.SetEntityModel(type);
@@ -396,7 +368,7 @@ public static class Map {
         }
 
         if (ConnectedObjectsChanged) {
-            UpdateConnectedObjects();
+            UpdateConnectedObjects(storage);
         }
 
         Render.DrawConnected();
@@ -405,7 +377,7 @@ public static class Map {
         
         Render.StartDrawEntity();
         
-        foreach (var entity in EntityStorage[ModelType.PbObject]) {
+        foreach (var entity in storage[ModelType.PbObject]) {
             if (entity.Visible) {
                 entity.Draw(RenderTargets, gameTime.TotalMs);
             }
@@ -422,14 +394,14 @@ public static class Map {
 
         // Like ceilings, players can't see themselves under one
         GL.Disable(EnableCap.DepthTest);
-        Render.DrawTopChunks(TopFirst.AsSpan(0, topDraws), TopCount.AsSpan(0, topDraws));
+        chunks.DrawTops();
     }
 
-    private static void UpdateConnectedObjects() {
+    private static void UpdateConnectedObjects(RenderStorage storage) {
         ConnectedObjectsChanged = false;
         ConnectedVertices.Clear();
 
-        foreach (var entity in EntityStorage[ModelType.Connected]) {
+        foreach (var entity in storage[ModelType.Connected]) {
             ((ConnectedObject)entity).AddVertices(ConnectedVertices);
         }
 
@@ -476,9 +448,30 @@ public static class Map {
             }
         }
         
-        tile.Rebuild(RebuildData);
+        if (Tiles.HasBlends || tile.IsComposite) {
+            tile.Rebuild(RebuildData);
+        }
+
         ConnectedObjectsChanged |= tile.OccupiedObject is ConnectedObject; // sides next to unknown tiles are black
         Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
+    }
+
+    /// <summary> For maps that are loaded in parts. The chunk has all of its tiles and entities, but they and the ones around it don't know about each other yet </summary>
+    public static void OnChunkLoaded(Vector2i chunk) {
+        var start = chunk * TileMap.ChunkSize;
+        for (var y = start.Y - 1; y <= start.Y + TileMap.ChunkSize; y++) {
+            for (var x = start.X - 1; x <= start.X + TileMap.ChunkSize; x++) {
+                if (!LookupTile(x, y, out var tile)) {
+                    continue;
+                }
+
+                RebuildTile(tile);
+                tile.FindWalls(RebuildData);
+                (tile.OccupiedObject as Wall)?.ResetNeighbors();
+            }
+        }
+
+        Array.Clear(RebuildData);
     }
 
     /// <summary> The tiles around walls are darker, and composite ones don't continue the ground under them </summary>

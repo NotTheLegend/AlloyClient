@@ -16,7 +16,14 @@ public sealed class Wall(int height) : Entity {
 
     private readonly int _height = height; // in tiles
 
+    private static readonly Dictionary<AtlasData, bool> SeeThroughTextures = [];
+
+    private AtlasData _sideTexture;
     private AtlasData _topTexture;
+    private bool? _isSeeThrough; // null until it's needed
+
+    /// <summary> Has holes, like the ones made of spider webs. What's behind or under it can be seen </summary>
+    public bool IsSeeThrough => _isSeeThrough ??= HasHoles(_sideTexture) || HasHoles(_topTexture);
 
     private readonly MapTile[] _neighbors = new MapTile[FaceSides.Length]; // same order, null outside the map
     private Vector2i? _neighborsOf; // the tile they were looked up from
@@ -27,6 +34,22 @@ public sealed class Wall(int height) : Entity {
     public override void SetTexture(AtlasData texture, bool attackFrame) {
         texture.RemovePadding();
         RenderState.SetTexture(texture);
+        _sideTexture = texture;
+        _isSeeThrough = null;
+    }
+
+    /// <param name="texture"> Without padding </param>
+    private static bool HasHoles(AtlasData texture) {
+        if (!texture.HasArea) {
+            return true;
+        }
+
+        if (!SeeThroughTextures.TryGetValue(texture, out var hasHoles)) {
+            var pixels = Main.Atlas.Textures.GetPixels(texture.Index, texture.RawU(), texture.RawV(), texture.RawW(), texture.RawH());
+            hasHoles = SeeThroughTextures[texture] = Array.Exists(pixels, pixel => pixel.A < 128); // the same ones that Object.frag discards
+        }
+
+        return hasHoles;
     }
     
     public override Color GetDominateColor() => TextureData.TopTexture.DominantColor;
@@ -39,12 +62,16 @@ public sealed class Wall(int height) : Entity {
 
         _topTexture = TextureData.GetTopTexture();
         _topTexture.RemovePadding();
+        _isSeeThrough = null;
     }
 
     public override void UpdateDepth(in Matrix4 matrix) {
         Vector3.TransformPerspective(new Vector3(TileCorner + new Vector2(0.5f), 0), matrix, out var pos);
         RenderInfo.SortId = 0.5f + 0.4f * pos.Y + DepthOffset;
     }
+
+    /// <summary> Has to be called when the tiles around it aren't the same ones anymore </summary>
+    public void ResetNeighbors() => _neighborsOf = null;
 
     private void FindNeighbors() {
         var tile = new Vector2i((int)X, (int)Y);
@@ -58,13 +85,13 @@ public sealed class Wall(int height) : Entity {
         }
     }
 
-    /// <summary> Sides against another wall or a tile we haven't seen are plain black, there's nothing to see them from </summary>
+    /// <summary> Sides against another wall or a tile we haven't seen are plain black, there's nothing to see them from. Unless that wall has holes </summary>
     private static bool IsBlackedOut(MapTile neighbor, int level) {
         if (neighbor == null || neighbor.Type == Const.DefaultTile) {
             return true;
         }
 
-        return neighbor.OccupiedObject is Wall wall && level < wall._height; // higher walls still show above lower ones
+        return neighbor.OccupiedObject is Wall { IsSeeThrough: false } wall && level < wall._height; // higher walls still show above lower ones
     }
 
     public override void Draw(List<EntityVertexData> targets, double time) {

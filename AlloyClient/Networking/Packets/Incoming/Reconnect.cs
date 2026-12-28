@@ -18,6 +18,10 @@ public class Reconnect : IncomingPacket<Reconnect> {
     }
 
     public override void Handle() {
+        if (GameScreen.GameSprite.LeaveTestMap()) {
+            return;
+        }
+
         Map.Entities.Clear();
         Map.EntityStorage.Clear();
 

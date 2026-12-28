@@ -1,4 +1,6 @@
-﻿namespace AlloyClient.Networking.Packets.Outgoing;
+﻿using System.Text;
+
+namespace AlloyClient.Networking.Packets.Outgoing;
 
 public class Hello : OutgoingPacket<Hello> {
     public string BuildVersion;
@@ -8,6 +10,8 @@ public class Hello : OutgoingPacket<Hello> {
     public string MapJSON;
 
     public override PacketId PacketId => PacketId.Hello;
+
+    public override int MaxSize => Encoding.UTF8.GetMaxByteCount(BuildVersion.Length + Username.Length + Password.Length) + Encoding.UTF8.GetByteCount(MapJSON) + 32; // test maps
 
     public override void Reset() {
         BuildVersion = string.Empty;

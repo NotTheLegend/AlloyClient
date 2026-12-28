@@ -211,6 +211,13 @@ public class Entity {
         EffectIcons = new EffectIcons(this);
     }
 
+    public void SetName(string name) {
+        if (Name != name) {
+            Name = string.Intern(name);
+            OnNameChanged(Name);
+        }
+    }
+
     protected virtual void OnNameChanged(string name) { }
 
     public virtual Color GetDominateColor() => TextureData.DominantColor;
@@ -225,6 +232,12 @@ public class Entity {
             return;
         }
         
+        UpdateDepth(matrix);
+    }
+
+    /// <summary> For when the ones that can't be seen don't exist in the first place, like in the map editor </summary>
+    public void Show(in Matrix4 matrix) {
+        Visible = true;
         UpdateDepth(matrix);
     }
 
@@ -325,7 +338,7 @@ public class Entity {
         DrawEntity(targets, time);
         
         var offset = SpriteBottom + BarOffset;
-        if (Settings.ShowEntityNames && AccountData.HasAdminRank) {
+        if (Settings.ShowEntityNames && AccountData.HasAdminRank && !Map.IsEditing) {
             DrawLabel(string.IsNullOrEmpty(Name) ? Properties.DisplayName : Name, targets, time, ref offset);
         } else if (Properties.ShowName && !string.IsNullOrEmpty(Name) && Name != Properties.ObjectId) { // the id is what the server sends when it doesn't have one
             DrawLabel(Name, targets, time, ref offset);
@@ -538,10 +551,7 @@ public class Entity {
                     ConnectType = stat.Value;
                     break;
                 case StatsType.Name:
-                    if (Name != stat.Text) {
-                        Name = string.Intern(stat.Text);
-                        OnNameChanged(Name);
-                    }
+                    SetName(stat.Text);
                     break;
                 case StatsType.Texture1:
                     if (stat.Value == Texture1Id) {
