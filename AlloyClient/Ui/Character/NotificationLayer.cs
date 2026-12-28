@@ -14,6 +14,8 @@ public class NotificationLayer : Sprite {
     private const int Lifetime = 1000;
     private const int EffectLifetime = 3000;
     private const int EffectGap = 500;
+    private const uint LevelUpColor = 0x00FF00;
+    private const int LevelUpLifetime = 2000;
 
     private static readonly Queue<StatusData> TextQueue = new();
     private readonly List<CharacterStatusText> _list = [];
@@ -27,6 +29,8 @@ public class NotificationLayer : Sprite {
             AddDamage(en, $"-{damage}", pierced ? PiercedColor : Red);
         }
     }
+
+    public static void AddLevelUp(Entity en) => AddStatusText(en, "Level Up!", LevelUpColor, LevelUpLifetime);
 
     // All over the place, so they don't cover each other
     private static void AddDamage(Entity en, string text, uint color) => AddStatusText(en, text, color, Lifetime, scattered: true);

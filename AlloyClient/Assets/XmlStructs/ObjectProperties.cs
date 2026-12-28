@@ -57,6 +57,7 @@ public class ObjectProperties {
     public readonly bool Container;
     public readonly bool LockedPortal;
     public readonly bool RealmPortal;
+    public readonly bool ShowName; // the one from the server, below it
     
     public readonly bool Loot;
     public readonly string HitSound;
@@ -157,6 +158,7 @@ public class ObjectProperties {
         Container = e.HasElement("Container");
         LockedPortal = e.HasElement("LockedPortal");
         RealmPortal = e.HasElement("RealmPortal");
+        ShowName = RealmPortal || e.HasElement("ShowName") || e.HasElement("NexusPortal");
 
         Equipment = [];
         var equipment = e.GetValue<string>("Equipment");

@@ -164,7 +164,8 @@ public static class OptionTabs {
             Toggle(Settings.AllyParticles, "Show Ally Particles", "This toggles whether effects of other players' abilities are shown", OptionsChanged.Send),
             Toggle(Settings.AllyNotifications, "Show Ally Notifications", "This toggles whether text above other players is shown, like when they get healed", OptionsChanged.Send)
         ], [
-            Toggle(Settings.AllyEntities, "Show Ally Summons", "This toggles whether what other players summon is shown, like decoys and pets", OptionsChanged.Send)
+            Toggle(Settings.AllyEntities, "Show Ally Summons", "This toggles whether what other players summon is shown, like decoys and pets", OptionsChanged.Send),
+            Toggle(Settings.AmbientOcclusion, "Ambient Occlusion", "This toggles whether the ground gets darker next to walls")
         ],
         ..OnlyIf(AccountData.HasAdminRank,
             Toggle(Settings.ShowEntityNames, "Debug: Entity Names", "This toggles whether every entity's name is shown below its sprite"),

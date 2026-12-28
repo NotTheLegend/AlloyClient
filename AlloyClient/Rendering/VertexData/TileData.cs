@@ -13,9 +13,9 @@ public struct TileData(Vector4 posOffset, Vector4 uv, Vector4 animate, Vector4 m
     public float Swizzle;
     public int UVLayer;
     public int MaskLayer;
-    private int _padding;
+    public int Walls; // which of the tiles around it have one, see MapTile
 
-    public override int GetHashCode() => HashCode.Combine(Position, UV, Animate, Mask, Swizzle, UVLayer, MaskLayer);
+    public override int GetHashCode() => HashCode.Combine(Position, UV, Animate, Mask, Swizzle, UVLayer, MaskLayer, Walls);
 
     public override string ToString() {
         return "{{TextureCoordinate:" + UV + "}}";
@@ -28,7 +28,8 @@ public struct TileData(Vector4 posOffset, Vector4 uv, Vector4 animate, Vector4 m
                left.Mask == right.Mask &&
                left.Swizzle == right.Swizzle &&
                left.UVLayer == right.UVLayer &&
-               left.MaskLayer == right.MaskLayer;
+               left.MaskLayer == right.MaskLayer &&
+               left.Walls == right.Walls;
     }
 
     public static bool operator !=(TileData left, TileData right) {

@@ -5,6 +5,8 @@ using AlloyClient.Networking;
 using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.Networking.Structs.DataObjects;
+using AlloyClient.ParticleEffects;
+using AlloyClient.Ui.Character;
 using System.Collections.Generic;
 using System.Linq;
 using AlloyClient.Data;
@@ -25,6 +27,10 @@ public class Player : Entity {
     
     public const int TeleportCooldownMs = 10 * 1000;
     public const float MaxSinkLevel = 18;
+
+    private const double SinkInterval = 200; // between each level
+    private const float SlideStepMs = 1000f / 60; // SlideAmount is how much speed is left after this long
+    private const float MinSlideSpeed = 0.00012f;
     
     public const int MaxProjectiles = 2000; // shots from the server have higher ids
     private const float SkinHeight = 8f; // in pixels, skins with more of them are scaled down
@@ -53,6 +59,7 @@ public class Player : Entity {
     public bool Focused;
 
     public int SinkLevel;
+    private double _nextSink;
 
     public bool Locked;
 
@@ -190,51 +197,47 @@ public class Player : Entity {
             Settings.CameraAngle.Set((angle % MathHelper.TwoPi + MathHelper.TwoPi) % MathHelper.TwoPi);
         }
         
-        var moveSpeed = GetMoveSpeed();
-            var moveVectorAngle = MathF.Atan2(RelativeMoveVector.Y, RelativeMoveVector.X);
+        UpdateMovementVector(angle, dt);
 
-            // TODO: Madness debuffs and dashes
-            if (RelativeMoveVector.X != 0 || RelativeMoveVector.Y != 0) {
-                if (Tile.GroundProperties.SlideAmount > 0) {
-                    var slideVector = new Vector2 {
-                        X = moveSpeed * MathF.Cos(angle + moveVectorAngle),
-                        Y = moveSpeed * MathF.Sin(angle + moveVectorAngle)
-                    };
-                    
-                    var slideLen = slideVector.LengthFast;
-                    slideVector *= -1 * (Tile.GroundProperties.SlideAmount - 1);
-                    MovementVector *= Tile.GroundProperties.SlideAmount;
+        if (TextureData.HasAnimationData && this == Map.LocalPlayer) {
+            AnimateCharacter(time);
+        }
 
-                    if (MovementVector.LengthFast < slideLen) {
-                        MovementVector += slideVector;
-                    }
+        WalkTo((float) (Position.X + dt * MovementVector.X), (float) (Position.Y + dt * MovementVector.Y));
+        //SetDrawPosition(Position.X, Position.Y, Z);
+    }
+
+    // TODO: Madness debuffs and dashes
+    private void UpdateMovementVector(float cameraAngle, double dt) {
+        if (Tile == null) {
+            MovementVector = Vector2.Zero;
+            return;
+        }
+
+        var ground = Tile.GroundProperties;
+        var target = Vector2.Zero;
+        if (RelativeMoveVector != Vector2.Zero) {
+            var angle = cameraAngle + MathF.Atan2(RelativeMoveVector.Y, RelativeMoveVector.X);
+            target = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * GetMoveSpeed();
+        }
+
+        if (ground.SlideAmount > 0) {
+            var slide = MathF.Pow(ground.SlideAmount, (float)(dt / SlideStepMs)); // so it slides as far at any frame rate
+            MovementVector *= slide;
+            if (target == Vector2.Zero) {
+                if (MovementVector.LengthFast <= MinSlideSpeed) {
+                    MovementVector = Vector2.Zero;
                 }
-                else {
-                    MovementVector.X = moveSpeed * MathF.Cos(angle + moveVectorAngle);
-                    MovementVector.Y = moveSpeed * MathF.Sin(angle + moveVectorAngle);
-                }
+            } else if (MovementVector.LengthFast < target.LengthFast) {
+                MovementVector += target * (1 - slide);
             }
-            else if (MovementVector.LengthFast > 0.00012 && Tile.GroundProperties.SlideAmount > 0) {
-                MovementVector *= Tile.GroundProperties.SlideAmount;
-            }
-            else {
-                MovementVector.X = 0;
-                MovementVector.Y = 0;
-            }
+        } else {
+            MovementVector = target;
+        }
 
-            // TODO: Push tiles
-            // if (Tile.GroundProperties.Push) {
-            //     MovementVector.X = MovementVector.X - Tile.GroundProperties.Animate.Dx / 1000;
-            //     MovementVector.Y = MovementVector.Y - Tile.GroundProperties.Animate.Dy / 1000;
-            // }
-
-            if (TextureData.HasAnimationData && this == Map.LocalPlayer) {
-                AnimateCharacter(time);
-            }
-
-            WalkTo((float) (Position.X + dt * MovementVector.X), (float) (Position.Y + dt * MovementVector.Y));
-            //SetDrawPosition(Position.X, Position.Y, Z);
-        
+        if (ground.Push) { // the opposite way of the animation, that's also where the texture looks like it's moving
+            MovementVector -= new Vector2(ground.Animate.DeltaX, ground.Animate.DeltaY) / 1000f;
+        }
     }
 
     public override bool Update(double time, double dt) {
@@ -263,8 +266,8 @@ public class Player : Entity {
         var oldLevel = Level;
         base.UpdateStats(statData, offset, count);
 
-        if (this == Map.LocalPlayer && Level > oldLevel) {
-            Audio.PlayEffect("level_up");
+        if (Level > oldLevel && oldLevel != 0) { // it's 0 until we get to know the player
+            ShowLevelUp();
         }
 
         #region Parse StatData
@@ -382,6 +385,21 @@ public class Player : Entity {
         #endregion
 
         UpdateHexed();
+    }
+
+    private void ShowLevelUp() {
+        var isLocal = this == Map.LocalPlayer;
+        if (isLocal) {
+            Audio.PlayEffect("level_up");
+        }
+
+        if (isLocal || Settings.AllyParticles) {
+            Map.AddParticleEffect(new LevelUpEffect(this));
+        }
+
+        if (isLocal || Settings.AllyNotifications) {
+            NotificationLayer.AddLevelUp(this);
+        }
     }
 
     // Hexed players look like something random
@@ -833,7 +851,12 @@ public class Player : Entity {
         }
 
         if (tile.GroundProperties is { Sinking: true }) {
-            SinkLevel = (int) MathF.Min(SinkLevel + 1, MaxSinkLevel);
+            var now = Main.GetTime();
+            if (now >= _nextSink) {
+                SinkLevel = (int) MathF.Min(SinkLevel + 1, MaxSinkLevel);
+                _nextSink = now + SinkInterval;
+            }
+
             MovementMultiplier = 0.1f + (1 - SinkLevel / MaxSinkLevel) * (tile.GroundProperties.Speed - 0.1f);
         }
         else {

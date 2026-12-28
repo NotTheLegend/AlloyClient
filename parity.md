@@ -67,7 +67,6 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
   - Damage: defense, armor piercing and the server's random numbers aren't used, so the damage text is only a guess. The `Damage` packet is ignored.
   - Weapon shots from other players (`AllyShoot`), and shots from allies.
   - Area damage from enemies (`Aoe`, also needs `AoeAck`).
-  - Damage from the ground, and tiles that push the player.
   - Astrum only: more projectile paths (`CirclePath2`, `CirclePath3`, `LinePath2`, `OrbitPath`) and removing an enemy's shots when the server says so.
 - **Already here:** the player's and enemies' own shots with hit detection, shots from abilities, and the packets with empty handlers.
 - **AS3 files:** `objects/Projectile.as`, `objects/GameObject.as` (`damage`), `kabam/rotmg/messaging/impl/GameServerConnection.as`
@@ -77,9 +76,8 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 
 - **In:** both, the timers only in Astrum.
 - **Missing:**
-  - Looks: hallucinating, cursed, drunk (blurry screen), blind (gray screen) and darkness.
   - Astrum only: a list of the active effects with the time left.
-- **Already here:** the effects on shooting and movement, the icons, and the looks of hexed, invisible, stasis, paused and petrify.
+- **Already here:** the effects on shooting and movement, the icons, and the looks of all of them. Darkness is our own, the AS3 clients only have its icon.
 - **AS3 files:** `util/ConditionEffect.as`, `objects/GameObject.as`, `objects/Player.as`, `ui/effects/ActiveEffectsDisplay.as` (Astrum)
 - **Files:** `AlloyClient/Game/ConditionEffect.cs`, `AlloyClient/Game/Objects/Player.cs`, `Entity.cs`
 
@@ -93,16 +91,16 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Particles and world effects
 
 - **In:** both.
-- **Missing:** inspired and fade to black from `ShowEffect`, throwing the sprite of an object instead of particles, effects from the XMLs other than the fountain and custom particles (gas, vents, bubbles), blood colors, and the death and level up effects.
-- **Already here:** fountain and hit effects, and everything else that's sent with `ShowEffect`.
+- **Missing:** inspired and fade to black from `ShowEffect`, throwing the sprite of an object instead of particles, effects from the XMLs other than the fountain and custom particles (gas, vents, bubbles), blood colors, and the death effect.
+- **Already here:** fountain, hit and level up effects, and everything else that's sent with `ShowEffect`.
 - **AS3 files:** `objects/particles/`, `kabam/rotmg/messaging/impl/GameServerConnection.as` (`onShowEffect`)
 - **Files:** `AlloyClient/ParticleEffects/`, `AlloyClient/Networking/Packets/Incoming/ShowEffect.cs`
 
 ## Floating text and notifications
 
 - **In:** both.
-- **Missing:** "+XP", "+Fame", "Level Up!", and `GlobalNotification`.
-- **Already here:** damage, and the text above objects sent by the server (`Notification`), one after another so they don't overlap.
+- **Missing:** "+XP", "+Fame", and `GlobalNotification`.
+- **Already here:** damage, "Level Up!", and the text above objects sent by the server (`Notification`), one after another so they don't overlap.
 - **AS3 files:** `map/mapoverlay/`, `objects/Player.as`
 - **Files:** `AlloyClient/Networking/Packets/Incoming/GlobalNotification.cs`, `AlloyClient/Ui/Character/NotificationLayer.cs`
 
@@ -120,10 +118,10 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 - **In:** both.
 - **Missing:**
   - Timed animations (`<Animation>`). About 800 objects in the XMLs have one and only show their first texture.
-  - Names above anything that isn't a player, like portals and gravestones (`ShowName`), and the star and guild color in player names.
-  - 3D models: `Four High Wall` (over 200 objects), `ThreeSideCube`, `Light Shaft`, `Light Shaft Quad`, `Oryx Door`, `Oryx Cage`, `Oryx Hung Cage`, `Column One and a Half` and `Pet Upgrader Obj`. `Ico`, `Octa`, `Dodec` and `Tetra` have a file, but under their long names, so they aren't found.
+  - The star and guild color in player names.
+  - 3D models: `Four High Wall` (over 200 objects), `ThreeSideCube`, `Light Shaft`, `Light Shaft Quad`, `Oryx Door`, `Oryx Cage`, `Oryx Hung Cage`, `Column One and a Half` and `Pet Upgrader Obj`.
   - XML options: `DrawUnder`, `ShadowColor`, `DontFaceAttacks` and `BloodColor`.
-  - Merchants popping in when their item changes, spider webs turning toward walls, and random textures picked by object id (so everyone sees the same one).
+  - Merchants popping in when their item changes, and random textures picked by object id (so everyone sees the same one).
   - Astrum only: a flash when enemies take damage, and a glow for legendary players.
 - **Already here:** alternate textures are loaded but not shown yet, see also `bugs.md`.
 - **AS3 files:** `objects/GameObject.as`, `objects/animation/`, `engine3d/Model3D.as`, `objects/SpiderWeb.as`

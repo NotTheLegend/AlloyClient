@@ -1,6 +1,5 @@
 ﻿#version 460 core
 
-#define ObjectBuffer
 #define SpritePaddingSize
 
 uniform mat4 FullMatrix;
@@ -36,7 +35,8 @@ struct InstanceData {
 };
 
 layout(std140, binding = 0) readonly buffer InstanceBuffer {
-    InstanceData data[ObjectBuffer];
+    // No size here, drivers can take very long to link big arrays. The buffer already has one
+    InstanceData data[];
 } instanceBuffer;
 
 out OBJECT_OUT {

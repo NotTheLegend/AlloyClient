@@ -34,6 +34,25 @@ public static partial class Render {
         _defaultVao.Bind();
         _shaderGround.Apply();
         _tileBuffer.BindToIndex(0);
+        _shaderGround.SetValue("Height", 0f);
+
+        GL.MultiDrawArrays(PrimitiveType.Triangles, first, count, first.Length);
+    }
+
+    public static int GetTopStart(int slot) => TopStart + slot * TileMap.ChunkArea;
+
+    public static void UploadTopChunk(int slot, ReadOnlySpan<TileData> data) => _tileBuffer.SetData(data, GetTopStart(slot));
+
+    /// <summary> Same as <see cref="DrawTileChunks"/>, at the height of the walls </summary>
+    public static void DrawTopChunks(ReadOnlySpan<int> first, ReadOnlySpan<int> count) {
+        if (first.Length == 0) {
+            return;
+        }
+
+        _defaultVao.Bind();
+        _shaderGround.Apply();
+        _tileBuffer.BindToIndex(0);
+        _shaderGround.SetValue("Height", 1f);
 
         GL.MultiDrawArrays(PrimitiveType.Triangles, first, count, first.Length);
     }

@@ -12,13 +12,12 @@ namespace AlloyClient.Rendering;
 public static partial class Render {
     
     private const int BufferSize = 10000;
-    public const int TileBufferSize = Map.VisibleChunks * TileMap.ChunkRenderSize;
+    private const int TopStart = Map.VisibleChunks * TileMap.ChunkRenderSize; // tops go after everything else
+    private const int TileBufferSize = TopStart + Map.VisibleChunks * TileMap.ChunkArea;
     private const int ShadowBufferSize = 4096;
     
-    private static readonly (string, string)[] TileDefines = [("TileBuffer", $"{TileBufferSize}")];
     private static readonly (string, string)[] ShadowDefines = [("ShadowBuffer", $"{ShadowBufferSize}")];
     private static readonly (string, string)[] ObjectDefines = [
-        ("ObjectBuffer", $"{BufferSize}"),
         ("SpritePaddingSize", (SpriteAtlasData.Padding * Camera.EntityScale / 8).ToString(CultureInfo.InvariantCulture))
     ];
 
@@ -31,6 +30,7 @@ public static partial class Render {
     private static Shader _shaderConnected;
     private static Shader _shaderObject;
     private static Shader _shaderParticle;
+    private static Shader _shaderScreen;
     
     // Vertex Objects
     private static VertexArrayObject _defaultVao;
@@ -57,7 +57,7 @@ public static partial class Render {
     
     public static void FirstTimeInit(Sampler atlas, Sampler fontAtlas, FontFamily font) {
         // Shaders
-        _shaderGround = Shader.FromSource(Shaders["ground"], TileDefines);
+        _shaderGround = Shader.FromSource(Shaders["ground"]);
         _shaderGround.SetValue("GameTexture", atlas);
 
         _shaderShadow = Shader.FromSource(Shaders["shadow"], ShadowDefines);
@@ -78,6 +78,8 @@ public static partial class Render {
         _shaderObject.SetValue("TextTexture", fontAtlas);
 
         _shaderParticle = Shader.FromSource(Shaders["particle"]);
+
+        _shaderScreen = Shader.FromSource(Shaders["screen"]);
         
         _defaultVao = new VertexArrayObject();
         
@@ -112,6 +114,7 @@ public static partial class Render {
     public static void SetShaderParams(GameTime gameTime, Camera camera) {
         _shaderGround.SetValue("FullMatrix", camera.Matrix);
         _shaderGround.SetValue("GameTime", (float)(gameTime.TotalMs / 1000.0f));
+        _shaderGround.SetValue("WallShade", Settings.AmbientOcclusion ? 1f : 0f);
         
         _shaderShadow.SetValue("FullMatrix", camera.Matrix);
         _shaderShadow.SetValue("BillMatrix", camera.BillboardMatrix);

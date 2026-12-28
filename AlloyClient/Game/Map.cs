@@ -70,12 +70,17 @@ public class TileMap {
         
         // Shared, it's only needed until the data is uploaded. One for each chunk takes a lot of memory
         private static readonly TileData[] Buffer = new TileData[ChunkDataSize];
+        private static readonly TileData[] TopBuffer = new TileData[ChunkArea];
         
         private readonly MapTile[] _tiles = new MapTile[ChunkArea];
 
         public int Version { get; private set; } = ++_nextVersion; // changes whenever the tiles do
 
         public int RenderCount { get; private set; } // from the last BuildData
+        public int TopCount { get; private set; } // same
+
+        /// <summary> What goes over the entities. Only valid after BuildData, until the next chunk is built </summary>
+        public ReadOnlySpan<TileData> Tops => TopBuffer.AsSpan(0, TopCount);
 
         public MapTile Get(Vector2i coords) {
             var index = (coords.Y % ChunkSize) * ChunkSize + (coords.X % ChunkSize);
@@ -87,12 +92,16 @@ public class TileMap {
         /// <summary> Only valid until the next chunk is built </summary>
         public ReadOnlySpan<TileData> BuildData() {
             var count = 0;
+            TopCount = 0;
             foreach (var tile in _tiles) {
                 if (tile is null || tile.Type == Const.DefaultTile) {
                     continue;
                 }
 
                 count += tile.CopyTileData(Buffer.AsSpan(count));
+                if (tile.HasTop) {
+                    TopBuffer[TopCount++] = tile.GetTop();
+                }
             }
 
             // this should never trigger
@@ -248,6 +257,8 @@ public static class Map {
     private static readonly int[] SlotVersions = new int[VisibleChunks];
     private static readonly int[] DrawFirst = new int[VisibleChunks];
     private static readonly int[] DrawCount = new int[VisibleChunks];
+    private static readonly int[] TopFirst = new int[VisibleChunks];
+    private static readonly int[] TopCount = new int[VisibleChunks];
 
     private static Vector2i _cameraChunk;
 
@@ -273,6 +284,7 @@ public static class Map {
         
         var firstChunk = _cameraChunk - new Vector2i(ViewRadiusX, ViewRadiusY);
         var draws = 0;
+        var topDraws = 0;
         var tileCount = 0;
 
         for (var i = 0; i < VisibleChunks; i++) {
@@ -288,6 +300,10 @@ public static class Map {
                     Render.UploadTileChunk(slot, data);
                 }
 
+                if (chunk.TopCount > 0) {
+                    Render.UploadTopChunk(slot, chunk.Tops);
+                }
+
                 SlotVersions[slot] = chunk.Version;
             }
 
@@ -299,6 +315,12 @@ public static class Map {
             DrawCount[draws] = chunk.RenderCount * 6;
             draws++;
             tileCount += chunk.RenderCount;
+
+            if (chunk.TopCount > 0) {
+                TopFirst[topDraws] = Render.GetTopStart(slot) * 6;
+                TopCount[topDraws] = chunk.TopCount * 6;
+                topDraws++;
+            }
         }
 
         Render.DrawTileChunks(DrawFirst.AsSpan(0, draws), DrawCount.AsSpan(0, draws), tileCount);
@@ -397,6 +419,10 @@ public static class Map {
         Render.LastDrawCountEntities += RenderTargets.Count;
 
         #endregion
+
+        // Like ceilings, players can't see themselves under one
+        GL.Disable(EnableCap.DepthTest);
+        Render.DrawTopChunks(TopFirst.AsSpan(0, topDraws), TopCount.AsSpan(0, topDraws));
     }
 
     private static void UpdateConnectedObjects() {
@@ -452,6 +478,18 @@ public static class Map {
         
         tile.Rebuild(RebuildData);
         Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
+    }
+
+    /// <summary> The tiles around walls are darker </summary>
+    public static void OnWallChanged(int x, int y, bool isWall) {
+        for (var offsetY = -1; offsetY <= 1; offsetY++) {
+            for (var offsetX = -1; offsetX <= 1; offsetX++) {
+                if (LookupTile(x + offsetX, y + offsetY, out var tile)) {
+                    tile.SetWall(-offsetX, -offsetY, isWall);
+                    Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
+                }
+            }
+        }
     }
 
     public static void AddParticleEffect(ParticleEffect effect) {

@@ -1,0 +1,43 @@
+#version 460 core
+
+uniform sampler2D ScreenTexture;
+uniform vec2 ScreenSize;   // px
+uniform vec2 PlayerPos;    // px, from the bottom left
+uniform float BlurRadius;  // px, 0 = off
+uniform float Gray;        // 0 = off, otherwise how bright the gray is
+uniform vec2 DarkRange;    // px from the player, where it starts to get dark and where nothing can be seen. y = 0 = off
+
+out vec4 FragColor;
+
+const int BlurSamples = 48;
+const float GoldenAngle = 2.39996323;
+
+vec3 GetColor(vec2 px) {
+    return texture(ScreenTexture, clamp(px, vec2(0.5), ScreenSize - 0.5) / ScreenSize).rgb;
+}
+
+// Samples in a spiral, all of them cover the same area
+vec3 GetBlurred(vec2 px) {
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < BlurSamples; i++) {
+        float radius = sqrt((float(i) + 0.5) / float(BlurSamples)) * BlurRadius;
+        float angle = float(i) * GoldenAngle;
+        sum += GetColor(px + vec2(cos(angle), sin(angle)) * radius);
+    }
+    return sum / float(BlurSamples);
+}
+
+void main() {
+    vec2 px = gl_FragCoord.xy;
+    vec3 color = BlurRadius > 0.0 ? GetBlurred(px) : GetColor(px);
+
+    if (Gray > 0.0) {
+        color = vec3(min((color.r + color.g + color.b) * Gray, 1.0));
+    }
+
+    if (DarkRange.y > 0.0) {
+        color *= 1.0 - smoothstep(DarkRange.x, DarkRange.y, distance(px, PlayerPos));
+    }
+
+    FragColor = vec4(color, 1.0);
+}

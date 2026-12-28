@@ -121,7 +121,6 @@ public sealed class ItemTile : Sprite {
         if (Interactive) {
             _sprite.AddEventListener(MouseEvent.LeftDown, OnMouseDown);
             _sprite.AddEventListener(MouseEvent.LeftUp, OnMouseUp);
-            AddEventListener(Event.EnterFrame, OnFrameEnter);
         }
 
         _sprite.AddEventListener(MouseEvent.MouseOver, OnMouseOver);
@@ -219,8 +218,11 @@ public sealed class ItemTile : Sprite {
         if (ItemDesc == null) return;
 
         _dragStart = GetRelativeMousePosition();
+        if (_checkForDrag) return;
+
         _checkForDrag = true;
         _sprite.AddEventListener(MouseEvent.LeftUp, CancelDragCheck);
+        AddEventListener(Event.EnterFrame, OnFrameEnter); // only while it's needed, slots of closed bags would never stop getting it
     }
 
     private void OnMouseUp(MouseEvent args) {
@@ -259,10 +261,15 @@ public sealed class ItemTile : Sprite {
     private void CancelDragCheck() {
         _checkForDrag = false;
         _sprite.RemoveEventListener(MouseEvent.LeftUp, CancelDragCheck);
+        RemoveEventListener(Event.EnterFrame, OnFrameEnter);
     }
 
     private void OnFrameEnter() {
-        if (!_checkForDrag) return;
+        if (Stage == null) { // the bag can disappear while the mouse button is down
+            CancelDragCheck();
+            return;
+        }
+
         var delta = GetRelativeMousePosition() - _dragStart;
         var dist = MathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
 

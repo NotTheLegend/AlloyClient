@@ -30,7 +30,13 @@ public class MapTile(Vector2i position) {
 
     public Entity OccupiedObject { 
         get;
-        set => SetMinimapColor(field = value);
+        set {
+            var wasWall = IsWall(field);
+            SetMinimapColor(field = value);
+            if (IsWall(value) != wasWall) {
+                Map.OnWallChanged(X, Y, !wasWall);
+            }
+        }
     }
 
     private Color _color;
@@ -38,6 +44,19 @@ public class MapTile(Vector2i position) {
     private TileData _ground;
     private TileData[] _extras; // blends and edges, most tiles don't have any
     private int _extraCount;
+    private TileData[] _top; // what's above the players, only a few tiles have it
+    private int _walls; // one bit for each of the 9 tiles around it, including itself
+
+    public bool HasTop => _top != null;
+
+    private static bool IsWall(Entity entity) => entity is Wall || entity is ConnectedObject && entity.Properties.FullOccupy;
+
+    /// <param name="x"> From this tile, -1 to 1 </param>
+    /// <param name="y"> Same </param>
+    public void SetWall(int x, int y, bool isWall) {
+        var bit = 1 << (y + 1) * 3 + x + 1;
+        _walls = isWall ? _walls | bit : _walls & ~bit;
+    }
 
     private void SetMinimapColor(Entity entity) {
         if (entity != null && entity.Properties.Static && entity.Properties.OccupySquare && !entity.Properties.NoMiniMap) {
@@ -51,8 +70,16 @@ public class MapTile(Vector2i position) {
     public int CopyTileData(Span<TileData> target) {
         target[0] = _ground;
         _extras.AsSpan(0, _extraCount).CopyTo(target[1..]);
-        return _extraCount + 1;
+
+        var count = _extraCount + 1;
+        for (var i = 0; i < count; i++) {
+            target[i].Walls = _walls;
+        }
+
+        return count;
     }
+
+    public TileData GetTop() => _top[0];
 
     public void SetType(ushort type) {
         Type = type;
@@ -78,23 +105,22 @@ public class MapTile(Vector2i position) {
             offy = (int)(Random.Shared.NextSingle() * texture.RawH()) / (float)texture.RawH();
         }
 
-        var animate = new Vector4(0);
-        var animateProp = GroundProperties.Animate;
-        switch (animateProp.Type) {
-            case GroundAnimate.State.Wave:
-                animate.X = animateProp.DeltaX;
-                animate.Y = animateProp.DeltaY;
-                break;
-            case GroundAnimate.State.Flow:
-                animate.Z = animateProp.DeltaX;
-                animate.W = animateProp.DeltaY;
-                break;
-        }
-        
         // can be shrunk down to 48 bytes by making posOff vec4short & animate vec4h
-        _ground = new TileData(new Vector4(X, Y, offx, offy), texture.ToVector4(), animate, new Vector4(-1)) { UVLayer = texture.Index };
+        _ground = new TileData(new Vector4(X, Y, offx, offy), texture.ToVector4(), GetAnimate(GroundProperties.Animate), new Vector4(-1)) { UVLayer = texture.Index };
         _extraCount = 0;
+        _top = TextureData.TopTexture == null ? null : [CreateTop(TextureData.TopTexture.GetTexture(true))];
     }
+
+    private TileData CreateTop(AtlasData texture) {
+        texture.RemovePadding();
+        return new TileData(new Vector4(X, Y, 0, 0), texture.ToVector4(), GetAnimate(GroundProperties.TopAnimate), new Vector4(-1)) { UVLayer = texture.Index };
+    }
+
+    private static Vector4 GetAnimate(GroundAnimate animate) => animate.Type switch {
+        GroundAnimate.State.Wave => new Vector4(animate.DeltaX, animate.DeltaY, 0, 0),
+        GroundAnimate.State.Flow => new Vector4(0, 0, animate.DeltaX, animate.DeltaY),
+        _ => Vector4.Zero
+    };
 
     public void Rebuild(Span<MapTile> tiles) {
         _extraCount = TileBuilder.Build(this, BuildBuffer, tiles);

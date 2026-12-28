@@ -26,7 +26,11 @@ public class Entity {
     private const float LootSoundDistance = 10;
     private const float DeathSoundDistance = 15; // the server sends everything within 20
     private const double DeathSoundTime = 1000;
+    private const string HallucinationSprites = "lofiChar8x8";
+    private const int HallucinationCount = 239;
+    private const float MaxHallucinationScale = 1.5f; // for sprites bigger than those
     private static readonly uint FrozenColor = new Color((byte)0x80, (byte)0x80, (byte)0x80, (byte)0xA0).PackedValue;
+    private static readonly uint CursedColor = new Color((byte)0xC0, (byte)0x10, (byte)0x10, (byte)0x80).PackedValue;
     
     
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Entity));
@@ -147,8 +151,10 @@ public class Entity {
     protected HpBar HpBar;
     protected EffectIcons EffectIcons;
 
-    private NameTag _debugName; // only made once the debug option needs it
-    private string _debugNameText;
+    private NameTag _label; // only made once there's a name to show
+    private string _labelText;
+
+    private AtlasData _hallucination; // what it looks like while our player is hallucinating
     
     // functions
     
@@ -275,7 +281,26 @@ public class Entity {
         RenderState.SetInfo(RenderInfo);
         RenderState.SetFlash(GetFlashColor(time));
         
-        targets.Add(RenderState);
+        targets.Add(Map.LocalPlayer?.HasConditionEffect(ConditionEffect.Hallucinating) == true ? GetHallucination() : RenderState);
+    }
+
+    // Everything has a random look, each one keeps the same until it leaves
+    private EntityVertexData GetHallucination() {
+        if (!_hallucination.HasArea) {
+            _hallucination = Main.Atlas.GetAtlasData(HallucinationSprites, Random.Shared.Next(HallucinationCount));
+        }
+
+        if (!_hallucination.HasArea) {
+            return RenderState;
+        }
+
+        const float padding = SpriteAtlasData.Padding * 2;
+        var scale = Math.Min((CurrentTexture.RawH() - padding) / (_hallucination.RawH() - padding), MaxHallucinationScale);
+        var state = RenderState;
+        state.SetTexture(_hallucination);
+        state.SetScale(EntityTexture.Create(_hallucination, false).Scale * scale);
+        state.SetMask(new AtlasData());
+        return state;
     }
 
     private bool IsHpBarShown() {
@@ -301,7 +326,9 @@ public class Entity {
         
         var offset = SpriteBottom + BarOffset;
         if (Settings.ShowEntityNames && AccountData.HasAdminRank) {
-            DrawDebugName(targets, time, ref offset);
+            DrawLabel(string.IsNullOrEmpty(Name) ? Properties.DisplayName : Name, targets, time, ref offset);
+        } else if (Properties.ShowName && !string.IsNullOrEmpty(Name) && Name != Properties.ObjectId) { // the id is what the server sends when it doesn't have one
+            DrawLabel(Name, targets, time, ref offset);
         }
 
         if (Properties.Static && !Properties.IsEnemy) {
@@ -311,17 +338,16 @@ public class Entity {
         DrawEntityComponents(targets, time, ref offset);
     }
 
-    private void DrawDebugName(List<EntityVertexData> targets, double time, ref float heightOffset) {
-        var name = string.IsNullOrEmpty(Name) ? Properties.DisplayName : Name;
-        if (_debugName == null) {
-            _debugName = new NameTag(name, 0xFFFFFF);
-        } else if (name != _debugNameText) {
-            _debugName.SetName(name);
+    private void DrawLabel(string text, List<EntityVertexData> targets, double time, ref float heightOffset) {
+        if (_label == null) {
+            _label = new NameTag(text, 0xFFFFFF);
+        } else if (text != _labelText) {
+            _label.SetName(text);
         }
 
-        _debugNameText = name;
-        _debugName.Draw(RenderState.Position, RenderInfo.SortIdAlpha, heightOffset, targets, time);
-        heightOffset += _debugName.Height;
+        _labelText = text;
+        _label.Draw(RenderState.Position, RenderInfo.SortIdAlpha, heightOffset, targets, time);
+        heightOffset += _label.Height;
     }
     
     
@@ -361,7 +387,11 @@ public class Entity {
             return 0;
         }*/
 
-        return IsFrozen ? FrozenColor : Flash.Pack(time);
+        if (IsFrozen) {
+            return FrozenColor;
+        }
+
+        return HasConditionEffect(ConditionEffect.Curse) ? CursedColor : Flash.Pack(time);
     }
 
     public virtual bool Update(double time, double dt) {

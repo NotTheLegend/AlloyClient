@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using AlloyClient.Rendering.VertexData;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
@@ -90,6 +91,10 @@ public static partial class ModelData {
             }
 
             var mesh = MeshData.Read(File.ReadAllBytes(file), type);
+            if (type == ModelType.Web) { // it's only a triangle, and has to be visible from both sides
+                mesh.IndexBuffer = [..mesh.IndexBuffer, ..Enumerable.Reverse(mesh.IndexBuffer)];
+            }
+
             ParseModel(mesh, true);
         }
 

@@ -1,9 +1,8 @@
 ﻿#version 460 core
 
-#define TileBuffer 
-
 uniform mat4 FullMatrix;
 uniform float GameTime;
+uniform float Height; // tops are as high as the walls
 
 const vec2 tilePos[6] = vec2[6](
     vec2(0, 1),
@@ -32,11 +31,12 @@ struct InstanceData {
     float Swizzle;
     int UVLayer;
     int MaskLayer;
-    int Padding;
+    int Walls;
 };
 
 layout(std140, binding = 0) readonly buffer InstanceBuffer {
-    InstanceData data[TileBuffer];
+    // No size here, drivers can take very long to link big arrays. The buffer already has one
+    InstanceData data[];
 } instanceBuffer;
 
 out GROUND_OUTPUT {
@@ -47,6 +47,7 @@ out GROUND_OUTPUT {
     float Swizzle;
     flat int UVLayer;
     flat int MaskLayer;
+    flat int Walls;
 } vsOutput;
 
 void main() {
@@ -55,7 +56,7 @@ void main() {
     
     InstanceData data = instanceBuffer.data[instanceId];
 
-    vec4 inputPosition = vec4(tilePos[verId], 0, 1);
+    vec4 inputPosition = vec4(tilePos[verId], Height, 1);
     inputPosition.xy = (inputPosition.xy - 0.5) * 1.002 + 0.5;
     inputPosition.xy += data.Position.xy;
     gl_Position = inputPosition * FullMatrix;
@@ -68,4 +69,5 @@ void main() {
     vsOutput.Swizzle = data.Swizzle;
     vsOutput.UVLayer = data.UVLayer;
     vsOutput.MaskLayer = data.MaskLayer;
+    vsOutput.Walls = data.Walls;
 }

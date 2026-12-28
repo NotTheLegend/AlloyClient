@@ -36,8 +36,11 @@ void main() {
     output1.FaceShade = 0.75 + 0.25 * max(dot(vec3(Normal.xy * rotation, Normal.z), LightDirection), 0.0);
     output1.UVLayer = iUVLayer;
 
+    // Sorted by where each point is on the ground, so the parts of a model cover each other. The sort id is from its center
+    float ground = ((vec4(pos.xy - iPosition.xy, 0, 0)) * FullMatrix).y;
+
     pos = pos * FullMatrix;
-    pos.z = iExtra.y;
+    pos.z = iExtra.y + 0.4 * ground;
     
     gl_Position = pos;
 }
