@@ -158,6 +158,7 @@ public sealed class GameScreen : Screen {
 
     public override void Draw(GameTime gameTime) {
         Render.SetShaderParams(gameTime, _camera);
+        Render.StartScreenEffects(Map.LocalPlayer);
         Map.Draw(gameTime, _camera);
         Render.DrawScreenEffects(Map.LocalPlayer, gameTime.TotalMs, _camera);
         MinimapTexture.PreDrawUpdate();

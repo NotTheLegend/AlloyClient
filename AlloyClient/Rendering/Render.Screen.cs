@@ -15,29 +15,37 @@ public static partial class Render {
     private const float DarkStart = 2f; // in tiles
     private const float DarkEnd = 5f;
 
-    private static Texture _screenTexture;
+    private static RenderTarget _screenTarget;
     private static Sampler _screenSampler;
+    private static bool _hasScreenEffects; // of the frame being drawn
 
-    /// <summary> Has to be called after drawing the map, before the UI </summary>
-    public static void DrawScreenEffects(Player player, double time, in Camera camera) {
-        if (player == null) {
+    /// <summary> Has to be called before drawing the map. With any effect on, it's drawn on a render target instead of the window </summary>
+    public static void StartScreenEffects(Player player) {
+        var screen = Settings.ScreenSize;
+        _hasScreenEffects = screen.X > 0 && screen.Y > 0 && player != null &&
+                            (player.HasConditionEffect(ConditionEffect.Drunk) || player.HasConditionEffect(ConditionEffect.Darkness) ||
+                             player.HasConditionEffect(ConditionEffect.Blind) || player.HasConditionEffect(ConditionEffect.Paused));
+        if (!_hasScreenEffects) {
             return;
         }
 
+        ResizeScreenTarget(screen);
+        _screenTarget.Bind();
+        GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+    }
+
+    /// <summary> Has to be called after drawing the map, before the UI. Puts the map on the window if it was drawn on the render target </summary>
+    public static void DrawScreenEffects(Player player, double time, in Camera camera) {
+        if (!_hasScreenEffects) {
+            return;
+        }
+
+        RenderTarget.Unbind();
+
+        var screen = Settings.ScreenSize;
         var isDrunk = player.HasConditionEffect(ConditionEffect.Drunk);
         var isDark = player.HasConditionEffect(ConditionEffect.Darkness);
         var gray = player.HasConditionEffect(ConditionEffect.Blind) ? BlindGray : player.HasConditionEffect(ConditionEffect.Paused) ? PausedGray : 0f;
-        if (!isDrunk && !isDark && gray == 0) {
-            return;
-        }
-
-        var screen = Settings.ScreenSize;
-        if (screen.X <= 0 || screen.Y <= 0) {
-            return;
-        }
-
-        CopyScreen(screen);
-
         var blur = isDrunk ? (20 + 10 * MathF.Sin((float)(time / 1000 % MathHelper.TwoPi))) / 2 * (screen.Y / FlashScreenHeight) : 0f;
         var tileSize = Camera.PixelsPerTile * Settings.CameraZoom;
         var playerPos = camera.WorldToScreen(player.Position, screen);
@@ -57,14 +65,14 @@ public static partial class Render {
         GL.Enable(EnableCap.Blend);
     }
 
-    private static void CopyScreen(Vector2i size) {
-        if (_screenTexture == null || _screenTexture.Width != size.X || _screenTexture.Height != size.Y) {
-            _screenSampler?.Delete();
-            _screenTexture?.Delete();
-            _screenTexture = new Texture(size.X, size.Y);
-            _screenSampler = new Sampler(_screenTexture, TextureFilter.Linear, ScreenTextureUnit);
+    private static void ResizeScreenTarget(Vector2i size) {
+        if (_screenTarget != null && _screenTarget.Texture.Width == size.X && _screenTarget.Texture.Height == size.Y) {
+            return;
         }
 
-        _screenTexture.CopyFromScreen();
+        _screenSampler?.Delete();
+        _screenTarget?.Delete();
+        _screenTarget = new RenderTarget(size.X, size.Y);
+        _screenSampler = new Sampler(_screenTarget.Texture, TextureFilter.Linear, ScreenTextureUnit);
     }
 }
