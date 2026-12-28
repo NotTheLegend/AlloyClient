@@ -8,4 +8,10 @@
         <CharRange start="0x2190" end="0x2199" />
         <CharRange start="0x2000" end="0x200F" />
     </Family>
+    <Family group="AurusenthialClassic">
+        <FontPath type="Normal">AurusenthialClassic/AurusenthialClassic.ttf</FontPath>
+        <FontPath type="Bold">AurusenthialClassic/AurusenthialClassicBold.ttf</FontPath>
+        <MaxOutlineSize>16</MaxOutlineSize>
+        <CharRange start="0x20" end="0x7E" />
+    </Family>
 </Msdf>

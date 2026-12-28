@@ -73,6 +73,10 @@
       <EmbeddedResource Include="Shaders\Screen.vert" />
       <None Remove="AdditionalFiles\Screen.frag" />
       <EmbeddedResource Include="Shaders\Screen.frag" />
+      <None Remove="AdditionalFiles\Overlay.vert" />
+      <EmbeddedResource Include="Shaders\Overlay.vert" />
+      <None Remove="AdditionalFiles\Overlay.frag" />
+      <EmbeddedResource Include="Shaders\Overlay.frag" />
     </ItemGroup>
     
     <Target Name="RestoreDotnetTools" BeforeTargets="Restore">

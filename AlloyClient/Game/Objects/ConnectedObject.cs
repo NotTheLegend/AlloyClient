@@ -130,7 +130,7 @@ public abstract class ConnectedObject : Entity {
             var tile = Neighbors[i];
             var isUnknown = tile == null || tile.Type == Const.DefaultTile;
             var isDiagonal = i % 2 != 0; // walls there only touch a corner, they don't cover anything
-            if (isUnknown || !isDiagonal && tile.OccupiedObject is Wall or ConnectedObject { IsFullWall: true }) {
+            if (isUnknown || !isDiagonal && tile.OccupiedObject is Wall { IsSeeThrough: false } or ConnectedObject { IsFullWall: true }) {
                 hidden |= 1 << i;
             }
         }

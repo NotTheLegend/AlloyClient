@@ -40,10 +40,15 @@ public sealed class GameScreen : Screen {
     private Camera _camera;
     private bool _isLeaving;
     private Screen _deathScreen;
+    private readonly Screen _editor; // where the test map came from, null for the usual worlds
+    private bool _isTestOver;
 
-    public GameScreen() {
+    /// <param name="testMap"> See <see cref="Client.Connect"/> </param>
+    /// <param name="editor"> Where to go after leaving the test map </param>
+    public GameScreen(string testMap = null, Screen editor = null) {
+        _editor = editor;
         Map.Reset(); // the last player is still there after dying, but this screen has nothing to show it with yet
-        Client.Connect(Settings.GameServerAddress, ServerListData.GetSelectedPort());
+        Client.Connect(Settings.GameServerAddress, ServerListData.GetSelectedPort(), testMap);
         
         AddChild(_userInput = new UserInput()); // add map as param
         AddChild(_chatLayer = new ChatLayer());
@@ -79,6 +84,13 @@ public sealed class GameScreen : Screen {
         Audio.PlayEffect(Map.LocalPlayer?.Properties.DeathSound);
     }
 
+    /// <summary> There's nowhere to go from a test map except back to the editor, has to be called instead of entering another world </summary>
+    /// <returns> False when it isn't a test map </returns>
+    public bool LeaveTestMap() {
+        _isTestOver = _editor != null;
+        return _isTestOver;
+    }
+
     public void CreatePlayerDependentAssets() => _hud.CreatePlayerDependentAssets(); // TODO: remove this ;-;
 
     public override void Update(GameTime gameTime) {
@@ -89,7 +101,7 @@ public sealed class GameScreen : Screen {
         var isDisconnected = Client.IsDisconnected; // checked first, so the packets before it still get handled
         Client.HandleIncomingPackets();
 
-        if (isDisconnected || _deathScreen != null || _idleWatcher.Update(gameTime.ElapsedMs)) {
+        if (isDisconnected || _isTestOver || _deathScreen != null || _idleWatcher.Update(gameTime.ElapsedMs)) {
             Leave();
             return;
         }
@@ -106,7 +118,7 @@ public sealed class GameScreen : Screen {
         Client.Disconnect();
         Map.Reset();
         OverlayManager.Clear();
-        ScreenManager.FadeTo(_deathScreen ?? new CharacterListScreen());
+        ScreenManager.FadeTo(_deathScreen ?? _editor ?? new CharacterListScreen());
     }
 
     private void UpdateGame(GameTime gameTime) {

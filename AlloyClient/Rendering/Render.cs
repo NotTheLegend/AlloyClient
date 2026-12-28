@@ -12,8 +12,6 @@ namespace AlloyClient.Rendering;
 public static partial class Render {
     
     private const int BufferSize = 10000;
-    private const int TopStart = Map.VisibleChunks * TileMap.ChunkRenderSize; // tops go after everything else
-    private const int TileBufferSize = TopStart + Map.VisibleChunks * TileMap.ChunkArea;
     private const int ShadowBufferSize = 4096;
     
     private static readonly (string, string)[] ShadowDefines = [("ShadowBuffer", $"{ShadowBufferSize}")];
@@ -31,6 +29,7 @@ public static partial class Render {
     private static Shader _shaderObject;
     private static Shader _shaderParticle;
     private static Shader _shaderScreen;
+    private static Shader _shaderOverlay;
     
     // Vertex Objects
     private static VertexArrayObject _defaultVao;
@@ -40,8 +39,6 @@ public static partial class Render {
     // Buffers
     private static IndexBuffer _modelIndexBuffer;
     private static VertexBuffer<VertexBase> _modelVertexBuffer;
-    
-    private static StorageBuffer<TileData> _tileBuffer;
     
     private static ShadowData[] _shadowData;
     private static UniformBuffer _shadowBuffer;
@@ -80,11 +77,12 @@ public static partial class Render {
         _shaderParticle = Shader.FromSource(Shaders["particle"]);
 
         _shaderScreen = Shader.FromSource(Shaders["screen"]);
+
+        _shaderOverlay = Shader.FromSource(Shaders["overlay"]);
+        _shaderOverlay.SetValue("GameTexture", atlas);
         
         _defaultVao = new VertexArrayObject();
         
-        _tileBuffer = new StorageBuffer<TileData>(TileBufferSize);
-
         _shadowData = new ShadowData[ShadowBufferSize];
         _shadowBuffer = new UniformBuffer(_shadowData.Length * sizeof(ShadowData));
         
@@ -111,7 +109,8 @@ public static partial class Render {
         BuildParticleBuffers();
     }
     
-    public static void SetShaderParams(GameTime gameTime, Camera camera) {
+    /// <param name="zoom"> What the camera was made with, null for the one from the settings </param>
+    public static void SetShaderParams(GameTime gameTime, Camera camera, float? zoom = null) {
         _shaderGround.SetValue("FullMatrix", camera.Matrix);
         _shaderGround.SetValue("GameTime", (float)(gameTime.TotalMs / 1000.0f));
         _shaderGround.SetValue("WallShade", Settings.AmbientOcclusion ? 1f : 0f);
@@ -128,7 +127,7 @@ public static partial class Render {
         _shaderObject.SetValue("FullMatrix", camera.Matrix);
         _shaderObject.SetValue("BillMatrix", camera.BillboardMatrix);
         _shaderObject.SetValue("LightDirection", camera.LightDirection);
-        _shaderObject.SetValue("Zoom", Settings.CameraZoom);
+        _shaderObject.SetValue("Zoom", zoom ?? Settings.CameraZoom);
         _shaderObject.SetValue("ScreenSize", (Vector2)Settings.ScreenSize);
         
         _shaderParticle.SetValue("FullMatrix", camera.Matrix);

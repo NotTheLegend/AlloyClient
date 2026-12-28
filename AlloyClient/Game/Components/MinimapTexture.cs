@@ -15,6 +15,8 @@ public static class MinimapTexture {
     private static readonly Vector2i NoChunk = new(int.MinValue);
     private static readonly Color[] Unexplored = CreateChunk();
 
+    public static bool IsPaused; // while nothing shows it
+
     private static Texture _texture;
 
     private static readonly Dictionary<Vector2i, Color[]> Chunks = [];
@@ -39,6 +41,10 @@ public static class MinimapTexture {
     }
 
     public static void UncoverTile(int x, int y, Color color) {
+        if (IsPaused) {
+            return;
+        }
+
         if (color.A == 0) { // invisible tiles, like the gaps in sprite worlds. Looks like it hasn't been explored
             color = Color.Black;
         }
