@@ -20,6 +20,8 @@ public sealed class CaveWall : ConnectedObject {
 
     private Random _random;
 
+    public override bool IsFullWall => true;
+
     protected override void Build() {
         _random = new Random(ObjectId); // the rest looks the same again when a neighbor changes it
 
@@ -40,10 +42,10 @@ public sealed class CaveWall : ConnectedObject {
         var sw = new Vector3(-Rand(0.25f, 0.5f), Rand(0.25f, 0.5f), 0);
         var tip = new Vector3(Rand(-0.25f, 0.25f), Rand(-0.25f, 0.25f), 1);
 
-        AddTipFace(tip, nw, ne);
-        AddTipFace(tip, ne, se);
-        AddTipFace(tip, se, sw);
-        AddTipFace(tip, sw, nw);
+        AddTipFace(tip, nw, ne, FacingNorth);
+        AddTipFace(tip, ne, se, FacingEast);
+        AddTipFace(tip, se, sw, FacingSouth);
+        AddTipFace(tip, sw, nw, FacingWest);
     }
 
     private void BuildShortLine() {
@@ -56,9 +58,9 @@ public sealed class CaveWall : ConnectedObject {
         var seTop = new Vector3(Rand(0, 0.25f), Rand(0, 0.25f), 0.5f);
         var swTop = new Vector3(-Rand(0, 0.25f), Rand(0, 0.25f), 0.5f);
 
-        AddRockFace(leftTop, swTop, sw, leftBase);
-        AddRockFace(swTop, seTop, se, sw);
-        AddRockFace(seTop, rightTop, rightBase, se);
+        AddRockFace(leftTop, swTop, sw, leftBase, FacingWest);
+        AddRockFace(swTop, seTop, se, sw, FacingSouth);
+        AddRockFace(seTop, rightTop, rightBase, se, FacingEast);
         AddTop([leftTop, rightTop, seTop, swTop], leftTop);
     }
 
@@ -66,8 +68,8 @@ public sealed class CaveWall : ConnectedObject {
         var corner = new Vector3(-Rand(0, 0.25f), Rand(0, 0.25f), 0);
         var cornerTop = Roughen(new Vector3(Rand(0, 0.15f), -Rand(0, 0.15f), 1));
 
-        AddRockFace(GetVertex(SideNorth, -1, 1), cornerTop, corner, GetVertex(SideNorth, -1, 0));
-        AddRockFace(cornerTop, GetVertex(SideEast, 1, 1), GetVertex(SideEast, 1, 0), corner);
+        AddRockFace(GetVertex(SideNorth, -1, 1), cornerTop, corner, GetVertex(SideNorth, -1, 0), FacingWest);
+        AddRockFace(cornerTop, GetVertex(SideEast, 1, 1), GetVertex(SideEast, 1, 0), corner, FacingSouth);
         AddCorner(SideNorth);
         AddTop([
             GetVertex(SideNorth, -1, 1), GetVertex(SideNorth, 1, 1),
@@ -77,13 +79,13 @@ public sealed class CaveWall : ConnectedObject {
     }
 
     private void BuildLine() {
-        AddEdgeFace(SideNorth, -1, SideSouth, -1);
-        AddEdgeFace(SideSouth, 1, SideNorth, 1);
+        AddEdgeFace(SideNorth, -1, SideSouth, -1, FacingWest);
+        AddEdgeFace(SideSouth, 1, SideNorth, 1, FacingEast);
         AddTop([GetVertex(SideNorth, -1, 1), GetVertex(SideNorth, 1, 1), GetVertex(SideSouth, 1, 1), GetVertex(SideSouth, -1, 1)], TopCenter);
     }
 
     private void BuildT() {
-        AddEdgeFace(SideWest, 1, SideEast, 1);
+        AddEdgeFace(SideWest, 1, SideEast, 1, FacingSouth);
         AddCorner(SideNorth);
         AddCorner(SideWest);
         AddTop([
@@ -176,7 +178,7 @@ public sealed class CaveWall : ConnectedObject {
         return MathHelper.Lerp(north, south, blend.Y);
     }
     
-    private void AddEdgeFace(int side1, int direction1, int side2, int direction2) => AddRockFace(GetVertex(side1, direction1, 1), GetVertex(side2, direction2, 1), GetVertex(side2, direction2, 0), GetVertex(side1, direction1, 0));
+    private void AddEdgeFace(int side1, int direction1, int side2, int direction2, int facing) => AddRockFace(GetVertex(side1, direction1, 1), GetVertex(side2, direction2, 1), GetVertex(side2, direction2, 0), GetVertex(side1, direction1, 0), facing);
     
     private void AddCorner(int side) {
         var next = (side + 1) % 4;
@@ -184,7 +186,7 @@ public sealed class CaveWall : ConnectedObject {
         var start = next is SideNorth or SideEast ? -1 : 1;
 
         if (!IsCornerEnclosed(side)) {
-            AddEdgeFace(next, start, side, end);
+            AddEdgeFace(next, start, side, end, side * 2 + 1); // the diagonal between both sides
             return;
         }
 
@@ -224,25 +226,25 @@ public sealed class CaveWall : ConnectedObject {
         return Roughen(corner);
     }
 
-    private void AddTipFace(Vector3 tip, Vector3 p1, Vector3 p2) => AddTriangle(tip, p1, p2, Vector2.Zero, new Vector2(0, 1), Vector2.One, CurrentTexture, true);
+    private void AddTipFace(Vector3 tip, Vector3 p1, Vector3 p2, int facing) => AddTriangle(tip, p1, p2, Vector2.Zero, new Vector2(0, 1), Vector2.One, CurrentTexture, true, facing);
     
-    private void AddRockFace(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3) {
+    private void AddRockFace(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, int facing) {
         var uv1 = new Vector2(1, 0);
         var uv3 = new Vector2(0, 1);
 
         if (_random.NextSingle() < 0.5f) {
-            AddTriangle(p0, p1, p3, Vector2.Zero, uv1, uv3, CurrentTexture, true);
-            AddTriangle(p1, p2, p3, uv1, Vector2.One, uv3, CurrentTexture, true);
+            AddTriangle(p0, p1, p3, Vector2.Zero, uv1, uv3, CurrentTexture, true, facing);
+            AddTriangle(p1, p2, p3, uv1, Vector2.One, uv3, CurrentTexture, true, facing);
         } else {
-            AddTriangle(p0, p2, p3, Vector2.Zero, Vector2.One, uv3, CurrentTexture, true);
-            AddTriangle(p0, p1, p2, Vector2.Zero, uv1, Vector2.One, CurrentTexture, true);
+            AddTriangle(p0, p2, p3, Vector2.Zero, Vector2.One, uv3, CurrentTexture, true, facing);
+            AddTriangle(p0, p1, p2, Vector2.Zero, uv1, Vector2.One, CurrentTexture, true, facing);
         }
     }
     
     private void AddTop(ReadOnlySpan<Vector3> points, Vector3 center) {
         for (var i = 0; i < points.Length; i++) {
             var next = points[(i + 1) % points.Length];
-            AddTriangle(center, points[i], next, GetUV(center), GetUV(points[i]), GetUV(next), CurrentTexture, true, true, TopContrast);
+            AddTriangle(center, points[i], next, GetUV(center), GetUV(points[i]), GetUV(next), CurrentTexture, true, FacingUp, true, TopContrast);
         }
 
         return;

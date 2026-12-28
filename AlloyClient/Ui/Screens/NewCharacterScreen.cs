@@ -50,7 +50,7 @@ public class NewCharacterScreen : ScreenBase {
         _content.AddChild(_classPage);
         _classPage.AddChild(_details);
 
-        var skinPanel = _classPage.AddChild(new CutEdgePanel(PanelColor, OutlineColor, 3, 20, 6));
+        var skinPanel = _classPage.AddChild(new CutEdgePanel(PanelColor, OutlineColor, 3, 20, new DropShadow(8)));
         skinPanel.X = _skins.X = ClassDetails.PanelWidth + PanelGap;
         skinPanel.Resize(SkinList.PanelWidth, PanelHeight);
         _skins.AddEventListener(Event.Changed, OnSkinChange);

@@ -18,7 +18,7 @@ public sealed class RankTooltip : Tooltip {
     private int _y = Padding;
 
     public RankTooltip(int stars) : base(0, 0) {
-        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 4));
+        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 4, Shadow));
         AddLine($"You have earned {stars}", Padding);
         _y += 6;
         var howTo = AddText("You can earn more by completing Class Quests.", Padding, FontType.Normal);

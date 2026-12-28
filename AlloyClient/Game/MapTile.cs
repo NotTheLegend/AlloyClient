@@ -49,6 +49,11 @@ public class MapTile(Vector2i position) {
 
     public bool HasTop => _top != null;
 
+    public bool HasFullWall => OccupiedObject is Wall or ConnectedObject { IsFullWall: true };
+
+    /// <summary> Doesn't have a ground of its own, each corner continues the one next to it. Cave walls don't cover their whole tile, they always need this </summary>
+    public bool IsComposite => Type == Const.CompositeTile || OccupiedObject is CaveWall;
+
     private static bool IsWall(Entity entity) => entity is Wall || entity is ConnectedObject && entity.Properties.FullOccupy;
 
     /// <param name="x"> From this tile, -1 to 1 </param>
@@ -68,10 +73,13 @@ public class MapTile(Vector2i position) {
 
     /// <returns> How many were copied </returns>
     public int CopyTileData(Span<TileData> target) {
-        target[0] = _ground;
-        _extras.AsSpan(0, _extraCount).CopyTo(target[1..]);
+        var count = 0;
+        if (!IsComposite) {
+            target[count++] = _ground;
+        }
 
-        var count = _extraCount + 1;
+        _extras.AsSpan(0, _extraCount).CopyTo(target[count..]);
+        count += _extraCount;
         for (var i = 0; i < count; i++) {
             target[i].Walls = _walls;
         }

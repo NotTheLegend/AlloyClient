@@ -120,7 +120,7 @@ public sealed class ItemMenuView : Overlay {
     private static bool HasCooldown => !GlobalData.TryGet<AccountData>(out var account) || !account.Admin;
 
     public ItemMenuView() {
-        AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, 12)).Resize(ViewWidth, ViewHeight);
+        AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, new DropShadow(16))).Resize(ViewWidth, ViewHeight);
         AddChild(new SimpleText(new TextConfig {
             Text = "Items", Y = 5, FontSize = 22, FontType = FontType.Bold, Color = Color.RGB(0xB6B6B6), MaxWidth = ViewWidth, Layout = new TextLayout(TextAlign.Center)
         }));

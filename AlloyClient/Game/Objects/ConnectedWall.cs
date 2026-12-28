@@ -13,6 +13,10 @@ public sealed class ConnectedWall : ConnectedObject {
         FromInnerCorner
     }
 
+    // How far the base goes over the edge of the tile, same as walls in Object.vert. The ground does too (Ground.vert), but less:
+    // without this there's a line of it under the wall
+    private const float BaseOverlap = 0.0025f;
+
     /// <param name="Points">
     /// Outline, clockwise. 1 is the indent and 2 the edge of the tile, so the same points do for both the base and the top
     /// </param>
@@ -47,6 +51,13 @@ public sealed class ConnectedWall : ConnectedObject {
             new Vector2(0.25f, 0), 0.25f)
     ];
 
+    public override bool IsFullWall {
+        get {
+            var props = Properties.ConnectedProperties;
+            return Properties.FullOccupy && props.BaseIndent <= 0 && props.Height >= 1;
+        }
+    }
+
     protected override void Build() {
         var props = Properties.ConnectedProperties;
         var (points, sides, topStart, topLength) = Outlines[(int)Shape];
@@ -54,10 +65,8 @@ public sealed class ConnectedWall : ConnectedObject {
         var topSize = 0.5f - props.TopIndent;
 
         Span<Vector3> top = stackalloc Vector3[points.Length];
-        Span<Vector3> bottom = stackalloc Vector3[points.Length];
         for (var i = 0; i < points.Length; i++) {
             top[i] = new Vector3(GetOffset(points[i].X, topSize), GetOffset(points[i].Y, topSize), props.Height);
-            bottom[i] = new Vector3(GetOffset(points[i].X, baseSize), GetOffset(points[i].Y, baseSize), 0);
         }
 
         for (var i = 0; i < points.Length; i++) {
@@ -66,8 +75,11 @@ public sealed class ConnectedWall : ConnectedObject {
             }
 
             var next = (i + 1) % points.Length;
+            var isInnerCorner = sides[i] is Side.ToInnerCorner or Side.FromInnerCorner; // these end inside of the tile
+            var overlap = props.BaseIndent <= 0 && !isInnerCorner ? BaseOverlap : 0;
             var (uv0, uv1, uvLast) = GetSideUVs(sides[i], baseSize, topSize);
-            AddFace([top[next], top[i], bottom[i], bottom[next]], top[next], uv0, uv1, uvLast, CurrentTexture, props.WallRepeat);
+            AddFace([top[next], top[i], GetBase(points[i], baseSize + overlap), GetBase(points[next], baseSize + overlap)], top[next],
+                uv0, uv1, uvLast, CurrentTexture, props.WallRepeat, GetFacing(sides[i], points[i], points[next]));
         }
 
         if (props.TopTextures.TryGetValue(Shape, out var topTexture)) {
@@ -84,8 +96,19 @@ public sealed class ConnectedWall : ConnectedObject {
             topLength = 1;
         }
 
-        AddFace(top, new Vector3(0, 0, props.Height), topStart, topStart + new Vector2(0.5f, 0), new Vector2(topStart.X, topLength), topTexture, props.TopRepeat);
+        AddFace(top, new Vector3(0, 0, props.Height), topStart, topStart + new Vector2(0.5f, 0), new Vector2(topStart.X, topLength), topTexture, props.TopRepeat, FacingUp);
     }
+
+    private static int GetFacing(Side side, Vector2 from, Vector2 to) {
+        var direction = side switch {
+            Side.ToInnerCorner => to, // these two look at the tile on the diagonal
+            Side.FromInnerCorner => from,
+            _ => new Vector2(to.Y - from.Y, from.X - to.X) // out of the outline
+        };
+        return Array.IndexOf(Facings, new Vector2i(Math.Sign(direction.X), Math.Sign(direction.Y)));
+    }
+
+    private static Vector3 GetBase(Vector2 point, float size) => new(GetOffset(point.X, size), GetOffset(point.Y, size), 0);
 
     private static float GetOffset(float point, float size) => MathF.Abs(point) > 1 ? point / 4 : point * size;
 

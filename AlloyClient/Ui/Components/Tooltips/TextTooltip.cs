@@ -12,7 +12,7 @@ public sealed class TextTooltip : Tooltip {
     public TextTooltip(string message, int maxWidth) : this("", message, maxWidth) { }
 
     public TextTooltip(string title, string message, int maxWidth) : base(0, 0) {
-        var background = AddChild(new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4));
+        var background = AddChild(new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4, Shadow));
         var titleText = AddText(title, 27, FontType.Bold, 0xFFFFFF, maxWidth);
         var messageText = AddText(message, 19, FontType.Normal, 0xB3B3B3, maxWidth);
         var gap = title == "" || message == "" ? 0 : TitleGap;

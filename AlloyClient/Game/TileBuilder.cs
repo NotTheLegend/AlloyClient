@@ -9,7 +9,7 @@ public static class TileBuilder {
     private static readonly AtlasData[] Masks = Main.Atlas.GetAtlasData("tileAlphaBlend").Select(x => { x.RemovePadding(); return x; }).ToArray();
 
     public static int Build(MapTile self, Span<TileData> data, Span<MapTile> tiles) {
-        if (self.Type == Const.CompositeTile) {
+        if (self.IsComposite) {
             return BuildComposite(data, tiles);
         }
 
@@ -19,6 +19,9 @@ public static class TileBuilder {
 
         return BuildBlends(data, tiles);
     }
+
+    // The ground under a wall can't be seen, so it can't go on under the ones next to it either. Flash doesn't check for this
+    private static int GetCompositePriority(MapTile tile) => tile == null || tile.HasFullWall ? -1 : tile.GroundProperties.CompositePriority;
 
     private static int BuildComposite(Span<TileData> data, Span<MapTile> tiles) {
         var count = 0;
@@ -35,15 +38,15 @@ public static class TileBuilder {
         var n5 = tiles[5];
         var n7 = tiles[7];
         
-        var p1 = n1 != null ? n1.GroundProperties.CompositePriority : -1;
-        var p3 = n3 != null ? n3.GroundProperties.CompositePriority : -1;
-        var p5 = n5 != null ? n5.GroundProperties.CompositePriority : -1;
-        var p7 = n7 != null ? n7.GroundProperties.CompositePriority : -1;
+        var p1 = GetCompositePriority(n1);
+        var p3 = GetCompositePriority(n3);
+        var p5 = GetCompositePriority(n5);
+        var p7 = GetCompositePriority(n7);
         
         
         if (p1 < 0 && p3 < 0) {
             tile = tiles[0];
-            tile1 = (tile == null || tile.GroundProperties.CompositePriority < 0) ? null : tile;
+            tile1 = GetCompositePriority(tile) < 0 ? null : tile;
         } else if (p1 < p3) {
             tile1 = n3;
         } else {
@@ -52,7 +55,7 @@ public static class TileBuilder {
 
         if (p1 < 0 && p5 < 0) {
             tile = tiles[2];
-            tile2 = (tile == null || tile?.GroundProperties.CompositePriority < 0) ? null : tile;
+            tile2 = GetCompositePriority(tile) < 0 ? null : tile;
         } else if (p1 < p5) {
             tile2 = n5;
         } else {
@@ -61,7 +64,7 @@ public static class TileBuilder {
 
         if (p3 < 0 && p7 < 0) {
             tile = tiles[6];
-            tile3 = (tile == null || tile.GroundProperties.CompositePriority < 0) ? null : tile;
+            tile3 = GetCompositePriority(tile) < 0 ? null : tile;
         } else if (p3 < p7) {
             tile3 = n7;
         } else {
@@ -70,7 +73,7 @@ public static class TileBuilder {
 
         if (p5 < 0 && p7 < 0) {
             tile = tiles[8];
-            tile4 = (tile == null || tile.GroundProperties.CompositePriority < 0) ? null : tile;
+            tile4 = GetCompositePriority(tile) < 0 ? null : tile;
         } else if (p5 < p7) {
             tile4 = n7;
         } else {

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alloy.Common;
+using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Rendering;
 using Alloy.UiLib.Utils;
 using Microsoft.Extensions.Logging;
@@ -211,6 +212,15 @@ public sealed class VectorGraphics {
         Commit();
     }
 
+    /// <summary>
+    /// Shadow around every fill, like Flash's DropShadowFilter. It's drawn as the glow, so an object can only have one of them
+    /// </summary>
+    public void SetDropShadow(DropShadow shadow) {
+        _glowWidth = MathF.Max(shadow.Width, 0f);
+        _glowColor = shadow.EdgeColor;
+        Commit();
+    }
+
     public void Clear() {
         _items.Clear();
         _fillPoints.Clear();
@@ -316,6 +326,21 @@ public sealed class VectorGraphics {
         LineTo(x + width, y + height);
         LineTo(x, y + height);
         LineTo(x, y);
+    }
+
+    /// <summary>
+    /// Rectangle with its corners cut off diagonally. Not part of Flash's api
+    /// </summary>
+    public void DrawCutRect(float x, float y, float width, float height, float cut) {
+        MoveTo(x + cut, y);
+        LineTo(x + width - cut, y);
+        LineTo(x + width, y + cut);
+        LineTo(x + width, y + height - cut);
+        LineTo(x + width - cut, y + height);
+        LineTo(x + cut, y + height);
+        LineTo(x, y + height - cut);
+        LineTo(x, y + cut);
+        LineTo(x + cut, y);
     }
 
     public void DrawCircle(float x, float y, float radius) => DrawEllipse(x - radius, y - radius, radius * 2f, radius * 2f);

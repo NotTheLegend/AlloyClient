@@ -477,19 +477,27 @@ public static class Map {
         }
         
         tile.Rebuild(RebuildData);
+        ConnectedObjectsChanged |= tile.OccupiedObject is ConnectedObject; // sides next to unknown tiles are black
         Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
     }
 
-    /// <summary> The tiles around walls are darker </summary>
+    /// <summary> The tiles around walls are darker, and composite ones don't continue the ground under them </summary>
     public static void OnWallChanged(int x, int y, bool isWall) {
         for (var offsetY = -1; offsetY <= 1; offsetY++) {
             for (var offsetX = -1; offsetX <= 1; offsetX++) {
                 if (LookupTile(x + offsetX, y + offsetY, out var tile)) {
                     tile.SetWall(-offsetX, -offsetY, isWall);
+                    ConnectedObjectsChanged |= tile.OccupiedObject is ConnectedObject; // and sides next to walls
                     Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
+
+                    if (tile.IsComposite || offsetX == 0 && offsetY == 0) { // its own tile could have stopped being one
+                        RebuildTile(tile);
+                    }
                 }
             }
         }
+
+        Array.Clear(RebuildData);
     }
 
     public static void AddParticleEffect(ParticleEffect effect) {

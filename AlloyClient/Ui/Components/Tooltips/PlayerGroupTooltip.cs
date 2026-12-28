@@ -17,7 +17,7 @@ public sealed class PlayerGroupTooltip : Tooltip {
     private readonly SimpleText _clickText;
 
     public PlayerGroupTooltip(List<Player> players) : base(0, 0) {
-        _background = AddChild(new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4));
+        _background = AddChild(new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4, Shadow));
 
         _rows.X = _rows.Y = Padding;
         AddChild(_rows);

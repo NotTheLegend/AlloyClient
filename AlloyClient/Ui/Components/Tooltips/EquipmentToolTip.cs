@@ -30,7 +30,7 @@ public sealed class EquipmentToolTip : Tooltip {
     public EquipmentToolTip(ItemDesc item, Entity owner = null, int slotId = 0) : base(0, 0) {
         var player = Map.LocalPlayer;
         var isUsable = player == null || ItemUse.IsUsableBy(player, item);
-        var background = AddChild(isUsable ? new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4) : new CutEdgePanel(0x5C1D1D, UnusableColor, 1, 4));
+        var background = AddChild(new CutEdgePanel(isUsable ? 0x363636u : 0x5C1D1Du, isUsable ? 0x9B9B9Bu : UnusableColor, 1, 4, Shadow));
 
         AddHeader(item, isUsable);
         AddText(RichText.Escape(item.Description));

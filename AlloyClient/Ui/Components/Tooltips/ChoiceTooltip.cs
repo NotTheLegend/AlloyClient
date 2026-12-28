@@ -17,7 +17,7 @@ public sealed class ChoiceTooltip : Tooltip {
 
     // An icon can be null
     public ChoiceTooltip(string[] choices, Sprite[] icons, int iconSize, int selected) : base(0, 0) {
-        var background = AddChild(new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4));
+        var background = AddChild(new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4, Shadow));
         var hasIcons = icons.Length > 0;
         var rows = hasIcons ? Math.Min(IconRows, choices.Length) : choices.Length;
         var rowHeight = Math.Max(FontSize, iconSize);

@@ -23,7 +23,7 @@ public sealed class CharacterTooltip : Tooltip {
 
     public CharacterTooltip(SavedCharacter character) : base(0, 0) {
         var properties = ObjectLibrary.TypeToObjectProps[character.ObjectType];
-        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 4));
+        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 4, Shadow));
 
         AddChild(new CharacterIcon(character, Margin, _y, 40));
         var name = AddText(GlobalData.Get<AccountData>()?.Name ?? "", 18, FontType.Bold, 0xB3B3B3);

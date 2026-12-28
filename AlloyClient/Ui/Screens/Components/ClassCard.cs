@@ -29,7 +29,7 @@ public sealed class ClassCard : Sprite {
 
     public bool Unlocked { get; private set; }
 
-    private readonly CutEdgePanel _panel = new(NewCharacterScreen.PanelColor, NewCharacterScreen.OutlineColor, 3, 14, 6);
+    private readonly CutEdgePanel _panel = new(NewCharacterScreen.PanelColor, NewCharacterScreen.OutlineColor, 3, 14, new DropShadow(8));
     private readonly ClassSprite _sprite;
     private readonly SimpleText _name;
     private readonly Container _info = new();

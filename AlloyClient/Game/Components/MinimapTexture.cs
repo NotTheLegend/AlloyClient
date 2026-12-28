@@ -39,6 +39,10 @@ public static class MinimapTexture {
     }
 
     public static void UncoverTile(int x, int y, Color color) {
+        if (color.A == 0) { // invisible tiles, like the gaps in sprite worlds. Looks like it hasn't been explored
+            color = Color.Black;
+        }
+
         var chunkId = new Vector2i(FloorDiv(x), FloorDiv(y));
         if (!Chunks.TryGetValue(chunkId, out var chunk)) {
             Chunks[chunkId] = chunk = CreateChunk();
