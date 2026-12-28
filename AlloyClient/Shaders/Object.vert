@@ -22,7 +22,7 @@ const float TypeGround = 7.0;
 // Matches EntityVertexData
 struct InstanceData {
     vec4 Position;     // w is padding
-    vec4 Scale;        // xy = size, zw = offset of the center. Walls: x = face
+    vec4 Scale;        // xy = size, zw = offset of the center. Walls: x = face, y = 1 if blacked out
     vec4 Rotation;     // x = sin, y = cos, z = scale of the whole quad, w = 1 if flipped, otherwise -1
     vec4 Info;         // EntityVertexInfo: x = type, y = shade, z = sort id, w = alpha
     vec4 UV;           // Bars: x = how full, 0 to 1
@@ -47,7 +47,7 @@ out OBJECT_OUT {
     flat vec4 Flash; // rgb = flash color, a = how far towards it. Bars: background color
     flat int UVLayer;
     float Zed;       // world z, walls shade their lower half with it
-    flat float FaceShade; // walls only
+    flat float FaceShade; // walls only, 0 = blacked out
     flat vec4 Mask;       // dyes, see InstanceData
     flat vec4 MaskFills[3];
     flat ivec4 MaskLayers;
@@ -100,7 +100,7 @@ bool IsWallFaceVisible(int face, vec3 origin) {
     return ab.x * ac.y - ab.y * ac.x < 0.0;
 }
 
-void DrawWall(int vertex, int face, vec3 origin, float sortId) {
+void DrawWall(int vertex, int face, bool isBlackedOut, vec3 origin, float sortId) {
     if (!IsWallFaceVisible(face, origin)) {
         return;
     }
@@ -111,7 +111,7 @@ void DrawWall(int vertex, int face, vec3 origin, float sortId) {
 
     vsOutput.BaseUV = WallUVs[corner];
     vsOutput.Zed = WallFaces[face * 4 + corner].z + origin.z;
-    vsOutput.FaceShade = 0.75 + 0.25 * max(dot(WallNormals[face], LightDirection), 0.0); // same as Model.vert and Connected.vert
+    vsOutput.FaceShade = isBlackedOut ? 0.0 : 0.75 + 0.25 * max(dot(WallNormals[face], LightDirection), 0.0); // same as Model.vert and Connected.vert
 }
 
 // ---- Ground objects ----
@@ -232,7 +232,7 @@ void main() {
     vsOutput.MaskLayers = data.MaskLayers;
 
     if (type == TypeWall) {
-        DrawWall(vertex, int(data.Scale.x), data.Position.xyz, sortId);
+        DrawWall(vertex, int(data.Scale.x), data.Scale.y > 0.5, data.Position.xyz, sortId);
     } else if (type == TypeGround) {
         DrawGround(vertex, data.Position.xyz);
     } else {
