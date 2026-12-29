@@ -42,6 +42,7 @@ public sealed class EquipmentToolTip : Tooltip {
 
     private void AddHeader(ItemDesc item, bool isUsable) {
         var icon = AddChild(new ObjectRect(new ObjectRectConfig { Texture = TextureHelper.FromGameAtlas(item.ObjectType), X = Padding, Width = IconSize, Height = IconSize }));
+        icon.SetItem(item);
         var tier = TierTag.IsShownFor(item) ? AddChild(new TierText(item)) : null;
 
         // Between the icon and the tier

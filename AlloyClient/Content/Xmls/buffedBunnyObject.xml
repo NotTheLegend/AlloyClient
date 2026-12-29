@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x427" id="Easter Egg Basket Mid">
@@ -19,7 +19,7 @@
         <Exp>0</Exp>
         <Size>120</Size>
         <ShadowSize>100</ShadowSize>
-        <!--      <Terrain>MidPlains</Terrain>-->
+        <Terrain>MidPlains</Terrain>
         <Level>20</Level>
     </Object>
     <Object type="0x428" id="Easter Egg Basket High">
@@ -40,7 +40,7 @@
         <Exp>0</Exp>
         <Size>120</Size>
         <ShadowSize>100</ShadowSize>
-        <!--      <Terrain>HighPlains</Terrain>-->
+        <Terrain>HighPlains</Terrain>
         <Level>20</Level>
     </Object>
     <Object type="0x429" id="Easter Egg Basket God">
@@ -62,7 +62,7 @@
         <Size>120</Size>
         <ShadowSize>100</ShadowSize>
         <PerRealmMax>20</PerRealmMax>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <Level>20</Level>
     </Object>
     <Object type="0x893" id="BB Bunny Blaster">
@@ -622,7 +622,7 @@
         <Size>0</Size>
         <ShadowSize>0</ShadowSize>
         <NoMiniMap/>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <PerRealmMax>1</PerRealmMax>
     </Object>
     <Object type="0x7136" id="Alien Cannon 1">

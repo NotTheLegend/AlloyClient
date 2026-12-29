@@ -1,5 +1,8 @@
-﻿using AlloyClient.Assets.XmlStructs;
+﻿using System.Collections.Generic;
+using AlloyClient.Assets.XmlStructs;
+using AlloyClient.Game;
 using AlloyClient.Game.Objects;
+using AlloyClient.Rendering.VertexData;
 
 namespace AlloyClient.ParticleEffects;
 
@@ -12,6 +15,9 @@ public abstract class ParticleEffect {
     public void SetEntityPosition(Vector2 pos) => _position = pos;
 
     public abstract bool Update(double time, double dt);
+
+    /// <summary> Only for the ones that use sprites, particles are added when updating </summary>
+    public virtual void Draw(List<EntityVertexData> targets, in DepthMatrix matrix) { }
 
     protected Vector4 GetColor(uint rgb) {
         var r = (byte)(rgb >> 16);

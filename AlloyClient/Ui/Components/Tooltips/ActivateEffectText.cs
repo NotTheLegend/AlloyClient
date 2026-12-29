@@ -52,6 +52,11 @@ public sealed class ActivateEffectText {
         "Trap" => DescribeTrap(),
         "StasisBlast" => $"Puts enemies in {Radius(DefaultStasisRadius)} sqrs in Stasis for {Duration()} secs",
         "Lightning" => $"Lightning: Hits {Value(effect => GetLightningTargets(effect))} enemies for {TotalDamage()} damage{InflictedCondition(_effect.ConditionName)}",
+        "BoostRange" => $"On Allies: {TooltipMarkup.Colored("Inspired", GetNameColor(_ => true))} in {Radius()} sqrs for {Duration()} secs",
+        "DazeBlast" => $"Deals {TotalDamage()} damage and dazes enemies in {Radius()} sqrs",
+        "MarkAndTeleport" => "Marks where you are, use it again to teleport back",
+        "SelfTransform" => $"Transforms you for {Duration()} secs",
+        "GroupTransform" => $"Transforms you and nearby allies for {Duration()} secs",
         _ => null
     };
 

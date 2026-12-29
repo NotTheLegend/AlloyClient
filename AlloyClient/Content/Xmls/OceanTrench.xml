@@ -1,14 +1,132 @@
 <Objects>
-    <Object type="0x0731" id="Ocean Vent">
+    <Object type="0x76e" id="Thessal Double Boss">
+        <DisplayId>Thessal the Mermaid Goddess</DisplayId>
+        <Group>Ocean Trench</Group>
+        <Enemy/>
+        <Class>Character</Class>
+        <AnimatedTexture>
+            <File>chars16x16dEncounters2</File>
+            <Index>16</Index>
+        </AnimatedTexture>
+        <HitSound>monster/medusa_hit</HitSound>
+        <DeathSound>monster/medusa_death</DeathSound>
+        <MaxHitPoints>69000</MaxHitPoints>
+        <Exp>1000</Exp>
+        <ShadowSize>0</ShadowSize>
+        <God/>
+        <StasisImmune/>
+        <ParalyzeImmune/>
+        <Quest/>
+        <HealthBarBoss/>
+        <PerRealmMax>1</PerRealmMax>
+        <Level>20</Level>
+        <Size>140</Size>
+        <Defense>60</Defense>
+        <NoArticle/>
+        <EventChestBoss/>
+        <TrackLoot/>
+        <Projectile id="0">
+            <ObjectId>Thunder Swirl</ObjectId>
+            <Speed>55</Speed>
+            <Damage>100</Damage>
+            <Size>110</Size>
+            <LifetimeMS>1600</LifetimeMS>
+            <ConditionEffect duration="4.0">Armor Broken</ConditionEffect>
+            <MultiHit/>
+        </Projectile>
+        <Projectile id="1">
+            <ObjectId>Trident</ObjectId>
+            <Speed>70</Speed>
+            <Damage>65</Damage>
+            <Size>100</Size>
+            <LifetimeMS>3000</LifetimeMS>
+            <MultiHit/>
+        </Projectile>
+        <Projectile id="2">
+            <ObjectId>Super Trident</ObjectId>
+            <Speed>60</Speed>
+            <Damage>100</Damage>
+            <Size>110</Size>
+            <LifetimeMS>3000</LifetimeMS>
+            <MultiHit/>
+        </Projectile>
+        <Projectile id="3">
+            <ObjectId>Yellow Wall</ObjectId>
+            <Speed>60</Speed>
+            <Damage>120</Damage>
+            <Size>160</Size>
+            <LifetimeMS>3000</LifetimeMS>
+            <ConditionEffect duration="6">Weak</ConditionEffect>
+            <MultiHit/>
+        </Projectile>
+    </Object>
+    <Object type="0x172f" id="Thessal Summoner">
         <Class>GameObject</Class>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <Size>0</Size>
+    </Object>
+    <Object type="0x0731" id="Ocean Vent">
+        <Class>Character</Class>
         <DrawOnGround/>
         <Effect>Vent</Effect>
+        <Color>0x339EEA</Color>
         <Texture>
             <File>lofiEnvironment2</File>
             <Index>0x26</Index>
         </Texture>
     </Object>
-    <Object type="0x4977" id="Sea Slurp Home">
+    <Object type="0x60a0" id="Barrier Reef">
+        <Class>GameObject</Class>
+        <RandomTexture>
+            <Texture>
+                <File>cnidarianReefObjects8x8</File>
+                <Index>0x0a</Index>
+            </Texture>
+            <Texture>
+                <File>cnidarianReefObjects8x8</File>
+                <Index>0x0b</Index>
+            </Texture>
+            <Texture>
+                <File>cnidarianReefObjects8x8</File>
+                <Index>0x0c</Index>
+            </Texture>
+            <Texture>
+                <File>cnidarianReefObjects8x8</File>
+                <Index>0x0d</Index>
+            </Texture>
+            <Texture>
+                <File>cnidarianReefObjects16x16</File>
+                <Index>0x00</Index>
+            </Texture>
+            <Texture>
+                <File>cnidarianReefObjects16x16</File>
+                <Index>0x01</Index>
+            </Texture>
+            <Texture>
+                <File>cnidarianReefObjects16x16</File>
+                <Index>0x02</Index>
+            </Texture>
+            <Texture>
+                <File>cnidarianReefObjects16x16</File>
+                <Index>0x03</Index>
+            </Texture>
+        </RandomTexture>
+        <MinSize>120</MinSize>
+        <MaxSize>150</MaxSize>
+        <SizeStep>5</SizeStep>
+        <NoMiniMap/>
+        <Static/>
+        <OccupySquare/>
+        <BlocksSight/>
+        <MaxHitPoints>2800</MaxHitPoints>
+        <Exp>0</Exp>
+        <Enemy/>
+        <HealthBar>-1</HealthBar>
+    </Object>
+    <Object type="0x170d" id="Sea Slurp Home">
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
@@ -25,7 +143,7 @@
         <HitSound>monster/trees_hit</HitSound>
         <DeathSound>monster/stone_walls_hit</DeathSound>
         <MaxHitPoints>5000</MaxHitPoints>
-        <XpMult>1.5</XpMult>
+        <Exp>292</Exp>
         <Projectile id="0">
             <ObjectId>Oryx Insect Sting</ObjectId>
             <Speed>65</Speed>
@@ -42,22 +160,20 @@
         </Projectile>
         <Size>120</Size>
         <Defense>40</Defense>
+        <XpMult>1.5</XpMult>
     </Object>
     <Object type="0x1700" id="Fishman Warrior">
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars16x16rEncounters</File>
             <Index>10</Index>
         </AnimatedTexture>
-
         <HitSound>monster/elves_death</HitSound>
         <DeathSound>monster/flaming_skulls_death</DeathSound>
-
         <MaxHitPoints>10000</MaxHitPoints>
-
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>FishWarrior Spear</ObjectId>
             <Speed>50</Speed>
@@ -80,64 +196,50 @@
             <Size>110</Size>
             <LifetimeMS>1600</LifetimeMS>
         </Projectile>
-
         <Size>100</Size>
         <Defense>52</Defense>
-
-
     </Object>
 
     <Object type="0x1701" id="Deep Sea Beast Spawner">
         <Group>Ocean Trench</Group>
-        <Class>Character</Class>
-        <StasisImmune/>
-        <ShadowSize>0</ShadowSize>
-        <Size>0</Size>
-        <Enemy/>
-        <NoMiniMap/>
-
+        <Class>GameObject</Class>
         <Texture>
             <File>invisible</File>
             <Index>0</Index>
         </Texture>
-
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <MaxHitPoints>8000</MaxHitPoints>
+        <Defense>50</Defense>
         <HitSound>monster/skeletons_hit</HitSound>
         <DeathSound>monster/dwarves_death</DeathSound>
-
-        <MaxHitPoints>8000</MaxHitPoints>
-        <XpMult>0.0</XpMult>
-        <Size>110</Size>
-        <Defense>50</Defense>
-
-
     </Object>
 
     <Object type="0x1702" id="Coral Bomb Big">
         <Group>Ocean Trench</Group>
         <Enemy/>
-        <Class>Character</Class>
+        <Class>GameObject</Class>
         <AnimatedTexture>
             <File>chars8x8dEncounters</File>
             <Index>15</Index>
         </AnimatedTexture>
-
-        <HitSound>monster/skeletons_hit</HitSound>
-        <DeathSound>monster/dark_elves_death</DeathSound>
-
-        <MaxHitPoints>1000</MaxHitPoints>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <Size>120</Size>
-        <Defense>200</Defense>
-
+        <Invincible/>
         <Projectile id="0">
             <ObjectId>Coral Spike</ObjectId>
             <Speed>55</Speed>
             <Damage>40</Damage>
             <Size>100</Size>
             <LifetimeMS>800</LifetimeMS>
+            <ConditionEffect duration="8" target="1">Stasis</ConditionEffect>
+            <MultiHit/>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <MaxHitPoints>1000</MaxHitPoints>
+        <Defense>200</Defense>
+        <HitSound>monster/skeletons_hit</HitSound>
+        <DeathSound>monster/dark_elves_death</DeathSound>
     </Object>
 
     <Object type="0x1703" id="Coral Bomb Small">
@@ -148,23 +250,23 @@
             <File>chars8x8dEncounters</File>
             <Index>17</Index>
         </AnimatedTexture>
-
-        <HitSound>monster/skeletons_hit</HitSound>
-        <DeathSound>monster/dark_elves_death</DeathSound>
-
-        <MaxHitPoints>1000</MaxHitPoints>
-        <XpMult>0.0</XpMult>
+        <Exp>0.0</Exp>
         <Size>60</Size>
-        <Defense>200</Defense>
-
+        <Invincible/>
         <Projectile id="0">
             <ObjectId>Coral Spike</ObjectId>
             <Speed>45</Speed>
             <Damage>40</Damage>
             <Size>80</Size>
             <LifetimeMS>800</LifetimeMS>
+            <ConditionEffect duration="8" target="1">Stasis</ConditionEffect>
+            <MultiHit/>
         </Projectile>
-
+        <XpMult>0.0</XpMult>
+        <MaxHitPoints>1000</MaxHitPoints>
+        <Defense>200</Defense>
+        <HitSound>monster/skeletons_hit</HitSound>
+        <DeathSound>monster/dark_elves_death</DeathSound>
     </Object>
 
     <Object type="0x1704" id="Thessal the Mermaid Goddess Wounded">
@@ -172,41 +274,32 @@
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
-        <StasisImmune/>
-
         <AnimatedTexture>
             <File>chars16x16dEncounters2</File>
             <Index>18</Index>
         </AnimatedTexture>
-
         <AltTexture id="1">
             <AnimatedTexture>
                 <File>chars16x16dEncounters2</File>
                 <Index>19</Index>
             </AnimatedTexture>
         </AltTexture>
-
-        <HitSound>monster/medusa_hit</HitSound>
-        <DeathSound>monster/medusa_death</DeathSound>
-
-        <MaxHitPoints>10000</MaxHitPoints>
         <ShadowSize>0</ShadowSize>
         <God/>
         <Quest/>
-        <PerRealmMax>1</PerRealmMax>
+        <HealthBarBoss/>
         <Level>20</Level>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <Size>140</Size>
-        <Defense>60</Defense>
         <NoArticle/>
-
+        <Invincible/>
         <Projectile id="0">
             <ObjectId>Thunder Swirl</ObjectId>
             <Speed>55</Speed>
             <Damage>100</Damage>
             <Size>110</Size>
             <LifetimeMS>1600</LifetimeMS>
-            <ConditionEffect duration="2.4">Armor Broken</ConditionEffect>
+            <ConditionEffect duration="4.0">Armor Broken</ConditionEffect>
         </Projectile>
         <Projectile id="1">
             <ObjectId>Trident</ObjectId>
@@ -229,8 +322,11 @@
             <Size>160</Size>
             <LifetimeMS>3000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <MaxHitPoints>10000</MaxHitPoints>
+        <Defense>60</Defense>
+        <HitSound>monster/medusa_hit</HitSound>
+        <DeathSound>monster/medusa_death</DeathSound>
     </Object>
 
     <Object type="0x1705" id="Coral Gift">
@@ -238,13 +334,11 @@
         <Class>Character</Class>
         <StasisImmune/>
         <Enemy/>
-        <NoMiniMap/>
-
-        <MaxHitPoints>1200</MaxHitPoints>
-        <XpMult>0.0</XpMult>
+        <MaxHitPoints>23000</MaxHitPoints>
+        <TrackLoot/>
+        <Exp>390</Exp>
         <Size>90</Size>
         <Defense>5</Defense>
-
         <Texture>
             <File>lofiEnvironment3</File>
             <Index>0x22</Index>
@@ -261,45 +355,44 @@
                 <Index>0x24</Index>
             </Texture>
         </AltTexture>
-
         <HitSound>monster/djinn_hit</HitSound>
         <DeathSound>monster/flaming_skulls_death</DeathSound>
-
-
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x1706" id="Thessal the Mermaid Goddess">
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars16x16dEncounters2</File>
             <Index>16</Index>
         </AnimatedTexture>
-
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>69000</MaxHitPoints>
+        <Exp>5000</Exp>
         <ShadowSize>0</ShadowSize>
         <God/>
         <StasisImmune/>
+        <ParalyzeImmune/>
         <Quest/>
+        <HealthBarBoss/>
         <PerRealmMax>1</PerRealmMax>
         <Level>20</Level>
-        <XpMult>0.22</XpMult>
         <Size>140</Size>
         <Defense>60</Defense>
         <NoArticle/>
-
+        <EventChestBoss/>
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Thunder Swirl</ObjectId>
             <Speed>55</Speed>
             <Damage>100</Damage>
             <Size>110</Size>
             <LifetimeMS>1600</LifetimeMS>
-            <ConditionEffect duration="2.4">Armor Broken</ConditionEffect>
+            <ConditionEffect duration="4.0">Armor Broken</ConditionEffect>
+            <MultiHit/>
         </Projectile>
         <Projectile id="1">
             <ObjectId>Trident</ObjectId>
@@ -307,6 +400,7 @@
             <Damage>65</Damage>
             <Size>100</Size>
             <LifetimeMS>3000</LifetimeMS>
+            <MultiHit/>
         </Projectile>
         <Projectile id="2">
             <ObjectId>Super Trident</ObjectId>
@@ -314,6 +408,7 @@
             <Damage>100</Damage>
             <Size>110</Size>
             <LifetimeMS>3000</LifetimeMS>
+            <MultiHit/>
         </Projectile>
         <Projectile id="3">
             <ObjectId>Yellow Wall</ObjectId>
@@ -321,32 +416,37 @@
             <Damage>120</Damage>
             <Size>160</Size>
             <LifetimeMS>3000</LifetimeMS>
+            <ConditionEffect duration="6">Weak</ConditionEffect>
+            <MultiHit/>
         </Projectile>
-
-
+        <XpMult>0.22</XpMult>
+    </Object>
+    <Object type="0x1554" id="Thessal Dropper">
+        <Class>GameObject</Class>
+        <Texture>
+            <File>lofiObjBig</File>
+            <Index>0xb6</Index>
+        </Texture>
+        <Size>0</Size>
     </Object>
 
     <Object type="0x1707" id="Deep Sea Beast">
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars16x16dEncounters2</File>
             <Index>10</Index>
         </AnimatedTexture>
-
         <HitSound>monster/abyss_demons_hit</HitSound>
         <DeathSound>monster/abyss_brutes_death</DeathSound>
-
         <MaxHitPoints>15000</MaxHitPoints>
         <ShadowSize>0</ShadowSize>
         <StasisImmune/>
         <PerRealmMax>1</PerRealmMax>
-        <XpMult>0.3</XpMult>
+        <Exp>0</Exp>
         <Size>60</Size>
         <Defense>60</Defense>
-
         <Projectile id="0">
             <ObjectId>Deep Sea Blast</ObjectId>
             <Speed>30</Speed>
@@ -378,9 +478,9 @@
             <Size>270</Size>
             <LifetimeMS>600</LifetimeMS>
             <MultiHit/>
+            <ConditionEffect duration="2">Slowed</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>0.3</XpMult>
     </Object>
 
     <Object type="0x1708" id="Fishman">
@@ -424,20 +524,17 @@
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars8x8rEncounters</File>
             <Index>18</Index>
         </AnimatedTexture>
-
         <HitSound>monster/elves_death</HitSound>
         <DeathSound>monster/night_elves_death</DeathSound>
-
         <MaxHitPoints>1000</MaxHitPoints>
+        <Exp>60</Exp>
         <Flying/>
         <Z>0.26</Z>
         <ShadowSize>80</ShadowSize>
-
         <Projectile id="0">
             <ObjectId>Bubble</ObjectId>
             <Speed>35</Speed>
@@ -445,28 +542,22 @@
             <Size>60</Size>
             <LifetimeMS>1000</LifetimeMS>
         </Projectile>
-
         <Size>60</Size>
         <Defense>20</Defense>
-
-
     </Object>
 
     <Object type="0x170a" id="Sea Mare">
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars16x16rEncounters</File>
             <Index>13</Index>
         </AnimatedTexture>
-
         <HitSound>monster/ogres_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>6000</MaxHitPoints>
-
+        <Exp>390</Exp>
         <Projectile id="0">
             <ObjectId>Squid Shot</ObjectId>
             <Speed>50</Speed>
@@ -474,7 +565,6 @@
             <Size>100</Size>
             <LifetimeMS>1400</LifetimeMS>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Sea Horse Spinner</ObjectId>
             <Speed>35</Speed>
@@ -483,29 +573,22 @@
             <LifetimeMS>3000</LifetimeMS>
             <ConditionEffect duration="1.6">Paralyzed</ConditionEffect>
         </Projectile>
-
         <Size>100</Size>
         <Defense>60</Defense>
-
-
     </Object>
 
     <Object type="0x170b" id="Ink Bubble">
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars8x8dEncounters</File>
             <Index>19</Index>
         </AnimatedTexture>
-
         <HitSound>monster/slimes_hit</HitSound>
         <DeathSound>monster/slimes_death</DeathSound>
-
         <MaxHitPoints>2000</MaxHitPoints>
         <Flying/>
-
         <Projectile id="0">
             <ObjectId>Ink Blot</ObjectId>
             <Speed>10</Speed>
@@ -515,12 +598,10 @@
             <MultiHit/>
             <ConditionEffect duration="3">Blind</ConditionEffect>
         </Projectile>
-
         <Size>120</Size>
         <Defense>40</Defense>
+        <Exp>0</Exp>
         <XpMult>0</XpMult>
-
-
     </Object>
 
     <Object type="0x170c" id="Giant Squid">
@@ -560,63 +641,18 @@
 
     </Object>
 
-    <Object type="0x170d" id="s">
-        <Group>Ocean Trench</Group>
-        <Enemy/>
-        <Class>Character</Class>
-        <Texture>
-            <File>lofiChar216x8</File>
-            <Index>0x1b</Index>
-        </Texture>
-
-        <AltTexture id="1">
-            <Texture>
-                <File>lofiEnvironment2</File>
-                <Index>0x6d</Index>
-            </Texture>
-        </AltTexture>
-
-        <HitSound>monster/trees_hit</HitSound>
-        <DeathSound>monster/stone_walls_hit</DeathSound>
-
-        <MaxHitPoints>5000</MaxHitPoints>
-
-        <Projectile id="0">
-            <ObjectId>Oryx Insect Sting</ObjectId>
-            <Speed>65</Speed>
-            <Damage>55</Damage>
-            <Size>100</Size>
-            <LifetimeMS>1000</LifetimeMS>
-        </Projectile>
-        <Projectile id="1">
-            <ObjectId>Oryx Insect Sting Status</ObjectId>
-            <Speed>50</Speed>
-            <Damage>60</Damage>
-            <Size>120</Size>
-            <LifetimeMS>1000</LifetimeMS>
-        </Projectile>
-
-        <Size>120</Size>
-        <Defense>40</Defense>
-
-
-    </Object>
-
     <Object type="0x170e" id="Grey Sea Slurp">
         <Group>Ocean Trench</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars8x8rEncounters</File>
             <Index>19</Index>
         </AnimatedTexture>
-
         <HitSound>monster/cubes_hit</HitSound>
         <DeathSound>monster/blobs_death</DeathSound>
-
         <MaxHitPoints>1000</MaxHitPoints>
-
+        <Exp>25</Exp>
         <Projectile id="0">
             <ObjectId>Purple Spit</ObjectId>
             <Speed>60</Speed>
@@ -631,12 +667,9 @@
             <Size>100</Size>
             <LifetimeMS>800</LifetimeMS>
         </Projectile>
-
         <Size>100</Size>
         <Defense>20</Defense>
         <XpMult>0.05</XpMult>
-
-
     </Object>
 
     <Object type="0x170f" id="OceanRock">

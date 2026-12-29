@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0xc500" id="The Inner Workings Portal">
@@ -61,7 +61,7 @@
         <Description>Flip a TM Generic Bit's state on use. Range: 1.5</Description>
         <Sound>use_key</Sound>
         <InvUse/>
-
+        <Soulbound/>
         <feedPower>200</feedPower>
         <Activate id="TM Single Use Generic Bit Inverter">Create</Activate>
     </Object>

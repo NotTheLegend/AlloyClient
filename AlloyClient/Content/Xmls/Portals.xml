@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x0703" id="Portal of Cowardice">
@@ -12,11 +12,12 @@
     </Object>
     <Object type="0x0704" id="Realm Portal">
         <Class>Portal</Class>
-        <RealmPortal/>
+        <IntergamePortal/>
         <Texture>
             <File>lofiEnvironment</File>
             <Index>0x7b</Index>
         </Texture>
+        <RealmPortal />
     </Object>
     <Object type="0x070c" id="Glowing Portal">
         <Class>Portal</Class>

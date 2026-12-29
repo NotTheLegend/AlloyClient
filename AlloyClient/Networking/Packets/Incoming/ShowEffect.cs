@@ -105,9 +105,10 @@ public class ShowEffect : IncomingPacket<ShowEffect> {
                 Pos1.Read(ref reader);
                 Pos2.Read(ref reader);
                 break;
-            case EffectType.Vortex:
+            case EffectType.Inspired:
                 TargetObjectId = reader.ReadInt32();
                 Color.Read(ref reader);
+                Pos1.Read(ref reader);
                 break;
             case EffectType.FadeToBlack:
                 break;
@@ -179,6 +180,11 @@ public class ShowEffect : IncomingPacket<ShowEffect> {
                 break;
             case EffectType.Flashing:
                 target.SetFlash(color, 0.5f, 3);
+                break;
+            case EffectType.Inspired: // the radius is where a position would be
+                Map.AddParticleEffect(new InspireEffect(target));
+                Map.AddParticleEffect(new MusicNotesEffect(target, Pos1.X));
+                target.SetFlash(color, 1f, 1);
                 break;
         }
     }

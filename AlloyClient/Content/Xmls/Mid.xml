@@ -67,9 +67,8 @@
         <Terrain>MidSand</Terrain>
         <Quest/>
         <Level>5</Level>
-        <XpMult>1.6</XpMult>
+        <Exp>51</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Red Fire</ObjectId>
             <Damage>16</Damage>
@@ -84,8 +83,7 @@
             <Size>100</Size>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.6</XpMult>
     </Object>
 
     <Object type="0x632" id="Fire Golem">
@@ -102,9 +100,8 @@
         <MaxHitPoints>220</MaxHitPoints>
         <Defense>3</Defense>
         <Terrain>MidSand</Terrain>
-        <XpMult>0.7</XpMult>
+        <Exp>15</Exp>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Red Fire</ObjectId>
             <Damage>35</Damage>
@@ -119,8 +116,7 @@
             <LifetimeMS>2500</LifetimeMS>
             <Size>220</Size>
         </Projectile>
-
-
+        <XpMult>0.7</XpMult>
     </Object>
 
     <Object type="0x633" id="Darkness Golem">
@@ -137,9 +133,8 @@
         <MaxHitPoints>220</MaxHitPoints>
         <Defense>3</Defense>
         <Terrain>MidSand</Terrain>
-        <XpMult>0.7</XpMult>
+        <Exp>15</Exp>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Black Ball</ObjectId>
             <Damage>22</Damage>
@@ -154,8 +149,7 @@
             <LifetimeMS>1400</LifetimeMS>
             <Size>110</Size>
         </Projectile>
-
-
+        <XpMult>0.7</XpMult>
     </Object>
 
     <Object type="0x6d2" id="Red Satellite">
@@ -169,10 +163,9 @@
         <HitSound>monster/cubes_hit</HitSound>
         <DeathSound>monster/cubes_death</DeathSound>
         <Defense>5</Defense>
-        <XpMult>0.1</XpMult>
+        <Exp>10</Exp>
         <MaxHitPoints>1000</MaxHitPoints>
-
-
+        <XpMult>0.1</XpMult>
     </Object>
 
     <Object type="0x6d3" id="Green Satellite">
@@ -186,10 +179,9 @@
         <HitSound>monster/cubes_hit</HitSound>
         <DeathSound>monster/cubes_death</DeathSound>
         <Defense>5</Defense>
-        <XpMult>0.1</XpMult>
+        <Exp>10</Exp>
         <MaxHitPoints>1000</MaxHitPoints>
-
-
+        <XpMult>0.1</XpMult>
     </Object>
 
     <Object type="0x6d4" id="Blue Satellite">
@@ -203,10 +195,9 @@
         <HitSound>monster/cubes_hit</HitSound>
         <DeathSound>monster/cubes_death</DeathSound>
         <Defense>5</Defense>
-        <XpMult>0.1</XpMult>
+        <Exp>10</Exp>
         <MaxHitPoints>1000</MaxHitPoints>
-
-
+        <XpMult>0.1</XpMult>
     </Object>
 
     <Object type="0x6d5" id="Gray Satellite 1">
@@ -221,10 +212,9 @@
         <HitSound>monster/cubes_hit</HitSound>
         <DeathSound>monster/cubes_death</DeathSound>
         <Defense>5</Defense>
-        <XpMult>0.1</XpMult>
+        <Exp>10</Exp>
         <MaxHitPoints>1000</MaxHitPoints>
         <Size>50</Size>
-
         <Projectile id="0">
             <ObjectId>Violet Missile</ObjectId>
             <Damage>24</Damage>
@@ -232,8 +222,7 @@
             <LifetimeMS>2500</LifetimeMS>
             <Size>90</Size>
         </Projectile>
-
-
+        <XpMult>0.1</XpMult>
     </Object>
 
     <Object type="0x6d6" id="Gray Satellite 2">
@@ -248,10 +237,9 @@
         <HitSound>monster/cubes_hit</HitSound>
         <DeathSound>monster/cubes_death</DeathSound>
         <Defense>5</Defense>
-        <XpMult>0.1</XpMult>
+        <Exp>10</Exp>
         <MaxHitPoints>1000</MaxHitPoints>
         <Size>50</Size>
-
         <Projectile id="0">
             <ObjectId>Black Missile</ObjectId>
             <Damage>22</Damage>
@@ -259,8 +247,7 @@
             <LifetimeMS>2500</LifetimeMS>
             <Size>90</Size>
         </Projectile>
-
-
+        <XpMult>0.1</XpMult>
     </Object>
 
     <Object type="0x6d7" id="Gray Satellite 3">
@@ -275,10 +262,9 @@
         <HitSound>monster/cubes_hit</HitSound>
         <DeathSound>monster/cubes_death</DeathSound>
         <Defense>5</Defense>
-        <XpMult>0.1</XpMult>
+        <Exp>10</Exp>
         <MaxHitPoints>1000</MaxHitPoints>
         <Size>50</Size>
-
         <Projectile id="0">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>24</Damage>
@@ -287,8 +273,7 @@
             <Size>100</Size>
             <PassesCover/>
         </Projectile>
-
-
+        <XpMult>0.1</XpMult>
     </Object>
 
     <Object type="0x6c5" id="Sand Phantom">
@@ -305,17 +290,15 @@
         <MaxHitPoints>230</MaxHitPoints>
         <Defense>3</Defense>
         <Terrain>MidSand</Terrain>
-        <XpMult>0.8</XpMult>
+        <Exp>18</Exp>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Red Fire</ObjectId>
             <Damage>18</Damage>
             <Speed>70</Speed>
             <LifetimeMS>1700</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.8</XpMult>
     </Object>
 
     <Object type="0x7F22" id="Sand Phantom Wisp">
@@ -332,17 +315,15 @@
         <MaxHitPoints>150</MaxHitPoints>
         <Defense>0</Defense>
         <Terrain>MidSand</Terrain>
-        <XpMult>2</XpMult>
+        <Exp>30</Exp>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Red Fire</ObjectId>
             <Damage>20</Damage>
             <Speed>65</Speed>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>2</XpMult>
     </Object>
 
     <Object type="0x6c6" id="Nomadic Shaman">
@@ -384,10 +365,10 @@
         <Group>Large Lizards</Group>
         <Enemy/>
         <Class>Character</Class>
-        <Texture>
-            <File>lofiChar216x8</File>
-            <Index>0x59</Index>
-        </Texture>
+        <AnimatedTexture>
+            <File>chars16x16dMountains2</File>
+            <Index>2</Index>
+        </AnimatedTexture>
         <HitSound>monster/lizard_god_hit</HitSound>
         <DeathSound>monster/lizard_god_death</DeathSound>
         <Size>120</Size>
@@ -396,9 +377,8 @@
         <Terrain>MidSand</Terrain>
         <Quest/>
         <Level>6</Level>
-        <XpMult>1.8</XpMult>
+        <Exp>90</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>28</Damage>
@@ -413,8 +393,7 @@
             <Size>100</Size>
             <LifetimeMS>530</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.8</XpMult>
     </Object>
 
 
@@ -771,10 +750,9 @@
         <Terrain>MidPlains</Terrain>
         <Quest/>
         <Level>8</Level>
-        <XpMult>2.3</XpMult>
+        <Exp>195</Exp>
         <Flying/>
-        <SpawnProb>0.75</SpawnProb>
-
+        <SpawnProb>0.50</SpawnProb>
         <Projectile id="0">
             <ObjectId>Yellow Missile</ObjectId>
             <Damage>22</Damage>
@@ -782,8 +760,7 @@
             <Size>80</Size>
             <LifetimeMS>1200</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>2.3</XpMult>
     </Object>
 
     <Object type="0x0948" id="Worker Wasp">
@@ -799,10 +776,9 @@
         <Size>90</Size>
         <MaxHitPoints>110</MaxHitPoints>
         <Defense>1</Defense>
-        <XpMult>0.5</XpMult>
+        <Exp>5</Exp>
         <Flying/>
         <Terrain>MidPlains</Terrain>
-
         <Projectile id="0">
             <ObjectId>Yellow Missile</ObjectId>
             <Damage>16</Damage>
@@ -810,7 +786,7 @@
             <Size>60</Size>
             <LifetimeMS>1200</LifetimeMS>
         </Projectile>
-
+        <XpMult>0.5</XpMult>
     </Object>
 
     <Object type="0x0949" id="Warrior Wasp">
@@ -826,10 +802,9 @@
         <Size>90</Size>
         <MaxHitPoints>150</MaxHitPoints>
         <Defense>3</Defense>
-        <XpMult>0.5</XpMult>
+        <Exp>7</Exp>
         <Flying/>
         <Terrain>MidPlains</Terrain>
-
         <Projectile id="0">
             <ObjectId>Blue Missile</ObjectId>
             <Damage>25</Damage>
@@ -837,8 +812,85 @@
             <Size>80</Size>
             <LifetimeMS>1200</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.5</XpMult>
+    </Object>
+    <Object type="0x094a" id="Warrior Bee">
+        <Group>Bees</Group>
+        <Enemy/>
+        <Class>Character</Class>
+        <AnimatedTexture>
+            <File>chars8x8rMid2</File>
+            <Index>11</Index>
+        </AnimatedTexture>
+        <HitSound>monster/spiders_hit</HitSound>
+        <DeathSound>monster/spiders_death</DeathSound>
+        <Size>140</Size>
+        <MaxHitPoints>900</MaxHitPoints>
+        <Defense>2</Defense>
+        <Terrain>MidPlains</Terrain>
+        <Quest/>
+        <Level>8</Level>
+        <Exp>206</Exp>
+        <Z>0.2</Z>
+        <Flying/>
+        <SpawnProb>0.45</SpawnProb>
+        <Projectile id="0">
+            <ObjectId>Orange Missile</ObjectId>
+            <Damage>20</Damage>
+            <Speed>75</Speed>
+            <Size>100</Size>
+            <LifetimeMS>1200</LifetimeMS>
+        </Projectile>
+    </Object>
+    <Object type="0x094b" id="Scout Bee">
+        <Group>Bees</Group>
+        <Enemy/>
+        <Class>Character</Class>
+        <AnimatedTexture>
+            <File>chars8x8rMid2</File>
+            <Index>12</Index>
+        </AnimatedTexture>
+        <HitSound>monster/spiders_hit</HitSound>
+        <DeathSound>monster/spiders_death</DeathSound>
+        <Size>90</Size>
+        <MaxHitPoints>110</MaxHitPoints>
+        <Defense>1</Defense>
+        <Exp>5</Exp>
+        <Z>0.1</Z>
+        <Flying/>
+        <Terrain>MidPlains</Terrain>
+        <Projectile id="0">
+            <ObjectId>Aqua Missile</ObjectId>
+            <Damage>16</Damage>
+            <Speed>75</Speed>
+            <Size>70</Size>
+            <LifetimeMS>1200</LifetimeMS>
+        </Projectile>
+    </Object>
+    <Object type="0x094c" id="Fighter Bee">
+        <Group>Bees</Group>
+        <Enemy/>
+        <Class>Character</Class>
+        <AnimatedTexture>
+            <File>chars8x8rMid2</File>
+            <Index>13</Index>
+        </AnimatedTexture>
+        <HitSound>monster/spiders_hit</HitSound>
+        <DeathSound>monster/spiders_death</DeathSound>
+        <Size>100</Size>
+        <MaxHitPoints>140</MaxHitPoints>
+        <Defense>3</Defense>
+        <Exp>7</Exp>
+        <Z>0.1</Z>
+        <Flying/>
+        <Terrain>MidPlains</Terrain>
+        <Projectile id="0">
+            <ObjectId>Red Planet Blast</ObjectId>
+            <Damage>30</Damage>
+            <Speed>75</Speed>
+            <Size>80</Size>
+            <LifetimeMS>1200</LifetimeMS>
+        </Projectile>
     </Object>
 
     <Object type="0x0950" id="Shambling Sludge">
@@ -857,9 +909,8 @@
         <Terrain>MidPlains</Terrain>
         <Quest/>
         <Level>6</Level>
-        <XpMult>2</XpMult>
+        <Exp>200</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Gray Spinner</ObjectId>
             <Damage>22</Damage>
@@ -869,8 +920,7 @@
             <Parametric/>
             <ConditionEffect duration="2">Slowed</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>2</XpMult>
     </Object>
 
     <Object type="0x0951" id="Sludget">
@@ -886,8 +936,7 @@
         <Size>50</Size>
         <MaxHitPoints>250</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>0.5</XpMult>
-
+        <Exp>12</Exp>
         <Projectile id="0">
             <ObjectId>White Flame</ObjectId>
             <Damage>14</Damage>
@@ -895,8 +944,7 @@
             <LifetimeMS>510</LifetimeMS>
             <Size>82</Size>
         </Projectile>
-
-
+        <XpMult>0.5</XpMult>
     </Object>
 
     <Object type="0x0955" id="Swarm">
@@ -915,10 +963,9 @@
         <Terrain>MidPlains</Terrain>
         <Quest/>
         <Level>5</Level>
-        <XpMult>1.8</XpMult>
+        <Exp>64</Exp>
         <SpawnProb>0.75</SpawnProb>
         <Flying/>
-
         <Projectile id="0">
             <ObjectId>White Flame</ObjectId>
             <Damage>15</Damage>
@@ -926,8 +973,7 @@
             <Size>60</Size>
             <LifetimeMS>1100</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.8</XpMult>
     </Object>
 
 
@@ -1026,9 +1072,8 @@
         <Terrain>MidForest</Terrain>
         <Quest/>
         <Level>5</Level>
-        <XpMult>1.6</XpMult>
+        <Exp>51</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Damage>16</Damage>
@@ -1036,8 +1081,7 @@
             <Size>120</Size>
             <LifetimeMS>900</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.6</XpMult>
     </Object>
 
     <Object type="0x62d" id="Metal Golem">
@@ -1054,9 +1098,8 @@
         <MaxHitPoints>220</MaxHitPoints>
         <Defense>5</Defense>
         <Terrain>MidForest</Terrain>
-        <XpMult>0.7</XpMult>
+        <Exp>15</Exp>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Damage>25</Damage>
@@ -1064,8 +1107,7 @@
             <LifetimeMS>1400</LifetimeMS>
             <Size>120</Size>
         </Projectile>
-
-
+        <XpMult>0.7</XpMult>
     </Object>
 
     <Object type="0x62e" id="Clockwork Golem">
@@ -1111,8 +1153,7 @@
         <MaxHitPoints>220</MaxHitPoints>
         <Defense>3</Defense>
         <Terrain>MidForest</Terrain>
-        <XpMult>0.4</XpMult>
-
+        <Exp>8</Exp>
         <Projectile id="0">
             <ObjectId>Violet Missile</ObjectId>
             <Damage>17</Damage>
@@ -1121,8 +1162,7 @@
             <LifetimeMS>2200</LifetimeMS>
             <PassesCover/>
         </Projectile>
-
-
+        <XpMult>0.4</XpMult>
     </Object>
 
     <Object type="0x636" id="Wereleopard">
@@ -1139,8 +1179,7 @@
         <MaxHitPoints>220</MaxHitPoints>
         <Defense>1</Defense>
         <Terrain>MidForest</Terrain>
-        <XpMult>0.4</XpMult>
-
+        <Exp>8</Exp>
         <Projectile id="0">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>19</Damage>
@@ -1148,8 +1187,7 @@
             <Size>82</Size>
             <LifetimeMS>1000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.4</XpMult>
     </Object>
 
     <Object type="0x639" id="Werepanther">
@@ -1166,8 +1204,7 @@
         <MaxHitPoints>240</MaxHitPoints>
         <Defense>3</Defense>
         <Terrain>MidForest</Terrain>
-        <XpMult>0.4</XpMult>
-
+        <Exp>9</Exp>
         <Projectile id="0">
             <ObjectId>Brown Magic</ObjectId>
             <Damage>16</Damage>
@@ -1175,8 +1212,7 @@
             <Size>82</Size>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.4</XpMult>
     </Object>
 
     <Object type="0x637" id="Werelion">
@@ -1192,9 +1228,7 @@
         <MaxHitPoints>400</MaxHitPoints>
         <Defense>5</Defense>
         <Terrain>MidForest</Terrain>
-        <XpMult>1</XpMult>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Grey Missile</ObjectId>
             <Damage>22</Damage>
@@ -1209,8 +1243,7 @@
             <Size>130</Size>
             <LifetimeMS>2500</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1</XpMult>
     </Object>
 
     <Object type="0x0945" id="Horned Drake">
@@ -1229,10 +1262,9 @@
         <Terrain>MidForest</Terrain>
         <Quest/>
         <Level>8</Level>
-        <XpMult>1.8</XpMult>
+        <Exp>228</Exp>
         <Flying/>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>30</Damage>
@@ -1240,8 +1272,7 @@
             <Size>110</Size>
             <LifetimeMS>1500</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.8</XpMult>
     </Object>
 
     <Object type="0x0946" id="Drake Baby">
@@ -1257,10 +1288,8 @@
         <Size>80</Size>
         <MaxHitPoints>700</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>0.5</XpMult>
-        <Flying/>
+        <Exp>35</Exp>
         <Terrain>MidForest</Terrain>
-
         <Projectile id="0">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>20</Damage>
@@ -1268,7 +1297,7 @@
             <Size>80</Size>
             <LifetimeMS>1300</LifetimeMS>
         </Projectile>
-
+        <XpMult>0.5</XpMult>
     </Object>
 
     <Object type="0x0202" id="Red Spider">
@@ -1332,5 +1361,83 @@
             <LifetimeMS>200</LifetimeMS>
         </Projectile>
 
+    </Object>
+    <Object type="0x165b" id="Dwarf King Challenger">
+        <Enemy/>
+        <Class>Character</Class>
+        <DisplayId>Dwarf King</DisplayId>
+        <AnimatedTexture>
+            <File>chars8x8rLow1</File>
+            <Index>0x16</Index>
+        </AnimatedTexture>
+        <HitSound>monster/dwarves_hit</HitSound>
+        <DeathSound>monster/dwarves_death</DeathSound>
+        <Size>130</Size>
+        <MaxHitPoints>320</MaxHitPoints>
+        <Defense>3</Defense>
+        <Terrain>MidForest</Terrain>
+        <Quest/>
+        <Level>5</Level>
+        <Exp>51</Exp>
+        <SpawnProb>0.0</SpawnProb>
+        <Projectile id="0">
+            <ObjectId>Blade</ObjectId>
+            <Damage>16</Damage>
+            <Speed>60</Speed>
+            <Size>120</Size>
+            <LifetimeMS>900</LifetimeMS>
+        </Projectile>
+    </Object>
+    <Object type="0x165c" id="Horned Drake Challenger">
+        <Group>Drakes</Group>
+        <Enemy/>
+        <Class>Character</Class>
+        <DisplayId>Horned Drake</DisplayId>
+        <AnimatedTexture>
+            <File>chars16x16dEncounters</File>
+            <Index>8</Index>
+        </AnimatedTexture>
+        <HitSound>monster/dragons_hit</HitSound>
+        <DeathSound>monster/dragons_death</DeathSound>
+        <Size>110</Size>
+        <MaxHitPoints>1270</MaxHitPoints>
+        <Defense>4</Defense>
+        <Terrain>MidForest</Terrain>
+        <Quest/>
+        <Level>8</Level>
+        <Exp>228</Exp>
+        <Flying/>
+        <SpawnProb>0.0</SpawnProb>
+        <Projectile id="0">
+            <ObjectId>Fire Missile</ObjectId>
+            <Damage>30</Damage>
+            <Speed>65</Speed>
+            <Size>110</Size>
+            <LifetimeMS>1500</LifetimeMS>
+        </Projectile>
+    </Object>
+    <Object type="0x165d" id="Drake Baby Challenger">
+        <Group>Drakes</Group>
+        <Enemy/>
+        <Class>Character</Class>
+        <DisplayId>Drake Baby</DisplayId>
+        <AnimatedTexture>
+            <File>chars8x8rMid2</File>
+            <Index>6</Index>
+        </AnimatedTexture>
+        <HitSound>monster/dragons_hit</HitSound>
+        <DeathSound>monster/dragons_death</DeathSound>
+        <Size>80</Size>
+        <MaxHitPoints>700</MaxHitPoints>
+        <Defense>0</Defense>
+        <Exp>35</Exp>
+        <Terrain>MidForest</Terrain>
+        <Projectile id="0">
+            <ObjectId>Fire Missile</ObjectId>
+            <Damage>20</Damage>
+            <Speed>65</Speed>
+            <Size>80</Size>
+            <LifetimeMS>1300</LifetimeMS>
+        </Projectile>
     </Object>
 </Objects>

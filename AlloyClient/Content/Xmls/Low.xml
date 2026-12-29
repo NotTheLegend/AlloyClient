@@ -74,17 +74,15 @@
         <Terrain>LowSand</Terrain>
         <Quest/>
         <Level>4</Level>
-        <XpMult>1.6</XpMult>
+        <Exp>43</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Damage>15</Damage>
             <Speed>70</Speed>
             <LifetimeMS>1200</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.6</XpMult>
     </Object>
 
     <Object type="0x6c4" id="Giant Crab">
@@ -102,9 +100,8 @@
         <Terrain>LowSand</Terrain>
         <Quest/>
         <Level>3</Level>
-        <XpMult>1.45</XpMult>
+        <Exp>43</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Beam</ObjectId>
             <Damage>1</Damage>
@@ -133,7 +130,6 @@
             <Size>180</Size>
             <LifetimeMS>800</LifetimeMS>
         </Projectile>
-
         <Projectile id="4">
             <ObjectId>Blue Bolt</ObjectId>
             <Damage>10</Damage>
@@ -141,8 +137,7 @@
             <LifetimeMS>1800</LifetimeMS>
             <Size>90</Size>
         </Projectile>
-
-
+        <XpMult>1.45</XpMult>
     </Object>
 
     <Object type="0x6c7" id="Sand Devil">
@@ -158,9 +153,8 @@
         <MaxHitPoints>100</MaxHitPoints>
         <Defense>1</Defense>
         <Terrain>LowSand</Terrain>
-        <XpMult>0.4</XpMult>
+        <Exp>4</Exp>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Dark Gray Spinner</ObjectId>
             <Damage>10</Damage>
@@ -170,8 +164,7 @@
             <Wavy/>
             <ConditionEffect duration="1">Confused</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>0.4</XpMult>
     </Object>
 
 
@@ -240,9 +233,8 @@
         <Terrain>LowPlains</Terrain>
         <Quest/>
         <Level>3</Level>
-        <XpMult>1.6</XpMult>
+        <Exp>32</Exp>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Dark Blue Magic</ObjectId>
             <Damage>10</Damage>
@@ -261,8 +253,7 @@
             <Speed>50</Speed>
             <LifetimeMS>340</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.6</XpMult>
     </Object>
 
     <Object type="0x618" id="Undead Hobbit Rogue">
@@ -330,9 +321,8 @@
         <Terrain>LowPlains</Terrain>
         <Quest/>
         <Level>4</Level>
-        <XpMult>1.6</XpMult>
+        <Exp>43</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Yellow Missile</ObjectId>
             <Damage>13</Damage>
@@ -351,7 +341,6 @@
             <Speed>50</Speed>
             <LifetimeMS>340</LifetimeMS>
         </Projectile>
-
         <Projectile id="3">
             <ObjectId>Salmon Missile</ObjectId>
             <Damage>20</Damage>
@@ -359,15 +348,13 @@
             <LifetimeMS>1100</LifetimeMS>
             <Size>150</Size>
         </Projectile>
-
-
+        <XpMult>1.6</XpMult>
     </Object>
 
     <Object type="0x7F00" id="Sumo Master">
         <Group>Sumo</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars16x16rEncounters</File>
             <Index>5</Index>
@@ -396,12 +383,9 @@
                 <Index>9</Index>
             </AnimatedTexture>
         </AltTexture>
-
-
         <Level>4</Level>
         <SpawnProb>0.45</SpawnProb>
         <Terrain>LowPlains</Terrain>
-
         <HitSound>monster/ogres_hit</HitSound>
         <DeathSound>monster/ogres_death</DeathSound>
         <MaxHitPoints>340</MaxHitPoints>
@@ -412,7 +396,6 @@
             <Size>120</Size>
             <LifetimeMS>500</LifetimeMS>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Gold Bullet</ObjectId>
             <Speed>100</Speed>
@@ -422,24 +405,20 @@
             <PassesCover/>
             <LifetimeMS>1000</LifetimeMS>
         </Projectile>
-
         <Size>100</Size>
         <Defense>5</Defense>
+        <Exp>56</Exp>
         <XpMult>1.65</XpMult>
-
-
     </Object>
 
     <Object type="0x7F01" id="Lil Sumo">
         <Group>Sumo</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars8x8rLow2</File>
             <Index>7</Index>
         </AnimatedTexture>
-
         <HitSound>monster/ogres_hit</HitSound>
         <DeathSound>monster/ogres_death</DeathSound>
         <MaxHitPoints>55</MaxHitPoints>
@@ -450,12 +429,10 @@
             <Size>50</Size>
             <LifetimeMS>3000</LifetimeMS>
         </Projectile>
-
         <Size>100</Size>
         <Defense>4</Defense>
+        <Exp>1</Exp>
         <XpMult>2.0</XpMult>
-
-
     </Object>
 
 
@@ -549,9 +526,8 @@
         <Terrain>LowForest</Terrain>
         <Quest/>
         <Level>3</Level>
-        <XpMult>1.6</XpMult>
+        <Exp>32</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Blue Bolt</ObjectId>
             <Damage>5</Damage>
@@ -559,8 +535,7 @@
             <LifetimeMS>2000</LifetimeMS>
             <Size>90</Size>
         </Projectile>
-
-
+        <XpMult>1.6</XpMult>
     </Object>
 
     <Object type="0x612" id="Goblin Rogue">
@@ -627,10 +602,9 @@
         <Defense>0</Defense>
         <Quest/>
         <Level>4</Level>
-        <XpMult>1.4</XpMult>
+        <Exp>39</Exp>
         <SpawnProb>0.75</SpawnProb>
         <Terrain>LowForest</Terrain>
-
         <Projectile id="0">
             <ObjectId>Cyan Magic</ObjectId>
             <Damage>14</Damage>
@@ -646,8 +620,7 @@
             <Size>130</Size>
             <LifetimeMS>1600</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.4</XpMult>
     </Object>
 
     <Object type="0x6c8" id="Easily Enraged Bunny">
@@ -663,10 +636,9 @@
         <MaxHitPoints>40</MaxHitPoints>
         <Defense>0</Defense>
         <Terrain>LowForest</Terrain>
-        <XpMult>0</XpMult>
+        <Exp>0</Exp>
         <SpawnProb>0.7</SpawnProb>
-
-
+        <XpMult>0</XpMult>
     </Object>
 
     <Object type="0x6c9" id="Enraged Bunny">
@@ -681,8 +653,7 @@
         <Size>100</Size>
         <MaxHitPoints>130</MaxHitPoints>
         <Defense>1</Defense>
-        <XpMult>0.5</XpMult>
-
+        <Exp>6</Exp>
         <Projectile id="0">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>12</Damage>
@@ -690,8 +661,7 @@
             <Size>90</Size>
             <LifetimeMS>1600</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.5</XpMult>
     </Object>
 
     <Object type="0x6d1" id="Forest Nymph">
@@ -707,9 +677,8 @@
         <MaxHitPoints>120</MaxHitPoints>
         <Defense>1</Defense>
         <Terrain>LowForest</Terrain>
-        <XpMult>0.5</XpMult>
+        <Exp>6</Exp>
         <SpawnProb>1.0</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Purple Boomerang</ObjectId>
             <Damage>14</Damage>
@@ -726,7 +695,142 @@
             <LifetimeMS>2900</LifetimeMS>
             <Boomerang/>
         </Projectile>
-
-
+        <XpMult>0.5</XpMult>
+    </Object>
+    <Object type="0x1656" id="Hobbit Mage Challenger">
+        <Enemy/>
+        <Class>Character</Class>
+        <DisplayId>Hobbit Mage</DisplayId>
+        <AnimatedTexture>
+            <File>chars8x8rLow1</File>
+            <Index>0x0e</Index>
+        </AnimatedTexture>
+        <HitSound>monster/hobbits_hit</HitSound>
+        <DeathSound>monster/hobbits_death</DeathSound>
+        <Size>88</Size>
+        <MaxHitPoints>200</MaxHitPoints>
+        <Defense>2</Defense>
+        <Terrain>LowPlains</Terrain>
+        <Quest/>
+        <Level>3</Level>
+        <Exp>32</Exp>
+        <SpawnProb>0.0</SpawnProb>
+        <Projectile id="0">
+            <ObjectId>Dark Blue Magic</ObjectId>
+            <Damage>10</Damage>
+            <Speed>50</Speed>
+            <LifetimeMS>340</LifetimeMS>
+        </Projectile>
+        <Projectile id="1">
+            <ObjectId>Blue Magic</ObjectId>
+            <Damage>10</Damage>
+            <Speed>50</Speed>
+            <LifetimeMS>340</LifetimeMS>
+        </Projectile>
+        <Projectile id="2">
+            <ObjectId>Cyan Magic</ObjectId>
+            <Damage>10</Damage>
+            <Speed>50</Speed>
+            <LifetimeMS>340</LifetimeMS>
+        </Projectile>
+    </Object>
+    <Object type="0x1657" id="Easily Enraged Bunny Challenger">
+        <Enemy/>
+        <Class>Character</Class>
+        <DisplayId>Easily Enraged Bunny</DisplayId>
+        <AnimatedTexture>
+            <File>chars8x8rLow2</File>
+            <Index>4</Index>
+        </AnimatedTexture>
+        <HitSound>monster/night_elves_hit</HitSound>
+        <DeathSound>monster/night_elves_death</DeathSound>
+        <Size>100</Size>
+        <MaxHitPoints>40</MaxHitPoints>
+        <Defense>0</Defense>
+        <Terrain>LowForest</Terrain>
+        <Exp>0</Exp>
+        <SpawnProb>0.0</SpawnProb>
+    </Object>
+    <Object type="0x1658" id="Enraged Bunny Challenger">
+        <Enemy/>
+        <Class>Character</Class>
+        <DisplayId>Enraged Bunny</DisplayId>
+        <AnimatedTexture>
+            <File>chars8x8rLow2</File>
+            <Index>5</Index>
+        </AnimatedTexture>
+        <HitSound>monster/night_elves_hit</HitSound>
+        <DeathSound>monster/night_elves_death</DeathSound>
+        <Size>100</Size>
+        <MaxHitPoints>130</MaxHitPoints>
+        <Defense>1</Defense>
+        <Exp>6</Exp>
+        <Projectile id="0">
+            <ObjectId>Fire Missile</ObjectId>
+            <Damage>12</Damage>
+            <Speed>70</Speed>
+            <Size>90</Size>
+            <LifetimeMS>1600</LifetimeMS>
+        </Projectile>
+    </Object>
+    <Object type="0x1659" id="Goblin Mage Challenger">
+        <Enemy/>
+        <Class>Character</Class>
+        <DisplayId>Goblin Mage</DisplayId>
+        <AnimatedTexture>
+            <File>chars8x8rLow1</File>
+            <Index>0x0b</Index>
+        </AnimatedTexture>
+        <HitSound>monster/goblins_hit</HitSound>
+        <DeathSound>monster/goblins_death</DeathSound>
+        <Size>120</Size>
+        <MaxHitPoints>280</MaxHitPoints>
+        <Defense>0</Defense>
+        <Quest/>
+        <Level>4</Level>
+        <Exp>39</Exp>
+        <SpawnProb>0.0</SpawnProb>
+        <Terrain>LowForest</Terrain>
+        <Projectile id="0">
+            <ObjectId>Cyan Magic</ObjectId>
+            <Damage>14</Damage>
+            <Speed>35</Speed>
+            <Size>90</Size>
+            <LifetimeMS>3000</LifetimeMS>
+            <Wavy/>
+        </Projectile>
+        <Projectile id="1">
+            <ObjectId>Dark Blue Magic</ObjectId>
+            <Damage>16</Damage>
+            <Speed>75</Speed>
+            <Size>130</Size>
+            <LifetimeMS>1600</LifetimeMS>
+        </Projectile>
+    </Object>
+    <Object type="0x165a" id="Elf Wizard Challenger">
+        <Enemy/>
+        <Class>Character</Class>
+        <DisplayId>Elf Wizard</DisplayId>
+        <AnimatedTexture>
+            <File>chars8x8rLow1</File>
+            <Index>0x04</Index>
+        </AnimatedTexture>
+        <HitSound>monster/elves_hit</HitSound>
+        <DeathSound>monster/elves_death</DeathSound>
+        <Size>140</Size>
+        <MaxHitPoints>200</MaxHitPoints>
+        <Defense>0</Defense>
+        <Terrain>LowForest</Terrain>
+        <Quest/>
+        <Level>3</Level>
+        <Exp>32</Exp>
+        <SpawnProb>0.0</SpawnProb>
+        <Projectile id="0">
+            <ObjectId>Blue Bolt</ObjectId>
+            <Damage>5</Damage>
+            <Speed>70</Speed>
+            <LifetimeMS>2000</LifetimeMS>
+            <Size>90</Size>
+        </Projectile>
     </Object>
 </Objects>

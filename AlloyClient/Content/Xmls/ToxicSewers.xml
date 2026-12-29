@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x714c" id="DS Bat">
@@ -557,7 +557,6 @@
             </Texture>
         </RandomTexture>
         <Size>90</Size>
-        <XpMult>0</XpMult>
         <ShadowSize>0</ShadowSize>
         <DrawUnder/>
         <NoMiniMap/>
@@ -571,6 +570,7 @@
             <MultiHit/>
             <ConditionEffect duration="3">Quiet</ConditionEffect>
         </Projectile>
+        <XpMult>0</XpMult>
     </Object>
     <Object type="0x7166" id="DS Yellow Slime Trail">
         <Enemy/>
@@ -599,7 +599,6 @@
             </Texture>
         </RandomTexture>
         <Size>90</Size>
-        <XpMult>0</XpMult>
         <ShadowSize>0</ShadowSize>
         <DrawUnder/>
         <NoMiniMap/>
@@ -613,6 +612,7 @@
             <MultiHit/>
             <ConditionEffect duration="3">Slowed</ConditionEffect>
         </Projectile>
+        <XpMult>0</XpMult>
     </Object>
     <Object type="0x7164" id="DS Fly">
         <Class>Character</Class>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x7443" id="Puppet Theatre Boss Spawn">
@@ -894,6 +894,7 @@
             <Damage>50</Damage>
             <PassesCover/>
             <MultiHit/>
+            <ConditionEffect duration="2">Exposed</ConditionEffect>
         </Projectile>
     </Object>
     <Object type="0xac1d" id="Bard Puppet">

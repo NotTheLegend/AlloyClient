@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x0723" id="Gravestone 1">
@@ -89,7 +89,7 @@
             <Index>0x3d</Index>
         </Texture>
     </Object>
-    <Object type="0x565" id="Supporter Gravestone Rank 1">
+    <Object type="0x164" id="Supporter Gravestone Rank 1">
         <Class>GameObject</Class>
         <ShowName/>
         <Texture>

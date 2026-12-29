@@ -83,8 +83,8 @@ public sealed class ItemMenuView : Overlay {
         OfType("Prisms", ItemConstants.PrismType),
         OfType("Scepters", ItemConstants.ScepterType),
         OfType("Stars", ItemConstants.ShurikenType),
-        OfType("Wakizashis", 27),
-        OfType("Lutes", 28)
+        OfType("Wakizashis", ItemConstants.WakizashiType),
+        OfType("Lutes", ItemConstants.LuteType)
     ];
 
     // Indexed by BagType, named after what the bags look like
@@ -320,7 +320,7 @@ public sealed class ItemMenuView : Overlay {
                 return;
             }
 
-            _icon.SetTexture(TextureHelper.FromGameAtlas(item.ObjectType));
+            _icon.SetItem(item);
             _tierText.Visible = TierTag.IsShownFor(item);
             if (_tierText.Visible) {
                 var (tag, color) = TierTag.Get(item);

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <GroundTypes>
     <Ground type="0x00" id="Black Water">
@@ -874,8 +874,8 @@
             <File>lofiEnvironment</File>
             <Index>0x70</Index>
         </Texture>
-        <MinDamage>40</MinDamage>
-        <MaxDamage>40</MaxDamage>
+        <MinDamage>45</MinDamage>
+        <MaxDamage>45</MaxDamage>
         <Animate dx=".33" dy=".33">Flow</Animate>
         <Sink/>
         <Speed>.666</Speed>
@@ -4176,55 +4176,6 @@
         <BlendPriority>2</BlendPriority>
         <RandomOffset/>
     </Ground>
-    <Ground type="0x5001" id="RedQuadLava">
-        <Texture>
-            <File>lofiEnvironment</File>
-            <Index>0x70</Index>
-        </Texture>
-        <MinDamage>40</MinDamage>
-        <MaxDamage>40</MaxDamage>
-        <Animate dx=".33" dy=".33">Flow</Animate>
-        <Sink/>
-        <Speed>.666</Speed>
-    </Ground>
-    <Ground type="0x5002" id="RedCheckerBoardLava">
-        <Texture>
-            <File>lofiEnvironment</File>
-            <Index>0x70</Index>
-        </Texture>
-        <MinDamage>40</MinDamage>
-        <MaxDamage>40</MaxDamage>
-        <Animate dx=".33" dy=".33">Flow</Animate>
-        <Sink/>
-        <Speed>.666</Speed>
-    </Ground>
-    <Ground type="0x5003" id="TempRed Quad">
-        <Texture>
-            <File>lofiEnvironment</File>
-            <Index>0x36</Index>
-        </Texture>
-        <BlendPriority>11</BlendPriority>
-    </Ground>
-    <Ground type="0x5004" id="TempRed Checker Board">
-        <Texture>
-            <File>lofiEnvironment2</File>
-            <Index>0x11</Index>
-        </Texture>
-        <BlendPriority>11</BlendPriority>
-    </Ground>
-    <Ground type="0x5005" id="Sandstone Tile Nowalk">
-        <Texture>
-            <File>lofiEnvironment2</File>
-            <Index>0x03</Index>
-        </Texture>
-        <NoWalk/>
-        <BlendPriority>1</BlendPriority>
-    </Ground>
-    <Ground type="0x5006" id="Sandstone Tile Quicksand">
-        <Texture>
-            <File>lofiEnvironment2</File>
-            <Index>0x03</Index>
-        </Texture>
-        <BlendPriority>1</BlendPriority>
-    </Ground>
+
+
 </GroundTypes>

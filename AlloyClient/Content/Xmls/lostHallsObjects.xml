@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0xb047" id="Purple Spiral">
@@ -1147,16 +1147,8 @@
             <File>lostHallsChars16x16</File>
             <Index>1</Index>
         </AnimatedTexture>
-        <AltTexture id="1">
-            <Texture>
-                <File>invisible</File>
-                <Index>0</Index>
-            </Texture>
-        </AltTexture>
         <DisplayId>Spectral Sentry</DisplayId>
-        <MaxHitPoints>40000</MaxHitPoints>
-        <Defense>20</Defense>
-        <Size>150</Size>
+        <Size>0</Size>
         <Invincible/>
         <Exp>10000</Exp>
         <Projectile id="0">
@@ -1189,6 +1181,8 @@
             <ArmorPiercing/>
             <ConditionEffect duration="4">Bleeding</ConditionEffect>
         </Projectile>
+        <MaxHitPoints>40000</MaxHitPoints>
+        <Defense>20</Defense>
     </Object>
     <Object type="0xb132" id="LH Spectral Sentry Helper">
         <Class>GameObject</Class>
@@ -2177,7 +2171,6 @@
         </Texture>
         <NoMiniMap/>
         <Size>0</Size>
-        <MaxHitPoints>10000</MaxHitPoints>
         <ShadowSize>0</ShadowSize>
         <Invincible/>
         <Projectile id="0">
@@ -2188,6 +2181,7 @@
             <LifetimeMS>6200</LifetimeMS>
             <MultiHit/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb0c6" id="LH Marble Colossus Laser B">
         <DisplayId>Marble Colossus</DisplayId>
@@ -2200,7 +2194,6 @@
         <NoMiniMap/>
         <Size>0</Size>
         <ShadowSize>0</ShadowSize>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Invincible/>
         <Projectile id="0">
             <ObjectId>Colossal Bullet</ObjectId>
@@ -2210,6 +2203,7 @@
             <LifetimeMS>6200</LifetimeMS>
             <MultiHit/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb033" id="LH Colossus Pillar">
         <DisplayId>Marble Colossus Pillar</DisplayId>
@@ -2498,7 +2492,6 @@
                 <Index>0x1e3</Index>
             </Texture>
         </AltTexture>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Invincible/>
         <Z>0.2</Z>
         <Flying/>
@@ -2511,6 +2504,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb036" id="LH Colossus Rock 2">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2527,7 +2521,6 @@
                 <Index>0x1e3</Index>
             </Texture>
         </AltTexture>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Invincible/>
         <Z>0.2</Z>
         <Flying/>
@@ -2540,6 +2533,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb037" id="LH Colossus Rock 3">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2556,7 +2550,6 @@
                 <Index>0x1e3</Index>
             </Texture>
         </AltTexture>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Invincible/>
         <Z>0.2</Z>
         <Flying/>
@@ -2569,6 +2562,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb038" id="LH Colossus Rock 4">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2585,7 +2579,6 @@
                 <Index>0x1e3</Index>
             </Texture>
         </AltTexture>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Invincible/>
         <Z>0.2</Z>
         <Flying/>
@@ -2598,6 +2591,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb039" id="LH Colossus Rock 5">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2614,7 +2608,6 @@
                 <Index>0x1e3</Index>
             </Texture>
         </AltTexture>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Invincible/>
         <Z>0.2</Z>
         <Flying/>
@@ -2627,6 +2620,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb03a" id="LH Colossus Rock 6">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2643,7 +2637,6 @@
                 <Index>0x1e3</Index>
             </Texture>
         </AltTexture>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Invincible/>
         <Z>0.2</Z>
         <Flying/>
@@ -2656,6 +2649,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb041" id="LH Colossus Rock 7">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2673,7 +2667,6 @@
             </Texture>
         </AltTexture>
         <Invincible/>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Z>0.2</Z>
         <Flying/>
         <Sound id="0">spell/fire_spray</Sound>
@@ -2685,6 +2678,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb042" id="LH Colossus Rock 8">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2704,7 +2698,6 @@
         <Invincible/>
         <Z>0.2</Z>
         <Flying/>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Sound id="0">spell/fire_spray</Sound>
         <Projectile id="0">
             <ObjectId>Colossal Spike</ObjectId>
@@ -2714,6 +2707,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb043" id="LH Colossus Rock 9">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2731,7 +2725,6 @@
             </Texture>
         </AltTexture>
         <Invincible/>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Z>0.2</Z>
         <Flying/>
         <Sound id="0">spell/fire_spray</Sound>
@@ -2743,6 +2736,7 @@
             <MultiHit/>
             <ArmorPiercing/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb044" id="LH Colossus Rock 10">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2797,7 +2791,6 @@
         </AltTexture>
         <Invincible/>
         <Z>0.2</Z>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Flying/>
         <Projectile id="0">
             <ObjectId>Purple Spiral</ObjectId>
@@ -2863,6 +2856,7 @@
             <ConditionEffect duration="3">Bleeding</ConditionEffect>
             <MultiHit/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb045" id="LH Colossus Rock 11">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -2917,7 +2911,6 @@
         </AltTexture>
         <Invincible/>
         <Z>0.2</Z>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Flying/>
         <Projectile id="0">
             <ObjectId>Purple Spiral</ObjectId>
@@ -2983,6 +2976,7 @@
             <ConditionEffect duration="3">Bleeding</ConditionEffect>
             <MultiHit/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb052" id="LH Colossus Rock 12">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -3038,7 +3032,6 @@
         <Invincible/>
         <Z>0.2</Z>
         <Flying/>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Projectile id="0">
             <ObjectId>Purple Spiral</ObjectId>
             <Damage>125</Damage>
@@ -3103,6 +3096,7 @@
             <ConditionEffect duration="3">Bleeding</ConditionEffect>
             <MultiHit/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb04e" id="LH Colossus Rock 13">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -3156,7 +3150,6 @@
             </AnimatedTexture>
         </AltTexture>
         <Invincible/>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Z>0.2</Z>
         <Flying/>
         <Projectile id="0">
@@ -3223,6 +3216,7 @@
             <ConditionEffect duration="3">Bleeding</ConditionEffect>
             <MultiHit/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb04f" id="LH Colossus Rock 14">
         <DisplayId>Marble Colossus Rock</DisplayId>
@@ -3276,7 +3270,6 @@
             </AnimatedTexture>
         </AltTexture>
         <Invincible/>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Z>0.2</Z>
         <Flying/>
         <Projectile id="0">
@@ -3343,6 +3336,7 @@
             <ConditionEffect duration="3">Bleeding</ConditionEffect>
             <MultiHit/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xb137" id="LH Marble Core 1">
         <Class>Character</Class>
@@ -9394,82 +9388,5 @@
         <StasisImmune/>
     </Object>
 
-    <Object type="0x1f08" id="SENTRY ANCHOR1">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <MaxHitPoints>10000</MaxHitPoints>
-        <ShadowSize>0</ShadowSize>
-        <Invincible/>
-    </Object>
-    <Object type="0x1f09" id="SENTRY ANCHOR2">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <MaxHitPoints>10000</MaxHitPoints>
-        <ShadowSize>0</ShadowSize>
-        <Invincible/>
-    </Object>
-    <Object type="0x1f0a" id="SENTRY ANCHOR3">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <MaxHitPoints>10000</MaxHitPoints>
-        <ShadowSize>0</ShadowSize>
-        <Invincible/>
-    </Object>
-    <Object type="0x1f0b" id="SENTRY ANCHOR4">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <MaxHitPoints>10000</MaxHitPoints>
-        <ShadowSize>0</ShadowSize>
-        <Invincible/>
-    </Object>
-    <Object type="0x1f0c" id="SENTRY ANCHOR5">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <MaxHitPoints>10000</MaxHitPoints>
-        <ShadowSize>0</ShadowSize>
-        <Invincible/>
-    </Object>
-    <Object type="0x1f0d" id="LH SENTRY TRANSITION">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <MaxHitPoints>10000</MaxHitPoints>
-        <ShadowSize>0</ShadowSize>
-        <Invincible/>
-    </Object>
+
 </Objects>

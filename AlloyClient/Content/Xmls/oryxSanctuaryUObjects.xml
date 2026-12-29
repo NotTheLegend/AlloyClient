@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x7031" id="O3 Dynamic Arena Illegal Ground Placer">
@@ -250,6 +250,7 @@
             <LifetimeMS>5000</LifetimeMS>
             <MultiHit/>
             <Size>80</Size>
+            <ConditionEffect duration="7">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="3">
             <ObjectId>O3 Red Big Spinner MRot</ObjectId>
@@ -339,6 +340,7 @@
             <LifetimeMS>4000</LifetimeMS>
             <MultiHit/>
             <Size>80</Size>
+            <ConditionEffect duration="7">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="3">
             <ObjectId>O3 Red Wave</ObjectId>
@@ -347,6 +349,7 @@
             <LifetimeMS>3000</LifetimeMS>
             <MultiHit/>
             <Size>80</Size>
+            <ConditionEffect duration="7">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="4">
             <ObjectId>O3 Red Spear</ObjectId>

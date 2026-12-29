@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x7002" id="Daichi Room Wall">
@@ -3205,7 +3205,6 @@
         </AltTexture>
         <Size>100</Size>
         <ShadowSize>60</ShadowSize>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Z>.4</Z>
         <Flying/>
         <Invincible/>
@@ -3219,6 +3218,7 @@
             <ConditionEffect duration="2">Armor Broken</ConditionEffect>
             <MultiHit/>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xaabc" id="Earth Power">
         <Enemy/>
@@ -3262,7 +3262,6 @@
         </AltTexture>
         <Size>100</Size>
         <ShadowSize>60</ShadowSize>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Z>.4</Z>
         <Flying/>
         <Invincible/>
@@ -3276,6 +3275,7 @@
             <MultiHit/>
             <ConditionEffect duration="2">Bleeding</ConditionEffect>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xaabd" id="Water Power">
         <Enemy/>
@@ -3322,7 +3322,6 @@
         <Z>.4</Z>
         <Flying/>
         <Invincible/>
-        <MaxHitPoints>10000</MaxHitPoints>
         <NoMiniMap/>
         <Projectile id="1">
             <ObjectId>Water Elemental Bolt</ObjectId>
@@ -3333,6 +3332,7 @@
             <MultiHit/>
             <ConditionEffect duration="2">Slowed</ConditionEffect>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xaabe" id="Air Power">
         <Enemy/>
@@ -3376,7 +3376,6 @@
         </AltTexture>
         <Size>100</Size>
         <ShadowSize>60</ShadowSize>
-        <MaxHitPoints>10000</MaxHitPoints>
         <Z>.4</Z>
         <Flying/>
         <Invincible/>
@@ -3390,6 +3389,7 @@
             <MultiHit/>
             <ConditionEffect duration="1">Paralyzed</ConditionEffect>
         </Projectile>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0xaaaf" id="altar">
         <Class>GameObject</Class>

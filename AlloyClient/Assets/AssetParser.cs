@@ -86,11 +86,13 @@ public sealed class TextureData {
     public bool HasMaskData = false;
     
     public AtlasData Texture;
+    public AtlasData Mask; // Where the color of dyes and cloths goes
     public TextureData TopTexture;
     public AnimationAtlasData AnimatedTextures;
     public AnimationAtlasData MaskTextures;
     public TextureData[] RandomTextures;
     public Dictionary<int, TextureData> AltTextures;
+    public FrameAnimation[] FrameAnimations; // null when it has none
     public AtlasData? EditorTexture;
     public Color DominantColor = Color.Transparent;
 
@@ -102,6 +104,10 @@ public sealed class TextureData {
         if (xml.GetElement("Texture", out var elem)) {
             Texture = Main.Atlas.GetAtlasData(elem.GetValue<string>("File"), (int) elem.GetValue<uint>("Index"));
             DominantColor = Main.Atlas.GetDominantColor(Texture);
+        }
+
+        if (xml.GetElement("Mask", out elem)) {
+            Mask = Main.Atlas.GetAtlasData(elem.GetValue<string>("File"), (int) elem.GetValue<uint>("Index"));
         }
 
         if (xml.GetElement("Top", out elem)) {
@@ -145,6 +151,10 @@ public sealed class TextureData {
 
                 AltTextures[id] = new TextureData(e);
             }
+        }
+
+        if (xml.GetElements("Animation", out elems)) {
+            FrameAnimations = Array.ConvertAll(elems, e => new FrameAnimation(e));
         }
 
         if (xml.GetElement("EditorTexture", out elem)) {

@@ -21,12 +21,10 @@
         </AnimatedTexture>
         <HitSound>monster/scorpions_hit</HitSound>
         <DeathSound>monster/scorpions_death</DeathSound>
-
         <Size>40</Size>
         <MaxHitPoints>200</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>20</Damage>
@@ -36,8 +34,7 @@
             <MultiHit/>
             <Size>140</Size>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0d11" id="Red Swarm Masters">
@@ -50,19 +47,16 @@
         </AnimatedTexture>
         <HitSound>monster/scorpions_hit</HitSound>
         <DeathSound>monster/scorpions_death</DeathSound>
-
         <Size>120</Size>
         <MaxHitPoints>3000</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>1.2</XpMult>
-
+        <Exp>234</Exp>
         <Projectile id="0">
             <ObjectId>Red Fire</ObjectId>
             <Damage>80</Damage>
             <Speed>50</Speed>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>40</Damage>
@@ -71,14 +65,12 @@
             <ArmorPiercing/>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Red Fire</ObjectId>
             <Damage>80</Damage>
             <Speed>50</Speed>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
-
         <Projectile id="3">
             <ObjectId>Fire Missile</ObjectId>
             <Damage>60</Damage>
@@ -87,8 +79,7 @@
             <ArmorPiercing/>
             <MultiHit/>
         </Projectile>
-
-
+        <XpMult>1.2</XpMult>
     </Object>
 
     <Object type="0x0d12" id="Yellow Swarm Minions">
@@ -100,12 +91,10 @@
         </AnimatedTexture>
         <HitSound>monster/scorpions_hit</HitSound>
         <DeathSound>monster/scorpions_death</DeathSound>
-
         <Size>40</Size>
         <MaxHitPoints>200</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Yellow Magic</ObjectId>
             <Damage>0</Damage>
@@ -115,8 +104,7 @@
             <ConditionEffect duration="1">Blind</ConditionEffect>
             <Size>140</Size>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0d13" id="Yellow Swarm Masters">
@@ -129,12 +117,10 @@
         </AnimatedTexture>
         <HitSound>monster/scorpions_hit</HitSound>
         <DeathSound>monster/scorpions_death</DeathSound>
-
         <Size>120</Size>
         <MaxHitPoints>3000</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>1.2</XpMult>
-
+        <Exp>234</Exp>
         <Projectile id="0">
             <ObjectId>Yellow Magic</ObjectId>
             <Damage>40</Damage>
@@ -143,7 +129,6 @@
             <Wavy/>
             <ConditionEffect duration="4">Blind</ConditionEffect>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Yellow Missile</ObjectId>
             <Damage>80</Damage>
@@ -152,7 +137,6 @@
             <ConditionEffect duration="2">Confused</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Yellow Magic</ObjectId>
             <Damage>40</Damage>
@@ -161,7 +145,6 @@
             <Wavy/>
             <ConditionEffect duration="4">Blind</ConditionEffect>
         </Projectile>
-
         <Projectile id="3">
             <ObjectId>Yellow Missile</ObjectId>
             <Damage>80</Damage>
@@ -170,8 +153,7 @@
             <ConditionEffect duration="2">Confused</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
-
+        <XpMult>1.2</XpMult>
     </Object>
 
     <Object type="0x0d14" id="Blue Swarm Minions">
@@ -183,12 +165,10 @@
         </AnimatedTexture>
         <HitSound>monster/scorpions_hit</HitSound>
         <DeathSound>monster/scorpions_death</DeathSound>
-
         <Size>40</Size>
         <MaxHitPoints>200</MaxHitPoints>
         <Defense>5</Defense>
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Blue Missile</ObjectId>
             <Damage>0</Damage>
@@ -198,8 +178,7 @@
             <MultiHit/>
             <Size>140</Size>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0d15" id="Blue Swarm Masters">
@@ -212,12 +191,10 @@
         </AnimatedTexture>
         <HitSound>monster/scorpions_hit</HitSound>
         <DeathSound>monster/scorpions_death</DeathSound>
-
         <Size>120</Size>
         <MaxHitPoints>3000</MaxHitPoints>
         <Defense>20</Defense>
-        <XpMult>1.2</XpMult>
-
+        <Exp>234</Exp>
         <Projectile id="0">
             <ObjectId>Blue Magic</ObjectId>
             <Damage>60</Damage>
@@ -225,7 +202,6 @@
             <LifetimeMS>3000</LifetimeMS>
             <Wavy/>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Blue Missile</ObjectId>
             <Damage>100</Damage>
@@ -234,7 +210,6 @@
             <ConditionEffect duration="1.2">Weak</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Blue Magic</ObjectId>
             <Damage>60</Damage>
@@ -242,7 +217,6 @@
             <LifetimeMS>3000</LifetimeMS>
             <Wavy/>
         </Projectile>
-
         <Projectile id="3">
             <ObjectId>Blue Missile</ObjectId>
             <Damage>100</Damage>
@@ -251,8 +225,7 @@
             <ConditionEffect duration="1.2">Weak</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
-
+        <XpMult>1.2</XpMult>
     </Object>
 
 
@@ -266,20 +239,17 @@
         </AnimatedTexture>
         <HitSound>monster/cyclops_hit</HitSound>
         <DeathSound>monster/cyclops_death</DeathSound>
-
         <Size>100</Size>
         <MaxHitPoints>1400</MaxHitPoints>
         <Defense>10</Defense>
-        <XpMult>0.6</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Damage>80</Damage>
             <Speed>60</Speed>
             <LifetimeMS>800</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.6</XpMult>
     </Object>
 
 
@@ -293,20 +263,17 @@
         </AnimatedTexture>
         <HitSound>monster/cyclops_hit</HitSound>
         <DeathSound>monster/cyclops_death</DeathSound>
-
         <Size>100</Size>
         <MaxHitPoints>1800</MaxHitPoints>
         <Defense>20</Defense>
-        <XpMult>0.8</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Damage>120</Damage>
             <Speed>80</Speed>
             <LifetimeMS>800</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.8</XpMult>
     </Object>
 
 
@@ -320,12 +287,10 @@
         </AnimatedTexture>
         <HitSound>monster/cyclops_hit</HitSound>
         <DeathSound>monster/cyclops_death</DeathSound>
-
         <Size>100</Size>
         <MaxHitPoints>2000</MaxHitPoints>
         <Defense>30</Defense>
-        <XpMult>1.1</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Damage>100</Damage>
@@ -333,7 +298,7 @@
             <LifetimeMS>800</LifetimeMS>
             <Wavy/>
         </Projectile>
-
+        <XpMult>1.1</XpMult>
     </Object>
 
 
@@ -346,20 +311,17 @@
         </AnimatedTexture>
         <HitSound>monster/cyclops_hit</HitSound>
         <DeathSound>monster/cyclops_death</DeathSound>
-
         <Size>120</Size>
         <MaxHitPoints>6000</MaxHitPoints>
         <Defense>40</Defense>
-        <XpMult>1.4</XpMult>
-
+        <Exp>390</Exp>
         <Projectile id="0">
             <ObjectId>Darkness Bolt</ObjectId>
             <Damage>140</Damage>
             <Speed>80</Speed>
             <LifetimeMS>1200</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.4</XpMult>
     </Object>
 
 
@@ -376,8 +338,7 @@
         <Size>80</Size>
         <MaxHitPoints>3000</MaxHitPoints>
         <Defense>20</Defense>
-        <XpMult>1.4</XpMult>
-
+        <Exp>273</Exp>
         <Projectile id="0">
             <ObjectId>Green Star</ObjectId>
             <Damage>30</Damage>
@@ -393,8 +354,7 @@
             <LifetimeMS>3500</LifetimeMS>
             <Size>140</Size>
         </Projectile>
-
-
+        <XpMult>1.4</XpMult>
     </Object>
 
     <Object type="0x0d1b" id="Scarab">
@@ -410,8 +370,7 @@
         <Size>60</Size>
         <MaxHitPoints>300</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Green Magic</ObjectId>
             <Damage>50</Damage>
@@ -426,14 +385,13 @@
             <ConditionEffect duration="0.8">Paralyzed</ConditionEffect>
             <Size>40</Size>
         </Projectile>
-
+        <XpMult>0.0</XpMult>
     </Object>
 
 
     <Object type="0x0d1c" id="Sphinx Artifact 1">
         <DisplayId>Sphinx Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars8x8dEncounters</File>
@@ -442,9 +400,7 @@
         <Size>100</Size>
         <MaxHitPoints>2000</MaxHitPoints>
         <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Green Spinner</ObjectId>
             <Damage>90</Damage>
@@ -453,7 +409,6 @@
             <LifetimeMS>2000</LifetimeMS>
             <ConditionEffect duration="3">Slowed</ConditionEffect>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Green Spinner</ObjectId>
             <Damage>130</Damage>
@@ -462,14 +417,13 @@
             <LifetimeMS>1000</LifetimeMS>
             <ConditionEffect duration="5">Slowed</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
     <Object type="0x0d1d" id="Sphinx Artifact 2">
         <DisplayId>Sphinx Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars8x8dEncounters</File>
@@ -478,9 +432,7 @@
         <Size>100</Size>
         <MaxHitPoints>2000</MaxHitPoints>
         <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Green Spinner</ObjectId>
             <Damage>90</Damage>
@@ -489,8 +441,6 @@
             <LifetimeMS>2000</LifetimeMS>
             <ConditionEffect duration="3">Slowed</ConditionEffect>
         </Projectile>
-
-
         <Projectile id="1">
             <ObjectId>Green Spinner</ObjectId>
             <Damage>130</Damage>
@@ -499,13 +449,13 @@
             <LifetimeMS>1000</LifetimeMS>
             <ConditionEffect duration="5">Slowed</ConditionEffect>
         </Projectile>
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
     <Object type="0x0d1e" id="Sphinx Artifact 3">
         <DisplayId>Sphinx Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars8x8dEncounters</File>
@@ -514,9 +464,7 @@
         <Size>100</Size>
         <MaxHitPoints>2000</MaxHitPoints>
         <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Green Spinner</ObjectId>
             <Damage>90</Damage>
@@ -525,7 +473,6 @@
             <LifetimeMS>2000</LifetimeMS>
             <ConditionEffect duration="3">Slowed</ConditionEffect>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Green Spinner</ObjectId>
             <Damage>130</Damage>
@@ -534,14 +481,13 @@
             <LifetimeMS>1000</LifetimeMS>
             <ConditionEffect duration="5">Slowed</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
     <Object type="0x0d1f" id="Nile Artifact 1">
         <DisplayId>Nile Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars8x8dEncounters</File>
@@ -550,9 +496,7 @@
         <Size>100</Size>
         <MaxHitPoints>2500</MaxHitPoints>
         <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Black Missile</ObjectId>
             <Damage>190</Damage>
@@ -560,14 +504,13 @@
             <Size>120</Size>
             <LifetimeMS>3000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
     <Object type="0x0d20" id="Nile Artifact 2">
         <DisplayId>Nile Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars8x8dEncounters</File>
@@ -576,9 +519,7 @@
         <Size>100</Size>
         <MaxHitPoints>2500</MaxHitPoints>
         <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Black Missile</ObjectId>
             <Damage>190</Damage>
@@ -586,14 +527,13 @@
             <Size>120</Size>
             <LifetimeMS>3000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
     <Object type="0x0d21" id="Nile Artifact 3">
         <DisplayId>Nile Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars8x8dEncounters</File>
@@ -602,9 +542,7 @@
         <Size>100</Size>
         <MaxHitPoints>2500</MaxHitPoints>
         <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Black Missile</ObjectId>
             <Damage>190</Damage>
@@ -612,14 +550,13 @@
             <Size>120</Size>
             <LifetimeMS>3000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
     <Object type="0x0d22" id="Pyramid Artifact 1">
         <DisplayId>Pyramid Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars16x8dEncounters</File>
@@ -628,9 +565,7 @@
         <Size>120</Size>
         <MaxHitPoints>3000</MaxHitPoints>
         <Defense>50</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Beam</ObjectId>
             <Damage>50</Damage>
@@ -639,14 +574,13 @@
             <LifetimeMS>200</LifetimeMS>
             <ConditionEffect duration="2">Weak</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
     <Object type="0x0d23" id="Pyramid Artifact 2">
         <DisplayId>Pyramid Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars16x8dEncounters</File>
@@ -655,9 +589,7 @@
         <Size>120</Size>
         <MaxHitPoints>3000</MaxHitPoints>
         <Defense>50</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Beam</ObjectId>
             <Damage>50</Damage>
@@ -666,14 +598,13 @@
             <LifetimeMS>200</LifetimeMS>
             <ConditionEffect duration="2">Weak</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
     <Object type="0x0d24" id="Pyramid Artifact 3">
         <DisplayId>Pyramid Artifact</DisplayId>
         <Enemy/>
-        <KeepInSight/>
         <Class>Character</Class>
         <AnimatedTexture>
             <File>chars16x8dEncounters</File>
@@ -682,9 +613,7 @@
         <Size>120</Size>
         <MaxHitPoints>3000</MaxHitPoints>
         <Defense>50</Defense>
-
-        <XpMult>0.0</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Beam</ObjectId>
             <Damage>50</Damage>
@@ -693,21 +622,24 @@
             <LifetimeMS>200</LifetimeMS>
             <ConditionEffect duration="2">Weak</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <KeepInSight />
     </Object>
 
 
     <Object type="0x0d25" id="Tomb Boss Anchor">
-        <Class>Character</Class>
+        <Class>GameObject</Class>
         <Texture>
             <File>lofiChar216x16</File>
             <Index>0x0e</Index>
         </Texture>
         <Size>0</Size>
-        <Defense>0</Defense>
+        <Enemy/>
+        <Exp>0</Exp>
+        <EventChestBoss/>
+        <Invincible/>
         <XpMult>0.0</XpMult>
-        <NoMiniMap/>
+        <Defense>0</Defense>
     </Object>
 
     <Object type="0x0d3d" id="Tomb Support Statue">
@@ -717,12 +649,11 @@
         <DisplayId>Nut Statue</DisplayId>
         <Size>140</Size>
         <MaxHitPoints>100000</MaxHitPoints>
-
+        <NoMiniMap/>
         <Texture>
             <File>lofiChar216x16</File>
             <Index>0x3a</Index>
         </Texture>
-
     </Object>
 
     <Object type="0x0d3e" id="Tomb Attacker Statue">
@@ -732,12 +663,11 @@
         <DisplayId>Geb Statue</DisplayId>
         <Size>140</Size>
         <MaxHitPoints>100000</MaxHitPoints>
-
+        <NoMiniMap/>
         <Texture>
             <File>lofiChar216x16</File>
             <Index>0x3b</Index>
         </Texture>
-
     </Object>
 
     <Object type="0x0d3f" id="Tomb Defender Statue">
@@ -747,12 +677,11 @@
         <DisplayId>Bes Statue</DisplayId>
         <Size>140</Size>
         <MaxHitPoints>100000</MaxHitPoints>
-
+        <NoMiniMap/>
         <Texture>
             <File>lofiChar216x16</File>
             <Index>0x3c</Index>
         </Texture>
-
     </Object>
 
     <Object type="0x0d26" id="Tomb Support">
@@ -761,28 +690,21 @@
         <Class>Character</Class>
         <DisplayId>Nut</DisplayId>
         <Quest/>
+        <HealthBarBoss/>
         <Level>1</Level>
-
-        <Texture>
-            <File>lofiChar216x16</File>
-            <Index>0x3a</Index>
-        </Texture>
-        <AltTexture id="1">
-            <AnimatedTexture>
-                <File>chars16x16dEncounters</File>
-                <Index>10</Index>
-            </AnimatedTexture>
-        </AltTexture>
+        <AnimatedTexture>
+            <File>chars16x16dEncounters</File>
+            <Index>10</Index>
+        </AnimatedTexture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
-        <MaxHitPoints>80000</MaxHitPoints>
+        <MaxHitPoints>50000</MaxHitPoints>
         <Size>140</Size>
         <Defense>15</Defense>
-        <XpMult>1</XpMult>
+        <Exp>4000</Exp>
         <God/>
         <NoArticle/>
-
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Darkness Bolt</ObjectId>
             <Damage>180</Damage>
@@ -791,7 +713,6 @@
             <Size>120</Size>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Grey Boomerang</ObjectId>
             <Damage>40</Damage>
@@ -801,7 +722,6 @@
             <Boomerang/>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Blue Boomerang</ObjectId>
             <Damage>40</Damage>
@@ -811,7 +731,6 @@
             <Boomerang/>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="3">
             <ObjectId>Green Boomerang</ObjectId>
             <Damage>40</Damage>
@@ -821,7 +740,6 @@
             <Boomerang/>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="4">
             <ObjectId>Purple Boomerang</ObjectId>
             <Damage>40</Damage>
@@ -831,7 +749,6 @@
             <Boomerang/>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="5">
             <ObjectId>Black Arrow</ObjectId>
             <Damage>40</Damage>
@@ -840,7 +757,6 @@
             <ConditionEffect duration="3">Armor Broken</ConditionEffect>
             <Size>100</Size>
         </Projectile>
-
         <Projectile id="6">
             <ObjectId>Spring Green Arrow</ObjectId>
             <Damage>200</Damage>
@@ -850,7 +766,6 @@
             <MultiHit/>
             <Size>200</Size>
         </Projectile>
-
         <Projectile id="7">
             <ObjectId>Dark Gray Spinner</ObjectId>
             <Damage>0</Damage>
@@ -860,7 +775,6 @@
             <MultiHit/>
             <Size>200</Size>
         </Projectile>
-
         <Projectile id="8">
             <ObjectId>Ice Magic</ObjectId>
             <Damage>50</Damage>
@@ -869,8 +783,7 @@
             <ConditionEffect duration="1.0">Paralyzed</ConditionEffect>
             <Size>120</Size>
         </Projectile>
-
-
+        <XpMult>1</XpMult>
     </Object>
 
     <Object type="0x0d27" id="Tomb Attacker">
@@ -879,27 +792,21 @@
         <Class>Character</Class>
         <DisplayId>Geb</DisplayId>
         <Quest/>
+        <HealthBarBoss/>
         <Level>1</Level>
-        <Texture>
-            <File>lofiChar216x16</File>
-            <Index>0x3b</Index>
-        </Texture>
-        <AltTexture id="1">
-            <AnimatedTexture>
-                <File>chars16x16dEncounters</File>
-                <Index>11</Index>
-            </AnimatedTexture>
-        </AltTexture>
+        <AnimatedTexture>
+            <File>chars16x16dEncounters</File>
+            <Index>11</Index>
+        </AnimatedTexture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
-        <MaxHitPoints>90000</MaxHitPoints>
+        <MaxHitPoints>55000</MaxHitPoints>
         <Size>140</Size>
         <Defense>30</Defense>
-        <XpMult>1</XpMult>
+        <Exp>4000</Exp>
         <God/>
         <NoArticle/>
-
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Darkness Bolt</ObjectId>
             <Damage>280</Damage>
@@ -908,7 +815,6 @@
             <Size>140</Size>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Green Boomerang</ObjectId>
             <Damage>100</Damage>
@@ -918,7 +824,6 @@
             <Boomerang/>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Fire Magic</ObjectId>
             <Damage>30</Damage>
@@ -927,7 +832,6 @@
             <ArmorPiercing/>
             <Size>100</Size>
         </Projectile>
-
         <Projectile id="3">
             <ObjectId>Dark Gray Spinner</ObjectId>
             <Damage>0</Damage>
@@ -937,7 +841,6 @@
             <MultiHit/>
             <Size>200</Size>
         </Projectile>
-
         <Projectile id="4">
             <ObjectId>Fireball</ObjectId>
             <Damage>80</Damage>
@@ -946,7 +849,6 @@
             <Size>140</Size>
             <Parametric/>
         </Projectile>
-
         <Projectile id="5">
             <ObjectId>Darkness Bolt</ObjectId>
             <Damage>200</Damage>
@@ -955,8 +857,7 @@
             <Size>140</Size>
             <MultiHit/>
         </Projectile>
-
-
+        <XpMult>1</XpMult>
     </Object>
 
     <Object type="0x0d28" id="Tomb Defender">
@@ -965,27 +866,21 @@
         <Class>Character</Class>
         <DisplayId>Bes</DisplayId>
         <Quest/>
+        <HealthBarBoss/>
         <Level>1</Level>
-        <Texture>
-            <File>lofiChar216x16</File>
-            <Index>0x3c</Index>
-        </Texture>
-        <AltTexture id="1">
-            <AnimatedTexture>
-                <File>chars16x16dEncounters</File>
-                <Index>12</Index>
-            </AnimatedTexture>
-        </AltTexture>
+        <AnimatedTexture>
+            <File>chars16x16dEncounters</File>
+            <Index>12</Index>
+        </AnimatedTexture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
-        <MaxHitPoints>100000</MaxHitPoints>
+        <MaxHitPoints>65000</MaxHitPoints>
         <Size>140</Size>
         <Defense>50</Defense>
-        <XpMult>1</XpMult>
+        <Exp>4000</Exp>
         <God/>
         <NoArticle/>
-
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Darkness Bolt</ObjectId>
             <Damage>240</Damage>
@@ -994,7 +889,6 @@
             <Size>180</Size>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Fire Boomerang</ObjectId>
             <Damage>150</Damage>
@@ -1004,7 +898,6 @@
             <Boomerang/>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Silver Shield</ObjectId>
             <Damage>160</Damage>
@@ -1013,7 +906,6 @@
             <ConditionEffect duration="1.2">Stunned</ConditionEffect>
             <Size>200</Size>
         </Projectile>
-
         <Projectile id="3">
             <ObjectId>Dark Gray Spinner</ObjectId>
             <Damage>0</Damage>
@@ -1023,7 +915,6 @@
             <MultiHit/>
             <Size>200</Size>
         </Projectile>
-
         <Projectile id="4">
             <ObjectId>Silver Shield</ObjectId>
             <Damage>60</Damage>
@@ -1032,8 +923,7 @@
             <ConditionEffect duration="1.2">Stunned</ConditionEffect>
             <Size>200</Size>
         </Projectile>
-
-
+        <XpMult>1</XpMult>
     </Object>
 
 
@@ -1044,21 +934,19 @@
         <DisplayId>Sarcophagus</DisplayId>
         <Quest/>
         <Level>20</Level>
-
         <Texture>
             <File>lofiChar216x16</File>
             <Index>0x0e</Index>
         </Texture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>15000</MaxHitPoints>
         <Size>140</Size>
         <Defense>100</Defense>
         <StasisImmune/>
-        <XpMult>1.4</XpMult>
+        <Exp>273</Exp>
         <God/>
-
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Silver Shield</ObjectId>
             <Damage>0</Damage>
@@ -1068,29 +956,25 @@
             <ConditionEffect duration="3">Stunned</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
-
+        <XpMult>1.4</XpMult>
     </Object>
 
     <Object type="0x0d2a" id="Beam Priest">
         <Group>Beam Priests</Group>
         <Enemy/>
         <Class>Character</Class>
-        <DisplayId>Worshiping Priest</DisplayId>
-
+        <DisplayId>Worshipping Priest</DisplayId>
         <AnimatedTexture>
             <File>chars8x8rEncounters</File>
             <Index>5</Index>
         </AnimatedTexture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>8000</MaxHitPoints>
         <Size>100</Size>
         <Defense>20</Defense>
-        <XpMult>1.0</XpMult>
         <God/>
-
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Purple Boomerang</ObjectId>
             <Damage>60</Damage>
@@ -1100,7 +984,6 @@
             <ConditionEffect duration="5">Weak</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Violet Missile</ObjectId>
             <Damage>100</Damage>
@@ -1108,29 +991,25 @@
             <LifetimeMS>2000</LifetimeMS>
             <Size>120</Size>
         </Projectile>
-
-
+        <XpMult>1.0</XpMult>
     </Object>
 
     <Object type="0x0d2b" id="Beam Priestess">
         <Group>Beam Priests</Group>
         <Enemy/>
         <Class>Character</Class>
-        <DisplayId>Worshiping Priestess</DisplayId>
-
+        <DisplayId>Worshipping Priestess</DisplayId>
         <AnimatedTexture>
             <File>chars8x8rEncounters</File>
             <Index>6</Index>
         </AnimatedTexture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>7000</MaxHitPoints>
         <Size>100</Size>
         <Defense>15</Defense>
-        <XpMult>1.0</XpMult>
         <God/>
-
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Blue Boomerang</ObjectId>
             <Damage>0</Damage>
@@ -1140,7 +1019,6 @@
             <ConditionEffect duration="7">Weak</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Blue Missile</ObjectId>
             <Damage>80</Damage>
@@ -1148,8 +1026,7 @@
             <LifetimeMS>2000</LifetimeMS>
             <Size>120</Size>
         </Projectile>
-
-
+        <XpMult>1.0</XpMult>
     </Object>
 
     <Object type="0x0d2c" id="Inactive Sarcophagus">
@@ -1157,21 +1034,19 @@
         <Enemy/>
         <Class>Character</Class>
         <DisplayId>Treasure Sarcophagus</DisplayId>
-
         <Texture>
             <File>lofiChar216x16</File>
             <Index>0x0f</Index>
         </Texture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
-        <MaxHitPoints>50000</MaxHitPoints>
+        <MaxHitPoints>35000</MaxHitPoints>
         <Size>180</Size>
         <Defense>100</Defense>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <God/>
-
-
+        <TrackLoot/>
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0d2d" id="Canopic Jar 1">
@@ -1179,21 +1054,18 @@
         <Enemy/>
         <Class>Character</Class>
         <DisplayId>Canopic Jar</DisplayId>
-
         <Texture>
             <File>lofiObj4</File>
             <Index>0xb0</Index>
         </Texture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>1</MaxHitPoints>
         <Size>100</Size>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <God/>
-
-
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0d2e" id="Canopic Jar 2">
@@ -1201,21 +1073,18 @@
         <Enemy/>
         <Class>Character</Class>
         <DisplayId>Canopic Jar</DisplayId>
-
         <Texture>
             <File>lofiObj4</File>
             <Index>0xb1</Index>
         </Texture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>1</MaxHitPoints>
         <Size>100</Size>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <God/>
-
-
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0d2f" id="Canopic Jar 3">
@@ -1223,21 +1092,18 @@
         <Enemy/>
         <Class>Character</Class>
         <DisplayId>Canopic Jar</DisplayId>
-
         <Texture>
             <File>lofiObj4</File>
             <Index>0xb2</Index>
         </Texture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>1</MaxHitPoints>
         <Size>100</Size>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <God/>
-
-
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0d30" id="Canopic Jar 4">
@@ -1245,21 +1111,18 @@
         <Enemy/>
         <Class>Character</Class>
         <DisplayId>Canopic Jar</DisplayId>
-
         <Texture>
             <File>lofiObj4</File>
             <Index>0xb3</Index>
         </Texture>
         <HitSound>monster/medusa_hit</HitSound>
         <DeathSound>monster/medusa_death</DeathSound>
-
         <MaxHitPoints>1</MaxHitPoints>
         <Size>100</Size>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <God/>
-
-
+        <XpMult>0.0</XpMult>
     </Object>
 
 
@@ -1281,12 +1144,10 @@
         <Projectile>
             <ObjectId>Hellfire</ObjectId>
             <Speed>100</Speed>
-            <MinDamage>30</MinDamage>
-            <MaxDamage>70</MaxDamage>
+            <Damage>50</Damage>
             <LifetimeMS>500</LifetimeMS>
             <ConditionEffect duration="2">Armor Broken</ConditionEffect>
         </Projectile>
-
     </Object>
 
     <Object type="0x0d32" id="Tomb Thunder Turret">
@@ -1307,14 +1168,11 @@
         <Projectile>
             <ObjectId>Thunderbolt</ObjectId>
             <Speed>40</Speed>
-            <MinDamage>10</MinDamage>
-            <MaxDamage>100</MaxDamage>
+            <Damage>50</Damage>
             <LifetimeMS>3000</LifetimeMS>
             <ConditionEffect duration="1.4">Paralyzed</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
-
     </Object>
 
     <Object type="0x0d33" id="Tomb Frost Turret">
@@ -1362,13 +1220,10 @@
         <Projectile>
             <ObjectId>Hellfire</ObjectId>
             <Speed>80</Speed>
-            <MinDamage>20</MinDamage>
-            <MaxDamage>60</MaxDamage>
+            <Damage>40</Damage>
             <LifetimeMS>800</LifetimeMS>
             <ConditionEffect duration="2">Armor Broken</ConditionEffect>
         </Projectile>
-
-
     </Object>
 
     <Object type="0x0d35" id="Center Tomb Thunder Turret">
@@ -1390,14 +1245,11 @@
         <Projectile>
             <ObjectId>Thunderbolt</ObjectId>
             <Speed>200</Speed>
-            <MinDamage>10</MinDamage>
-            <MaxDamage>80</MaxDamage>
+            <Damage>40</Damage>
             <LifetimeMS>1000</LifetimeMS>
             <ConditionEffect duration="1.4">Paralyzed</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
-
     </Object>
 
     <Object type="0x0d36" id="Center Tomb Frost Turret">
@@ -1433,7 +1285,6 @@
         <DisplayId>Switch</DisplayId>
         <Group>Tomb Traps</Group>
         <Class>Character</Class>
-        <Enemy/>
         <Texture>
             <File>lofiChar28x8</File>
             <Index>0x90</Index>
@@ -1444,14 +1295,11 @@
                 <Index>0x91</Index>
             </Texture>
         </AltTexture>
-        <HitSound>monster/traps_hit</HitSound>
-        <DeathSound>monster/traps_death</DeathSound>
-        <StasisImmune/>
         <Size>100</Size>
         <DrawOnGround/>
         <NoMiniMap/>
-
-
+        <HitSound>monster/traps_hit</HitSound>
+        <DeathSound>monster/traps_death</DeathSound>
     </Object>
 
     <Object type="0x0d38" id="Tomb Bomb Trap">
@@ -1467,8 +1315,7 @@
         <Size>100</Size>
         <DrawOnGround/>
         <NoMiniMap/>
-
-
+        <Invincible/>
     </Object>
 
     <Object type="0x0d39" id="Deactivated Tomb Bomb Trap">
@@ -1481,26 +1328,33 @@
         <DrawOnGround/>
         <NoMiniMap/>
     </Object>
+    <Object type="0x0d0f" id="Deactivated Tomb Bomb Trap Switch">
+        <Class>Character</Class>
+        <Texture>
+            <File>lofiChar28x8</File>
+            <Index>0x91</Index>
+        </Texture>
+        <Size>100</Size>
+        <DrawOnGround/>
+        <NoMiniMap/>
+    </Object>
 
 
     <Object type="0x0d3a" id="Eagle Sentry">
         <Group>Tomb Gang</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars8x8rEncounters</File>
             <Index>8</Index>
         </AnimatedTexture>
         <HitSound>monster/elves_hit</HitSound>
         <DeathSound>monster/elves_death</DeathSound>
-
         <MaxHitPoints>4000</MaxHitPoints>
         <Size>120</Size>
         <Defense>35</Defense>
-        <XpMult>1.2</XpMult>
+        <Exp>234</Exp>
         <God/>
-
         <Projectile id="0">
             <ObjectId>Stick</ObjectId>
             <Damage>70</Damage>
@@ -1508,7 +1362,6 @@
             <LifetimeMS>700</LifetimeMS>
             <Size>100</Size>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Stick</ObjectId>
             <Damage>90</Damage>
@@ -1516,7 +1369,6 @@
             <LifetimeMS>700</LifetimeMS>
             <Size>120</Size>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Brown Claw</ObjectId>
             <Damage>70</Damage>
@@ -1524,28 +1376,24 @@
             <LifetimeMS>700</LifetimeMS>
             <Size>100</Size>
         </Projectile>
-
-
+        <XpMult>1.2</XpMult>
     </Object>
 
     <Object type="0x0d3b" id="Jackal Priest">
         <Group>Tomb Gang</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars8x8rEncounters</File>
             <Index>9</Index>
         </AnimatedTexture>
         <HitSound>monster/elves_hit</HitSound>
         <DeathSound>monster/elves_death</DeathSound>
-
         <MaxHitPoints>2500</MaxHitPoints>
         <Size>120</Size>
         <Defense>5</Defense>
-        <XpMult>1.2</XpMult>
+        <Exp>234</Exp>
         <God/>
-
         <Projectile id="0">
             <ObjectId>Violet Missile</ObjectId>
             <Damage>100</Damage>
@@ -1553,7 +1401,6 @@
             <LifetimeMS>3000</LifetimeMS>
             <Size>100</Size>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Violet Missile</ObjectId>
             <Damage>140</Damage>
@@ -1561,28 +1408,24 @@
             <LifetimeMS>3000</LifetimeMS>
             <Size>120</Size>
         </Projectile>
-
-
+        <XpMult>1.2</XpMult>
     </Object>
 
     <Object type="0x0d3c" id="Lion Archer">
         <Group>Tomb Gang</Group>
         <Enemy/>
         <Class>Character</Class>
-
         <AnimatedTexture>
             <File>chars8x8rEncounters</File>
             <Index>7</Index>
         </AnimatedTexture>
         <HitSound>monster/elves_hit</HitSound>
         <DeathSound>monster/elves_death</DeathSound>
-
         <MaxHitPoints>3200</MaxHitPoints>
         <Size>120</Size>
         <Defense>20</Defense>
-        <XpMult>1.2</XpMult>
+        <Exp>234</Exp>
         <God/>
-
         <Projectile id="0">
             <ObjectId>Indigo Arrow</ObjectId>
             <Damage>70</Damage>
@@ -1591,7 +1434,6 @@
             <Size>100</Size>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Indigo Arrow</ObjectId>
             <Damage>100</Damage>
@@ -1600,7 +1442,6 @@
             <Size>120</Size>
             <MultiHit/>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Spring Green Arrow</ObjectId>
             <Damage>90</Damage>
@@ -1610,7 +1451,6 @@
             <MultiHit/>
             <ConditionEffect duration="4">Slowed</ConditionEffect>
         </Projectile>
-
         <Projectile id="3">
             <ObjectId>Black Arrow</ObjectId>
             <Damage>100</Damage>
@@ -1620,533 +1460,8 @@
             <MultiHit/>
             <ConditionEffect duration="1.2">Paralyzed</ConditionEffect>
         </Projectile>
+        <XpMult>1.2</XpMult>
     </Object>
 
-    <Object type="0x9030" id="TombPuzzle">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9031" id="TombPuzzleUP">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9032" id="TombPuzzleLEFT">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9033" id="TombPuzzleRIGHT">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9034" id="TombPuzzleBOT">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9035" id="TombPuzzle1">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9036" id="TombPuzzle2">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9037" id="TombPuzzle3">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9038" id="TombPuzzle4">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9039" id="TombPuzzlePAT1">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x903a" id="TombPuzzlePAT2">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x903b" id="TombPuzzlePAT3">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x903c" id="TombPuzzlePAT4">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x903d" id="TombCorrect">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle Correct</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x903e" id="TombWrong">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle Wrong</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x903f" id="TombPATLEFT">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9040" id="TombPATRIGHT">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9041" id="TombPATUP">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9042" id="TombPATBOT">
-        <Class>Character</Class>
-        <DisplayId>Tomb Puzzle</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9044" id="TombWalls">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9045" id="TombWallsSwitch">
-        <DisplayId>Switch</DisplayId>
-        <Group>Tomb Traps</Group>
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>lofiChar28x8</File>
-            <Index>0x90</Index>
-        </Texture>
-        <AltTexture id="1">
-            <Texture>
-                <File>lofiChar28x8</File>
-                <Index>0x91</Index>
-            </Texture>
-        </AltTexture>
-        <StasisImmune/>
-        <Size>100</Size>
-        <DrawOnGround/>
-        <NoMiniMap/>
-    </Object>
-
-    <Object type="0x9046" id="TombTOpen">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9047" id="TombT">
-        <Class>Character</Class>
-        <DisplayId>TombT</DisplayId>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9048" id="TombSpawnWall">
-        <Class>GameObject</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9049" id="BesMode">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x904a" id="NutMode">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x904b" id="GebMode">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x904c" id="Sphinx Artifact 4">
-        <DisplayId>Sphinx Artifact</DisplayId>
-        <Enemy/>
-        <KeepInSight/>
-        <Class>Character</Class>
-        <AnimatedTexture>
-            <File>chars8x8dEncounters</File>
-            <Index>11</Index>
-        </AnimatedTexture>
-        <Size>100</Size>
-        <MaxHitPoints>2000</MaxHitPoints>
-        <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
-        <Projectile id="0">
-            <ObjectId>Green Spinner</ObjectId>
-            <Damage>90</Damage>
-            <Speed>100</Speed>
-            <Size>80</Size>
-            <LifetimeMS>2000</LifetimeMS>
-            <ConditionEffect duration="3">Slowed</ConditionEffect>
-        </Projectile>
-
-        <Projectile id="1">
-            <ObjectId>Green Spinner</ObjectId>
-            <Damage>130</Damage>
-            <Speed>80</Speed>
-            <Size>120</Size>
-            <LifetimeMS>1000</LifetimeMS>
-            <ConditionEffect duration="5">Slowed</ConditionEffect>
-        </Projectile>
-    </Object>
-
-    <Object type="0x904d" id="Sphinx Artifact Finale">
-        <DisplayId>Sphinx Artifact</DisplayId>
-        <Enemy/>
-        <KeepInSight/>
-        <Class>Character</Class>
-        <AnimatedTexture>
-            <File>chars8x8dEncounters</File>
-            <Index>11</Index>
-        </AnimatedTexture>
-        <Size>100</Size>
-        <MaxHitPoints>3500</MaxHitPoints>
-        <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
-        <Projectile id="0">
-            <ObjectId>Green Spinner</ObjectId>
-            <Damage>90</Damage>
-            <Speed>100</Speed>
-            <Size>80</Size>
-            <LifetimeMS>2000</LifetimeMS>
-            <ConditionEffect duration="3">Slowed</ConditionEffect>
-        </Projectile>
-
-        <Projectile id="1">
-            <ObjectId>Green Spinner</ObjectId>
-            <Damage>130</Damage>
-            <Speed>80</Speed>
-            <Size>120</Size>
-            <LifetimeMS>1000</LifetimeMS>
-            <ConditionEffect duration="5">Slowed</ConditionEffect>
-        </Projectile>
-    </Object>
-
-    <Object type="0x904e" id="Pyramid Artifact 4">
-        <DisplayId>Pyramid Artifact</DisplayId>
-        <Enemy/>
-        <KeepInSight/>
-        <Class>Character</Class>
-        <AnimatedTexture>
-            <File>chars16x8dEncounters</File>
-            <Index>0</Index>
-        </AnimatedTexture>
-        <Size>120</Size>
-        <MaxHitPoints>3000</MaxHitPoints>
-        <Defense>50</Defense>
-
-        <XpMult>0.0</XpMult>
-
-        <Projectile id="0">
-            <ObjectId>Beam</ObjectId>
-            <Damage>50</Damage>
-            <Speed>200</Speed>
-            <Size>140</Size>
-            <LifetimeMS>200</LifetimeMS>
-            <ConditionEffect duration="2">Weak</ConditionEffect>
-        </Projectile>
-    </Object>
-
-
-    <Object type="0x904f" id="Nile Artifact 4">
-        <DisplayId>Nile Artifact</DisplayId>
-        <Enemy/>
-        <KeepInSight/>
-        <Class>Character</Class>
-        <AnimatedTexture>
-            <File>chars8x8dEncounters</File>
-            <Index>12</Index>
-        </AnimatedTexture>
-        <Size>100</Size>
-        <MaxHitPoints>2500</MaxHitPoints>
-        <Defense>20</Defense>
-
-        <XpMult>0.0</XpMult>
-
-        <Projectile id="0">
-            <ObjectId>Black Missile</ObjectId>
-            <Damage>190</Damage>
-            <Speed>40</Speed>
-            <Size>120</Size>
-            <LifetimeMS>3000</LifetimeMS>
-        </Projectile>
-
-
-    </Object>
-
-    <Object type="0x9050" id="Nile Artifact 5">
-        <DisplayId>Nile Artifact</DisplayId>
-        <Enemy/>
-        <KeepInSight/>
-        <Class>Character</Class>
-        <AnimatedTexture>
-            <File>chars8x8dEncounters</File>
-            <Index>12</Index>
-        </AnimatedTexture>
-        <Size>120</Size>
-        <MaxHitPoints>4000</MaxHitPoints>
-        <Defense>25</Defense>
-        <XpMult>0.0</XpMult>
-    </Object>
-
-    <Object type="0x9051" id="TombTOpen2">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <Size>0</Size>
-        <StasisImmune/>
-        <XpMult>0.0</XpMult>
-    </Object>
 
 </Objects>

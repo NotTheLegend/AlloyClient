@@ -150,7 +150,7 @@ public sealed class ItemTile : Sprite {
     public void SetItem(ItemDesc itemDesc) {
         ItemDesc = itemDesc;
         if (ItemDesc != null && ItemDesc.ObjectType > 0) {
-            _sprite.SetTexture(TextureHelper.FromGameAtlas(ItemDesc.ObjectType));
+            _sprite.SetItem(ItemDesc);
             _background.SetColor(Color.RGB(IsUsableByPlayer(ItemDesc) ? _bgColor : 0x5C1D1Du));
             _slotDetail.Visible = false;
             _slotId.Visible = false;

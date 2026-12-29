@@ -1,26 +1,7 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
-    <Object type="0x071d" id="Portal to Nexus">
-        <Class>Portal</Class>
-        <IntergamePortal/>
-        <DungeonName>Nexus</DungeonName>
-        <Texture>
-            <File>lofiEnvironment2</File>
-            <Index>0x36</Index>
-        </Texture>
-    </Object>
-    <Object type="0x4978" id="invisible Spawner">
-        <Class>Character</Class>
-        <Enemy/>
-        <Texture>
-            <File>invisible</File>
-            <Index>0</Index>
-        </Texture>
-        <NoMiniMap/>
-        <XpMult>0.0</XpMult>
-        <StasisImmune/>
-    </Object>
+
     <Object type="0x0700" id="Dungeon Portal">
         <Class>Portal</Class>
         <IntergamePortal/>
@@ -104,13 +85,13 @@
     <Object type="0x075b" id="Arena Portal">
         <Class>Portal</Class>
         <IntergamePortal/>
-        <DungeonName>Arena</DungeonName>
-        <ShowName/>
         <Texture>
             <File>lofiObjBig</File>
             <Index>0xe9</Index>
         </Texture>
         <ShadowSize>0</ShadowSize>
+        <DungeonName>Arena</DungeonName>
+        <ShowName />
     </Object>
     <Object type="0x01c7" id="White Fountain">
         <Class>GameObject</Class>
@@ -217,7 +198,7 @@
         <Price>10000</Price>
         <GuildItem>GuildHallUpgrade</GuildItem>
         <GuildItemParam>Guild Hall 2</GuildItemParam>
-        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
+        <Description>This will make your Guild Hall larger and more attractive.  Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
         <Texture>
             <File>lofiEnvironment3</File>
             <Index>0x98</Index>
@@ -231,7 +212,7 @@
         <Price>100000</Price>
         <GuildItem>GuildHallUpgrade</GuildItem>
         <GuildItemParam>Guild Hall 3</GuildItemParam>
-        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
+        <Description>This will make your Guild Hall larger and more attractive.  Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
         <Texture>
             <File>lofiEnvironment3</File>
             <Index>0x98</Index>
@@ -245,7 +226,7 @@
         <Price>250000</Price>
         <GuildItem>GuildHallUpgrade</GuildItem>
         <GuildItemParam>Guild Hall 4</GuildItemParam>
-        <Description>This will make your Guild Hall larger and more attractive. Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
+        <Description>This will make your Guild Hall larger and more attractive.  Note that this will take effect after the Guild Hall is empty for a few minutes.</Description>
         <Texture>
             <File>lofiEnvironment3</File>
             <Index>0x98</Index>
@@ -315,7 +296,7 @@
             <File>lofiObj3</File>
             <Index>0x0d</Index>
         </Texture>
-        <DisplayId>{objects.Pet_Yard_Portal}</DisplayId>
+        <DisplayId>Pet Yard Portal</DisplayId>
         <Size>100</Size>
         <ShadowSize>100</ShadowSize>
     </Object>

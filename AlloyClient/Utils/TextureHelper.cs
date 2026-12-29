@@ -1,6 +1,8 @@
 ﻿using AlloyClient.Assets.Libraries;
+using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game;
 using AlloyClient.Game.Objects.Enums;
+using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Data;
 using Alloy.UiLib.Core;
 
@@ -38,6 +40,18 @@ public static class TextureHelper {
         }
         
         return new TextureInfo(uv, type);
+    }
+
+    extension(ObjectRect rect) {
+
+        /// <summary> Dyes and cloths all have the same texture, this also shows their color </summary>
+        public void SetItem(ItemDesc item) {
+            var mask = ObjectLibrary.TypeToTextureData.TryGetValue(item.ObjectType, out var data) ? data.Mask : new AtlasData();
+            rect.SetTexture(FromGameAtlas(item.ObjectType), mask);
+            if (mask.HasArea) {
+                rect.SetDyes(ObjectLibrary.GetDye(item.Texture1), ObjectLibrary.GetDye(item.Texture2), new AtlasData());
+            }
+        }
     }
 
     extension(AnimationAtlasData data) {

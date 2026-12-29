@@ -74,6 +74,7 @@
     <Image name="lofiParticlesHolyBeam"  w="16" h="32">LofiParticlesHolyBeam.png</Image>
     <Image name="lofiParticlesMeteor"    w="32" h="32">LofiParticlesMeteor.png</Image>
     <Image name="lofiParticlesTelegraph" w="32" h="32">LofiParticlesTelegraph.png</Image>
+    <Image name="lofiParticlesMusicNotes" w="16" h="16">LofiParticlesMusicNotes.png</Image>
 
     <!-- Dungeon Object sheets: D1 / D2 / D3 -->
     <Image name="d1lofiObjBig"       w="16" h="16">D1LofiObjBig.png</Image>

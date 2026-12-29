@@ -124,10 +124,9 @@
         <Terrain>ShoreSand</Terrain>
         <Quest/>
         <Level>1</Level>
-        <XpMult>2</XpMult>
+        <Exp>20</Exp>
         <SpawnProb>0.75</SpawnProb>
-
-
+        <XpMult>2</XpMult>
     </Object>
 
     <Object type="0x0953" id="Bandit Leader">
@@ -146,9 +145,8 @@
         <Terrain>ShoreSand</Terrain>
         <Quest/>
         <Level>2</Level>
-        <XpMult>1.6</XpMult>
+        <Exp>44</Exp>
         <SpawnProb>0.75</SpawnProb>
-
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Damage>9</Damage>
@@ -156,8 +154,7 @@
             <Size>60</Size>
             <LifetimeMS>800</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>1.6</XpMult>
     </Object>
 
     <Object type="0x0954" id="Bandit Enemy">
@@ -217,16 +214,14 @@
             <Max>7</Max>
         </Spawn>
         <Cube/>
-        <XpMult>0.6</XpMult>
-
+        <Exp>4</Exp>
         <Projectile id="0">
             <ObjectId>Salmon Missile</ObjectId>
             <Damage>9</Damage>
             <Speed>60</Speed>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.6</XpMult>
     </Object>
 
     <Object type="0x60f" id="Purple Gelatinous Cube">
@@ -251,16 +246,14 @@
             <Max>7</Max>
         </Spawn>
         <Cube/>
-        <XpMult>0.6</XpMult>
-
+        <Exp>4</Exp>
         <Projectile id="0">
             <ObjectId>Purple Magic</ObjectId>
             <Damage>12</Damage>
             <Speed>65</Speed>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.6</XpMult>
     </Object>
 
     <Object type="0x610" id="Green Gelatinous Cube">
@@ -285,15 +278,13 @@
             <Max>7</Max>
         </Spawn>
         <Cube/>
-        <XpMult>0.6</XpMult>
-
+        <Exp>4</Exp>
         <Projectile id="0">
             <ObjectId>Green Magic</ObjectId>
             <Damage>10</Damage>
             <Speed>60</Speed>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.6</XpMult>
     </Object>
 </Objects>

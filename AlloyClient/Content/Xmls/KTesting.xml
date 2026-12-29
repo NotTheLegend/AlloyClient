@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0xaaaa" id="Totalia Bullet">
@@ -57,7 +57,7 @@
         <Enemy/>
         <Invincible/>
         <PerRealmMax>2</PerRealmMax>
-        <!--      <Terrain>MidForest</Terrain>-->
+        <Terrain>MidForest</Terrain>
     </Object>
     <Object type="0x231b" id="Pile Spawn MidPlains">
         <Class>GameObject</Class>
@@ -69,7 +69,7 @@
         <Enemy/>
         <Invincible/>
         <PerRealmMax>2</PerRealmMax>
-        <!--      <Terrain>MidPlains</Terrain>-->
+        <Terrain>MidPlains</Terrain>
     </Object>
     <Object type="0x231c" id="Pile Spawn MidSand">
         <Class>GameObject</Class>
@@ -81,7 +81,7 @@
         <Enemy/>
         <Invincible/>
         <PerRealmMax>2</PerRealmMax>
-        <!--      <Terrain>MidSand</Terrain>-->
+        <Terrain>MidSand</Terrain>
     </Object>
     <Object type="0x231d" id="Pile Spawn HighForest">
         <Class>GameObject</Class>
@@ -93,7 +93,7 @@
         <Enemy/>
         <Invincible/>
         <PerRealmMax>2</PerRealmMax>
-        <!--      <Terrain>HighForest</Terrain>-->
+        <Terrain>HighForest</Terrain>
     </Object>
     <Object type="0x231e" id="Pile Spawn HighPlains">
         <Class>GameObject</Class>
@@ -105,7 +105,7 @@
         <Enemy/>
         <Invincible/>
         <PerRealmMax>2</PerRealmMax>
-        <!--      <Terrain>HighPlains</Terrain>-->
+        <Terrain>HighPlains</Terrain>
     </Object>
     <Object type="0x231f" id="Pile Spawn HighSand">
         <Class>GameObject</Class>
@@ -117,7 +117,7 @@
         <Enemy/>
         <Invincible/>
         <PerRealmMax>2</PerRealmMax>
-        <!--      <Terrain>HighSand</Terrain>-->
+        <Terrain>HighSand</Terrain>
     </Object>
     <Object type="0x2320" id="Pile Spawn God">
         <Class>GameObject</Class>
@@ -129,7 +129,7 @@
         <Enemy/>
         <Invincible/>
         <PerRealmMax>3</PerRealmMax>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
     </Object>
     <Object type="0x7460" id="Totalia Death">
         <Class>GameObject</Class>
@@ -304,7 +304,7 @@
         <Activate maxDistance="20">Teleport</Activate>
         <BagType>6</BagType>
         <feedPower>100000</feedPower>
-
+        <Soulbound/>
     </Object>
     <Object type="0x5e22" id="TileSwap">
         <Class>GameObject</Class>
@@ -575,7 +575,7 @@
         </Projectile>
         <BagType>6</BagType>
         <feedPower>100000</feedPower>
-
+        <Soulbound/>
     </Object>
     <Object type="0x9d6" id="Admin Wand">
         <Class>Equipment</Class>
@@ -598,7 +598,7 @@
         </Projectile>
         <BagType>6</BagType>
         <feedPower>100000</feedPower>
-
+        <Soulbound/>
     </Object>
     <Object type="0x9d7" id="Admin Bow">
         <Class>Equipment</Class>
@@ -623,7 +623,7 @@
         <ArcGap>8</ArcGap>
         <BagType>6</BagType>
         <feedPower>100000</feedPower>
-
+        <Soulbound/>
     </Object>
     <Object type="0x9d8" id="Admin Dagger">
         <Class>Equipment</Class>
@@ -647,7 +647,7 @@
         <ArcGap>10</ArcGap>
         <BagType>6</BagType>
         <feedPower>100000</feedPower>
-
+        <Soulbound/>
     </Object>
     <Object type="0x9d3" id="Admin Staff">
         <Class>Equipment</Class>
@@ -674,7 +674,7 @@
         <ArcGap>0</ArcGap>
         <BagType>6</BagType>
         <feedPower>100000</feedPower>
-
+        <Soulbound/>
     </Object>
     <Object type="0x9c2" id="Admin Katana">
         <Class>Equipment</Class>
@@ -699,6 +699,6 @@
         <ArcGap>2</ArcGap>
         <BagType>6</BagType>
         <feedPower>100000</feedPower>
-
+        <Soulbound/>
     </Object>
 </Objects>

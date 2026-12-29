@@ -45,6 +45,7 @@ public class Player : Entity {
     private const float MaxAttackFreq = 0.008f;
     private const float MinAttackMult = 0.5f;
     private const float MaxAttackMult = 2f; // with 75 attack
+    private const float InspiredSpeedMult = 1.25f; // same as the server
 
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Player));
 
@@ -519,6 +520,8 @@ public class Player : Entity {
 
         Audio.PlayWeaponEffect(props.ShootSound);
 
+        var speedMult = HasConditionEffect(ConditionEffect.Inspired) ? InspiredSpeedMult : 1f;
+
         for (int i = 0; i < item.NumProjectiles; i++) {
             var arc = MathHelper.DegreesToRadians(item.ArcGap) * (item.NumProjectiles - 1);
             var startAngle = AttackAngle - arc / 2;
@@ -527,7 +530,7 @@ public class Player : Entity {
             var bId = GetBulletId();
             var proj = ObjectPools.Projectiles.Pop();
             var dmg = (int)(Map.DamageRandom.NextRange(projProps.MinDamage, projProps.MaxDamage) * AttackMultiplier());
-            proj.Reset(bId, dmg, angle * MathHelper.RadToDeg, this, objProps, projProps, null, Position);
+            proj.Reset(bId, dmg, angle * MathHelper.RadToDeg, this, objProps, projProps, projProps.Path.Clone().MultiplySpeed(speedMult), Position);
             Map.AddProjectile(proj);
             
             var shoot = PlayerShoot.CreatePacket();

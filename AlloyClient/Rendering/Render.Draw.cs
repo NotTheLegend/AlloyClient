@@ -101,6 +101,27 @@ public static partial class Render {
         _modelVao.Bind();
     }
 
+    /// <summary> See through, so they have to be drawn over everything else and can't hide anything behind them </summary>
+    public static bool IsTranslucent(ModelType model) => model is ModelType.LightShaft or ModelType.LightShaftQuad;
+
+    public static void StartDrawTranslucentModel() {
+        GL.Enable(EnableCap.CullFace);
+        GL.DepthMask(false);
+        GL.BlendFunc(BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha);
+
+        _shaderModel.SetValue("Translucent", 1);
+        _shaderModel.Apply();
+        _modelVao.Bind();
+    }
+
+    public static void EndDrawTranslucentModel() {
+        _shaderModel.SetValue("Translucent", 0);
+
+        GL.BlendFuncSeparate(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha, BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha); // same as in Main
+        GL.DepthMask(true);
+        GL.Disable(EnableCap.CullFace);
+    }
+
     public static void SetEntityModel(ModelType model) => _entityModel = model;
 
     public static void DrawModel(VertexModel vertexModel) {

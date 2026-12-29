@@ -352,7 +352,7 @@ public static class Map {
         for (var i = 0; i < storage.Types.Length; i++) {
             var type = (ModelType)i;
             var list = storage.Types[i];
-            if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected) continue;
+            if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected || Render.IsTranslucent(type)) continue;
 
             Render.SetEntityModel(type);
 
@@ -387,14 +387,44 @@ public static class Map {
             RenderTargets.Add(projectile.Draw(in camera.DepthMatrix));
         }
 
+        for (var i = 0; i < ParticleGenCount; i++) {
+            ParticleGenerators[i].Draw(RenderTargets, in camera.DepthMatrix);
+        }
+
         Render.FlushBufferEntity(RenderTargets);
         Render.LastDrawCountEntities += RenderTargets.Count;
+
+        DrawTranslucentModels(gameTime, storage);
 
         #endregion
 
         // Like ceilings, players can't see themselves under one
         GL.Disable(EnableCap.DepthTest);
         chunks.DrawTops();
+    }
+
+    private static void DrawTranslucentModels(in GameTime gameTime, RenderStorage storage) {
+        Render.StartDrawTranslucentModel();
+
+        for (var i = 0; i < storage.Types.Length; i++) {
+            var type = (ModelType)i;
+            if (!Render.IsTranslucent(type)) {
+                continue;
+            }
+
+            Render.SetEntityModel(type);
+
+            foreach (var entity in storage.Types[i]) {
+                if (entity.Visible) {
+                    entity.Draw(RenderTargets, gameTime.TotalMs);
+                    Render.LastDrawCountEntities++;
+                }
+            }
+
+            Render.FlushBufferModel();
+        }
+
+        Render.EndDrawTranslucentModel();
     }
 
     private static void UpdateConnectedObjects(RenderStorage storage) {

@@ -118,7 +118,7 @@ public class MapTile(Vector2i position) {
         var offx = GroundProperties.XOffset;
         var offy = GroundProperties.YOffset;
 
-        if (GroundProperties.RandomOffset) {
+        if (GroundProperties.RandomOffset && GroundProperties.Animate.Type == GroundAnimate.State.None) { // animated ones have to line up with each other
             offx = (int)(Random.Shared.NextSingle() * texture.RawW()) / (float)texture.RawW();
             offy = (int)(Random.Shared.NextSingle() * texture.RawH()) / (float)texture.RawH();
         }

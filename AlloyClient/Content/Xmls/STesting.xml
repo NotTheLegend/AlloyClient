@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x50a" id="atst Wall">
@@ -29,22 +29,17 @@
             <Index>0x2b3</Index>
         </Texture>
         <SlotType>9</SlotType>
-        <Description>A horn claimed from Oryx's iconic helmet. To hold this in one's hand is a monumental insult to the
-            Mad God's ego.
-        </Description>
+        <Description>A horn claimed from Oryx's iconic helmet. To hold this in one's hand is a monumental insult to the Mad God's ego.</Description>
         <ExtraTooltipData>
-            <EffectInfo name="Mad God's Hubris"
-                        description="Gain +10 dexterity while attacking if your health is BELOW 90% Max HP"/>
+            <EffectInfo name="Mad God's Hubris" description="Gain +10 dexterity while attacking if your health is BELOW 90% Max HP"/>
         </ExtraTooltipData>
         <ActivateOnEquip amount="140" stat="0">IncrementStat</ActivateOnEquip>
         <ActivateOnEquip amount="5" stat="21">IncrementStat</ActivateOnEquip>
-        <OnPlayerShootActivate cooldown="0.6" noStack="true" hpMinThresholdRelative="0.9" proc="1" amount="10"
-                               duration="1.4" stat="28">StatBoostSelf
-        </OnPlayerShootActivate>
+        <OnPlayerShootActivate cooldown="0.6" noStack="true" hpMinThresholdRelative="0.9" proc="1" amount="10" duration="1.4" stat="28" color="-1">StatBoostSelf</OnPlayerShootActivate>
         <BagType>6</BagType>
         <FameBonus>8</FameBonus>
         <feedPower>1000</feedPower>
-
+        <Soulbound/>
     </Object>
     <Object type="0x741a" id="atst Low Range Obj">
         <Enemy/>

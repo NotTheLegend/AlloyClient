@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x1e1b" id="TestSupply">
@@ -32,10 +32,10 @@
         <SlotType>10</SlotType>
         <Description>A key which opens an entrance to Guild Hall. For testing purposes.</Description>
         <Sound>use_key</Sound>
-
+        <Soulbound/>
         <Activate id="GH1 Portal">CreatePortal</Activate>
         <feedPower>200</feedPower>
-        <BagType>7</BagType>
+        <BagType>8</BagType>
         <Track/>
         <InvUse/>
     </Object>
@@ -60,10 +60,10 @@
         <SlotType>10</SlotType>
         <Description>A key which opens an entrance to Guild Hall 2. For testing purposes.</Description>
         <Sound>use_key</Sound>
-
+        <Soulbound/>
         <Activate id="GH2 Portal">CreatePortal</Activate>
         <feedPower>200</feedPower>
-        <BagType>7</BagType>
+        <BagType>8</BagType>
         <Track/>
         <InvUse/>
     </Object>
@@ -88,10 +88,10 @@
         <SlotType>10</SlotType>
         <Description>A key which opens an entrance to Guild Hall 3. For testing purposes.</Description>
         <Sound>use_key</Sound>
-
+        <Soulbound/>
         <Activate id="GH3 Portal">CreatePortal</Activate>
         <feedPower>200</feedPower>
-        <BagType>7</BagType>
+        <BagType>8</BagType>
         <Track/>
         <InvUse/>
     </Object>
@@ -116,10 +116,10 @@
         <SlotType>10</SlotType>
         <Description>A key which opens an entrance to Guild Hall 4. For testing purposes.</Description>
         <Sound>use_key</Sound>
-
+        <Soulbound/>
         <Activate id="GH4 Portal">CreatePortal</Activate>
         <feedPower>200</feedPower>
-        <BagType>7</BagType>
+        <BagType>8</BagType>
         <Track/>
         <InvUse/>
     </Object>
@@ -611,6 +611,34 @@
             <Index>0</Index>
         </Texture>
         <Size>0</Size>
+    </Object>
+    <Object type="0x203" id="Testing Gift Ring">
+        <Group>Testing Gifts</Group>
+        <Class>Character</Class>
+        <StasisImmune/>
+        <Enemy/>
+        <NoMiniMap/>
+        <MaxHitPoints>100</MaxHitPoints>
+        <Exp>0</Exp>
+        <Size>80</Size>
+        <Texture>
+            <File>lofiObj4</File>
+            <Index>0xa2</Index>
+        </Texture>
+    </Object>
+    <Object type="0x513" id="Testing Gift Ring New">
+        <Group>Testing Gifts</Group>
+        <Class>Character</Class>
+        <StasisImmune/>
+        <Enemy/>
+        <NoMiniMap/>
+        <MaxHitPoints>100</MaxHitPoints>
+        <Exp>0</Exp>
+        <Size>80</Size>
+        <Texture>
+            <File>lostHallsObjects8x8</File>
+            <Index>0xab</Index>
+        </Texture>
     </Object>
     <Object type="0x20a" id="Testing Gift Robe">
         <Group>Testing Gifts Armor</Group>

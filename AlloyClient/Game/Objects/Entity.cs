@@ -133,6 +133,8 @@ public class Entity {
 
     public AtlasData CurrentTexture;
 
+    private FrameAnimator _animator; // null when it has no animations
+
 
     // render related stuff
     
@@ -198,6 +200,7 @@ public class Entity {
         Flying = Properties.Flying;
         TextureData = ObjectLibrary.TypeToTextureData[type];
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
+        _animator = TextureData.FrameAnimations == null ? null : new FrameAnimator(TextureData.FrameAnimations, CurrentTexture);
         InitRenderState();
     }
 
@@ -422,9 +425,11 @@ public class Entity {
             Flying = moving ? whileMoving.Flying : Properties.Flying;
         }
 
-        // add wall support here at some point
         if (TextureData.HasAnimationData) {
             AnimateCharacter(time);
+        } else if (_animator != null && Visible && _animator.Update(time)) {
+            CurrentTexture = _animator.Texture;
+            SetTexture(CurrentTexture, false);
         }
 
         foreach (var (key, value) in MultiHitUsed) {

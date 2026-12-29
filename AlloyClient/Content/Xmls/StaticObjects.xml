@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x0100" id="Tree A">
@@ -5413,14 +5413,15 @@
         </Top>
         <HitSound>monster/stone_walls_hit</HitSound>
         <DeathSound>monster/stone_walls_death</DeathSound>
-        <MaxHitPoints>2000</MaxHitPoints>
+        <MaxHitPoints>3400</MaxHitPoints>
         <Static/>
         <FullOccupy/>
         <OccupySquare/>
         <EnemyOccupySquare/>
         <Enemy/>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <BlocksSight/>
+        <XpMult>0.0</XpMult>
     </Object>
     <Object type="0x18c4" id="Brown Wall Tunnel Left">
         <Class>Wall</Class>
@@ -8365,8 +8366,9 @@
         <OccupySquare/>
         <EnemyOccupySquare/>
         <Enemy/>
-        <XpMult>0</XpMult>
+        <Exp>0</Exp>
         <BlocksSight/>
+        <XpMult>0</XpMult>
     </Object>
     <Object type="0x2370" id="Curtains Left">
         <Class>Wall</Class>
@@ -8780,156 +8782,4 @@
         </Texture>
     </Object>
 
-    <Object type="0x9043" id="Tomb Wall Break">
-        <Class>ConnectedWall</Class>
-        <RandomTexture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x00</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x01</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x02</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x03</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x04</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x05</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x06</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x07</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x08</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x09</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x0a</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x0b</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x0c</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x0d</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x0e</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x0f</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x10</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x11</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x12</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x13</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x14</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x15</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x16</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x17</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x18</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x19</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x1a</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x1b</Index>
-            </Texture>
-            <Texture>
-                <File>lofiEnvironment3</File>
-                <Index>0x1c</Index>
-            </Texture>
-        </RandomTexture>
-        <DotTexture>
-            <File>lofiEnvironment3</File>
-            <Index>0x30</Index>
-        </DotTexture>
-        <ShortLineTexture>
-            <File>lofiEnvironment3</File>
-            <Index>0x31</Index>
-        </ShortLineTexture>
-        <LTexture>
-            <File>lofiEnvironment3</File>
-            <Index>0x32</Index>
-        </LTexture>
-        <LineTexture>
-            <File>lofiEnvironment3</File>
-            <Index>0x33</Index>
-        </LineTexture>
-        <TTexture>
-            <File>lofiEnvironment3</File>
-            <Index>0x34</Index>
-        </TTexture>
-        <CrossTexture>
-            <File>lofiEnvironment3</File>
-            <Index>0x35</Index>
-        </CrossTexture>
-        <Static/>
-        <FullOccupy/>
-        <OccupySquare/>
-        <EnemyOccupySquare/>
-        <BlocksSight/>
-        <Connects/>
-        <NoWallTextureRepeat/>
-    </Object>
 </Objects>

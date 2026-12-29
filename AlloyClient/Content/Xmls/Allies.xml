@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x0715" id="Decoy">
@@ -176,15 +176,12 @@
                 </Texture>
             </Frame>
         </Animation>
+        <NoMiniMap/>
+        <Sound id="0">weapon/fire_wand</Sound>
+        <ShadowSize>70</ShadowSize>
         <Size>100</Size>
         <MaxHitPoints>1000</MaxHitPoints>
         <Defense>0</Defense>
-        <Projectile id="0">
-            <ObjectId>Spirit Dagger Slash</ObjectId>
-            <Damage>420</Damage>
-            <Speed>60</Speed>
-            <LifetimeMS>300</LifetimeMS>
-        </Projectile>
     </Object>
     <Object type="0x140a" id="Sand Castle">
         <Class>Character</Class>
@@ -548,8 +545,6 @@
         <Class>Character</Class>
         <Size>-1</Size>
         <ShadowSize>100</ShadowSize>
-        <Enemy/>
-        <MaxHitPoints>1000</MaxHitPoints>
         <Texture>
             <File>mountainTempleObjects16x16</File>
             <Index>0x60</Index>
@@ -584,6 +579,7 @@
                 <Index>0x67</Index>
             </Texture>
         </AltTexture>
+        <MaxHitPoints>1000</MaxHitPoints>
     </Object>
     <Object type="0x6227" id="Easter Bunny">
         <Class>Character</Class>
@@ -631,9 +627,8 @@
                 <Index>0x145</Index>
             </Texture>
         </AltTexture>
-        <Enemy/>
-        <MaxHitPoints>1000</MaxHitPoints>
         <Size>100</Size>
+        <MaxHitPoints>1000</MaxHitPoints>
     </Object>
     <Object type="0x04b7" id="Crystal Sentry">
         <Class>GameObject</Class>
@@ -1277,7 +1272,6 @@
     <Object type="0x709f" id="Gambler's Fate Effect">
         <NoMiniMap/>
         <Class>Character</Class>
-        <MaxHitPoints>100</MaxHitPoints>
         <Texture>
             <File>oryxSanctuaryObjects16x16</File>
             <Index>0x00</Index>
@@ -1332,6 +1326,7 @@
         </AltTexture>
         <Size>60</Size>
         <Friendly/>
+        <MaxHitPoints>100</MaxHitPoints>
     </Object>
     <Object type="0x70a4" id="Chaotic Scripture Effect">
         <Class>Character</Class>
@@ -1407,17 +1402,16 @@
         <ShadowSize>0</ShadowSize>
     </Object>
     <Object type="0x70ad" id="Cranium Effect">
-        <Class>Character</Class>
-        <Enemy/>
+        <Class>GameObject</Class>
         <Texture>
             <File>d2LofiObjEmbed</File>
             <Index>0x298</Index>
         </Texture>
-        <MaxHitPoints>1000</MaxHitPoints>
         <Flying/>
         <Size>100</Size>
         <Z>0.2</Z>
         <NoMiniMap/>
+        <MaxHitPoints>1000</MaxHitPoints>
     </Object>
     <Object type="0x70b2" id="Battalion Banner Effect">
         <Class>GameObject</Class>
@@ -1439,11 +1433,10 @@
             <Index>0</Index>
         </Texture>
         <Size>0</Size>
-        <MaxHitPoints>1000</MaxHitPoints>
-        <Enemy/>
         <ShadowSize>0</ShadowSize>
         <Flying/>
         <NoMiniMap/>
+        <MaxHitPoints>1000</MaxHitPoints>
     </Object>
     <Object type="0x70bc" id="Oryx's Escutcheon Effect 1">
         <Class>GameObject</Class>
@@ -1452,18 +1445,5 @@
             <Index>0</Index>
         </Texture>
         <Size>0</Size>
-    </Object>
-    <Object type="0x70cf" id="Paladin Banner">
-        <Class>Character</Class>
-        <Texture>
-            <File>d2LofiObjEmbed</File>
-            <Index>0x2a7</Index>
-        </Texture>
-        <Size>140</Size>
-        <ShadowSize>80</ShadowSize>
-        <NoMiniMap/>
-        <Effect color="0xf5f512" rate="15" life=".5" lifeVariance="0" speed="0" speedVariance="0" size="8" rise="0"
-                riseAcc="0" riseVariance="0" rangeX="4" rangeY="4">CustomParticles
-        </Effect>
     </Object>
 </Objects>
