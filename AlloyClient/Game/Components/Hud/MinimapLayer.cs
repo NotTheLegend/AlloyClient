@@ -15,15 +15,11 @@ public sealed class MinimapLayer : Sprite {
 
     private readonly List<(Player Player, Vector2 Position)> _playerDots = [];
 
-    private static Entity _focus;
-
     public MinimapLayer() {
         TextureId = TextureType.SolidColor;
         MouseEnabled = false;
         GetGraphicsBuffer(VertexSize);
     }
-
-    public static void SetFocus(Entity entity) => _focus = entity;
 
     public void Clear() {
         EnsureBufferLength(_count = 0);
@@ -66,7 +62,7 @@ public sealed class MinimapLayer : Sprite {
                 break;
             }
 
-            if (player == _focus) {
+            if (player == CameraTarget.Entity || CameraTarget.IsReplaced(player)) { // the arrow is there
                 continue;
             }
 

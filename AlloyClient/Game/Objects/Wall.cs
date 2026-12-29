@@ -28,9 +28,6 @@ public sealed class Wall(int height) : Entity {
     private readonly MapTile[] _neighbors = new MapTile[FaceSides.Length]; // same order, null outside the map
     private Vector2i? _neighborsOf; // the tile they were looked up from
 
-    // Spawned ones can be anywhere on their tile, walls always fill the whole tile
-    private Vector2 TileCorner => new((int)X, (int)Y);
-    
     public override void SetTexture(AtlasData texture, bool attackFrame) {
         texture.RemovePadding();
         RenderState.SetTexture(texture);
@@ -99,17 +96,18 @@ public sealed class Wall(int height) : Entity {
 
         RenderState.SetInfo(RenderInfo);
         FindNeighbors();
+        var size = SizeRatio;
         
         for (var level = 0; level < _height; level++) {
-            RenderState.SetPosition(corner + new Vector3(0, 0, level));
+            RenderState.SetPosition(corner + new Vector3(0, 0, level * size));
             for (var face = FaceFront; face <= FaceRight; face++) {
-                RenderState.SetScale(new Vector4(face, IsBlackedOut(_neighbors[face], level) ? 1 : 0, 0, 0));
+                RenderState.SetScale(new Vector4(face, !HasMoved && IsBlackedOut(_neighbors[face], level) ? 1 : 0, size, 0));
                 targets.Add(RenderState);
             }
         }
 
         var topInfo = new EntityVertexInfo(EntityVertexType.Wall, false, RenderInfo.SortId, RenderInfo.Alpha);
-        targets.Add(new EntityVertexData(corner + new Vector3(0, 0, _height), _topTexture, new Vector4(FaceTop, 0, 0, 0), Vector4.Zero, topInfo));
+        targets.Add(new EntityVertexData(corner + new Vector3(0, 0, _height * size), _topTexture, new Vector4(FaceTop, 0, size, 0), Vector4.Zero, topInfo));
     }
 
     public override void DrawShadow() { }

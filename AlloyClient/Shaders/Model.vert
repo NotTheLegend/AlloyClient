@@ -8,7 +8,7 @@ layout (location = 1) in vec2 BaseUV;
 
 layout (location = 2) in vec3 iPosition;
 layout (location = 3) in vec4 iUV;
-layout (location = 4) in vec2 iExtra; // x = rotation, y = sort id
+layout (location = 4) in vec3 iExtra; // x = rotation, y = sort id, z = scale
 layout (location = 5) in int iUVLayer;
 
 layout (location = 6) in vec3 Normal;
@@ -28,7 +28,7 @@ void main() {
 
     vec4 pos = vec4(Position.xy * rotation, Position.z, 1);
     pos = vec4((pos.xy - 0.5) * 1.005 + 0.5, pos.zw);
-    pos.xyz += iPosition;
+    pos.xyz = pos.xyz * iExtra.z + iPosition;
     
     output1.BaseUV = BaseUV;
     output1.UV = iUV;

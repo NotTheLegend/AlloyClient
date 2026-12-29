@@ -149,10 +149,12 @@ public sealed class GameScreen : Screen {
         var player = Map.LocalPlayer; // player needs ticked before camera update
         player.Update(gameTime.TotalMs, gameTime.ElapsedMs);
         PlayerTimeline.Update();
+        CameraTarget.Update(gameTime.TotalMs, gameTime.ElapsedMs);
         
+        var target = CameraTarget.Entity;
         var shake = Camera.GetShake();
-        _camera = Camera.Update(player.Position + shake, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.ScaledHudWidth), Settings.CameraAngle, Settings.CameraZoom, player.Rotate == 0, Settings.CenterPlayer ? 0 : Camera.OffCenter);
-        player.LocalPositionOffset = _camera.Position - shake - player.Position;
+        _camera = Camera.Update(target.Position + shake, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.ScaledHudWidth), Settings.CameraAngle, Settings.CameraZoom, player.Rotate == 0, Settings.CenterPlayer ? 0 : Camera.OffCenter);
+        target.CameraOffset = _camera.Position - shake - target.Position;
         
         _userInput.Update(gameTime, _camera);
         _chatLayer.Update(gameTime, _camera);

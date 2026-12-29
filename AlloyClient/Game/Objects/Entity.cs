@@ -51,6 +51,8 @@ public class Entity {
 
     public Vector2 MovementVector;
 
+    public Vector2 CameraOffset; // only while the camera follows it, keeps it in place when the camera snaps to the nearest pixel
+
     // Our own player doesn't use these
     private Glide _glide;
     private Glide _lastGlide; // from the previous tick
@@ -75,6 +77,15 @@ public class Entity {
     public int Defense;
 
     public int Size = 100;
+    private float _normalSize = 100;
+
+    /// <summary> For the ones that aren't sprites, 1 unless something changed their size </summary>
+    protected float SizeRatio => Size / _normalSize;
+
+    /// <summary> Static ones that aren't where they were at first, they don't have to line up with the tiles anymore </summary>
+    protected bool HasMoved;
+
+    protected Vector2 TileCorner => HasMoved ? Position - new Vector2(0.5f) : new Vector2((int)X, (int)Y);
 
     public int Level;
 
@@ -196,6 +207,7 @@ public class Entity {
         
         DepthOffset = Random.Shared.NextSingle() * 0.00002f - 0.00001f;
         Size = Properties.GetSize();
+        _normalSize = Math.Max(1, Size);
         Z = Properties.Z;
         Flying = Properties.Flying;
         SetTextureData(ObjectLibrary.TypeToTextureData[type]);
@@ -237,7 +249,7 @@ public class Entity {
     }
 
     public void UpdateVisibility(in Matrix4 matrix) {
-        if (!(Visible = Map.IsChunkVisible(Position))) {
+        if (!(Visible = Map.IsChunkVisible(Position) && !CameraTarget.IsReplaced(this))) {
             return;
         }
         
@@ -266,7 +278,7 @@ public class Entity {
         Render.DrawShadow(new ShadowData(RenderState.Position.Xy, width, Color.RGB(Properties.ShadowColor)));
     }
     
-    public virtual Vector3 GetScreenPosOffset() => Vector3.Zero;
+    public Vector3 GetScreenPosOffset() => new(CameraOffset, 0);
 
     protected virtual int GetSinkLevel() => 0;
     
@@ -425,15 +437,27 @@ public class Entity {
         return HasConditionEffect(ConditionEffect.Curse) ? CursedColor : Flash.Pack(time);
     }
 
-    public virtual bool Update(double time, double dt) {
-        var moving = Vector2.DistanceSquared(Position, _glide.To) > 0.0001f;
-        if (moving) {
-            var position = _glide.GetPosition(PlayerTimeline.Time);
-            MoveTo(position.X, position.Y);
-        } else {
-            MovementVector = Vector2.Zero;
+    /// <returns> Whether it's moving </returns>
+    private bool UpdatePosition() {
+        if (this == CameraTarget.Controlled) { // the server moves it to where our player is, there's no need to wait for that
+            HasMoved = Properties.Static;
+            MovementVector = Map.LocalPlayer.MovementVector;
+            MoveTo(Map.LocalPlayer.X, Map.LocalPlayer.Y);
+            return MovementVector != Vector2.Zero;
         }
 
+        if (Vector2.DistanceSquared(Position, _glide.To) <= 0.0001f) {
+            MovementVector = Vector2.Zero;
+            return false;
+        }
+
+        var position = _glide.GetPosition(PlayerTimeline.Time);
+        MoveTo(position.X, position.Y);
+        return true;
+    }
+
+    public virtual bool Update(double time, double dt) {
+        var moving = UpdatePosition();
         var whileMoving = Properties.WhileMoving;
         if (whileMoving != null) {
             Z = moving ? whileMoving.Z : Properties.Z;
@@ -484,11 +508,7 @@ public class Entity {
         Position.Y = y;
 
         if (Properties.Static) {
-            if (Tile != null) {
-                Tile.OccupiedObject = null;
-            }
-
-            tile.OccupiedObject = this;
+            UpdateOccupiedTile(tile);
         }
 
         Tile = tile;
@@ -496,10 +516,24 @@ public class Entity {
         return true;
     }
 
+    // Same as World.MoveStatic on the server. The one we control can't be in our own way
+    private void UpdateOccupiedTile(MapTile tile) {
+        var occupies = this != CameraTarget.Controlled && (!HasMoved || tile.OccupiedObject == null || tile.OccupiedObject == this);
+        if (Tile?.OccupiedObject == this && (tile != Tile || !occupies)) {
+            Tile.OccupiedObject = null;
+        }
+
+        if (occupies && tile.OccupiedObject != this) {
+            tile.OccupiedObject = this;
+        }
+    }
+
     public void OnTickPosition(Vector2 position) {
         if (this == Map.LocalPlayer) {
             return;
         }
+
+        HasMoved |= Properties.Static && Vector2.DistanceSquared(position, _glide.To) > 0.0001f;
 
         var time = PlayerTimeline.Now;
         if (time > _glide.StartTime) { // more than one tick can be handled at the same time
@@ -513,7 +547,7 @@ public class Entity {
     }
 
     /// <summary> Where it is at some point of the <see cref="PlayerTimeline"/>, <see cref="Position"/> is only from the last frame. It can't be older than the previous tick </summary>
-    public Vector2 GetShownPosition(int time) => time >= _glide.StartTime ? _glide.GetPosition(time) : _lastGlide.GetPosition(time);
+    public Vector2 GetShownPosition(int time) => this == CameraTarget.Controlled ? Map.LocalPlayer.Position : time >= _glide.StartTime ? _glide.GetPosition(time) : _lastGlide.GetPosition(time);
 
     private void SetItemType(int slot, int type) {
         if (type == (Equipment[slot]?.ObjectType ?? -1)) {

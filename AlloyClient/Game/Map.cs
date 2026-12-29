@@ -216,7 +216,7 @@ public static class Map {
         _cameraChunk = GetChunk(camera.Position);
 
         foreach (var (objectId, entity) in Entities) {
-            if (entity != LocalPlayer && !entity.Update(time, dt)) {
+            if (entity != LocalPlayer && entity != CameraTarget.Entity && !entity.Update(time, dt)) { // those are already up to date
                 RemoveEntity(objectId);
                 //Entities.Remove(objectId);
             }
@@ -604,6 +604,7 @@ public static class Map {
 
         PartyData.Clear();
         Camera.StopShake();
+        CameraTarget.Reset();
         
         Entities.Clear();
         Players.Clear();
@@ -633,7 +634,6 @@ public static class Map {
         }
 
         LocalPlayer = player;
-        MinimapLayer.SetFocus(player);
         GameScreen.GameSprite.CreatePlayerDependentAssets();
     }
 }

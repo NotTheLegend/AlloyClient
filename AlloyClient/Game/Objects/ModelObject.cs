@@ -69,7 +69,7 @@ public sealed class ModelObject : Entity {
         }
 
         RenderState.SetPosition(new Vector3(Position, Z));
-        Render.DrawModel(new VertexModel(RenderState.Position, RenderState.Texture, new Vector2(_modelRotation, RenderInfo.SortId)));
+        Render.DrawModel(new VertexModel(RenderState.Position, RenderState.Texture, new Vector3(_modelRotation, RenderInfo.SortId, SizeRatio)));
     }
 
     public override void DrawShadow() { }

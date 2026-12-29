@@ -43,7 +43,7 @@ public abstract class ParticleEffect {
     public static ParticleEffect FromProperties(EffectProperties props, Entity entity) {
         return props?.Id switch {
             "Healing" => new HealingEffect(entity),
-            "Fountain" => new FountainEffect(props.Color),
+            "Fountain" => new FountainEffect(props.Color, entity),
             "FountainSnowy" => new SnowyFountainEffect(props, entity),
             "Gas" => new GasEffect(props, entity),
             "Vent" => BubblesEffect.Vent(entity),

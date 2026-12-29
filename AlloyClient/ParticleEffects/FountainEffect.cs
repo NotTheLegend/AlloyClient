@@ -1,4 +1,5 @@
 ﻿using AlloyClient.Game;
+using AlloyClient.Game.Objects;
 using AlloyClient.Rendering.VertexData;
 
 namespace AlloyClient.ParticleEffects;
@@ -13,11 +14,13 @@ public class FountainEffect : ParticleEffect {
     private readonly ParticleData[] _particles = new ParticleData[Buffer]; // ssbo data
     private readonly FountainParticle[] _data = new FountainParticle[Buffer]; // varying per particle data
 
+    private readonly Entity _target;
     private readonly Vector4 _color;
 
     private double _lastUpdate = -1;
 
-    public FountainEffect(uint color) {
+    public FountainEffect(uint color, Entity target) {
+        _target = target;
         _color = GetColor(color == 0 ? DefaultColor : color);
     }
     
@@ -65,7 +68,7 @@ public class FountainEffect : ParticleEffect {
     private Vector3 SetStartPosition(FountainParticle data, double time) {
         var dt = (float)(time - data.StartTime) * 0.0008f;
         var t = dt / 1000;
-        var pos = new Vector3(_position, 0.75f + FountainParticle.VI * t + FountainParticle.G * (t * t));
+        var pos = new Vector3(_target.Position, 0.75f + FountainParticle.VI * t + FountainParticle.G * (t * t));
         pos.X += data.Velocity.X * dt;
         pos.Y += data.Velocity.Y * dt;
         return pos;

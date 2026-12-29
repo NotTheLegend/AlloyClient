@@ -58,8 +58,6 @@ public class Player : Entity {
 
     public float Rotate;
     
-    public Vector2 LocalPositionOffset; // for local player camera snap
-    
     public Vector2 RelativeMoveVector;
 
     public float MovementMultiplier = 1;
@@ -259,7 +257,7 @@ public class Player : Entity {
 
     // TODO: Madness debuffs and dashes
     private void UpdateMovementVector(float cameraAngle, double dt) {
-        if (Tile == null) {
+        if (Tile == null || CameraTarget.IsSpectating) {
             MovementVector = Vector2.Zero;
             return;
         }
@@ -588,8 +586,6 @@ public class Player : Entity {
 
         return mult;
     }
-
-    public override Vector3 GetScreenPosOffset() => new(LocalPositionOffset, 0);
 
     public void Shoot(float attackAngle, GameTime gameTime) {
         if (HasConditionEffect(ConditionEffect.Stunned) || HasConditionEffect(ConditionEffect.Paused))

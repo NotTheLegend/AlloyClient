@@ -72,6 +72,8 @@ public enum PacketId : byte
     GlobalNotification = 67,
     RequestCharStats = 68,
     CharStats = 69,
+    SetFocus = 70,
+    SwitchMusic = 71,
     
     Unknown = 255
 }

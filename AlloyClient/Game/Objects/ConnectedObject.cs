@@ -74,11 +74,31 @@ public abstract class ConnectedObject : Entity {
 
     public override void UpdateStats(StatData[] statData, int offset, int count) {
         var connectType = ConnectType;
+        var size = Size;
         base.UpdateStats(statData, offset, count);
 
         if (ConnectType != connectType) {
             Map.ConnectedObjectsChanged = true;
         }
+
+        if (Size != size) {
+            ResetVertices();
+        }
+    }
+
+    public override bool Update(double time, double dt) {
+        var position = Position;
+        var exists = base.Update(time, dt);
+        if (Position != position) {
+            ResetVertices();
+        }
+
+        return exists;
+    }
+
+    private void ResetVertices() {
+        _builtConnections = -1;
+        Map.ConnectedObjectsChanged = true;
     }
 
     public override void Draw(List<EntityVertexData> targets, double time) { }
@@ -121,7 +141,7 @@ public abstract class ConnectedObject : Entity {
 
     /// <summary> Same as the sides of a <see cref="Wall"/>: black against other walls and tiles we haven't seen </summary>
     private int GetHiddenSides() {
-        if (!IsFullWall) {
+        if (!IsFullWall || HasMoved) {
             return 0;
         }
 
@@ -168,8 +188,8 @@ public abstract class ConnectedObject : Entity {
             _ => p.Xy
         };
         
-        var center = new Vector2((int)X + 0.5f, (int)Y + 0.5f);
-        return new Vector3(turned + center, p.Z + Z);
+        var center = TileCorner + new Vector2(0.5f);
+        return new Vector3(turned * SizeRatio + center, p.Z * SizeRatio + Z);
     }
     
     /// <param name="facing"> Before turning it, like the points </param>

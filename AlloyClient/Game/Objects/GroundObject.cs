@@ -27,7 +27,7 @@ public sealed class GroundObject : Entity {
             return;
         }
 
-        RenderState.SetPosition(new Vector3((int)X, (int)Y, 0f));
+        RenderState.SetPosition(new Vector3(TileCorner, 0f));
         RenderState.SetInfo(RenderInfo);
         targets.Add(RenderState);
     }
