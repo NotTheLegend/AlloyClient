@@ -10,6 +10,8 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
     public const float EntityScale = 5f / 7f; // an 8x8 sprite covers 5/7 of a tile, bars, icons, names and shadows scale with it
     public const float EntityPixel = EntityScale / 40; // unit for bar, icon and name sizes, an 8x8 sprite is 40 of them
     
+    public const float OffCenter = 125f / 600; // how far below the middle the player is when it isn't centered, in screen heights. Same as the Flash client
+
     public static float EntityUiScale => EntityPixel * PixelsPerTile * Settings.CameraZoom; // for ui elements attached to entities, ei chat bubbles and notifications
     
     private const float MaxShake = 0.5f; // in tiles
@@ -41,7 +43,7 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
         return new Vector2(Random.Shared.PlusMinus(strength), Random.Shared.PlusMinus(strength));
     }
 
-    public static Camera Update(Vector2 pos, Vector3i viewport, float cameraAngle, float cameraZoom, bool snap) {
+    public static Camera Update(Vector2 pos, Vector3i viewport, float cameraAngle, float cameraZoom, bool snap, float offCenter = 0) {
         var s = MathF.Sin(-cameraAngle);
         var c = MathF.Cos(-cameraAngle);
         var zoom = BaseCameraZoom * cameraZoom;
@@ -49,6 +51,7 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
         var matrix = Matrix4.CreateRotationX(MathHelper.Pi); // world
         matrix *= new Matrix4(new Vector4(1, 0, 0, 0), new Vector4(0, 1, 0, 0), new Vector4(s, -c, -1, 0), new Vector4(-pos.X, pos.Y, -12, 1)) * CreateScaleWithRotationZ(cameraAngle, zoom); // view
         matrix *= Matrix4.CreateOrthographicOffCenter(-viewport.X + viewport.Z, viewport.X + viewport.Z, -viewport.Y, viewport.Y, -10000f, 10000f); // perspective
+        matrix.M42 -= offCenter * 2; // the screen goes from -1 to 1
         
         if (snap && viewport is { X: > 0, Y: > 0 }) {
             pos += RoundToNearestPixel(ref matrix, viewport.Xy);

@@ -68,6 +68,10 @@ public enum PacketId : byte
     TradeAccepted = 63,
     GemstoneSwap = 64,
     PartyInvite = 65,
+    AllyShoot = 66,
+    GlobalNotification = 67,
+    RequestCharStats = 68,
+    CharStats = 69,
     
     Unknown = 255
 }

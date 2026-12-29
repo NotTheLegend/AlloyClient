@@ -31,6 +31,11 @@ public static class AssetParser {
                     RegionLibrary.TypeToRegion.TryAdd(props.Type, props);
             }
 
+            foreach (var set in root.Elements("EquipmentSet")) {
+                lock (EquipmentSetLibrary.Sets)
+                    EquipmentSetLibrary.Sets.Add(new EquipmentSetProperties(set));
+            }
+
             var objectContainer = root.Elements("Object");
             Parallel.ForEach(objectContainer, gameObject => {
                 var props = new ObjectProperties(gameObject);
@@ -93,6 +98,7 @@ public sealed class TextureData {
     public TextureData[] RandomTextures;
     public Dictionary<int, TextureData> AltTextures;
     public FrameAnimation[] FrameAnimations; // null when it has none
+    public readonly EffectProperties Effect; // same
     public AtlasData? EditorTexture;
     public Color DominantColor = Color.Transparent;
 
@@ -155,6 +161,10 @@ public sealed class TextureData {
 
         if (xml.GetElements("Animation", out elems)) {
             FrameAnimations = Array.ConvertAll(elems, e => new FrameAnimation(e));
+        }
+
+        if (xml.GetElement("Effect", out elem)) {
+            Effect = new EffectProperties(elem);
         }
 
         if (xml.GetElement("EditorTexture", out elem)) {

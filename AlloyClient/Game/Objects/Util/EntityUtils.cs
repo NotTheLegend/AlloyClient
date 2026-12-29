@@ -8,6 +8,7 @@ public static class EntityUtils {
         interactable = null;
 
         var closest = float.MaxValue;
+        var foundBag = false;
 
         foreach (var (_, entity) in Map.InteractiveObjects) {
             if (entity == Map.LocalPlayer) {
@@ -15,9 +16,12 @@ public static class EntityUtils {
             }
             
             Vector2.DistanceSquared(in position, in entity.Position, out var distance);
-            
-            if (distance <= radius && distance < closest) {
+
+            // With the priority on, any bag goes before everything else
+            var isBag = Settings.BagPriority && entity.Properties.Loot;
+            if (distance <= radius && (isBag == foundBag ? distance < closest : isBag)) {
                 closest = distance;
+                foundBag = isBag;
                 interactable = entity;  
             }
         }

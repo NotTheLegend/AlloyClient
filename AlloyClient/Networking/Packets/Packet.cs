@@ -68,7 +68,7 @@ public static class PacketUtils {
     public static IIncomingPacket CreateIncomingPacket(PacketId packetId) {
         return packetId switch {
             PacketId.AccountList => AccountList.CreatePacket(),
-            //PacketId.AllyShoot => AllyShoot.CreatePacket(),
+            PacketId.AllyShoot => AllyShoot.CreatePacket(),
             PacketId.Aoe => Aoe.CreatePacket(),
             PacketId.BuyResult => BuyResult.CreatePacket(),
             //PacketId.ClientStat => ClientStat.CreatePacket(),
@@ -78,7 +78,8 @@ public static class PacketUtils {
             PacketId.EnemyShoot => EnemyShoot.CreatePacket(),
             PacketId.Failure => Failure.CreatePacket(),
             //PacketId.File => File.CreatePacket(),
-            //PacketId.GlobalNotification => GlobalNotification.CreatePacket(),
+            PacketId.CharStats => CharStats.CreatePacket(),
+            PacketId.GlobalNotification => GlobalNotification.CreatePacket(),
             PacketId.Goto => Goto.CreatePacket(),
             PacketId.GuildResult => GuildResult.CreatePacket(),
             PacketId.InvitedToGuild => InvitedToGuild.CreatePacket(),

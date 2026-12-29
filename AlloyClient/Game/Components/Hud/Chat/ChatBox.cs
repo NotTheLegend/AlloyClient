@@ -63,6 +63,9 @@ public class ChatBox : DisplayContainer {
         AddEventListener(Event.RemovedFromStage, RemoveHandlers);
     }
     
+    /// <summary> Only hides the messages, you can still type </summary>
+    public void SetShown(bool isShown) => _chatContainer.Visible = isShown;
+
     private void AddHandlers() {
         AddChatLine.Set(AddChatBoxLine);
         OnChatOpen.Add(HandleChatOpen);

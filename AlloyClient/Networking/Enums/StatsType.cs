@@ -133,6 +133,9 @@ public enum StatsType : byte {
     Glow,
     AltTextureIndex,
     Skin,
+    LootDropBoostTime,
+    LootTierBoostTime,
+    XpBoostTime,
 
     StatTypeCount, // Don't remove this
     None = byte.MaxValue

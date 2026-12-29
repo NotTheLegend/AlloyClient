@@ -14,6 +14,7 @@
     <Image name="KeysPurple">KeysView/KeysView_purpleKeyPng.png</Image>
     <Image name="KeysRed">KeysView/KeysView_redKeyPng.png</Image>
     <Image name="KeysYellow">KeysView/KeysView_yellowKeyPng.png</Image>
+    <Image name="MapLoading/DifficultyIndicator">MapLoading/DifficultyIndicator.png</Image>
     <Image name="ScrollBar/ScrollBarBackground">ScrollBar/ScrollBarBackground.png</Image>
     <Image name="ScrollBar/ScrollBarHandle">ScrollBar/ScrollBarHandle.png</Image>
     <Image name="TitleScreen/TitleScreenBackground">TitleScreen/TitleScreenBackground.png</Image>

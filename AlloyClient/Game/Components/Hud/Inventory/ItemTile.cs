@@ -249,7 +249,7 @@ public sealed class ItemTile : Sprite {
 
         if (args.CtrlKey) {
             _pendingDouble = false;
-            // todo: swap to backpack
+            MoveToOtherTab();
             return;
         }
 
@@ -349,8 +349,11 @@ public sealed class ItemTile : Sprite {
             case ItemTile tile:
                 SwapWith(tile);
                 break;
-            case InventoryGrid grid:
-                break; // add to first free slot
+            case InventoryGrid grid: // between its slots
+                if (!grid.Has(this) && grid.FindEmptyTile() is { } empty) {
+                    SwapWith(empty);
+                }
+                break;
             case GameScreen:
                 Drop();
                 break;
@@ -358,7 +361,6 @@ public sealed class ItemTile : Sprite {
     }
 
     private void SwapWith(ItemTile tile) {
-        Console.WriteLine($"{!tile.Interactive} {tile.OneWay} {!CanSwapItems(this, tile)}");
         if (tile == this || !tile.Interactive) return;
         if (tile.OneWay) return;
         if (!CanSwapItems(this, tile)) return;
@@ -369,6 +371,22 @@ public sealed class ItemTile : Sprite {
         var item = tile.ItemDesc;
         tile.ShowGuess(ItemDesc);
         ShowGuess(item);
+    }
+
+    // From the inventory to the first free slot of the backpack, or the other way around
+    private void MoveToOtherTab() {
+        if (!Settings.InventorySwap || !Interactive || Owner != Map.LocalPlayer || !Map.LocalPlayer.HasBackPack || SlotId < Const.EquipmentSlots) {
+            return;
+        }
+
+        const int backpackStart = Const.EquipmentSlots + Const.InventorySlots;
+        var start = SlotId < backpackStart ? backpackStart : Const.EquipmentSlots;
+        for (var slot = start; slot < start + Const.InventorySlots; slot++) {
+            if (PlayerTiles[slot] is { IsEmpty: true } tile) {
+                SwapWith(tile);
+                return;
+            }
+        }
     }
 
     public static void UseSlot(int index) {

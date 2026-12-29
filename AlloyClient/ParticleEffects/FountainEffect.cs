@@ -7,6 +7,7 @@ public class FountainEffect : ParticleEffect {
 
     private const int Buffer = 50;
     private const float Size = 1.5f;
+    private const uint DefaultColor = 0x4165D5;
 
     private int _count;
     private readonly ParticleData[] _particles = new ParticleData[Buffer]; // ssbo data
@@ -16,8 +17,8 @@ public class FountainEffect : ParticleEffect {
 
     private double _lastUpdate = -1;
 
-    public FountainEffect() {
-        _color = GetColor(0x4165D5);
+    public FountainEffect(uint color) {
+        _color = GetColor(color == 0 ? DefaultColor : color);
     }
     
     public override bool Update(double time, double dt) {

@@ -12,6 +12,8 @@ public static class Extensions {
         public int NextRange(int min, int max) => random.Next(min, max + 1);
         
         public float PlusMinus(float range) => random.NextSingle() * range * 2 - range;
+
+        public float NextSingle(float min, float max) => min + random.NextSingle() * (max - min);
     }
     
     extension(DisplayObject sprite) {

@@ -18,6 +18,9 @@ public static class FameUtils {
     
     public static readonly ColorTransform[] StarTierColors = [Transforms.LightBlue, Transforms.DarkBlue, Transforms.Red, Transforms.Orange, Transforms.Yellow, Transforms.Default];
     
+    /// <summary> Same as <see cref="StarTierColors"/>, for what isn't part of the UI </summary>
+    public static readonly uint[] StarTierRgb = [0x8A98DE, 0x314DDB, 0xC1272D, 0xF7931E, 0xFFFF00, 0xFFFFFF];
+
     public static readonly string[] StarSymbolNames;
     
     public static readonly int ClassCount;

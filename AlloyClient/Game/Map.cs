@@ -318,14 +318,16 @@ public static class Map {
 
         Render.StartDrawShadow();
 
-        foreach (var entity in storage[ModelType.PbObject]) {
-            if (entity.Visible) {
-                entity.DrawShadow();
+        if (Settings.Shadows) {
+            foreach (var entity in storage[ModelType.PbObject]) {
+                if (entity.Visible) {
+                    entity.DrawShadow();
+                }
             }
-        }
 
-        foreach (var projectile in Projectiles) {
-            Render.DrawShadow(projectile.DrawShadow());
+            foreach (var projectile in Projectiles) {
+                Render.DrawShadow(projectile.DrawShadow());
+            }
         }
 
         Render.EndShadowDraw();
@@ -380,6 +382,7 @@ public static class Map {
         foreach (var entity in storage[ModelType.PbObject]) {
             if (entity.Visible) {
                 entity.Draw(RenderTargets, gameTime.TotalMs);
+                entity.Effect?.Draw(RenderTargets, in camera.DepthMatrix);
             }
         }
 

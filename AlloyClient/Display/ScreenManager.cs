@@ -64,6 +64,12 @@ public sealed class ScreenManager : UiContainer {
         GTween.To(_currScreen, TweenProperty.Alpha, 0f, durationMs / 2, ease, () => {
             onFinish?.Invoke();
             SetScreen(screen);
+            if (screen is GameScreen) { // its loading screen fades in by itself, anything else would let the game be seen behind it
+                screen.Alpha = 1f;
+                FadeScreen.Visible = false;
+                return;
+            }
+
             GTween.FromTo(screen, TweenProperty.Alpha, 0f, 1f, durationMs / 2, ease, () => FadeScreen.Visible = false);
         });
     }

@@ -12,6 +12,7 @@ using AlloyClient.Utils;
 using AlloyClient.Game.Objects.Components;
 using AlloyClient.Logging;
 using AlloyClient.Rendering.VertexData;
+using AlloyClient.Ui.Character;
 using Microsoft.Extensions.Logging;
 
 namespace AlloyClient.Game.Objects;
@@ -21,6 +22,7 @@ public class Entity {
     public const float AttackPeriod = 300;
     public const float DefaultScale = 100f;
 
+    private const float UnderDepth = 0.95f; // farther than everything else, that ends at 0.9
     private const float InvisibleAlpha = 0.4f;
     private const float TickMs = 50; // between the server's ticks
     private const float LootSoundDistance = 10;
@@ -95,8 +97,6 @@ public class Entity {
     public int QuestGlowColor;
 
     public int MinimumHp;
-
-    public bool DontFaceAttacks;
 
     public bool AllDebuffsImmune;
 
@@ -195,7 +195,6 @@ public class Entity {
         Properties = properties;
         
         DepthOffset = Random.Shared.NextSingle() * 0.00002f - 0.00001f;
-        Effect = ParticleEffect.FromProperties(Properties.Effect, this);
         Size = Properties.GetSize();
         Z = Properties.Z;
         Flying = Properties.Flying;
@@ -207,6 +206,8 @@ public class Entity {
         TextureData = textureData;
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
         _animator = TextureData.FrameAnimations == null ? null : new FrameAnimator(TextureData.FrameAnimations, CurrentTexture);
+        Effect = ParticleEffect.FromProperties(TextureData.Effect, this);
+        Effect?.SetEntityPosition(Position);
     }
 
     protected virtual void InitRenderState() {
@@ -251,7 +252,7 @@ public class Entity {
 
     public virtual void UpdateDepth(in Matrix4 matrix) {
         Vector3.TransformPerspective(new Vector3(Position.X, Position.Y, 0), matrix, out var pos);
-        RenderInfo.SortId = 0.5f + 0.4f * pos.Y + DepthOffset;
+        RenderInfo.SortId = (Properties.DrawUnder ? UnderDepth + 0.05f * pos.Y : 0.5f + 0.4f * pos.Y) + DepthOffset;
     }
     
     public virtual void DrawShadow() {
@@ -262,7 +263,7 @@ public class Entity {
         const float scale = 1.0f; // base size of shadow compared to an 8 width sprite (does not scale with texture size)
         
         var width = scale * Camera.EntityScale * (Size / DefaultScale) * (Properties.ShadowSize / DefaultScale);
-        Render.DrawShadow(new ShadowData(RenderState.Position.Xy, width, Color.Black));
+        Render.DrawShadow(new ShadowData(RenderState.Position.Xy, width, Color.RGB(Properties.ShadowColor)));
     }
     
     public virtual Vector3 GetScreenPosOffset() => Vector3.Zero;
@@ -324,8 +325,17 @@ public class Entity {
         return state;
     }
 
+    protected bool AreBarsShown() => Settings.ShownBars.Value switch {
+        BarFilter.None => false,
+        BarFilter.Enemies => Properties.IsEnemy,
+        BarFilter.SelfAndEnemies => Properties.IsEnemy || this == Map.LocalPlayer,
+        BarFilter.Self => this == Map.LocalPlayer,
+        BarFilter.Players => Properties.IsPlayer,
+        _ => true
+    };
+
     private bool IsHpBarShown() {
-        if (MaxHp == 0 || Properties.NoMiniMap || Properties.IsInvincible || HasConditionEffect(ConditionEffect.Invincible)) {
+        if (!AreBarsShown() || MaxHp == 0 || Properties.IsInvincible || HasConditionEffect(ConditionEffect.Invincible)) {
             return false;
         }
 
@@ -398,7 +408,7 @@ public class Entity {
     
     public void SetFlash(uint color, float periodSeconds, int repeats) => Flash = new FlashDescription(Main.GetTime(), color, periodSeconds, repeats);
     
-    public uint GetFlashColor(double time) {
+    protected virtual uint GetFlashColor(double time) {
         /*if (Flash is not { } flash) {
             return 0;
         }
@@ -443,7 +453,9 @@ public class Entity {
             }
         }
 
-        Effect?.Update(time, dt);
+        if (Effect?.Update(time, dt) == false) { // some only happen once
+            Effect = null;
+        }
 
         //SetDrawPosition(Position.X, Position.Y, Z);
         return true;
@@ -644,7 +656,9 @@ public class Entity {
                 attackFrame = true;
                 action = AnimationType.Attack;
                 idx = (time - AttackStart) % AttackPeriod / AttackPeriod;
-                FacingAngle = AttackAngle;
+                if (!Properties.DontFaceAttacks) {
+                    FacingAngle = AttackAngle;
+                }
             } else if (MovementVector != Vector2.Zero) {
                 var walkPer = 0.5f / (MovementVector.Length * 4);
                 walkPer = walkPer + (400 - walkPer % 400);
@@ -701,6 +715,13 @@ public class Entity {
 
         if (died && IsNearPlayer(DeathSoundDistance)) {
             Audio.PlayEffect(Properties.DeathSound);
+            if (Properties.IsEnemy || Properties.IsPlayer) {
+                Map.AddParticleEffect(HitEffect.Death(this));
+            }
+
+            if (this == Map.GetQuest()) { // the next one is only sent after this
+                NotificationLayer.AddQuestComplete(Map.LocalPlayer);
+            }
         }
     }
 

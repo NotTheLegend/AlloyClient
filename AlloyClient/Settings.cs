@@ -62,6 +62,8 @@ public static class Settings {
     public static readonly InputSetting RotateRight = new(Scancode.E);
     public static readonly InputSetting ResetCameraAngle = new(Scancode.Z);
     public static readonly InputSetting CenterPlayerKey = new(Scancode.X);
+    public static readonly InputSetting MinimapZoomIn = new(Scancode.Equals);
+    public static readonly InputSetting MinimapZoomOut = new(Scancode.Dash);
 
     // Key
     public static readonly InputSetting Options = new(Scancode.Escape);
@@ -95,6 +97,8 @@ public static class Settings {
     // Misc
     public static readonly InputSetting PerformanceStats = new(Scancode.F5);
     public static readonly InputSetting SwitchTabs = new(Scancode.B);
+    public static readonly InputSetting CharacterStats = new(Scancode.C);
+    public static readonly InputSetting ToggleBars = new(Scancode.H);
     public static readonly InputSetting ResetMScale = new(Scancode.Unknown);
     public static readonly InputSetting SetBagPriority = new(Scancode.Unknown);
     public static readonly InputSetting FullscreenKey = new(Scancode.F11);
@@ -153,6 +157,8 @@ public static class Settings {
     public static readonly ValueSetting<bool> ChatVisible = new(true);
     public static readonly ValueSetting<float> ChatScale = new(1f);
     public static readonly ValueSetting<ChatFilter> ChatHideList = new(ChatFilter.All);
+    public static readonly ValueSetting<int> ChatMinStars = new(0); // other players need this many for their messages to be shown
+    public static readonly ValueSetting<bool> TextBubbles = new(true);
 
     // Particles
     public static readonly ValueSetting<bool> EyeCandyParticles = new(true);
@@ -171,6 +177,17 @@ public static class Settings {
     public static readonly ValueSetting<bool> InventorySwap = new(true);
     public static readonly ValueSetting<bool> DynamicLighting = new(true);
     public static readonly ValueSetting<bool> AmbientOcclusion = new(true);
+    public static readonly ValueSetting<bool> Shadows = new(true);
+    public static readonly ValueSetting<BarFilter> ShownBars = new(BarFilter.All);
+    public static readonly ValueSetting<bool> ShowPerformanceStats = new(true);
+    public static readonly ValueSetting<bool> BagPriority = new(false);
+    public static readonly ValueSetting<bool> TradePopup = new(true);
+    public static readonly ValueSetting<bool> GuildInvitePopup = new(true);
+    public static readonly ValueSetting<bool> ShowFameGain = new(true);
+    public static readonly ValueSetting<bool> HurtFlash = new(true);
+    public static readonly ValueSetting<bool> ShowProTips = new(true);
+    public static readonly ValueSetting<bool> PlayerArrows = new(true);
+    public static readonly ValueSetting<bool> ShowXpAtMaxLevel = new(false);
 
     // Debug
     public static readonly ValueSetting<bool> ShowEntityNames = new(false);

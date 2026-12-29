@@ -29,6 +29,7 @@ public static partial class Render {
     private static Shader _shaderObject;
     private static Shader _shaderParticle;
     private static Shader _shaderScreen;
+    private static Shader _shaderBackground;
     private static Shader _shaderOverlay;
     
     // Vertex Objects
@@ -77,6 +78,7 @@ public static partial class Render {
         _shaderParticle = Shader.FromSource(Shaders["particle"]);
 
         _shaderScreen = Shader.FromSource(Shaders["screen"]);
+        _shaderBackground = Shader.FromSource(Shaders["background"]);
 
         _shaderOverlay = Shader.FromSource(Shaders["overlay"]);
         _shaderOverlay.SetValue("GameTexture", atlas);

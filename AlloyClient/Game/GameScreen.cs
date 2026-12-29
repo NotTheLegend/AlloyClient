@@ -2,6 +2,7 @@
 using AlloyClient.Display;
 using AlloyClient.Game.Components;
 using AlloyClient.Networking;
+using AlloyClient.Networking.Packets.Incoming;
 using Alloy.Engine;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Signals;
@@ -29,12 +30,16 @@ public sealed class GameScreen : Screen {
     private readonly UserInput _userInput;
     private readonly ChatLayer _chatLayer;
     private readonly NotificationLayer _notificationLayer;
+    private readonly PlayerArrows _playerArrows;
     private readonly QuestArrow _questArrow;
     private readonly HudView _hud;
     private readonly ChatBox _chat;
     private readonly DebugStats _debugStats;
     private readonly RankView _rank;
     private readonly CreditDisplay _credits;
+    private readonly KeysView _keys;
+    private readonly ProTipView _proTip;
+    private readonly MapLoadingView _loading;
     private readonly IdleWatcher _idleWatcher = new();
 
     private double _fixedUpdateElapsed;
@@ -54,12 +59,16 @@ public sealed class GameScreen : Screen {
         AddChild(_userInput = new UserInput()); // add map as param
         AddChild(_chatLayer = new ChatLayer());
         AddChild(_notificationLayer = new NotificationLayer());
+        AddChild(_proTip = new ProTipView());
+        AddChild(_playerArrows = new PlayerArrows());
         AddChild(_questArrow = new QuestArrow());
         AddChild(_hud = new HudView());
         AddChild(_chat= new ChatBox());
         AddChild(_debugStats = new DebugStats());
         AddChild(_rank = new RankView());
         AddChild(_credits = new CreditDisplay());
+        AddChild(_keys = new KeysView());
+        AddChild(_loading = new MapLoadingView());
         _rank.Visible = _credits.Visible = false; // until we're in a map that has them
         
         GameSprite = this; // TODO: remove this ;-;
@@ -93,7 +102,19 @@ public sealed class GameScreen : Screen {
         return _isTestOver;
     }
 
-    public void CreatePlayerDependentAssets() => _hud.CreatePlayerDependentAssets(); // TODO: remove this ;-;
+    public void OnNewMap(MapInfo info) {
+        _loading.Show(string.IsNullOrEmpty(info.DisplayName) ? info.Name : info.DisplayName, info.Difficulty);
+        _keys.OnNewMap(info.Name);
+        _proTip.Hide();
+    }
+
+    public void CreatePlayerDependentAssets() { // TODO: remove this ;-;
+        _hud.CreatePlayerDependentAssets();
+        _loading.Hide();
+        if (Settings.ShowProTips && Map.Name is not (Const.NexusName or Const.VaultName or Const.GuildHallName or Const.ClothBazaarName)) {
+            _proTip.ShowNext();
+        }
+    }
 
     public override void Update(GameTime gameTime) {
         if (_isLeaving) { // already fading out
@@ -117,6 +138,7 @@ public sealed class GameScreen : Screen {
 
     private void Leave() {
         _isLeaving = true;
+        Audio.PlayMusic();
         Client.Disconnect();
         Map.Reset();
         OverlayManager.Clear();
@@ -129,12 +151,13 @@ public sealed class GameScreen : Screen {
         PlayerTimeline.Update();
         
         var shake = Camera.GetShake();
-        _camera = Camera.Update(player.Position + shake, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.ScaledHudWidth), Settings.CameraAngle, Settings.CameraZoom, player.Rotate == 0);
+        _camera = Camera.Update(player.Position + shake, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.ScaledHudWidth), Settings.CameraAngle, Settings.CameraZoom, player.Rotate == 0, Settings.CenterPlayer ? 0 : Camera.OffCenter);
         player.LocalPositionOffset = _camera.Position - shake - player.Position;
         
         _userInput.Update(gameTime, _camera);
         _chatLayer.Update(gameTime, _camera);
         _notificationLayer.Update(gameTime, _camera);
+        _playerArrows.Update(_camera, _hud.ScaledHudWidth);
         _questArrow.Update(_camera, _hud.ScaledHudWidth);
         _hud.Update();
         UpdateDisplays(player);
@@ -152,16 +175,25 @@ public sealed class GameScreen : Screen {
     }
 
     private void UpdateDisplays(Player player) {
+        UpdateChat();
+        _debugStats.Visible = Settings.ShowPerformanceStats;
         _rank.Visible = Map.ShowDisplays;
         _rank.Update(player.Stars, player.Guild, player.GuildRank);
         _credits.Visible = Map.Name is Const.NexusName or Const.VaultName or Const.ClothBazaarName;
         _credits.Update(player.Credits, player.Fame);
-        _debugStats.Y = _rank.Visible ? DisplayMargin + (int)((RankText.TextHeight + 4) * Stage.ScreenScale.Y) : 0;
+        _debugStats.Y = _rank.Visible ? DisplayMargin + (int)((RankText.TextHeight + 4) * Stage.ScreenScale.Y)
+            : _keys.Visible ? DisplayMargin + (int)((KeysView.ViewHeight + 4) * Stage.ScreenScale.Y) : 0;
+    }
+
+    private void UpdateChat() {
+        _chat.Scale = Stage.ScreenScale * Settings.ChatScale.Value;
+        _chat.SetShown(Settings.ChatVisible);
     }
 
     public override void Draw(GameTime gameTime) {
         Render.SetShaderParams(gameTime, _camera);
         Render.StartScreenEffects(Map.LocalPlayer);
+        Render.DrawBackground(Map.Background, gameTime.TotalMs, _camera);
         Map.Draw(gameTime, _camera);
         Render.DrawScreenEffects(Map.LocalPlayer, gameTime.TotalMs, _camera);
         MinimapTexture.PreDrawUpdate();
@@ -178,13 +210,20 @@ public sealed class GameScreen : Screen {
 
         _chat.X = 0;
         _chat.Y = height - 0;
-        _chat.Scale = Stage.ScreenScale;
+        UpdateChat();
 
         // Same place as in the menus
         _rank.X = _rank.Y = DisplayMargin;
         _rank.Scale = Stage.ScreenScale;
 
         _debugStats.Scale = Stage.ScreenScale;
+
+        _keys.X = _keys.Y = DisplayMargin;
+        _keys.Scale = Stage.ScreenScale;
+
+        _proTip.X = (width - _hud.ScaledHudWidth) / 2;
+        _proTip.Y = height / 5;
+        _proTip.Scale = Stage.ScreenScale;
 
         _credits.X = width - (int)((HudView.HudWidth + DisplayMargin) * Stage.ScreenScale.X);
         _credits.Y = DisplayMargin + (int)((RankText.TextHeight - CreditDisplay.IconSize) / 2 * Stage.ScreenScale.Y);

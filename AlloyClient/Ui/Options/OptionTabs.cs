@@ -45,7 +45,11 @@ public static class OptionTabs {
             new KeyOption(Settings.PerformanceStats, "Toggle Performance Stats", "This key will toggle a display of fps and memory usage"),
             new KeyOption(Settings.CenterPlayerKey, "Toggle Centering of Player", "This key will toggle the position between centered and offset")
         ], [
-            new KeyOption(Settings.Interact, "Interact/Buy", "This key will allow you to enter a portal or buy an item")
+            new KeyOption(Settings.Interact, "Interact/Buy", "This key will allow you to enter a portal or buy an item"),
+            new KeyOption(Settings.ToggleBars, "Toggle HP Bars", "This key will show or hide the bars below players and enemies")
+        ], [
+            new KeyOption(Settings.MinimapZoomIn, "Minimap Zoom In", "This key will zoom in the minimap"),
+            new KeyOption(Settings.MinimapZoomOut, "Minimap Zoom Out", "This key will zoom out the minimap")
         ]
     ];
 
@@ -68,7 +72,8 @@ public static class OptionTabs {
             new KeyOption(Settings.ResetMScale, "Reset Map Scale", "This key will reset your map scale to the default"),
             new KeyOption(Settings.SetBagPriority, "Bag Priority", "This key will toggle whether bags are easier to interact with")
         ], [
-            new KeyOption(Settings.FullscreenKey, "Fullscreen", "This key will toggle fullscreen mode")
+            new KeyOption(Settings.FullscreenKey, "Fullscreen", "This key will toggle fullscreen mode"),
+            new KeyOption(Settings.CharacterStats, "Show Character Stats", "This key will bring up everything that your character has done")
         ],
         ..OnlyIf(AccountData.HasCreativeRank,
             new KeyOption(Settings.ItemMenu, "Item Menu", "This key will bring up a list of every item to choose from")
@@ -112,7 +117,10 @@ public static class OptionTabs {
             new KeyOption(Settings.ChatHistoryUp, "Scroll Chat Up", "This key will scroll up to older messages in the chat"),
             new KeyOption(Settings.ChatHistoryDown, "Scroll Chat Down", "This key will scroll down to newer messages in the chat")
         ], [
-            new ChoiceOption<ChatFilter>(Settings.ChatHideList, Enum.GetValues<ChatFilter>(), value => $"{value}", "Show Player Messages", "Choose which players' messages should be shown to you. This includes whispers and global chat.")
+            new ChoiceOption<ChatFilter>(Settings.ChatHideList, Enum.GetValues<ChatFilter>(), value => $"{value}", "Show Player Messages", "Choose which players' messages should be shown to you. This includes whispers and global chat."),
+            new ChoiceOption<int>(Settings.ChatMinStars, [0, 1, 2, 3, 5, 10], value => $"{value}", "Star Requirement", "Only shows messages from players who have at least this many stars. Guild and party chat are always shown.")
+        ], [
+            Toggle(Settings.TextBubbles, "Draw Text Bubbles", "This toggles whether messages are also shown in a bubble above whoever said them")
         ]
     ];
 
@@ -128,6 +136,9 @@ public static class OptionTabs {
         ], [
             new ChoiceOption<float>(Settings.CameraZoom, [2f, 1.5f, 1f, 0.9f, 0.8f, 0.7f, 0.6f, 0.5f], Percent, "Zoom", "Zooms your game in and out so you can see more or less at once. You can also use Shift + Scroll."),
             new ChoiceOption<int>(Settings.Cursor, [-1, ..Enumerable.Range(0, CustomCursor.Count)], value => value < 0 ? "OS" : $"{value}", "Cursor", "Changing this will give you a new mouse cursor", Main.OnCursorChange.Dispatch, null, CursorIcon, CursorSize)
+        ], [
+            Toggle(Settings.Shadows, "Draw Shadows", "This toggles whether shadows are drawn"),
+            new ChoiceOption<BarFilter>(Settings.ShownBars, Enum.GetValues<BarFilter>(), GetBarFilterName, "HP Bars", "Choose who has their HP and MP shown in bars below them")
         ]
     ];
 
@@ -158,7 +169,7 @@ public static class OptionTabs {
             Toggle(Settings.DynamicLighting, "Dynamic Lighting", "This toggles whether the light on walls and objects turns with the camera. When off, it always comes from the same side of the map."),
             Toggle(Settings.ReducedParticles, "Reduce Particles", "This toggles whether abilities and other effects show fewer particles")
         ], [
-            Toggle(Settings.AllyShots, "Show Ally Shots", "This toggles whether shots from other players' abilities are shown", OptionsChanged.Send),
+            Toggle(Settings.AllyShots, "Show Ally Shots", "This toggles whether shots from other players are shown", OptionsChanged.Send),
             Toggle(Settings.AllyDamage, "Show Ally Damage", "This toggles whether damage dealt and taken by other players is shown", OptionsChanged.Send)
         ], [
             Toggle(Settings.AllyParticles, "Show Ally Particles", "This toggles whether effects of other players' abilities are shown", OptionsChanged.Send),
@@ -166,6 +177,17 @@ public static class OptionTabs {
         ], [
             Toggle(Settings.AllyEntities, "Show Ally Summons", "This toggles whether what other players summon is shown, like decoys and pets", OptionsChanged.Send),
             Toggle(Settings.AmbientOcclusion, "Ambient Occlusion", "This toggles whether the ground gets darker next to walls")
+        ], [
+            Toggle(Settings.TradePopup, "Show Trade Requests", "This toggles whether a panel is shown when someone wants to trade with you. They're always in the chat."),
+            Toggle(Settings.GuildInvitePopup, "Show Guild Invites", "This toggles whether a panel is shown when someone invites you to a guild. They're always in the chat.")
+        ], [
+            Toggle(Settings.ShowFameGain, "Show Fame Gain", "This toggles whether text is shown above you when you get fame"),
+            Toggle(Settings.ShowXpAtMaxLevel, "Always Show XP", "This toggles whether the XP you get is still shown above you at level 20")
+        ], [
+            Toggle(Settings.HurtFlash, "Low HP Flash", "This toggles whether the edges of the screen turn red when you're about to die"),
+            Toggle(Settings.PlayerArrows, "Show Player Arrows", "This toggles whether arrows at the edge of the screen point at nearby players and the ones you have locked")
+        ], [
+            Toggle(Settings.ShowProTips, "Show Pro Tips", "This toggles whether a tip is shown when you enter a dungeon or realm")
         ],
         ..OnlyIf(AccountData.HasAdminRank,
             Toggle(Settings.ShowEntityNames, "Debug: Entity Names", "This toggles whether every entity's name is shown below its sprite"),
@@ -179,6 +201,12 @@ public static class OptionTabs {
     private static ChoiceOption<bool> Toggle(ValueSetting<bool> setting, string label, string description, Action onChange = null) => new(setting, [true, false], value => value ? "On" : "Off", label, description, onChange);
 
     private static KeyOption InventorySlot(InputSetting setting, int slot) => new(setting, $"Use Inventory Slot {slot}", $"Use item in inventory slot {slot}");
+
+    private static string GetBarFilterName(BarFilter filter) => filter switch {
+        BarFilter.None => "Off",
+        BarFilter.SelfAndEnemies => "Self & En.",
+        _ => $"{filter}"
+    };
 
     private static string Percent(float value) => $"{value * 100:0}%";
 

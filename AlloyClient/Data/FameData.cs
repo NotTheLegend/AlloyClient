@@ -55,13 +55,16 @@ public sealed class FameData {
         DeathDate = DateTimeOffset.FromUnixTimeSeconds(xml.GetValue("KilledOn", xml.GetValue("CreatedOn", 0))).LocalDateTime;
         BaseFame = xml.GetValue("BaseFame", 0);
         TotalFame = xml.GetValue("TotalFame", 0);
-        Stats = StatTypes.Select(s => (s.Name, Value: s.GetValue(xml), s.Unit)).Where(s => s.Value != 0).ToArray();
+        Stats = GetStats(xml).Where(s => s.Value != 0).ToArray();
         Bonuses = xml.Elements("Bonus").Select(b => new FameBonus(b)).ToArray();
     }
 
     public FameData(string error) {
         Error = error;
     }
+
+    /// <param name="xml"> The element that has one for each stat </param>
+    public static (string Name, int Value, string Unit)[] GetStats(XElement xml) => StatTypes.Select(s => (s.Name, s.GetValue(xml), s.Unit)).ToArray();
 
     // One element for every dungeon, like SnakePitsCompleted
     private static int CountDungeons(XElement xml) => xml.Elements().Select(e => e.Name.LocalName).Where(n => n.EndsWith("Completed") && n != "QuestsCompleted").Sum(n => xml.GetValue(n, 0));

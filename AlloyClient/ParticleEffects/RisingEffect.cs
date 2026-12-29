@@ -27,11 +27,12 @@ public class RisingEffect : ParticleEffect {
         _particles = new ParticleData[count];
     }
 
-    public static RisingEffect Heal(Entity target, uint color) {
-        var count = WorldEffects.GetCount(10);
+    public static RisingEffect Heal(Entity target, uint color, int amount = 10) {
+        var count = WorldEffects.GetCount(amount);
         var effect = new RisingEffect(target, target.Position, count);
+        var start = Random.Shared.NextSingle() * MathHelper.TwoPi;
         for (var i = 0; i < count; i++) {
-            effect.Add(i * MathHelper.TwoPi / count, 0.3f + 0.4f * Random.Shared.NextSingle(), 0.3f * Random.Shared.NextSingle(), Random.Shared.Next(3, 8) * 0.2f, 0.1f + 0.1f * Random.Shared.NextSingle(), 1000, color);
+            effect.Add(start + i * MathHelper.TwoPi / count, 0.3f + 0.4f * Random.Shared.NextSingle(), 0.3f * Random.Shared.NextSingle(), Random.Shared.Next(3, 8) * 0.2f, 0.1f + 0.1f * Random.Shared.NextSingle(), 1000, color);
         }
         return effect;
     }

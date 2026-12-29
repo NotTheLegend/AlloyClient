@@ -16,6 +16,9 @@ public class NotificationLayer : Sprite {
     private const int EffectGap = 500;
     private const uint LevelUpColor = 0x00FF00;
     private const int LevelUpLifetime = 2000;
+    private const uint GainColor = 0x00FF00; // XP and quests
+    private const uint FameColor = 0xE25F00;
+    private const int FameLifetime = 2000;
 
     private static readonly Queue<StatusData> TextQueue = new();
     private readonly List<CharacterStatusText> _list = [];
@@ -30,7 +33,14 @@ public class NotificationLayer : Sprite {
         }
     }
 
-    public static void AddLevelUp(Entity en) => AddStatusText(en, "Level Up!", LevelUpColor, LevelUpLifetime);
+    public static void AddLevelUp(Entity en) => AddStatusText(en, "Level Up!", LevelUpColor, LevelUpLifetime, GetWait(en));
+
+    public static void AddXpGain(Entity en, int xp) => AddStatusText(en, $"+{xp} XP", GainColor, Lifetime, GetWait(en));
+
+    /// <param name="isAfterXp"> There's also text for the XP, they'd cover each other </param>
+    public static void AddFameGain(Entity en, int fame, bool isAfterXp) => AddStatusText(en, $"+{fame} Fame", FameColor, FameLifetime, GetWait(en) + (isAfterXp ? Lifetime : 0));
+
+    public static void AddQuestComplete(Entity en) => AddStatusText(en, "Quest Complete!", GainColor, Lifetime, GetDelay(ref en.NextNotification, Lifetime));
 
     // All over the place, so they don't cover each other
     private static void AddDamage(Entity en, string text, uint color) => AddStatusText(en, text, color, Lifetime, scattered: true);
@@ -46,6 +56,9 @@ public class NotificationLayer : Sprite {
             AddStatusText(en, text, color, Lifetime, GetDelay(ref en.NextNotification, Lifetime));
         }
     }
+
+    // Until what the server sent is gone. Nothing else has to wait for these, there can be a lot of them at once
+    private static int GetWait(Entity en) => (int)Math.Max(0, en.NextNotification - Main.GetTime());
 
     private static int GetDelay(ref double next, int gap) {
         var now = Main.GetTime();

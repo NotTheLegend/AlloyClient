@@ -14,6 +14,7 @@ public class MapInfo : IncomingPacket<MapInfo> {
     public int Background;
     public bool AllowPlayerTeleport;
     public bool ShowDisplays;
+    public string Music;
 
     public override PacketId PacketId => PacketId.MapInfo;
 
@@ -27,6 +28,7 @@ public class MapInfo : IncomingPacket<MapInfo> {
         Background = 0;
         AllowPlayerTeleport = false;
         ShowDisplays = false;
+        Music = null;
     }
 
     public override void Read(ref SpanReader reader) {
@@ -39,14 +41,17 @@ public class MapInfo : IncomingPacket<MapInfo> {
         Background = reader.ReadInt32();
         AllowPlayerTeleport = reader.ReadBoolean();
         ShowDisplays = reader.ReadBoolean();
+        Music = reader.ReadUTF();
     }
 
     public override void Handle() {
+        GameScreen.GameSprite.OnNewMap(this); // needs the player from the last one
         Map.Reset();
 
         Map.InitMap(Width, Height, Name, DisplayName, Difficulty, Seed, Background,
             AllowPlayerTeleport, ShowDisplays);
 
+        Audio.PlayMusic(Music);
         LoadOrCreate();
 
         Client.IsReconnecting = false;
@@ -71,6 +76,6 @@ public class MapInfo : IncomingPacket<MapInfo> {
     }
 
     public override string ToString() {
-        return $"Width: {Width}, Height: {Height}, Name: {Name}, DisplayName: {DisplayName}, Difficulty: {Difficulty}, Seed: {Seed}, Background: {Background}, AllowPlayerTeleport: {AllowPlayerTeleport}, ShowDisplays: {ShowDisplays}";
+        return $"Width: {Width}, Height: {Height}, Name: {Name}, DisplayName: {DisplayName}, Difficulty: {Difficulty}, Seed: {Seed}, Background: {Background}, AllowPlayerTeleport: {AllowPlayerTeleport}, ShowDisplays: {ShowDisplays}, Music: {Music}";
     }
 }

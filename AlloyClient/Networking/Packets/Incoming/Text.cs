@@ -38,10 +38,18 @@ public class Text : IncomingPacket<Text> {
         TextColor = reader.ReadUInt32();
     }
 
+    // Everything that isn't said by a player has -1 stars
+    private bool IsBelowStarRequirement() =>
+        NumStars >= 0 && NumStars < Settings.ChatMinStars && ObjectId != Map.LocalPlayerId && Recipient?.StartsWith('*') != true;
+
     public override void Handle() {
+        if (IsBelowStarRequirement()) {
+            return;
+        }
+
         ChatBox.AddChatLine.Dispatch(new ChatBoxLineData(Main.GetTime(), Name, NumStars, Recipient, Txt, NameColor, TextColor));
 
-        if (BubbleTime > 0 && Map.Entities.TryGetValue(ObjectId, out var en)) {
+        if (BubbleTime > 0 && Settings.TextBubbles && Map.Entities.TryGetValue(ObjectId, out var en)) {
             ChatLayer.QueueSpeech(new SpeechData(en, Txt, Recipient, BubbleTime * 1000));
         }
     }

@@ -24,7 +24,6 @@ public sealed class QuestArrow : Sprite {
     private const int BoxPadding = 6;
     private const int PortraitSize = 40;
     private const int TitleHeight = 32;
-    private const int EdgeMargin = 5;
 
     private readonly Polygon _arrow = new();
     private readonly Sprite _box = new();
@@ -50,11 +49,12 @@ public sealed class QuestArrow : Sprite {
     public void Update(in Camera camera, int hudWidth) {
         var quest = Map.GetQuest();
         var area = new Vector2(Stage.StageWidth - hudWidth, Stage.StageHeight);
-        if (quest == null || !TryPlace(camera, quest, area, out var angle)) {
+        if (quest == null || !ScreenEdge.TryGetExit(camera, quest.Position, Stage.Dimensions, area, out var position, out var angle)) {
             Visible = false;
             return;
         }
 
+        (X, Y) = (position.X, position.Y);
         Scale = Stage.ScreenScale;
         if (angle != _angle) {
             DrawArrow(angle);
@@ -68,45 +68,6 @@ public sealed class QuestArrow : Sprite {
         PlaceBox(angle);
         Visible = true;
     }
-
-    /// <summary> Moves it to where the line from the player to the quest leaves the screen </summary>
-    /// <returns> False if the quest is on the screen </returns>
-    private bool TryPlace(in Camera camera, Entity quest, Vector2 area, out float angle) {
-        angle = 0;
-        var start = camera.WorldToScreen(Map.LocalPlayer.Position, Stage.Dimensions).ToVector2();
-        var line = camera.WorldToScreen(quest.Position, Stage.Dimensions).ToVector2() - start;
-        var progress = Math.Min(GetExit(start.X, line.X, area.X), GetExit(start.Y, line.Y, area.Y));
-        if (progress >= 1) {
-            return false;
-        }
-
-        var position = start + line * progress;
-        X = (int)position.X;
-        Y = (int)position.Y;
-        angle = MathF.Atan2(-line.Y, -line.X) * MathHelper.RadToDeg;
-
-        // So the box always fits
-        if (position.X < EdgeMargin) {
-            angle = Math.Clamp(angle, -45, 45);
-        } else if (position.X > area.X - EdgeMargin) {
-            angle = angle > 0 ? Math.Max(angle, 135) : Math.Min(angle, -135);
-        }
-
-        if (position.Y < EdgeMargin) {
-            angle = Math.Clamp(angle, 45, 135);
-        } else if (position.Y > area.Y - EdgeMargin) {
-            angle = Math.Clamp(angle, -135, -45);
-        }
-
-        return true;
-    }
-
-    // How much of the line is inside, more than 1 if it never leaves
-    private static float GetExit(float start, float length, float size) => length switch {
-        > 0 => (size - start) / length,
-        < 0 => -start / length,
-        _ => float.MaxValue
-    };
 
     private bool IsMouseOver() {
         var mouse = GetRelativeMousePosition();

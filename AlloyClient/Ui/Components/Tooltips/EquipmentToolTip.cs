@@ -36,6 +36,7 @@ public sealed class EquipmentToolTip : Tooltip {
         AddHeader(item, isUsable);
         AddText(RichText.Escape(item.Description));
         AddSection(ItemStatsText.Create(new ItemComparison(item, player)));
+        AddSection(ItemSetText.Create(item, player));
         AddSection(ItemUsageText.Create(item, player, isCompared ? owner : null, slotId));
 
         background.Resize(ContentWidth + Padding * 2, _y - Gap + Padding);

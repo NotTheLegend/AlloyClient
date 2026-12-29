@@ -26,7 +26,7 @@ public static partial class Render {
         _hasScreenEffects = screen.X > 0 && screen.Y > 0 && player != null &&
                             (player.HasConditionEffect(ConditionEffect.Drunk) || player.HasConditionEffect(ConditionEffect.Darkness) ||
                              player.HasConditionEffect(ConditionEffect.Blind) || player.HasConditionEffect(ConditionEffect.Paused) ||
-                             player.OxygenBar is >= 0 and < Player.LowOxygen);
+                             player.OxygenBar is >= 0 and < Player.LowOxygen || player.GetHurt(Main.GetTime()) > 0);
         if (!_hasScreenEffects) {
             return;
         }
@@ -60,6 +60,7 @@ public static partial class Render {
         _shaderScreen.SetValue("DarkRange", isDark ? new Vector2(DarkStart, DarkEnd) * tileSize : Vector2.Zero);
 
         _shaderScreen.SetValue("Drowning", player.GetDrowning(time) * DrowningAlpha);
+        _shaderScreen.SetValue("Hurt", player.GetHurt(time));
         _shaderScreen.SetValue("MapWidth", (float)(screen.X - camera.WidthOffset));
 
         GL.Disable(EnableCap.DepthTest);

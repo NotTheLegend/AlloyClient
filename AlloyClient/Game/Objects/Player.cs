@@ -31,6 +31,8 @@ public class Player : Entity {
     public const uint PartyNameColor = 0xB478FF; // same as the party chat
     public const int LowOxygen = 20; // the screen starts to turn red
 
+    private const float LowHpPart = 0.2f;
+
     private const uint GuildNameColor = 0xA6FF5D;
     private const uint DefaultNameColor = 0xFCDF00;
     private const double SinkInterval = 200; // between each level
@@ -126,10 +128,10 @@ public class Player : Entity {
 
     public int PartyId;
 
-    public int LdBoosted;
-    public int LdBoostAmount;
+    public int LootDropBoostTime; // seconds left, only known for ours
+    public int LootTierBoostTime;
 
-    public int XpBoostTime;
+    public int XpBoostTime; // -1 when it's permanent
 
     public bool HasBackPack;
 
@@ -185,13 +187,14 @@ public class Player : Entity {
         if (this != Map.LocalPlayer || Settings.ShowEntityNames && AccountData.HasAdminRank) {
             const float gap = 2 * Camera.EntityPixel;
             _nameTag.SetColor(NameColor);
+            _nameTag.SetStars(Stars);
             _nameTag.Draw(pos, info, heightOffset + gap, targets, time);
             heightOffset += gap + _nameTag.Height;
         }
         
         base.DrawEntityComponents(targets, time, ref heightOffset);
         
-        if (MaxMp != 0) {
+        if (MaxMp != 0 && AreBarsShown()) {
             _mpBar.SetFill(1f * Mp / MaxMp);
             _mpBar.Draw(pos, info, heightOffset, targets, time);
             heightOffset += _mpBar.Height;
@@ -212,6 +215,20 @@ public class Player : Entity {
         }
 
         return (LowOxygen - OxygenBar) / (float)LowOxygen * (float)Math.Abs(Math.Sin(time / 300));
+    }
+
+    private bool IsHpLow => Hp > 0 && Hp < MaxHp * LowHpPart;
+
+    /// <summary> How red the edges of the screen have to be, for as long as there's only a bit of HP left </summary>
+    public float GetHurt(double time) => Settings.HurtFlash && IsHpLow ? 0.35f + 0.25f * (float)Math.Sin(time / 200) : 0f;
+
+    protected override uint GetFlashColor(double time) {
+        var color = base.GetFlashColor(time);
+        if (color != 0 || !IsHpLow) {
+            return color;
+        }
+
+        return new Color((byte)0xFF, (byte)0, (byte)0, (byte)(Math.Abs(Math.Sin(time / 200)) * 128)).PackedValue;
     }
 
     public override void Draw(List<EntityVertexData> targets, double time) {
@@ -315,9 +332,8 @@ public class Player : Entity {
     }
 
     public override void UpdateStats(StatData[] statData, int offset, int count) {
-        var oldLevel = Level;
+        var (oldLevel, oldExperience, oldFame) = (Level, Experience, CurrentFame);
         base.UpdateStats(statData, offset, count);
-
         if (Level > oldLevel && oldLevel != 0) { // it's 0 until we get to know the player
             ShowLevelUp();
         }
@@ -433,6 +449,15 @@ public class Player : Entity {
                     DyeTextureG = ObjectLibrary.GetDye(stat.Value);
                     ApplyDyes();
                     break;
+                case StatsType.LootDropBoostTime:
+                    LootDropBoostTime = stat.Value;
+                    break;
+                case StatsType.LootTierBoostTime:
+                    LootTierBoostTime = stat.Value;
+                    break;
+                case StatsType.XpBoostTime:
+                    XpBoostTime = stat.Value;
+                    break;
                 case StatsType.HasBackpack:
                     HasBackPack = stat.Value != 0;
                     // add backpack signal
@@ -442,7 +467,22 @@ public class Player : Entity {
 
         #endregion
 
+        if (this == Map.LocalPlayer && oldLevel != 0) {
+            ShowGains(Level == oldLevel ? Experience - oldExperience : 0, CurrentFame - oldFame); // the XP starts over with each level
+        }
+
         UpdateHexed();
+    }
+
+    private void ShowGains(int xp, int fame) {
+        var isXpShown = xp > 0 && (Level < Const.MaxLevel || Settings.ShowXpAtMaxLevel);
+        if (isXpShown) {
+            NotificationLayer.AddXpGain(this, xp);
+        }
+
+        if (fame > 0 && Settings.ShowFameGain) {
+            NotificationLayer.AddFameGain(this, fame, isXpShown);
+        }
     }
 
     private void ShowLevelUp() {
@@ -596,6 +636,24 @@ public class Player : Entity {
             
             Client.QueuePacket(shoot);
         }
+    }
+
+    /// <summary> For other players, ours has <see cref="Shoot"/> </summary>
+    /// <param name="angle"> In radians, already has the arc </param>
+    public void ShowShot(ItemDesc item, ushort bulletId, float angle, int damage, bool isInspired) {
+        var props = ObjectLibrary.TypeToObjectProps[item.ObjectType];
+        if (!props.Projectiles.TryGetValue(0, out var projProps) || !ObjectLibrary.IdToObjectType.TryGetValue(projProps.ObjectId, out var projType)) {
+            return;
+        }
+
+        AttackPeriod = 1 / AttackFrequency() * (1 / item.RateOfFire);
+        AttackAngle = angle;
+        AttackStart = Main.GetTime();
+
+        var proj = ObjectPools.Projectiles.Pop();
+        var path = projProps.Path.Clone().MultiplySpeed(isInspired ? InspiredSpeedMult : 1f);
+        proj.Reset(bulletId, damage, angle * MathHelper.RadToDeg, this, ObjectLibrary.TypeToObjectProps[projType], projProps, path, Position);
+        Map.AddProjectile(proj);
     }
 
     /// <summary> Returns whether it was used, the server does the rest </summary>

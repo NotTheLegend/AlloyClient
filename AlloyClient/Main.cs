@@ -141,7 +141,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         UiRender.RegisterTexture(TextureType.UiAtlasLinear, uiAtlasLinear);
         UiRender.RegisterTexture(TextureType.Minimap, mapTextureSampler);
         
-        Audio.MusicChannel.FadeTo("Music/sorc.ogg", 2f);
+        Audio.PlayMusic();
         
         //ScreenManager.FadeToScreen(new LoadingScreen(), Easing.SineInOut, 1000);
         //ScreenManager.SetScreen(new TestScreen());

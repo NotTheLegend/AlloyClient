@@ -20,11 +20,14 @@ public class TradeRequested : IncomingPacket<TradeRequested> {
 
     public override void Handle() {
         var name = Name; // the packet is reused before it's answered
-        InteractPanel.AddOverride.Dispatch(new RequestPanel($"{name} wants to trade with you", () => {
-            var packet = RequestTrade.CreatePacket();
-            packet.Name = name;
-            Client.QueuePacket(packet);
-        }));
+        if (Settings.TradePopup) {
+            InteractPanel.AddOverride.Dispatch(new RequestPanel($"{name} wants to trade with you", () => {
+                var packet = RequestTrade.CreatePacket();
+                packet.Name = name;
+                Client.QueuePacket(packet);
+            }));
+        }
+
         Player.AddServerLine($"{name} wants to trade with you. Type \"/trade {name}\" to trade.");
     }
 
