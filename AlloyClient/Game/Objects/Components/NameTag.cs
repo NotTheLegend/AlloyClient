@@ -26,6 +26,8 @@ public class NameTag : EntityPart {
         SetName(name);
     }
 
+    public void SetColor(uint color) => Color = Color.RGB(color);
+
     public void SetName(string name) {
         if (string.IsNullOrEmpty(name))
             name = "Default";

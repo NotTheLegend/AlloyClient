@@ -44,16 +44,21 @@ public sealed class MinimapLayer : Sprite {
         _count = 0;
         _playerDots.Clear();
 
-        // players go last so they're drawn on top and always have room
-        var maxOthers = MaxEntities - Map.Players.Count;
+        // players and the quest go last so they're drawn on top and always have room
+        var quest = Map.GetQuest();
+        var maxOthers = MaxEntities - Map.Players.Count - 1;
         foreach (var entity in Map.Entities.Values) {
             if (_count >= maxOthers) {
                 break;
             }
 
-            if (entity is not Player && GetColor(entity, out var color)) {
+            if (entity is not Player && entity != quest && GetColor(entity, out var color)) {
                 AddDot(data, (entity.Position - center) / size, color);
             }
+        }
+
+        if (quest != null) {
+            AddDot(data, (quest.Position - center) / size, Color.RGB(QuestArrow.OutlineColor));
         }
 
         foreach (var player in Map.Players.Values) {
@@ -66,7 +71,7 @@ public sealed class MinimapLayer : Sprite {
             }
 
             // todo: paused 0x7F7F7F
-            var position = AddDot(data, (player.Position - center) / size, Color.RGB(player.IsFellowGuild ? 0x00FF00u : 0xFFFF00u));
+            var position = AddDot(data, (player.Position - center) / size, Color.RGB(player.IsPartyMember ? Player.PartyNameColor : player.IsFellowGuild ? 0x00FF00u : 0xFFFF00u));
             _playerDots.Add((player, position));
         }
 

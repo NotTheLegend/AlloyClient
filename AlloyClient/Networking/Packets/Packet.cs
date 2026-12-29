@@ -89,6 +89,7 @@ public static class PacketUtils {
             PacketId.Notification => Notification.CreatePacket(),
             //PacketId.Pic => Pic.CreatePacket(),
             //PacketId.Ping => Ping.CreatePacket(),
+            PacketId.PartyInvite => PartyInvite.CreatePacket(),
             PacketId.PlaySound => PlaySound.CreatePacket(),
             //PacketId.QuestObjId => QuestObjId.CreatePacket(),
             PacketId.Reconnect => Reconnect.CreatePacket(),

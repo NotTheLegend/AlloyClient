@@ -1,4 +1,6 @@
-﻿using AlloyClient.Networking.Structs.DataObjects;
+﻿using AlloyClient.Game.Components.Hud;
+using AlloyClient.Game.Components.Hud.Panels;
+using AlloyClient.Networking.Structs.DataObjects;
 
 namespace AlloyClient.Networking.Packets.Incoming;
 
@@ -32,6 +34,7 @@ public class TradeStart : IncomingPacket<TradeStart> {
     }
 
     public override void Handle() {
+        HudView.ShowTrade.Dispatch(new TradePanel(MyItems, YourName, YourItems));
     }
 
     public override string ToString() {

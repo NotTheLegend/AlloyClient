@@ -29,6 +29,7 @@ public sealed class GameScreen : Screen {
     private readonly UserInput _userInput;
     private readonly ChatLayer _chatLayer;
     private readonly NotificationLayer _notificationLayer;
+    private readonly QuestArrow _questArrow;
     private readonly HudView _hud;
     private readonly ChatBox _chat;
     private readonly DebugStats _debugStats;
@@ -53,6 +54,7 @@ public sealed class GameScreen : Screen {
         AddChild(_userInput = new UserInput()); // add map as param
         AddChild(_chatLayer = new ChatLayer());
         AddChild(_notificationLayer = new NotificationLayer());
+        AddChild(_questArrow = new QuestArrow());
         AddChild(_hud = new HudView());
         AddChild(_chat= new ChatBox());
         AddChild(_debugStats = new DebugStats());
@@ -133,6 +135,7 @@ public sealed class GameScreen : Screen {
         _userInput.Update(gameTime, _camera);
         _chatLayer.Update(gameTime, _camera);
         _notificationLayer.Update(gameTime, _camera);
+        _questArrow.Update(_camera, _hud.ScaledHudWidth);
         _hud.Update();
         UpdateDisplays(player);
         _debugStats.Update(gameTime);
@@ -151,7 +154,7 @@ public sealed class GameScreen : Screen {
     private void UpdateDisplays(Player player) {
         _rank.Visible = Map.ShowDisplays;
         _rank.Update(player.Stars, player.Guild, player.GuildRank);
-        _credits.Visible = Map.Name is Const.NexusName or Const.VaultName;
+        _credits.Visible = Map.Name is Const.NexusName or Const.VaultName or Const.ClothBazaarName;
         _credits.Update(player.Credits, player.Fame);
         _debugStats.Y = _rank.Visible ? DisplayMargin + (int)((RankText.TextHeight + 4) * Stage.ScreenScale.Y) : 0;
     }

@@ -1,4 +1,8 @@
-﻿namespace AlloyClient.Networking.Packets.Incoming;
+﻿using AlloyClient.Game.Components;
+using AlloyClient.Game.Objects;
+using AlloyClient.Ui.Components.Frames;
+
+namespace AlloyClient.Networking.Packets.Incoming;
 
 public class GuildResult : IncomingPacket<GuildResult> {
     public bool Success;
@@ -16,7 +20,15 @@ public class GuildResult : IncomingPacket<GuildResult> {
         Text = reader.ReadUTF();
     }
 
+    // The rest of what happens to the guild comes from our stats
     public override void Handle() {
+        if (CreateGuildFrame.Current is { } frame) {
+            frame.OnResult(Success, Text);
+        } else if (GuildChronicleView.Current is { } chronicle) {
+            chronicle.OnResult(Success, Text);
+        } else if (!Success) {
+            Player.AddErrorLine(Text);
+        }
     }
 
     public override string ToString() {

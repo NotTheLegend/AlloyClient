@@ -119,7 +119,7 @@ public sealed class Stage : DisplayContainer {
     
     public bool IsFocusVisible { get; private set; }
 
-    internal TextInput ActiveInput => Focus as TextInput;
+    internal ITextInput ActiveInput => Focus as ITextInput;
 
     private readonly FocusOutline _focusOutline = new();
     private bool _isFocusPressed;

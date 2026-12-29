@@ -118,7 +118,7 @@ public sealed class SellableObjectPanel : Panel {
     }
 
     private void ShowTooltip() {
-        _tooltip = ObjectLibrary.TypeToItem.TryGetValue(_soldType, out var item) ? new EquipmentToolTip(item) : new TextTooltip(_owner.SoldName, _owner.SoldDescription ?? "", 240);
+        _tooltip = ObjectLibrary.TypeToItem.TryGetValue(_soldType, out var item) ? new EquipmentToolTip(item, true) : new TextTooltip(_owner.SoldName, _owner.SoldDescription ?? "", 240);
         TooltipManager.AddTooltip(_tooltip);
     }
 

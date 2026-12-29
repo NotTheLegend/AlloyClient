@@ -121,6 +121,60 @@ public sealed class SimpleText : Shape {
 
     private float Advance(int i) => _font.GetCharWidth(_fontScale, Text[i], i + 1 < Text.Length ? Text[i + 1] : '\0');
 
+    #region Caret, only for text aligned to the left
+
+    internal int LineCount => _lines.Count;
+
+    internal float LineHeight => _font.LineHeight * _fontScale;
+
+    internal bool HasGlyph(char c) => _font.Glyphs.ContainsKey(c);
+
+    /// <summary>The line that a caret before this character is in</summary>
+    internal int GetLine(int index) {
+        var line = _lines.Count - 1;
+        while (line > 0 && _lines[line].Start > index) {
+            line--;
+        }
+
+        return line;
+    }
+
+    internal int GetLineStart(int line) => _lines[line].Start;
+
+    /// <summary>The last caret position in a line. After a wrap, the one at its end belongs to the next line</summary>
+    internal int GetLineEnd(int line) {
+        var end = _lines[line].End;
+        return end == Text.Length || Text[end] == '\n' ? end : end - 1;
+    }
+
+    internal float GetCaretX(int index) {
+        var x = 0f;
+        for (var i = _lines[GetLine(index)].Start; i < index; i++) {
+            x += Advance(i);
+        }
+
+        return x;
+    }
+
+    /// <summary>The caret position of a line that's closest to X</summary>
+    internal int GetCaretIndex(int line, float x) {
+        var index = _lines[line].Start;
+        var end = GetLineEnd(line);
+        while (index < end) {
+            var width = Advance(index);
+            if (x < width * 0.5f) {
+                break;
+            }
+
+            x -= width;
+            index++;
+        }
+
+        return index;
+    }
+
+    #endregion
+
     private void FillData() {
         BreakLines();
 

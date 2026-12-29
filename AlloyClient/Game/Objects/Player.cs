@@ -12,6 +12,7 @@ using System.Linq;
 using AlloyClient.Data;
 using AlloyClient.Rendering;
 using AlloyClient.Game.Objects.Components;
+using AlloyClient.Game.Objects.Util;
 using AlloyClient.Rendering.VertexData;
 using AlloyClient.Utils;
 using Alloy.Engine;
@@ -27,8 +28,11 @@ public class Player : Entity {
     
     public const int TeleportCooldownMs = 10 * 1000;
     public const float MaxSinkLevel = 18;
+    public const uint PartyNameColor = 0xB478FF; // same as the party chat
     public const int LowOxygen = 20; // the screen starts to turn red
 
+    private const uint GuildNameColor = 0xA6FF5D;
+    private const uint DefaultNameColor = 0xFCDF00;
     private const double SinkInterval = 200; // between each level
     private const float SlideStepMs = 1000f / 60; // SlideAmount is how much speed is left after this long
     private const float MinSlideSpeed = 0.00012f;
@@ -109,6 +113,8 @@ public class Player : Entity {
     public string Guild;
     public int GuildRank;
 
+    public int QuestId; // only known for ours, 0 when there isn't any
+
     public int OxygenBar = -1; // up to 100, -1 in maps where it isn't needed
 
     public int HealthStackCount;
@@ -127,7 +133,11 @@ public class Player : Entity {
 
     public bool HasBackPack;
 
-    public bool IsFellowGuild;
+    public bool IsFellowGuild => !string.IsNullOrEmpty(Guild) && this != Map.LocalPlayer && Guild == Map.LocalPlayer?.Guild;
+
+    public bool IsPartyMember => PartyId != 0 && this != Map.LocalPlayer && PartyId == Map.LocalPlayer?.PartyId;
+
+    public uint NameColor => IsPartyMember ? PartyNameColor : IsFellowGuild ? GuildNameColor : DefaultNameColor;
 
     #endregion
     
@@ -152,6 +162,8 @@ public class Player : Entity {
     public AtlasData DyeTextureG { get; private set; }
     public AtlasData DyeTextureB { get; private set; }
 
+    private ItemDesc _previewedDye; // sold by the merchant next to us
+
     private double _nextRandomDyes;
     
     protected override void InitRenderState() {
@@ -172,6 +184,7 @@ public class Player : Entity {
         
         if (this != Map.LocalPlayer || Settings.ShowEntityNames && AccountData.HasAdminRank) {
             const float gap = 2 * Camera.EntityPixel;
+            _nameTag.SetColor(NameColor);
             _nameTag.Draw(pos, info, heightOffset + gap, targets, time);
             heightOffset += gap + _nameTag.Height;
         }
@@ -263,6 +276,7 @@ public class Player : Entity {
     public override bool Update(double time, double dt) {
         if (ObjectId == Map.LocalPlayerId) {
             HandleRelativeMovement(time, dt);
+            UpdateDyePreview();
             if (Settings.RandomizeDyes && Main.GetTime() >= _nextRandomDyes) {
                 RandomizeDyes();
             }
@@ -273,13 +287,31 @@ public class Player : Entity {
         return true;
     }
 
+    // Next to a merchant that sells dyes or cloths, we look like we're already wearing them
+    private void UpdateDyePreview() {
+        var isNearMerchant = EntityUtils.FindClosestInteractableInRadius(Position, 1f, out var entity) && entity is Merchant;
+        var dye = isNearMerchant ? ObjectLibrary.GetItem(((Merchant)entity).SoldType) : null;
+        if (dye == _previewedDye) {
+            return;
+        }
+
+        _previewedDye = dye;
+        ApplyDyes();
+    }
+
+    private void ApplyDyes() {
+        var red = _previewedDye is { Texture1: not 0 } ? ObjectLibrary.GetDye(_previewedDye.Texture1) : DyeTextureR;
+        var green = _previewedDye is { Texture2: not 0 } ? ObjectLibrary.GetDye(_previewedDye.Texture2) : DyeTextureG;
+        RenderState.SetDyes(red, green, DyeTextureB);
+    }
+
     private void RandomizeDyes() {
         _nextRandomDyes = Main.GetTime() + 1000;
 
         var dyes = ObjectLibrary.TypeToItem.Values.Where(item => item.Texture1 != 0).ToArray(); // dyes and cloths
         DyeTextureR = ObjectLibrary.GetDye(dyes[Random.Shared.Next(dyes.Length)].Texture1);
         DyeTextureG = ObjectLibrary.GetDye(dyes[Random.Shared.Next(dyes.Length)].Texture1);
-        RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
+        ApplyDyes();
     }
 
     public override void UpdateStats(StatData[] statData, int offset, int count) {
@@ -373,6 +405,12 @@ public class Player : Entity {
                 case StatsType.GuildRank:
                     GuildRank = stat.Value;
                     break;
+                case StatsType.PartyId:
+                    PartyId = stat.Value;
+                    break;
+                case StatsType.QuestId:
+                    QuestId = stat.Value;
+                    break;
                 case StatsType.Oxygen:
                     OxygenBar = stat.Value;
                     break;
@@ -389,11 +427,11 @@ public class Player : Entity {
                     break;
                 case StatsType.Texture1:
                     DyeTextureR = ObjectLibrary.GetDye(stat.Value);
-                    RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
+                    ApplyDyes();
                     break;
                 case StatsType.Texture2:
                     DyeTextureG = ObjectLibrary.GetDye(stat.Value);
-                    RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
+                    ApplyDyes();
                     break;
                 case StatsType.HasBackpack:
                     HasBackPack = stat.Value != 0;

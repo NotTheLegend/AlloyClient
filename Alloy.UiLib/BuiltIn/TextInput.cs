@@ -32,7 +32,7 @@ public struct InputConfig {
     public InputConfig() { }
 }
 
-public sealed class TextInput : CompositeShape {
+public sealed class TextInput : CompositeShape, ITextInput {
 
     public const string BoxLookup = "textBox";
 
@@ -415,7 +415,7 @@ public sealed class TextInput : CompositeShape {
         }
     }
     
-    internal void OnManualTextInput(Key key) {
+    void ITextInput.OnManualTextInput(Key key) {
         var ctrl = Stage.Keyboard.IsOnlyCtrlDown();
         var shift = Stage.Keyboard.IsShiftDown();
 
@@ -466,7 +466,7 @@ public sealed class TextInput : CompositeShape {
         }
     }
 
-    internal void OnTextInput(ReadOnlySpan<char> text) {
+    void ITextInput.OnTextInput(ReadOnlySpan<char> text) {
         if (text.Length != 1) {
             return;
         }

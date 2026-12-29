@@ -1,11 +1,18 @@
 ﻿using AlloyClient.Game.Components.Hud.Inventory;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using Alloy.UiLib.Signals;
+using AlloyClient.Game.Components.Hud.Panels;
 
 namespace AlloyClient.Game.Components.Hud;
 
 public sealed class HudView : Sprite {
     public const int HudWidth = 240;
+
+    private const int TradeY = Minimap.MapSize + 14;
+
+    /// <summary> Null when the trade is over </summary>
+    public static readonly SingleSignal<TradePanel> ShowTrade = new();
 
     public int ScaledHudWidth => (int)(HudWidth * Stage.ScreenScale.X);
 
@@ -19,7 +26,11 @@ public sealed class HudView : Sprite {
 
     private InteractPanel _interactPanel;
 
+    private TradePanel _tradePanel;
+
     public HudView() {
+        ShowTrade.Set(SetTrade);
+
         var bg = new ColorRect(new ColorRectConfig {Width = HudWidth, Height = Settings.DefaultScreenHeight, Color = Color.RGB(0x363636)});
         AddChild(bg);
 
@@ -41,6 +52,7 @@ public sealed class HudView : Sprite {
 
     public void CreatePlayerDependentAssets() {
         _details.OnNewMap();
+        SetTrade(null);
 
         RemoveChild(_equippedGrid);
         RemoveChild(_inventoryGrid);
@@ -63,6 +75,25 @@ public sealed class HudView : Sprite {
         AddChild(_interactPanel);
     }
 
+    private void SetTrade(TradePanel panel) {
+        if (_interactPanel == null) { // not in any map yet
+            return;
+        }
+
+        RemoveChild(_tradePanel);
+        RemoveChild(_interactPanel); // hiding it isn't enough, the interact key would still work
+        _tradePanel = panel;
+
+        var isTrading = panel != null;
+        _details.Visible = _bars.Visible = _equippedGrid.Visible = _tabStrip.Visible = !isTrading;
+        if (isTrading) {
+            panel.Y = TradeY;
+            AddChild(panel);
+        } else {
+            AddChild(_interactPanel);
+        }
+    }
+
     public void Update() {
         if (Map.LocalPlayer == null) {
             return;
@@ -72,6 +103,8 @@ public sealed class HudView : Sprite {
         _bars.Update();
         _equippedGrid.Update();
         _tabStrip.Update();
-        _interactPanel.Update();
+        if (_tradePanel == null) {
+            _interactPanel.Update();
+        }
     }
 }

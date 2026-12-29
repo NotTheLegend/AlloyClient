@@ -54,13 +54,13 @@ public static class PartyData {
             }
             
             Vector2.DistanceSquared(localPosition, player.Position, out var dist);
-            if (dist < MaxDistance) {
+            if (dist < MaxDistance || player.Locked) {
                 Members[i] = new PartyInfo(player, player.Locked, dist, player.ObjectId);
                 i++;
             }
         }
         
-        // Array.Sort(Members, 0, i, PartyComparer);
+        Array.Sort(Members, 0, i, PartyComparer);
     }
 
     public static void SetData(int id, int[] list) {
@@ -131,7 +131,12 @@ public static class PartyData {
     
     private class PartyComparison : IComparer<PartyInfo> {
         public int Compare(PartyInfo self, PartyInfo other) {
-            return (self!.Locked && !other!.Locked) || (self.Dist < other!.Dist) || (self.ObjectId < other.ObjectId) ? -1 : 1;
+            if (self!.Locked != other!.Locked) {
+                return self.Locked ? -1 : 1;
+            }
+
+            var order = self.Dist.CompareTo(other.Dist);
+            return order != 0 ? order : self.ObjectId.CompareTo(other.ObjectId);
         }
     }
 }

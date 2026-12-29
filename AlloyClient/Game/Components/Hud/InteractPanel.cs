@@ -11,13 +11,13 @@ public sealed class InteractPanel : Sprite {
     public const int Margin = 8;
     public const int PanelWidth = HudView.HudWidth - Margin * 2;
 
-    public static readonly SingleSignal<Panel> AddOverride = new();
+    public static readonly SingleSignal<RequestPanel> AddOverride = new();
 
     private Entity _currentObject;
 
     private Panel _currentPanel;
 
-    private Panel _overridePanel;
+    private RequestPanel _overridePanel;
 
     private readonly PartyPanel _partyPanel = new();
 
@@ -25,11 +25,10 @@ public sealed class InteractPanel : Sprite {
         AddOverride.Set(SetOverride);
     }
 
-    private void SetOverride(Panel panel) {
-        if (_overridePanel != null)
-            RemoveChild(_overridePanel);
-
-        _currentPanel.Visible = false;
+    private void SetOverride(RequestPanel panel) {
+        RemoveChild(_overridePanel);
+        SetPanel(null);
+        _currentObject = null;
         _overridePanel = panel;
         AddChild(_overridePanel);
     }
@@ -37,12 +36,19 @@ public sealed class InteractPanel : Sprite {
 
     public void Update() {
         if (_overridePanel != null) {
-            return;
+            _overridePanel.Update();
+            if (!_overridePanel.IsOver) {
+                return;
+            }
+
+            RemoveChild(_overridePanel);
+            _overridePanel = null;
         }
 
         if (!EntityUtils.FindClosestInteractableInRadius(Map.LocalPlayer.Position, 1f, out var obj)) {
             _currentObject = null;
             SetPanel(_partyPanel);
+            _partyPanel.Update();
             return;
         }
 
@@ -81,6 +87,10 @@ public sealed class InteractPanel : Sprite {
             "ClosedVaultChest" => true,
             "ClosedGiftChest" => true,
             "CharacterChanger" => true,
+            "GuildRegister" => true,
+            "GuildBoard" => true,
+            "GuildChronicle" => true,
+            "NameChanger" => true,
             _ => false
         };
     }
@@ -96,6 +106,10 @@ public sealed class InteractPanel : Sprite {
             "GuildHallPortal" => new GuildHallPortalPanel(entity),
             "ReskinVendor" => new WardrobePanel(),
             "CharacterChanger" => new CharacterChangerPanel(),
+            "GuildRegister" => new GuildRegisterPanel(),
+            "GuildBoard" => new GuildBoardPanel(),
+            "GuildChronicle" => new GuildChroniclePanel(),
+            "NameChanger" => new NameChangerPanel(),
             "ClosedGiftChest" => new TextPanel("Gift chest is empty"),
             "Merchant" or "GuildMerchant" or "ClosedVaultChest" => new SellableObjectPanel((SellableObject)entity),
             _ => null

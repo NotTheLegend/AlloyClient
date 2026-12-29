@@ -1,4 +1,7 @@
-﻿namespace AlloyClient.Networking.Packets.Incoming;
+﻿using AlloyClient.Game.Components.Hud;
+using AlloyClient.Game.Objects;
+
+namespace AlloyClient.Networking.Packets.Incoming;
 
 public class TradeDone : IncomingPacket<TradeDone> {
     public int Code;
@@ -17,6 +20,8 @@ public class TradeDone : IncomingPacket<TradeDone> {
     }
 
     public override void Handle() {
+        HudView.ShowTrade.Dispatch(null);
+        Player.AddServerLine(Description);
     }
 
     public override string ToString() {

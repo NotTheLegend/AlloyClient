@@ -191,7 +191,7 @@ public sealed class Minimap : UiElement {
             return;
         }
 
-        _arrow.Rotation = Settings.CameraAngle;
+        _arrow.Rotation = Settings.CameraAngle * MathHelper.RadToDeg;
 
         var pos = Map.LocalPlayer.Position;
         var size = _size / _zoom / 2.0f;

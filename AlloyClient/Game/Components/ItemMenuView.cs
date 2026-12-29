@@ -263,7 +263,7 @@ public sealed class ItemMenuView : Overlay {
         }
 
         if (_hovered?.Item != null) {
-            TooltipManager.AddTooltip(_tooltip = new EquipmentToolTip(_hovered.Item));
+            TooltipManager.AddTooltip(_tooltip = new EquipmentToolTip(_hovered.Item, true));
         }
     }
 

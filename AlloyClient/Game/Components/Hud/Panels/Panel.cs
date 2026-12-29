@@ -27,10 +27,15 @@ public abstract class Panel : Sprite {
 
     // does the same as the interact key
     protected CutEdgeButton CreateButton(string text, int width) {
-        var button = new CutEdgeButton(text, width, 32, 19);
-        button.X = (InteractPanel.PanelWidth - width) / 2;
-        button.Y = 68;
+        var button = CreateButton(text, width, InteractPanel.PanelWidth / 2);
         button.AddEventListener(MouseEvent.LeftClick, OnInteractKey);
+        return button;
+    }
+
+    protected static CutEdgeButton CreateButton(string text, int width, int centerX) {
+        var button = new CutEdgeButton(text, width, 32, 19);
+        button.X = centerX - width / 2;
+        button.Y = 68;
         return button;
     }
 }

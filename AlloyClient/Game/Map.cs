@@ -551,6 +551,9 @@ public static class Map {
         en.OnAddedToMap(position);
     }
 
+    /// <summary> The enemy our player should go after, the server always tells us where it is. Null if there isn't any </summary>
+    public static Entity GetQuest() => LocalPlayer == null ? null : Entities.GetValueOrDefault(LocalPlayer.QuestId);
+
     public static void RemoveEntity(int id) {
         if (!Entities.Remove(id, out var en)) 
             return;

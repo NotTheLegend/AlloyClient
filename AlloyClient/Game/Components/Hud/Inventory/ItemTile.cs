@@ -17,6 +17,7 @@ namespace AlloyClient.Game.Components.Hud.Inventory;
 public sealed class ItemTile : Sprite {
 
     private const double GuessTime = 1000;
+    private const uint IncludedColor = 0xFFCD57;
 
     private static readonly ColorTransform DimColor = new(0.4f, 0.4f, 0.4f, 1f);
 
@@ -35,6 +36,12 @@ public sealed class ItemTile : Sprite {
     public readonly bool OneWay;
 
     public readonly Entity Owner;
+
+    /// <summary>
+    /// If the item is compared with the class and equipment of our player, here and in its tooltip.
+    /// Never for what other players have, or for tiles without an owner unless it's set
+    /// </summary>
+    public bool IsCompared { get => field || Owner != null && (Owner is not Player || Owner == Map.LocalPlayer); init; }
 
     public ItemDesc ItemDesc;
 
@@ -151,7 +158,7 @@ public sealed class ItemTile : Sprite {
         ItemDesc = itemDesc;
         if (ItemDesc != null && ItemDesc.ObjectType > 0) {
             _sprite.SetItem(ItemDesc);
-            _background.SetColor(Color.RGB(IsUsableByPlayer(ItemDesc) ? _bgColor : 0x5C1D1Du));
+            _background.SetColor(GetBackgroundColor());
             _slotDetail.Visible = false;
             _slotId.Visible = false;
             if (_tooltip != null) ShowTooltip(); // the mouse is still over this slot
@@ -170,6 +177,11 @@ public sealed class ItemTile : Sprite {
     public void SetTileNumber(int slot) {
         _slotId.SetText($"{slot}");
     }
+
+    /// <summary> For the items that are part of a trade </summary>
+    public void SetIncluded(bool isIncluded) => _background.SetColor(isIncluded ? Color.RGB(IncludedColor) : GetBackgroundColor());
+
+    private Color GetBackgroundColor() => Color.RGB(IsEmpty || !IsCompared || IsUsableByPlayer(ItemDesc) ? _bgColor : 0x5C1D1Du);
 
     public void SetDim(bool isDim) {
         _sprite.ColorTransformation = isDim ? DimColor : Transforms.Default;
@@ -198,7 +210,7 @@ public sealed class ItemTile : Sprite {
     }
 
     private void ShowTooltip() {
-        _tooltip = new EquipmentToolTip(ItemDesc, Owner, SlotId);
+        _tooltip = new EquipmentToolTip(ItemDesc, IsCompared, Owner, SlotId);
         TooltipManager.AddTooltip(_tooltip);
     }
 

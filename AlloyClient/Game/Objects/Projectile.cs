@@ -68,7 +68,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     private bool _hasHitPlayer;
     private bool _isOver;
 
-    public void Reset(ushort id, int dmg, float angle, Entity entity, ObjectProperties objDesc, ProjectileProperties projDesc, ProjectilePath path, Vector2 startPos, bool isServerShot = false) {
+    public void Reset(ushort id, int dmg, float angle, Entity entity, ObjectProperties objDesc, ProjectileProperties projDesc, ProjectilePath path, Vector2 startPos) {
         Path = path ?? projDesc.Path.Clone();
         Path.SetInfo(new ProjectileInfo() { LifetimeMs = Path.LifetimeMs, ProjId = id, ShootAngle = angle * MathHelper.DegToRad, StartPos = startPos});
         _position = _startPosition = startPos;
@@ -78,7 +78,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _key = new ProjectileKey(entity.ObjectId, id);
         _damage = dmg;
         _damagePlayers = entity is not Player;
-        _reportHits = entity == Map.LocalPlayer && !isServerShot;
+        _reportHits = entity == Map.LocalPlayer;
         _showDamage = entity == Map.LocalPlayer || Settings.AllyDamage;
         _texture = EntityTexture.CreateProjectile(GetTexture(objDesc.ObjectType));
         var color = ObjectLibrary.TypeToTextureData[objDesc.ObjectType].DominantColor;

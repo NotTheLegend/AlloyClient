@@ -9,8 +9,6 @@ public sealed class PlayerListItem : Container {
 
     public const int RowHeight = 32;
 
-    private const uint NameColor = 0xFCDF00;
-    private const uint GuildColor = 0xA6FF5D;
     private const uint InfoColor = 0xB3B3B3;
 
     public readonly Player Player;
@@ -30,7 +28,7 @@ public sealed class PlayerListItem : Container {
             Text = player.Name,
             FontSize = 13,
             FontType = FontType.Bold,
-            Color = Color.RGB(player.IsFellowGuild ? GuildColor : NameColor),
+            Color = Color.RGB(player.NameColor),
             GlowStyle = new GlowStyle(Color.Black, 0.5f),
             X = RowHeight + 2,
             Y = 8
