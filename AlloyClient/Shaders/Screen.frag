@@ -6,11 +6,14 @@ uniform vec2 PlayerPos;    // px, from the bottom left
 uniform float BlurRadius;  // px, 0 = off
 uniform float Gray;        // 0 = off, otherwise how bright the gray is
 uniform vec2 DarkRange;    // px from the player, where it starts to get dark and where nothing can be seen. y = 0 = off
+uniform float Drowning;    // 0 = off, otherwise how red the edges are
+uniform float MapWidth;    // px, what isn't behind the HUD
 
 out vec4 FragColor;
 
 const int BlurSamples = 48;
 const float GoldenAngle = 2.39996323;
+const vec3 DrowningColor = vec3(1.0, 55.0 / 255.0, 0.0);
 
 vec3 GetColor(vec2 px) {
     return texture(ScreenTexture, clamp(px, vec2(0.5), ScreenSize - 0.5) / ScreenSize).rgb;
@@ -37,6 +40,12 @@ void main() {
 
     if (DarkRange.y > 0.0) {
         color *= 1.0 - smoothstep(DarkRange.x, DarkRange.y, distance(px, PlayerPos));
+    }
+
+    if (Drowning > 0.0) {
+        // 1 in the corners, from the Flash client
+        float edge = length(px / vec2(MapWidth, ScreenSize.y) * 2.0 - 1.0) / sqrt(2.0);
+        color = mix(color, DrowningColor, clamp((edge - 0.608) / 0.392, 0.0, 1.0) * 0.92 * Drowning);
     }
 
     FragColor = vec4(color, 1.0);

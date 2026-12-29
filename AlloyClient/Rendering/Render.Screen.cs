@@ -14,6 +14,7 @@ public static partial class Render {
     private const float PausedGray = 1 / 3f;
     private const float DarkStart = 2f; // in tiles
     private const float DarkEnd = 5f;
+    private const float DrowningAlpha = 0.75f;
 
     private static RenderTarget _screenTarget;
     private static Sampler _screenSampler;
@@ -24,7 +25,8 @@ public static partial class Render {
         var screen = Settings.ScreenSize;
         _hasScreenEffects = screen.X > 0 && screen.Y > 0 && player != null &&
                             (player.HasConditionEffect(ConditionEffect.Drunk) || player.HasConditionEffect(ConditionEffect.Darkness) ||
-                             player.HasConditionEffect(ConditionEffect.Blind) || player.HasConditionEffect(ConditionEffect.Paused));
+                             player.HasConditionEffect(ConditionEffect.Blind) || player.HasConditionEffect(ConditionEffect.Paused) ||
+                             player.OxygenBar is >= 0 and < Player.LowOxygen);
         if (!_hasScreenEffects) {
             return;
         }
@@ -56,6 +58,9 @@ public static partial class Render {
         _shaderScreen.SetValue("BlurRadius", blur);
         _shaderScreen.SetValue("Gray", gray);
         _shaderScreen.SetValue("DarkRange", isDark ? new Vector2(DarkStart, DarkEnd) * tileSize : Vector2.Zero);
+
+        _shaderScreen.SetValue("Drowning", player.GetDrowning(time) * DrowningAlpha);
+        _shaderScreen.SetValue("MapWidth", (float)(screen.X - camera.WidthOffset));
 
         GL.Disable(EnableCap.DepthTest);
         GL.Disable(EnableCap.Blend);

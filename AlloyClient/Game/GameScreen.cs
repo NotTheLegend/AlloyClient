@@ -168,8 +168,9 @@ public sealed class GameScreen : Screen {
         var width = args.Width;
         var height = args.Height;
         
-        _hud.X = width;
-        _hud.Y = height / 2;
+        // Without an anchor, it would move whenever something doesn't fit inside of it, like long numbers in the bars
+        _hud.X = width - _hud.ScaledHudWidth;
+        _hud.Y = (int)(height - Settings.DefaultScreenHeight * Stage.ScreenScale.Y) / 2;
         _hud.Scale = Stage.ScreenScale;
 
         _chat.X = 0;

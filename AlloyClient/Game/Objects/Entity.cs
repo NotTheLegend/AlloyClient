@@ -134,6 +134,7 @@ public class Entity {
     public AtlasData CurrentTexture;
 
     private FrameAnimator _animator; // null when it has no animations
+    private int _altTexture;
 
 
     // render related stuff
@@ -198,10 +199,14 @@ public class Entity {
         Size = Properties.GetSize();
         Z = Properties.Z;
         Flying = Properties.Flying;
-        TextureData = ObjectLibrary.TypeToTextureData[type];
+        SetTextureData(ObjectLibrary.TypeToTextureData[type]);
+        InitRenderState();
+    }
+
+    private void SetTextureData(TextureData textureData) {
+        TextureData = textureData;
         CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
         _animator = TextureData.FrameAnimations == null ? null : new FrameAnimator(TextureData.FrameAnimations, CurrentTexture);
-        InitRenderState();
     }
 
     protected virtual void InitRenderState() {
@@ -654,7 +659,8 @@ public class Entity {
                 idx = time % walkPer / walkPer;
             }
 
-            texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float)idx, out attackFrame, out flipped);
+            texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float)idx, out var frame, out flipped);
+            attackFrame = frame == TextureHelper.WideFrame;
         }
         return texture;
     }
@@ -665,7 +671,20 @@ public class Entity {
         SetTexture(CurrentTexture, attackFrame);
     }
 
+    // 0 = how it normally looks
     private void SetAltTexture(int index) {
+        if (index == _altTexture) {
+            return;
+        }
+
+        _altTexture = index;
+        var textureData = ObjectLibrary.TypeToTextureData[Type];
+        if (index != 0 && !textureData.GetAltTexture(index, out textureData)) {
+            return;
+        }
+
+        SetTextureData(textureData);
+        SetTexture(CurrentTexture, false);
     }
 
     public void OnHit() {

@@ -20,8 +20,6 @@ public sealed class HudView : Sprite {
     private InteractPanel _interactPanel;
 
     public HudView() {
-        Anchor = UiAnchor.MiddleRight;
-
         var bg = new ColorRect(new ColorRectConfig {Width = HudWidth, Height = Settings.DefaultScreenHeight, Color = Color.RGB(0x363636)});
         AddChild(bg);
 

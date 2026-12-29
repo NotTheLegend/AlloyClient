@@ -123,15 +123,15 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
   - XML options: `DrawUnder`, `ShadowColor`, `DontFaceAttacks` and `BloodColor`.
   - Merchants popping in when their item changes, and random textures picked by object id (so everyone sees the same one).
   - Astrum only: a flash when enemies take damage, and a glow for legendary players.
-- **Already here:** alternate textures are loaded but not shown yet, see also `bugs.md`.
+- **Already here:** alternate textures.
 - **AS3 files:** `objects/GameObject.as`, `objects/animation/`, `engine3d/Model3D.as`, `objects/SpiderWeb.as`
 - **Files:** `AlloyClient/Game/Objects/Entity.cs`, `ModelObject.cs`, `AlloyClient/Assets/AssetParser.cs`, `ModelData.cs`
 
 ## Map backgrounds and screen overlays
 
 - **In:** both, the map loading screen only in Raccoon.
-- **Missing:** the star and nexus backgrounds behind maps, the breath bar with the red screen when drowning, the player flashing red at low HP, and Raccoon's loading screen with the map's name and difficulty.
-- **Already here:** `Map.Background` and `Player.OxygenBar` are read, but nothing uses them.
+- **Missing:** the star and nexus backgrounds behind maps, the player flashing red at low HP, and Raccoon's loading screen with the map's name and difficulty.
+- **Already here:** the breath bar with the red screen when drowning. `Map.Background` is read, but nothing uses it.
 - **AS3 files:** `background/`, `map/`, `kabam/rotmg/maploading/` (Raccoon)
 - **Files:** `AlloyClient/Game/Map.cs`, `AlloyClient/Game/Objects/Player.cs`
 

@@ -27,6 +27,7 @@ public class Player : Entity {
     
     public const int TeleportCooldownMs = 10 * 1000;
     public const float MaxSinkLevel = 18;
+    public const int LowOxygen = 20; // the screen starts to turn red
 
     private const double SinkInterval = 200; // between each level
     private const float SlideStepMs = 1000f / 60; // SlideAmount is how much speed is left after this long
@@ -108,7 +109,7 @@ public class Player : Entity {
     public string Guild;
     public int GuildRank;
 
-    public int OxygenBar;
+    public int OxygenBar = -1; // up to 100, -1 in maps where it isn't needed
 
     public int HealthStackCount;
     public int MagicStackCount;
@@ -145,6 +146,7 @@ public class Player : Entity {
     
     private NameTag _nameTag;
     private StatBar _mpBar;
+    private StatBar _oxygenBar;
     
     public AtlasData DyeTextureR { get; private set; }
     public AtlasData DyeTextureG { get; private set; }
@@ -157,6 +159,7 @@ public class Player : Entity {
 
         _nameTag = new NameTag(Name);
         _mpBar = new StatBar(Color.RGB(0x6084E0));
+        _oxygenBar = new StatBar(Color.RGB(0x26CAFF));
     }
 
     protected override void OnNameChanged(string name) => _nameTag.SetName(name);
@@ -180,6 +183,22 @@ public class Player : Entity {
             _mpBar.Draw(pos, info, heightOffset, targets, time);
             heightOffset += _mpBar.Height;
         }
+
+        if (OxygenBar >= 0) {
+            _oxygenBar.Background = Color.RGB((uint)(0x11 + (0xFF - 0x11) * GetDrowning(time)) << 16 | 0x1111); // blinks red
+            _oxygenBar.SetFill(Math.Min(OxygenBar / 100f, 1f));
+            _oxygenBar.Draw(pos, info, heightOffset, targets, time);
+            heightOffset += _oxygenBar.Height;
+        }
+    }
+
+    /// <summary> How red the screen has to be, it blinks more the less oxygen is left </summary>
+    public float GetDrowning(double time) {
+        if (OxygenBar is < 0 or >= LowOxygen) {
+            return 0f;
+        }
+
+        return (LowOxygen - OxygenBar) / (float)LowOxygen * (float)Math.Abs(Math.Sin(time / 300));
     }
 
     public override void Draw(List<EntityVertexData> targets, double time) {
@@ -435,10 +454,11 @@ public class Player : Entity {
             idx = time % walkPer / walkPer;
         }
 
-        var texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float) idx, out attackFrame, out flipped);
+        var texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float) idx, out var frame, out flipped);
+        attackFrame = frame == TextureHelper.WideFrame;
 
         if (TextureData.HasMaskData) {
-            RenderState.SetMask(TextureData.MaskTextures.TextureFromFacing(FacingAngle, action, (float) idx, out _, out _));
+            RenderState.SetMask(TextureData.MaskTextures.FramesFromFacing(FacingAngle, out _)[frame]);
         }
 
         return texture;
