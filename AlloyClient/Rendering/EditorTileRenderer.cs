@@ -402,7 +402,7 @@ public sealed class EditorTileRenderer {
         entity.Show(_matrix);
 
         entities[GetIndexInChunk(position)] = entity;
-        _storage.Add(entity);
+        _storage.Add(entity, entity.Position);
         Map.ConnectedObjectsChanged |= entity is ConnectedObject;
     }
 
@@ -421,7 +421,7 @@ public sealed class EditorTileRenderer {
         Map.ConnectedObjectsChanged = _haveConnectedChanged && time >= _nextConnectedUpdate;
         if (Map.ConnectedObjectsChanged) {
             _haveConnectedChanged = false;
-            _nextConnectedUpdate = time + Math.Max(_storage[ModelType.Connected].Count / ConnectedPerMs, _pending.Count > 0 ? ConnectedUpdateTime : 0);
+            _nextConnectedUpdate = time + Math.Max(_storage.Connected.Count / ConnectedPerMs, _pending.Count > 0 ? ConnectedUpdateTime : 0);
         }
     }
 
@@ -452,11 +452,7 @@ public sealed class EditorTileRenderer {
         if (gameCamera.Matrix != _matrix) {
             _matrix = gameCamera.Matrix;
             if (isDetailed) {
-                foreach (var entities in _storage.Types) {
-                    foreach (var entity in entities) {
-                        entity.Show(_matrix);
-                    }
-                }
+                _storage.ShowAll(_matrix);
             }
         }
 

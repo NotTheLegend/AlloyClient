@@ -184,6 +184,28 @@ public static partial class Render {
         _entityDataBuffer.BindToIndex(0);
     }
 
+    /// <summary> They're opaque, so they don't have to be sorted. Has to be after <see cref="StartDrawEntity"/> </summary>
+    public static void StartDrawWalls() {
+        GL.DepthMask(true);
+        GL.DepthFunc(DepthFunction.Less);
+        GL.Disable(EnableCap.Blend);
+        GL.ColorMask(true, true, true, false); // same as the opaque pass of the other entities
+        _shaderObject.SetValue("RenderPass", 0);
+    }
+
+    public static void DrawWalls(StorageBuffer<EntityVertexData> walls, int count) {
+        walls.BindToIndex(0);
+        GL.DrawArrays(PrimitiveType.Triangles, 0, count * 6);
+        LastDrawCountEntities += count;
+    }
+
+    public static void EndDrawWalls() {
+        GL.DepthFunc(DepthFunction.Lequal);
+        GL.Enable(EnableCap.Blend);
+        GL.ColorMask(true, true, true, true);
+        _entityDataBuffer.BindToIndex(0);
+    }
+
     private static ulong[] _depthKeys = [];
     private static ulong[] _depthKeysTemp = [];
 

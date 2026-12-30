@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using AlloyClient.Assets;
+using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.Rendering;
 using AlloyClient.Rendering.VertexData;
 
@@ -24,6 +26,9 @@ public sealed class Wall(int height) : Entity {
 
     /// <summary> Has holes, like the ones made of spider webs. What's behind or under it can be seen </summary>
     public bool IsSeeThrough => _isSeeThrough ??= HasHoles(_sideTexture) || HasHoles(_topTexture);
+
+    /// <summary> Drawn together with the rest of its chunk, unless it changes all the time. See <see cref="WallChunkRenderer"/> </summary>
+    public bool IsOnGpu => Scenery != null && !IsAnimated;
 
     private readonly MapTile[] _neighbors = new MapTile[FaceSides.Length]; // same order, null outside the map
     private Vector2i? _neighborsOf; // the tile they were looked up from
@@ -67,6 +72,27 @@ public sealed class Wall(int height) : Entity {
         RenderInfo.SortId = 0.5f + 0.4f * pos.Y + DepthOffset;
     }
 
+    public override void UpdateStats(StatData[] statData, int offset, int count) {
+        var size = Size;
+        var texture = _sideTexture;
+        var wasAnimated = IsAnimated;
+        base.UpdateStats(statData, offset, count);
+
+        if (Size != size || IsAnimated != wasAnimated || !IsAnimated && !_sideTexture.Equals(texture)) {
+            OnLookChanged();
+        }
+    }
+
+    /// <summary> Uploads it again, and the walls next to it: what they show depends on this one </summary>
+    public void OnLookChanged() {
+        Scenery?.SetWallsDirty();
+        foreach (var side in FaceSides) {
+            if (Map.LookupTile(new Vector2i((int)X, (int)Y) + side, out var tile)) {
+                (tile.OccupiedObject as Wall)?.Scenery?.SetWallsDirty();
+            }
+        }
+    }
+
     /// <summary> Has to be called when the tiles around it aren't the same ones anymore </summary>
     public void ResetNeighbors() => _neighborsOf = null;
 
@@ -92,6 +118,21 @@ public sealed class Wall(int height) : Entity {
     }
 
     public override void Draw(List<EntityVertexData> targets, double time) {
+        if (!IsOnGpu) {
+            AddFaces(targets);
+        }
+    }
+
+    /// <summary> These don't depend on the camera, the shader finds out their depth </summary>
+    public void AddStaticFaces(List<EntityVertexData> targets) {
+        var start = targets.Count;
+        AddFaces(targets);
+        foreach (ref var face in CollectionsMarshal.AsSpan(targets)[start..]) {
+            face.SetGroundDepth(DepthOffset);
+        }
+    }
+
+    private void AddFaces(List<EntityVertexData> targets) {
         var corner = new Vector3(TileCorner, Z); // the shader builds the faces from the tile's corner
 
         RenderState.SetInfo(RenderInfo);

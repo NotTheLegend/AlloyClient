@@ -216,13 +216,15 @@ public static class Map {
         _cameraChunk = GetChunk(camera.Position);
 
         using (AlloyTrace.Measure(ClientEvents.Entities)) {
-            foreach (var (objectId, entity) in Entities) {
-                if (entity != LocalPlayer && entity != CameraTarget.Entity && !entity.Update(time, dt)) { // those are already up to date
-                    RemoveEntity(objectId);
-                    //Entities.Remove(objectId);
-                }
+            UpdateEntities(EntityStorage.Dynamic, time, dt, in camera.Matrix);
 
-                entity.UpdateVisibility(in camera.Matrix);
+            // Nothing happens to static ones that can't be seen, they'll be up to date once the camera gets there
+            for (var y = -ViewRadiusY; y <= ViewRadiusY; y++) {
+                for (var x = -ViewRadiusX; x <= ViewRadiusX; x++) {
+                    if (EntityStorage.TryGetChunk(_cameraChunk + new Vector2i(x, y), out var chunk)) {
+                        UpdateEntities(chunk.Entities, time, dt, in camera.Matrix);
+                    }
+                }
             }
         }
 
@@ -253,6 +255,16 @@ public static class Map {
                 Projectiles[i] = Projectiles[idx];
                 Projectiles.RemoveAt(idx);
             }
+        }
+    }
+
+    private static void UpdateEntities(HashSet<Entity> entities, double time, double dt, in Matrix4 matrix) {
+        foreach (var entity in entities) { // removing them meanwhile is fine
+            if (entity != LocalPlayer && entity != CameraTarget.Entity && !entity.Update(time, dt)) { // those are already up to date
+                RemoveEntity(entity.ObjectId);
+            }
+
+            entity.UpdateVisibility(in matrix);
         }
     }
 
@@ -315,6 +327,10 @@ public static class Map {
 
         LastGameTime = gameTime;
 
+        using (AlloyTrace.Measure(ClientEvents.FindVisible)) {
+            storage.FindVisible(firstChunk, chunks.Width, chunks.Height);
+        }
+
         chunks.Draw(Tiles, firstChunk);
 
         #region Ground objects
@@ -323,9 +339,7 @@ public static class Map {
         using (AlloyTrace.Measure(ClientEvents.GroundObjects)) {
             RenderTargets.Clear();
             foreach (var entity in storage[ModelType.PbTile]) {
-                if (entity.Visible) {
-                    entity.Draw(RenderTargets, gameTime.TotalMs);
-                }
+                entity.Draw(RenderTargets, gameTime.TotalMs);
             }
 
             Render.StartDrawEntity();
@@ -341,9 +355,7 @@ public static class Map {
 
             if (Settings.Shadows) {
                 foreach (var entity in storage[ModelType.PbObject]) {
-                    if (entity.Visible) {
-                        entity.DrawShadow();
-                    }
+                    entity.DrawShadow();
                 }
 
                 foreach (var projectile in Projectiles) {
@@ -374,19 +386,16 @@ public static class Map {
         using (AlloyTrace.Measure(ClientEvents.Models)) {
             Render.StartDrawModel();
 
-            for (var i = 0; i < storage.Types.Length; i++) {
+            for (var i = 0; i < (int)ModelType.Count; i++) {
                 var type = (ModelType)i;
-                var list = storage.Types[i];
+                var list = storage[type];
                 if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected || Render.IsTranslucent(type)) continue;
 
                 Render.SetEntityModel(type);
 
                 foreach (var entity in list) {
-                    if (entity.Visible) {
-                        entity.Draw(RenderTargets, gameTime.TotalMs);
-                        Render.LastDrawCountEntities++;
-                    }
-
+                    entity.Draw(RenderTargets, gameTime.TotalMs);
+                    Render.LastDrawCountEntities++;
                 }
 
                 Render.FlushBufferModel();
@@ -402,13 +411,12 @@ public static class Map {
         GL.Disable(EnableCap.CullFace);
         
         Render.StartDrawEntity();
+        chunks.Walls.Draw(storage, firstChunk);
         
         using (AlloyTrace.Measure(ClientEvents.Sprites)) {
             foreach (var entity in storage[ModelType.PbObject]) {
-                if (entity.Visible) {
-                    entity.Draw(RenderTargets, gameTime.TotalMs);
-                    entity.Effect?.Draw(RenderTargets, in camera.DepthMatrix);
-                }
+                entity.Draw(RenderTargets, gameTime.TotalMs);
+                entity.Effect?.Draw(RenderTargets, in camera.DepthMatrix);
             }
 
             foreach (var projectile in Projectiles) {
@@ -435,7 +443,7 @@ public static class Map {
     private static void DrawTranslucentModels(in GameTime gameTime, RenderStorage storage) {
         Render.StartDrawTranslucentModel();
 
-        for (var i = 0; i < storage.Types.Length; i++) {
+        for (var i = 0; i < (int)ModelType.Count; i++) {
             var type = (ModelType)i;
             if (!Render.IsTranslucent(type)) {
                 continue;
@@ -443,11 +451,9 @@ public static class Map {
 
             Render.SetEntityModel(type);
 
-            foreach (var entity in storage.Types[i]) {
-                if (entity.Visible) {
-                    entity.Draw(RenderTargets, gameTime.TotalMs);
-                    Render.LastDrawCountEntities++;
-                }
+            foreach (var entity in storage[type]) {
+                entity.Draw(RenderTargets, gameTime.TotalMs);
+                Render.LastDrawCountEntities++;
             }
 
             Render.FlushBufferModel();
@@ -461,8 +467,8 @@ public static class Map {
         ConnectedObjectsChanged = false;
         ConnectedVertices.Clear();
 
-        foreach (var entity in storage[ModelType.Connected]) {
-            ((ConnectedObject)entity).AddVertices(ConnectedVertices);
+        foreach (var entity in storage.Connected) {
+            entity.AddVertices(ConnectedVertices);
         }
 
         Render.SetConnectedData(ConnectedVertices);
@@ -513,6 +519,7 @@ public static class Map {
         }
 
         ConnectedObjectsChanged |= tile.OccupiedObject is ConnectedObject; // sides next to unknown tiles are black
+        (tile.OccupiedObject as Wall)?.Scenery?.SetWallsDirty(); // same
         Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
     }
 
@@ -541,6 +548,7 @@ public static class Map {
                 if (LookupTile(x + offsetX, y + offsetY, out var tile)) {
                     tile.SetWall(-offsetX, -offsetY, isWall);
                     ConnectedObjectsChanged |= tile.OccupiedObject is ConnectedObject; // and sides next to walls
+                    (tile.OccupiedObject as Wall)?.Scenery?.SetWallsDirty(); // same
                     Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
 
                     if (tile.IsComposite || offsetX == 0 && offsetY == 0) { // its own tile could have stopped being one
@@ -567,7 +575,7 @@ public static class Map {
         if (!Entities.TryAdd(en.ObjectId, en))
             return;
 
-        EntityStorage.Add(en);
+        EntityStorage.Add(en, new Vector2(position.X, position.Y));
         ConnectedObjectsChanged |= en is ConnectedObject;
 
         if (en is Player p) {
@@ -579,6 +587,7 @@ public static class Map {
             InteractiveObjects.TryAdd(en.ObjectId, en);
 
         en.OnAddedToMap(position);
+        (en as Wall)?.OnLookChanged(); // could be replacing another one, with a different height
     }
 
     /// <summary> The enemy our player should go after, the server always tells us where it is. Null if there isn't any </summary>
@@ -594,6 +603,7 @@ public static class Map {
         EntityStorage.Remove(en);
         ConnectedObjectsChanged |= en is ConnectedObject;
         en.OnRemovedFromMap();
+        (en as Wall)?.OnLookChanged();
     }
 
     public static void AddProjectile(Projectile proj) {
@@ -663,24 +673,4 @@ public static class Map {
         LocalPlayer = player;
         GameScreen.GameSprite.CreatePlayerDependentAssets();
     }
-}
-
-public class RenderStorage {
-    public readonly HashSet<Entity>[] Types = new HashSet<Entity>[(int)ModelType.Count];
-
-    public HashSet<Entity> this[ModelType modelType] => Types[(int)modelType];
-    
-    public RenderStorage() {
-        for (var i = 0; i < Types.Length; i++)
-            Types[i] = new HashSet<Entity>();
-    }
-
-    public void Clear() {
-        for (var i = 0; i < Types.Length; i++)
-            Types[i].Clear();
-    }
-    
-    public void Add(Entity entity) => Types[(int)entity.ModelType].Add(entity);
-
-    public void Remove(Entity entity) => Types[(int)entity.ModelType].Remove(entity);
 }

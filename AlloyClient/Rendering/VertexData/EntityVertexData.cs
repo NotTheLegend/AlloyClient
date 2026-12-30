@@ -11,7 +11,7 @@ public struct EntityVertexData : IBufferData<EntityVertexData>, IComparable<Enti
 
     public float SortId => Info.Z;
 
-    private Vector4 _position; // xyz, padding
+    private Vector4 _position; // xyz, w = 1 if the shader has to find out the depth
     private Vector4 Scale;
     private Vector4 Rotation;
     private Vector4 Info; // (type, shade, sort, alpha)
@@ -37,6 +37,13 @@ public struct EntityVertexData : IBufferData<EntityVertexData>, IComparable<Enti
 
     public void SetPosition(Vector3 position) => _position.Xyz = position;
     
+    /// <summary> Only for walls. Their depth comes from the middle of their tile, so it's still right after the camera moves </summary>
+    /// <param name="offset"> On top of that </param>
+    public void SetGroundDepth(float offset) {
+        _position.W = 1;
+        Info.Z = offset;
+    }
+
     public void SetSink(float sinkTexels) => TextureInfo.W = BitConverter.SingleToInt32Bits(sinkTexels);
 
     public void SetScale(Vector4 data) => Scale = data;

@@ -20,11 +20,13 @@ public enum ClientEvents {
     Effects, // the ones that aren't part of an entity
 
     // Draw, every frame
+    FindVisible, // which entities the next ones have to go through
     Tiles,
     GroundObjects,
     Shadows,
     Models, // also connected walls
-    Sprites, // only collects them, the next two do the rest. Walls are part of it
+    Walls,
+    Sprites, // only collects them, the next two do the rest. Animated walls are part of it
     SortSprites,
     FlushSprites, // upload and draw calls
 
@@ -32,6 +34,7 @@ public enum ClientEvents {
     Particles,
     UploadTiles, // once for each chunk, inside of Tiles
     UploadConnected, // inside of Models
+    UploadWalls, // once for each chunk, inside of Walls
     UploadMinimap, // once for each chunk
     ScreenEffects
 }

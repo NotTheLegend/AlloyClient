@@ -9,8 +9,10 @@ public sealed class TileChunkRenderer {
 
     private const int TileVertices = 6;
 
-    private readonly int _width; // in chunks
-    private readonly int _height;
+    public readonly int Width; // in chunks
+    public readonly int Height;
+    public readonly WallChunkRenderer Walls; // of the same chunks
+
     private readonly int _topStart; // tops go after everything else
 
     private readonly StorageBuffer<TileData> _buffer;
@@ -24,8 +26,9 @@ public sealed class TileChunkRenderer {
     private int _topDraws;
 
     public TileChunkRenderer(int width, int height) {
-        _width = width;
-        _height = height;
+        Width = width;
+        Height = height;
+        Walls = new WallChunkRenderer(width, height);
 
         var slots = width * height;
         _topStart = slots * TileMap.ChunkRenderSize;
@@ -39,7 +42,7 @@ public sealed class TileChunkRenderer {
     }
 
     private int GetSlot(Vector2i coords) {
-        return Mod(coords.X, _width) + Mod(coords.Y, _height) * _width;
+        return Mod(coords.X, Width) + Mod(coords.Y, Height) * Width;
         static int Mod(int value, int size) => (value % size + size) % size;
     }
 
@@ -53,7 +56,7 @@ public sealed class TileChunkRenderer {
         var tileCount = 0;
 
         for (var i = 0; i < _slotVersions.Length; i++) {
-            var coords = firstChunk + new Vector2i(i % _width, i / _width);
+            var coords = firstChunk + new Vector2i(i % Width, i / Width);
             if (!tiles.TryGetChunk(coords, out var chunk)) {
                 continue;
             }
@@ -99,5 +102,8 @@ public sealed class TileChunkRenderer {
     /// <summary> What's over the entities, from the last <see cref="Draw"/> </summary>
     public void DrawTops() => Render.DrawTopChunks(_buffer, _topFirst.AsSpan(0, _topDraws), _topCount.AsSpan(0, _topDraws));
 
-    public void Delete() => _buffer.Delete();
+    public void Delete() {
+        _buffer.Delete();
+        Walls.Delete();
+    }
 }

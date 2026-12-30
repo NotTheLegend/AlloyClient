@@ -21,7 +21,7 @@ const float TypeGround = 7.0;
 
 // Matches EntityVertexData
 struct InstanceData {
-    vec4 Position;     // w is padding
+    vec4 Position;     // w = 1 if the sort id is only an offset, for walls that stay on the GPU while the camera moves
     vec4 Scale;        // xy = size, zw = offset of the center. Walls: x = face, y = 1 if blacked out, z = scale
     vec4 Rotation;     // x = sin, y = cos, z = scale of the whole quad, w = 1 if flipped, otherwise -1
     vec4 Info;         // EntityVertexInfo: x = type, y = shade, z = sort id, w = alpha
@@ -233,6 +233,10 @@ void main() {
     vsOutput.MaskLayers = data.MaskLayers;
 
     if (type == TypeWall) {
+        if (data.Position.w > 0.5) { // same as Wall.UpdateDepth
+            sortId += 0.5 + 0.4 * (vec4(data.Position.xy + 0.5, 0, 1) * FullMatrix).y;
+        }
+
         DrawWall(vertex, int(data.Scale.x), data.Scale.y > 0.5, data.Position.xyz, data.Scale.z, sortId);
     } else if (type == TypeGround) {
         DrawGround(vertex, data.Position.xyz);

@@ -25,7 +25,7 @@ public class FountainEffect : ParticleEffect {
     }
     
     public override bool Update(double time, double dt) {
-        if (_lastUpdate < 0) _lastUpdate = Math.Max(0, time - 400);
+        _lastUpdate = Math.Max(_lastUpdate, Math.Max(0, time - 400)); // also when it wasn't updated for a while, nothing is while it's far away
         
         var count = (int)(time / 50);
         var start = (int)(_lastUpdate / 50);

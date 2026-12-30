@@ -83,7 +83,13 @@ public class Entity {
     protected float SizeRatio => Size / _normalSize;
 
     /// <summary> Static ones that aren't where they were at first, they don't have to line up with the tiles anymore </summary>
-    protected bool HasMoved;
+    protected bool HasMoved { get; private set; }
+
+    /// <summary> Always stays in the same place, so it can be kept by chunk. See <see cref="RenderStorage"/> </summary>
+    public bool IsScenery => Properties.Static && !HasMoved;
+
+    /// <summary> Where the storage has it, null if it isn't there or it can move </summary>
+    public SceneryChunk Scenery;
 
     protected Vector2 TileCorner => HasMoved ? Position - new Vector2(0.5f) : new Vector2((int)X, (int)Y);
 
@@ -145,6 +151,7 @@ public class Entity {
     public AtlasData CurrentTexture;
 
     private FrameAnimator _animator; // null when it has no animations
+    protected bool IsAnimated => _animator != null;
     private int _altTexture;
 
 
@@ -437,10 +444,22 @@ public class Entity {
         return HasConditionEffect(ConditionEffect.Curse) ? CursedColor : Flash.Pack(time);
     }
 
+    private void SetMoved() {
+        if (HasMoved) {
+            return;
+        }
+
+        HasMoved = true;
+        Map.EntityStorage.MakeDynamic(this);
+    }
+
     /// <returns> Whether it's moving </returns>
     private bool UpdatePosition() {
         if (this == CameraTarget.Controlled) { // the server moves it to where our player is, there's no need to wait for that
-            HasMoved = Properties.Static;
+            if (Properties.Static) {
+                SetMoved();
+            }
+
             MovementVector = Map.LocalPlayer.MovementVector;
             MoveTo(Map.LocalPlayer.X, Map.LocalPlayer.Y);
             return MovementVector != Vector2.Zero;
@@ -533,7 +552,9 @@ public class Entity {
             return;
         }
 
-        HasMoved |= Properties.Static && Vector2.DistanceSquared(position, _glide.To) > 0.0001f;
+        if (Properties.Static && Vector2.DistanceSquared(position, _glide.To) > 0.0001f) {
+            SetMoved();
+        }
 
         var time = PlayerTimeline.Now;
         if (time > _glide.StartTime) { // more than one tick can be handled at the same time
