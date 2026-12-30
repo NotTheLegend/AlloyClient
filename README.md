@@ -12,8 +12,12 @@ It is built from scratch on top of OpenTK, with its own audio engine, content pi
 
 ## Progress
 > [!WARNING]
-> **Very unfinished**\
-**Use at your own risk, I can & will push breaking changes at anytime**
+> **Still in development**\
+> The main parts of the game are in: realms, dungeons, abilities, trading, guilds, parties and a map editor.
+> What's planned next is in [TODO.md](./TODO.md).
+>
+> Updates can include breaking changes. If you're making your own game with it, work on your own fork or branch, and always
+> update the client and the server together.
 
 ### Modules (`Alloy.*`)
 - info can be found [Here](./README_MODULES.md)
@@ -27,6 +31,25 @@ It is built from scratch on top of OpenTK, with its own audio engine, content pi
 ### Run Requirements
 - [.NET 10 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 - OpenGL 4.6 support
+
+### Build & Run
+<!-- TODO: link the setup video here -->
+The client needs [Alloy Server](https://github.com/Zolmex/alloy-server) running to log in and play. Its README explains how to start it.
+
+```pwsh
+# 1. Clone it, in the same folder as alloy-server
+git clone https://github.com/NotTheLegend/AlloyClient.git
+
+# 2. Build the whole solution, not only the AlloyClient project
+cd AlloyClient
+dotnet build AlloyTk.sln
+
+# 3. Start the client from the folder it was built in
+cd AlloyClient/bin/Debug/net10.0
+./AlloyClient
+```
+
+Building also converts the fonts, models and images that the client loads. That's the step that needs Wine on Linux.
 
 # Credits
 #### Lead Developers
