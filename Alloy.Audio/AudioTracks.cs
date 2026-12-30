@@ -10,6 +10,7 @@ internal abstract class Track : IPoolable {
     protected double StopTime;
     protected float Volume = 1f;
     protected float LastVolume = -1f;
+    protected float NormalGain = 1f;
 
     private float _fadeFrom;
     private float _fadeTo;
@@ -39,7 +40,7 @@ internal abstract class Track : IPoolable {
     }
 
     public void UpdateGain(double time, float channelVolume) {
-        var volume = Volume * channelVolume * GetFadeGain(time);
+        var volume = Volume * NormalGain * channelVolume * GetFadeGain(time);
         if (!volume.Equals(LastVolume)) {
             LastVolume = volume;
             AL.Sourcef(Source, SourcePNameF.Gain, volume);
@@ -52,6 +53,7 @@ internal abstract class Track : IPoolable {
         StopTime = -1d;
         Volume = 1f;
         LastVolume = -1f;
+        NormalGain = 1f;
         _fadeTo = 0f;
         _fadeDuration = 0d;
     }
@@ -102,6 +104,8 @@ internal class StaticTrack : Track {
 internal class StreamTrack : Track {
     
     private const int NumBuffers = 4;
+    private const float UnknownGain = 0.6f; // about right for most songs, until it's measured
+    private const float GainStep = 0.005f; // per update, slow enough to not be noticed
     private readonly int[] _buffers = new int[4];
     
     private StreamBuffer _stream;
@@ -119,6 +123,7 @@ internal class StreamTrack : Track {
         Source = source;
         _stream = stream;
         _loop = state == AudioState.Loop;
+        NormalGain = _stream.NormalGain.IsCompletedSuccessfully ? _stream.NormalGain.Result : UnknownGain;
         
         _bytesPerFrame = _stream.Vorbis.Channels * sizeof(short);
         _format = InternalUtils.GetChannelFormat(_stream.Vorbis.Channels);
@@ -134,6 +139,9 @@ internal class StreamTrack : Track {
             return false;
         }
         
+        if (_stream.NormalGain.IsCompletedSuccessfully) {
+            NormalGain += Math.Clamp(_stream.NormalGain.Result - NormalGain, -GainStep, GainStep);
+        }
         UpdateGain(time, channelVolume);
         
         var state = (SourceState)AL.GetSourcei(Source, SourceGetPNameI.SourceState);

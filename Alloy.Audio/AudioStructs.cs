@@ -132,7 +132,8 @@ internal class StaticBuffer(int id) {
     public int ActiveCount;
 }
 
-internal class StreamBuffer(string filePath, Vorbis vorbis) {
+internal class StreamBuffer(string filePath, Vorbis vorbis, Task<float> normalGain) {
     public readonly string FilePath = filePath;
     public readonly Vorbis Vorbis = vorbis;
+    public readonly Task<float> NormalGain = normalGain; // makes every song equally loud, takes a moment to measure
 }

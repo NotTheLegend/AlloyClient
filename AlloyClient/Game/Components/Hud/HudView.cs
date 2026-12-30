@@ -31,6 +31,8 @@ public sealed class HudView : Sprite {
     public HudView() {
         ShowTrade.Set(SetTrade);
 
+        AddChild(new HudShadow(Settings.DefaultScreenHeight) { X = -HudShadow.ShadowWidth });
+
         var bg = new ColorRect(new ColorRectConfig {Width = HudWidth, Height = Settings.DefaultScreenHeight, Color = Color.RGB(0x363636)});
         AddChild(bg);
 
