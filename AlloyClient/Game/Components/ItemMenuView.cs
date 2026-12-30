@@ -83,8 +83,8 @@ public sealed class ItemMenuView : Overlay {
         OfType("Prisms", ItemConstants.PrismType),
         OfType("Scepters", ItemConstants.ScepterType),
         OfType("Stars", ItemConstants.ShurikenType),
-        OfType("Wakizashis", 27),
-        OfType("Lutes", 28)
+        OfType("Wakizashis", ItemConstants.WakizashiType),
+        OfType("Lutes", ItemConstants.LuteType)
     ];
 
     // Indexed by BagType, named after what the bags look like
@@ -120,7 +120,7 @@ public sealed class ItemMenuView : Overlay {
     private static bool HasCooldown => !GlobalData.TryGet<AccountData>(out var account) || !account.Admin;
 
     public ItemMenuView() {
-        AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, 12)).Resize(ViewWidth, ViewHeight);
+        AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, new DropShadow(16))).Resize(ViewWidth, ViewHeight);
         AddChild(new SimpleText(new TextConfig {
             Text = "Items", Y = 5, FontSize = 22, FontType = FontType.Bold, Color = Color.RGB(0xB6B6B6), MaxWidth = ViewWidth, Layout = new TextLayout(TextAlign.Center)
         }));
@@ -263,7 +263,7 @@ public sealed class ItemMenuView : Overlay {
         }
 
         if (_hovered?.Item != null) {
-            TooltipManager.AddTooltip(_tooltip = new EquipmentToolTip(_hovered.Item));
+            TooltipManager.AddTooltip(_tooltip = new EquipmentToolTip(_hovered.Item, true));
         }
     }
 
@@ -320,7 +320,7 @@ public sealed class ItemMenuView : Overlay {
                 return;
             }
 
-            _icon.SetTexture(TextureHelper.FromGameAtlas(item.ObjectType));
+            _icon.SetItem(item);
             _tierText.Visible = TierTag.IsShownFor(item);
             if (_tierText.Visible) {
                 var (tag, color) = TierTag.Get(item);

@@ -101,6 +101,7 @@ internal class InternalAudioEngine {
     private readonly Dictionary<TrackLookup, Track> _tracks = [];
     private readonly Dictionary<string, StaticBuffer> _staticBuffers = [];
     private readonly Dictionary<string, StreamBuffer> _vorbisBuffer = [];
+    private readonly Dictionary<string, Task<float>> _normalGains = []; // kept when the cache is cleared, they're slow to measure
     private readonly HashSet<string> _unplayable = []; // only tried and logged once
 
     public InternalAudioEngine(ILogger log, string localContentPath, bool isOpenAlSoft, CancellationToken cancelToken) {
@@ -385,13 +386,27 @@ internal class InternalAudioEngine {
             } else {
                 var pinnedData = GC.AllocateUninitializedArray<byte>(fileData.Length, true); // the decoder keeps a pointer to it
                 fileData.CopyTo(pinnedData, 0);
-                _vorbisBuffer[filePath] = new StreamBuffer(filePath, Vorbis.FromMemory(pinnedData));
+                _vorbisBuffer[filePath] = new StreamBuffer(filePath, Vorbis.FromMemory(pinnedData), GetNormalGain(filePath, pinnedData));
             }
             return true;
         } catch (Exception e) { // the decoder throws when it can't read something
             _log.LogWarning($"Failed to load {path}, {e.Message}");
             return false;
         }
+    }
+
+    private Task<float> GetNormalGain(string filePath, byte[] pinnedData) {
+        if (!_normalGains.TryGetValue(filePath, out var gain)) {
+            _normalGains[filePath] = gain = Task.Run(() => {
+                try {
+                    return LoudnessMeter.MeasureGain(pinnedData);
+                } catch (Exception e) {
+                    _log.LogWarning($"Failed to measure the volume of {filePath}, {e.Message}");
+                    return 1f;
+                }
+            });
+        }
+        return gain;
     }
 
     private static StaticBuffer LoadStaticBuffer(byte[] fileData) {

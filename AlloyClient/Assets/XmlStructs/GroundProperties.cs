@@ -12,6 +12,7 @@ public class GroundProperties {
     public readonly int MaxDamage;
     public readonly bool Push;
     public readonly GroundAnimate Animate;
+    public readonly GroundAnimate TopAnimate;
     public readonly int BlendPriority;
     public readonly int CompositePriority;
     public readonly float Speed;
@@ -35,6 +36,7 @@ public class GroundProperties {
         MaxDamage = e.GetValue("MaxDamage", 0);
         Push = e.HasElement("Push");
         Animate = e.HasElement("Animate") ? new GroundAnimate(e.Element("Animate")) : new GroundAnimate();
+        TopAnimate = e.HasElement("TopAnimate") ? new GroundAnimate(e.Element("TopAnimate")) : new GroundAnimate();
         BlendPriority = e.GetValue<int>("BlendPriority");
         CompositePriority = e.GetValue<int>("CompositePriority");
         Speed = e.GetValue("Speed", 1f);

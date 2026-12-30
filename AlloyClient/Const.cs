@@ -11,6 +11,9 @@ public static class Const {
     public const ushort VaultChest = 0x0504; // what you get for buying a closed one
     public const string NexusName = "Nexus"; // names of the worlds in MapInfo
     public const string VaultName = "Vault";
+    public const string ClothBazaarName = "Cloth Bazaar";
+    public const string GuildHallName = "Guild Hall";
+    public const string DavyJonesName = "DavyJones";
     public const int MaxPotions = 6; // how many fit in the hp and mp slot
     public const int MaxLevel = 20; // no more xp from here on, only fame
     public const int EquipmentSlots = 4; // the inventory slots start after them

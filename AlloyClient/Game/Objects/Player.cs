@@ -5,11 +5,14 @@ using AlloyClient.Networking;
 using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Packets.Outgoing;
 using AlloyClient.Networking.Structs.DataObjects;
+using AlloyClient.ParticleEffects;
+using AlloyClient.Ui.Character;
 using System.Collections.Generic;
 using System.Linq;
 using AlloyClient.Data;
 using AlloyClient.Rendering;
 using AlloyClient.Game.Objects.Components;
+using AlloyClient.Game.Objects.Util;
 using AlloyClient.Rendering.VertexData;
 using AlloyClient.Utils;
 using Alloy.Engine;
@@ -25,6 +28,16 @@ public class Player : Entity {
     
     public const int TeleportCooldownMs = 10 * 1000;
     public const float MaxSinkLevel = 18;
+    public const uint PartyNameColor = 0xB478FF; // same as the party chat
+    public const int LowOxygen = 20; // the screen starts to turn red
+
+    private const float LowHpPart = 0.2f;
+
+    private const uint GuildNameColor = 0xA6FF5D;
+    private const uint DefaultNameColor = 0xFCDF00;
+    private const double SinkInterval = 200; // between each level
+    private const float SlideStepMs = 1000f / 60; // SlideAmount is how much speed is left after this long
+    private const float MinSlideSpeed = 0.00012f;
     
     public const int MaxProjectiles = 2000; // shots from the server have higher ids
     private const float SkinHeight = 8f; // in pixels, skins with more of them are scaled down
@@ -39,12 +52,11 @@ public class Player : Entity {
     private const float MaxAttackFreq = 0.008f;
     private const float MinAttackMult = 0.5f;
     private const float MaxAttackMult = 2f; // with 75 attack
+    private const float InspiredSpeedMult = 1.25f; // same as the server
 
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Player));
 
     public float Rotate;
-    
-    public Vector2 LocalPositionOffset; // for local player camera snap
     
     public Vector2 RelativeMoveVector;
 
@@ -53,6 +65,7 @@ public class Player : Entity {
     public bool Focused;
 
     public int SinkLevel;
+    private double _nextSink;
 
     public bool Locked;
 
@@ -100,7 +113,9 @@ public class Player : Entity {
     public string Guild;
     public int GuildRank;
 
-    public int OxygenBar;
+    public int QuestId; // only known for ours, 0 when there isn't any
+
+    public int OxygenBar = -1; // up to 100, -1 in maps where it isn't needed
 
     public int HealthStackCount;
     public int MagicStackCount;
@@ -111,14 +126,18 @@ public class Player : Entity {
 
     public int PartyId;
 
-    public int LdBoosted;
-    public int LdBoostAmount;
+    public int LootDropBoostTime; // seconds left, only known for ours
+    public int LootTierBoostTime;
 
-    public int XpBoostTime;
+    public int XpBoostTime; // -1 when it's permanent
 
     public bool HasBackPack;
 
-    public bool IsFellowGuild;
+    public bool IsFellowGuild => !string.IsNullOrEmpty(Guild) && this != Map.LocalPlayer && Guild == Map.LocalPlayer?.Guild;
+
+    public bool IsPartyMember => PartyId != 0 && this != Map.LocalPlayer && PartyId == Map.LocalPlayer?.PartyId;
+
+    public uint NameColor => IsPartyMember ? PartyNameColor : IsFellowGuild ? GuildNameColor : DefaultNameColor;
 
     #endregion
     
@@ -137,10 +156,13 @@ public class Player : Entity {
     
     private NameTag _nameTag;
     private StatBar _mpBar;
+    private StatBar _oxygenBar;
     
     public AtlasData DyeTextureR { get; private set; }
     public AtlasData DyeTextureG { get; private set; }
     public AtlasData DyeTextureB { get; private set; }
+
+    private ItemDesc _previewedDye; // sold by the merchant next to us
 
     private double _nextRandomDyes;
     
@@ -149,6 +171,7 @@ public class Player : Entity {
 
         _nameTag = new NameTag(Name);
         _mpBar = new StatBar(Color.RGB(0x6084E0));
+        _oxygenBar = new StatBar(Color.RGB(0x26CAFF));
     }
 
     protected override void OnNameChanged(string name) => _nameTag.SetName(name);
@@ -161,17 +184,49 @@ public class Player : Entity {
         
         if (this != Map.LocalPlayer || Settings.ShowEntityNames && AccountData.HasAdminRank) {
             const float gap = 2 * Camera.EntityPixel;
+            _nameTag.SetColor(NameColor);
+            _nameTag.SetStars(Stars);
             _nameTag.Draw(pos, info, heightOffset + gap, targets, time);
             heightOffset += gap + _nameTag.Height;
         }
         
         base.DrawEntityComponents(targets, time, ref heightOffset);
         
-        if (MaxMp != 0) {
+        if (MaxMp != 0 && AreBarsShown()) {
             _mpBar.SetFill(1f * Mp / MaxMp);
             _mpBar.Draw(pos, info, heightOffset, targets, time);
             heightOffset += _mpBar.Height;
         }
+
+        if (OxygenBar >= 0) {
+            _oxygenBar.Background = Color.RGB((uint)(0x11 + (0xFF - 0x11) * GetDrowning(time)) << 16 | 0x1111); // blinks red
+            _oxygenBar.SetFill(Math.Min(OxygenBar / 100f, 1f));
+            _oxygenBar.Draw(pos, info, heightOffset, targets, time);
+            heightOffset += _oxygenBar.Height;
+        }
+    }
+
+    /// <summary> How red the screen has to be, it blinks more the less oxygen is left </summary>
+    public float GetDrowning(double time) {
+        if (OxygenBar is < 0 or >= LowOxygen) {
+            return 0f;
+        }
+
+        return (LowOxygen - OxygenBar) / (float)LowOxygen * (float)Math.Abs(Math.Sin(time / 300));
+    }
+
+    private bool IsHpLow => Hp > 0 && Hp < MaxHp * LowHpPart;
+
+    /// <summary> How red the edges of the screen have to be, for as long as there's only a bit of HP left </summary>
+    public float GetHurt(double time) => Settings.HurtFlash && IsHpLow ? 0.35f + 0.25f * (float)Math.Sin(time / 200) : 0f;
+
+    protected override uint GetFlashColor(double time) {
+        var color = base.GetFlashColor(time);
+        if (color != 0 || !IsHpLow) {
+            return color;
+        }
+
+        return new Color((byte)0xFF, (byte)0, (byte)0, (byte)(Math.Abs(Math.Sin(time / 200)) * 128)).PackedValue;
     }
 
     public override void Draw(List<EntityVertexData> targets, double time) {
@@ -190,56 +245,53 @@ public class Player : Entity {
             Settings.CameraAngle.Set((angle % MathHelper.TwoPi + MathHelper.TwoPi) % MathHelper.TwoPi);
         }
         
-        var moveSpeed = GetMoveSpeed();
-            var moveVectorAngle = MathF.Atan2(RelativeMoveVector.Y, RelativeMoveVector.X);
+        UpdateMovementVector(angle, dt);
 
-            // TODO: Madness debuffs and dashes
-            if (RelativeMoveVector.X != 0 || RelativeMoveVector.Y != 0) {
-                if (Tile.GroundProperties.SlideAmount > 0) {
-                    var slideVector = new Vector2 {
-                        X = moveSpeed * MathF.Cos(angle + moveVectorAngle),
-                        Y = moveSpeed * MathF.Sin(angle + moveVectorAngle)
-                    };
-                    
-                    var slideLen = slideVector.LengthFast;
-                    slideVector *= -1 * (Tile.GroundProperties.SlideAmount - 1);
-                    MovementVector *= Tile.GroundProperties.SlideAmount;
+        if (TextureData.HasAnimationData && this == Map.LocalPlayer) {
+            AnimateCharacter(time);
+        }
 
-                    if (MovementVector.LengthFast < slideLen) {
-                        MovementVector += slideVector;
-                    }
+        WalkTo((float) (Position.X + dt * MovementVector.X), (float) (Position.Y + dt * MovementVector.Y));
+        //SetDrawPosition(Position.X, Position.Y, Z);
+    }
+
+    // TODO: Madness debuffs and dashes
+    private void UpdateMovementVector(float cameraAngle, double dt) {
+        if (Tile == null || CameraTarget.IsSpectating) {
+            MovementVector = Vector2.Zero;
+            return;
+        }
+
+        var ground = Tile.GroundProperties;
+        var target = Vector2.Zero;
+        if (RelativeMoveVector != Vector2.Zero) {
+            var angle = cameraAngle + MathF.Atan2(RelativeMoveVector.Y, RelativeMoveVector.X);
+            target = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * GetMoveSpeed();
+        }
+
+        if (ground.SlideAmount > 0) {
+            var slide = MathF.Pow(ground.SlideAmount, (float)(dt / SlideStepMs)); // so it slides as far at any frame rate
+            MovementVector *= slide;
+            if (target == Vector2.Zero) {
+                if (MovementVector.LengthFast <= MinSlideSpeed) {
+                    MovementVector = Vector2.Zero;
                 }
-                else {
-                    MovementVector.X = moveSpeed * MathF.Cos(angle + moveVectorAngle);
-                    MovementVector.Y = moveSpeed * MathF.Sin(angle + moveVectorAngle);
-                }
+            } else if (MovementVector.LengthFast < target.LengthFast) {
+                MovementVector += target * (1 - slide);
             }
-            else if (MovementVector.LengthFast > 0.00012 && Tile.GroundProperties.SlideAmount > 0) {
-                MovementVector *= Tile.GroundProperties.SlideAmount;
-            }
-            else {
-                MovementVector.X = 0;
-                MovementVector.Y = 0;
-            }
+        } else {
+            MovementVector = target;
+        }
 
-            // TODO: Push tiles
-            // if (Tile.GroundProperties.Push) {
-            //     MovementVector.X = MovementVector.X - Tile.GroundProperties.Animate.Dx / 1000;
-            //     MovementVector.Y = MovementVector.Y - Tile.GroundProperties.Animate.Dy / 1000;
-            // }
-
-            if (TextureData.HasAnimationData && this == Map.LocalPlayer) {
-                AnimateCharacter(time);
-            }
-
-            WalkTo((float) (Position.X + dt * MovementVector.X), (float) (Position.Y + dt * MovementVector.Y));
-            //SetDrawPosition(Position.X, Position.Y, Z);
-        
+        if (ground.Push) { // the opposite way of the animation, that's also where the texture looks like it's moving
+            MovementVector -= new Vector2(ground.Animate.DeltaX, ground.Animate.DeltaY) / 1000f;
+        }
     }
 
     public override bool Update(double time, double dt) {
         if (ObjectId == Map.LocalPlayerId) {
             HandleRelativeMovement(time, dt);
+            UpdateDyePreview();
             if (Settings.RandomizeDyes && Main.GetTime() >= _nextRandomDyes) {
                 RandomizeDyes();
             }
@@ -250,21 +302,38 @@ public class Player : Entity {
         return true;
     }
 
+    // Next to a merchant that sells dyes or cloths, we look like we're already wearing them
+    private void UpdateDyePreview() {
+        var isNearMerchant = EntityUtils.FindClosestInteractableInRadius(Position, 1f, out var entity) && entity is Merchant;
+        var dye = isNearMerchant ? ObjectLibrary.GetItem(((Merchant)entity).SoldType) : null;
+        if (dye == _previewedDye) {
+            return;
+        }
+
+        _previewedDye = dye;
+        ApplyDyes();
+    }
+
+    private void ApplyDyes() {
+        var red = _previewedDye is { Texture1: not 0 } ? ObjectLibrary.GetDye(_previewedDye.Texture1) : DyeTextureR;
+        var green = _previewedDye is { Texture2: not 0 } ? ObjectLibrary.GetDye(_previewedDye.Texture2) : DyeTextureG;
+        RenderState.SetDyes(red, green, DyeTextureB);
+    }
+
     private void RandomizeDyes() {
         _nextRandomDyes = Main.GetTime() + 1000;
 
         var dyes = ObjectLibrary.TypeToItem.Values.Where(item => item.Texture1 != 0).ToArray(); // dyes and cloths
         DyeTextureR = ObjectLibrary.GetDye(dyes[Random.Shared.Next(dyes.Length)].Texture1);
         DyeTextureG = ObjectLibrary.GetDye(dyes[Random.Shared.Next(dyes.Length)].Texture1);
-        RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
+        ApplyDyes();
     }
 
     public override void UpdateStats(StatData[] statData, int offset, int count) {
-        var oldLevel = Level;
+        var (oldLevel, oldExperience, oldFame) = (Level, Experience, CurrentFame);
         base.UpdateStats(statData, offset, count);
-
-        if (this == Map.LocalPlayer && Level > oldLevel) {
-            Audio.PlayEffect("level_up");
+        if (Level > oldLevel && oldLevel != 0) { // it's 0 until we get to know the player
+            ShowLevelUp();
         }
 
         #region Parse StatData
@@ -350,6 +419,12 @@ public class Player : Entity {
                 case StatsType.GuildRank:
                     GuildRank = stat.Value;
                     break;
+                case StatsType.PartyId:
+                    PartyId = stat.Value;
+                    break;
+                case StatsType.QuestId:
+                    QuestId = stat.Value;
+                    break;
                 case StatsType.Oxygen:
                     OxygenBar = stat.Value;
                     break;
@@ -366,11 +441,20 @@ public class Player : Entity {
                     break;
                 case StatsType.Texture1:
                     DyeTextureR = ObjectLibrary.GetDye(stat.Value);
-                    RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
+                    ApplyDyes();
                     break;
                 case StatsType.Texture2:
                     DyeTextureG = ObjectLibrary.GetDye(stat.Value);
-                    RenderState.SetDyes(DyeTextureR, DyeTextureG, DyeTextureB);
+                    ApplyDyes();
+                    break;
+                case StatsType.LootDropBoostTime:
+                    LootDropBoostTime = stat.Value;
+                    break;
+                case StatsType.LootTierBoostTime:
+                    LootTierBoostTime = stat.Value;
+                    break;
+                case StatsType.XpBoostTime:
+                    XpBoostTime = stat.Value;
                     break;
                 case StatsType.HasBackpack:
                     HasBackPack = stat.Value != 0;
@@ -381,7 +465,37 @@ public class Player : Entity {
 
         #endregion
 
+        if (this == Map.LocalPlayer && oldLevel != 0) {
+            ShowGains(Level == oldLevel ? Experience - oldExperience : 0, CurrentFame - oldFame); // the XP starts over with each level
+        }
+
         UpdateHexed();
+    }
+
+    private void ShowGains(int xp, int fame) {
+        var isXpShown = xp > 0 && (Level < Const.MaxLevel || Settings.ShowXpAtMaxLevel);
+        if (isXpShown) {
+            NotificationLayer.AddXpGain(this, xp);
+        }
+
+        if (fame > 0 && Settings.ShowFameGain) {
+            NotificationLayer.AddFameGain(this, fame, isXpShown);
+        }
+    }
+
+    private void ShowLevelUp() {
+        var isLocal = this == Map.LocalPlayer;
+        if (isLocal) {
+            Audio.PlayEffect("level_up");
+        }
+
+        if (isLocal || Settings.AllyParticles) {
+            Map.AddParticleEffect(new LevelUpEffect(this));
+        }
+
+        if (isLocal || Settings.AllyNotifications) {
+            NotificationLayer.AddLevelUp(this);
+        }
     }
 
     // Hexed players look like something random
@@ -416,10 +530,11 @@ public class Player : Entity {
             idx = time % walkPer / walkPer;
         }
 
-        var texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float) idx, out attackFrame, out flipped);
+        var texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float) idx, out var frame, out flipped);
+        attackFrame = frame == TextureHelper.WideFrame;
 
         if (TextureData.HasMaskData) {
-            RenderState.SetMask(TextureData.MaskTextures.TextureFromFacing(FacingAngle, action, (float) idx, out _, out _));
+            RenderState.SetMask(TextureData.MaskTextures.FramesFromFacing(FacingAngle, out _)[frame]);
         }
 
         return texture;
@@ -472,8 +587,6 @@ public class Player : Entity {
         return mult;
     }
 
-    public override Vector3 GetScreenPosOffset() => new(LocalPositionOffset, 0);
-
     public void Shoot(float attackAngle, GameTime gameTime) {
         if (HasConditionEffect(ConditionEffect.Stunned) || HasConditionEffect(ConditionEffect.Paused))
             return;
@@ -501,6 +614,8 @@ public class Player : Entity {
 
         Audio.PlayWeaponEffect(props.ShootSound);
 
+        var speedMult = HasConditionEffect(ConditionEffect.Inspired) ? InspiredSpeedMult : 1f;
+
         for (int i = 0; i < item.NumProjectiles; i++) {
             var arc = MathHelper.DegreesToRadians(item.ArcGap) * (item.NumProjectiles - 1);
             var startAngle = AttackAngle - arc / 2;
@@ -509,7 +624,7 @@ public class Player : Entity {
             var bId = GetBulletId();
             var proj = ObjectPools.Projectiles.Pop();
             var dmg = (int)(Map.DamageRandom.NextRange(projProps.MinDamage, projProps.MaxDamage) * AttackMultiplier());
-            proj.Reset(bId, dmg, angle * MathHelper.RadToDeg, this, objProps, projProps, null, Position);
+            proj.Reset(bId, dmg, angle * MathHelper.RadToDeg, this, objProps, projProps, projProps.Path.Clone().MultiplySpeed(speedMult), Position);
             Map.AddProjectile(proj);
             
             var shoot = PlayerShoot.CreatePacket();
@@ -517,6 +632,24 @@ public class Player : Entity {
             
             Client.QueuePacket(shoot);
         }
+    }
+
+    /// <summary> For other players, ours has <see cref="Shoot"/> </summary>
+    /// <param name="angle"> In radians, already has the arc </param>
+    public void ShowShot(ItemDesc item, ushort bulletId, float angle, int damage, bool isInspired) {
+        var props = ObjectLibrary.TypeToObjectProps[item.ObjectType];
+        if (!props.Projectiles.TryGetValue(0, out var projProps) || !ObjectLibrary.IdToObjectType.TryGetValue(projProps.ObjectId, out var projType)) {
+            return;
+        }
+
+        AttackPeriod = 1 / AttackFrequency() * (1 / item.RateOfFire);
+        AttackAngle = angle;
+        AttackStart = Main.GetTime();
+
+        var proj = ObjectPools.Projectiles.Pop();
+        var path = projProps.Path.Clone().MultiplySpeed(isInspired ? InspiredSpeedMult : 1f);
+        proj.Reset(bulletId, damage, angle * MathHelper.RadToDeg, this, ObjectLibrary.TypeToObjectProps[projType], projProps, path, Position);
+        Map.AddProjectile(proj);
     }
 
     /// <summary> Returns whether it was used, the server does the rest </summary>
@@ -833,7 +966,12 @@ public class Player : Entity {
         }
 
         if (tile.GroundProperties is { Sinking: true }) {
-            SinkLevel = (int) MathF.Min(SinkLevel + 1, MaxSinkLevel);
+            var now = Main.GetTime();
+            if (now >= _nextSink) {
+                SinkLevel = (int) MathF.Min(SinkLevel + 1, MaxSinkLevel);
+                _nextSink = now + SinkInterval;
+            }
+
             MovementMultiplier = 0.1f + (1 - SinkLevel / MaxSinkLevel) * (tile.GroundProperties.Speed - 0.1f);
         }
         else {

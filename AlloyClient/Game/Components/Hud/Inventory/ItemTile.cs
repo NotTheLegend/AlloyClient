@@ -17,6 +17,7 @@ namespace AlloyClient.Game.Components.Hud.Inventory;
 public sealed class ItemTile : Sprite {
 
     private const double GuessTime = 1000;
+    private const uint IncludedColor = 0xFFCD57;
 
     private static readonly ColorTransform DimColor = new(0.4f, 0.4f, 0.4f, 1f);
 
@@ -35,6 +36,12 @@ public sealed class ItemTile : Sprite {
     public readonly bool OneWay;
 
     public readonly Entity Owner;
+
+    /// <summary>
+    /// If the item is compared with the class and equipment of our player, here and in its tooltip.
+    /// Never for what other players have, or for tiles without an owner unless it's set
+    /// </summary>
+    public bool IsCompared { get => field || Owner != null && (Owner is not Player || Owner == Map.LocalPlayer); init; }
 
     public ItemDesc ItemDesc;
 
@@ -121,7 +128,6 @@ public sealed class ItemTile : Sprite {
         if (Interactive) {
             _sprite.AddEventListener(MouseEvent.LeftDown, OnMouseDown);
             _sprite.AddEventListener(MouseEvent.LeftUp, OnMouseUp);
-            AddEventListener(Event.EnterFrame, OnFrameEnter);
         }
 
         _sprite.AddEventListener(MouseEvent.MouseOver, OnMouseOver);
@@ -151,8 +157,8 @@ public sealed class ItemTile : Sprite {
     public void SetItem(ItemDesc itemDesc) {
         ItemDesc = itemDesc;
         if (ItemDesc != null && ItemDesc.ObjectType > 0) {
-            _sprite.SetTexture(TextureHelper.FromGameAtlas(ItemDesc.ObjectType));
-            _background.SetColor(Color.RGB(IsUsableByPlayer(ItemDesc) ? _bgColor : 0x5C1D1Du));
+            _sprite.SetItem(ItemDesc);
+            _background.SetColor(GetBackgroundColor());
             _slotDetail.Visible = false;
             _slotId.Visible = false;
             if (_tooltip != null) ShowTooltip(); // the mouse is still over this slot
@@ -171,6 +177,11 @@ public sealed class ItemTile : Sprite {
     public void SetTileNumber(int slot) {
         _slotId.SetText($"{slot}");
     }
+
+    /// <summary> For the items that are part of a trade </summary>
+    public void SetIncluded(bool isIncluded) => _background.SetColor(isIncluded ? Color.RGB(IncludedColor) : GetBackgroundColor());
+
+    private Color GetBackgroundColor() => Color.RGB(IsEmpty || !IsCompared || IsUsableByPlayer(ItemDesc) ? _bgColor : 0x5C1D1Du);
 
     public void SetDim(bool isDim) {
         _sprite.ColorTransformation = isDim ? DimColor : Transforms.Default;
@@ -199,7 +210,7 @@ public sealed class ItemTile : Sprite {
     }
 
     private void ShowTooltip() {
-        _tooltip = new EquipmentToolTip(ItemDesc, Owner, SlotId);
+        _tooltip = new EquipmentToolTip(ItemDesc, IsCompared, Owner, SlotId);
         TooltipManager.AddTooltip(_tooltip);
     }
 
@@ -219,8 +230,11 @@ public sealed class ItemTile : Sprite {
         if (ItemDesc == null) return;
 
         _dragStart = GetRelativeMousePosition();
+        if (_checkForDrag) return;
+
         _checkForDrag = true;
         _sprite.AddEventListener(MouseEvent.LeftUp, CancelDragCheck);
+        AddEventListener(Event.EnterFrame, OnFrameEnter); // only while it's needed, slots of closed bags would never stop getting it
     }
 
     private void OnMouseUp(MouseEvent args) {
@@ -235,7 +249,7 @@ public sealed class ItemTile : Sprite {
 
         if (args.CtrlKey) {
             _pendingDouble = false;
-            // todo: swap to backpack
+            MoveToOtherTab();
             return;
         }
 
@@ -259,10 +273,15 @@ public sealed class ItemTile : Sprite {
     private void CancelDragCheck() {
         _checkForDrag = false;
         _sprite.RemoveEventListener(MouseEvent.LeftUp, CancelDragCheck);
+        RemoveEventListener(Event.EnterFrame, OnFrameEnter);
     }
 
     private void OnFrameEnter() {
-        if (!_checkForDrag) return;
+        if (Stage == null) { // the bag can disappear while the mouse button is down
+            CancelDragCheck();
+            return;
+        }
+
         var delta = GetRelativeMousePosition() - _dragStart;
         var dist = MathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
 
@@ -330,8 +349,11 @@ public sealed class ItemTile : Sprite {
             case ItemTile tile:
                 SwapWith(tile);
                 break;
-            case InventoryGrid grid:
-                break; // add to first free slot
+            case InventoryGrid grid: // between its slots
+                if (!grid.Has(this) && grid.FindEmptyTile() is { } empty) {
+                    SwapWith(empty);
+                }
+                break;
             case GameScreen:
                 Drop();
                 break;
@@ -339,7 +361,6 @@ public sealed class ItemTile : Sprite {
     }
 
     private void SwapWith(ItemTile tile) {
-        Console.WriteLine($"{!tile.Interactive} {tile.OneWay} {!CanSwapItems(this, tile)}");
         if (tile == this || !tile.Interactive) return;
         if (tile.OneWay) return;
         if (!CanSwapItems(this, tile)) return;
@@ -350,6 +371,22 @@ public sealed class ItemTile : Sprite {
         var item = tile.ItemDesc;
         tile.ShowGuess(ItemDesc);
         ShowGuess(item);
+    }
+
+    // From the inventory to the first free slot of the backpack, or the other way around
+    private void MoveToOtherTab() {
+        if (!Settings.InventorySwap || !Interactive || Owner != Map.LocalPlayer || !Map.LocalPlayer.HasBackPack || SlotId < Const.EquipmentSlots) {
+            return;
+        }
+
+        const int backpackStart = Const.EquipmentSlots + Const.InventorySlots;
+        var start = SlotId < backpackStart ? backpackStart : Const.EquipmentSlots;
+        for (var slot = start; slot < start + Const.InventorySlots; slot++) {
+            if (PlayerTiles[slot] is { IsEmpty: true } tile) {
+                SwapWith(tile);
+                return;
+            }
+        }
     }
 
     public static void UseSlot(int index) {

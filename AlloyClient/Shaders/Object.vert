@@ -1,6 +1,5 @@
 ﻿#version 460 core
 
-#define ObjectBuffer
 #define SpritePaddingSize
 
 uniform mat4 FullMatrix;
@@ -23,7 +22,7 @@ const float TypeGround = 7.0;
 // Matches EntityVertexData
 struct InstanceData {
     vec4 Position;     // w is padding
-    vec4 Scale;        // xy = size, zw = offset of the center. Walls: x = face
+    vec4 Scale;        // xy = size, zw = offset of the center. Walls: x = face, y = 1 if blacked out, z = scale
     vec4 Rotation;     // x = sin, y = cos, z = scale of the whole quad, w = 1 if flipped, otherwise -1
     vec4 Info;         // EntityVertexInfo: x = type, y = shade, z = sort id, w = alpha
     vec4 UV;           // Bars: x = how full, 0 to 1
@@ -36,7 +35,8 @@ struct InstanceData {
 };
 
 layout(std140, binding = 0) readonly buffer InstanceBuffer {
-    InstanceData data[ObjectBuffer];
+    // No size here, drivers can take very long to link big arrays. The buffer already has one
+    InstanceData data[];
 } instanceBuffer;
 
 out OBJECT_OUT {
@@ -47,7 +47,7 @@ out OBJECT_OUT {
     flat vec4 Flash; // rgb = flash color, a = how far towards it. Bars: background color
     flat int UVLayer;
     float Zed;       // world z, walls shade their lower half with it
-    flat float FaceShade; // walls only
+    flat float FaceShade; // walls only, 0 = blacked out
     flat vec4 Mask;       // dyes, see InstanceData
     flat vec4 MaskFills[3];
     flat ivec4 MaskLayers;
@@ -85,33 +85,34 @@ const vec2 WallUVs[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 1));
 
 const int WallCorners[6] = int[6](0, 1, 2, 0, 2, 3);
 
-vec4 WallToClip(int face, int corner, vec3 origin) {
+vec4 WallToClip(int face, int corner, vec3 origin, float scale) {
     vec3 p = WallFaces[face * 4 + corner];
-    p.xy = (p.xy - 0.5) * 1.005 + 0.5; // slight overlap to hide the seams between walls
+    p.xy = (p.xy - 0.5) * 1.005 * scale + 0.5; // slight overlap to hide the seams between walls
+    p.z *= scale;
     return vec4(p + origin, 1) * FullMatrix;
 }
 
 // Faces share the wall's sort depth, so faces turned away have to be culled here.
 // Main culls GL front faces, so a face we can see is clockwise on screen
-bool IsWallFaceVisible(int face, vec3 origin) {
-    vec2 a = WallToClip(face, 0, origin).xy; // the camera is orthographic, w is always 1
-    vec2 ab = WallToClip(face, 1, origin).xy - a;
-    vec2 ac = WallToClip(face, 2, origin).xy - a;
+bool IsWallFaceVisible(int face, vec3 origin, float scale) {
+    vec2 a = WallToClip(face, 0, origin, scale).xy; // the camera is orthographic, w is always 1
+    vec2 ab = WallToClip(face, 1, origin, scale).xy - a;
+    vec2 ac = WallToClip(face, 2, origin, scale).xy - a;
     return ab.x * ac.y - ab.y * ac.x < 0.0;
 }
 
-void DrawWall(int vertex, int face, vec3 origin, float sortId) {
-    if (!IsWallFaceVisible(face, origin)) {
+void DrawWall(int vertex, int face, bool isBlackedOut, vec3 origin, float scale, float sortId) {
+    if (!IsWallFaceVisible(face, origin, scale)) {
         return;
     }
 
     int corner = WallCorners[vertex];
-    gl_Position = WallToClip(face, corner, origin);
+    gl_Position = WallToClip(face, corner, origin, scale);
     gl_Position.z = sortId;
 
     vsOutput.BaseUV = WallUVs[corner];
-    vsOutput.Zed = WallFaces[face * 4 + corner].z + origin.z;
-    vsOutput.FaceShade = 0.75 + 0.25 * max(dot(WallNormals[face], LightDirection), 0.0); // same as Model.vert and Connected.vert
+    vsOutput.Zed = WallFaces[face * 4 + corner].z * scale + origin.z;
+    vsOutput.FaceShade = isBlackedOut ? 0.0 : 0.75 + 0.25 * max(dot(WallNormals[face], LightDirection), 0.0); // same as Model.vert and Connected.vert
 }
 
 // ---- Ground objects ----
@@ -232,7 +233,7 @@ void main() {
     vsOutput.MaskLayers = data.MaskLayers;
 
     if (type == TypeWall) {
-        DrawWall(vertex, int(data.Scale.x), data.Position.xyz, sortId);
+        DrawWall(vertex, int(data.Scale.x), data.Scale.y > 0.5, data.Position.xyz, data.Scale.z, sortId);
     } else if (type == TypeGround) {
         DrawGround(vertex, data.Position.xyz);
     } else {

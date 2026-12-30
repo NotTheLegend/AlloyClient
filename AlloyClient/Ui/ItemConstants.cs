@@ -32,6 +32,8 @@ public static class ItemConstants {
     public const int ScepterType = 23;
     public const int KatanaType = 24;
     public const int ShurikenType = 25;
+    public const int WakizashiType = 27;
+    public const int LuteType = 28;
 
     public static bool IsWeapon(int slotType) => slotType is SwordType or DaggerType or BowType or WandType or StaffType or KatanaType;
 
@@ -87,6 +89,10 @@ public static class ItemConstants {
                 return TextureHelper.FromGameAtlas("lofiObj3", 540);
             case ShurikenType:
                 return TextureHelper.FromGameAtlas("lofiObj3", 555);
+            case WakizashiType:
+                return TextureHelper.FromGameAtlas("lofiObj6", 224);
+            case LuteType:
+                return TextureHelper.FromGameAtlas("lofiObj6", 208);
         }
 
         return TextureHelper.FromGameAtlas(0x0096);

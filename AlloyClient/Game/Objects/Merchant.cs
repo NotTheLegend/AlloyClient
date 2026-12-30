@@ -55,13 +55,16 @@ public sealed class Merchant(ushort type) : SellableObject(type) {
 
     // looks like the item it sells
     private void SetItem(ushort type) {
-        if (!ObjectLibrary.TypeToItem.ContainsKey(type)) {
+        if (!ObjectLibrary.TypeToItem.TryGetValue(type, out var item)) {
             return;
         }
 
         SoldType = type;
-        CurrentTexture = ObjectLibrary.TypeToTextureData[type].GetTexture();
+        var textures = ObjectLibrary.TypeToTextureData[type];
+        CurrentTexture = textures.GetTexture();
         SetTexture(CurrentTexture, false);
+        RenderState.SetMask(textures.Mask);
+        RenderState.SetDyes(ObjectLibrary.GetDye(item.Texture1), ObjectLibrary.GetDye(item.Texture2), new AtlasData());
     }
 
     private void ShowNextMessage() {

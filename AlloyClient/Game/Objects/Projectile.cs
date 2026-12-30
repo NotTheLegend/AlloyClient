@@ -45,6 +45,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     private uint _color; // readonly
     private float _size; // readonly
     private float _shadowSize; // readonly
+    private Color _shadowColor; // readonly
     private float _angleCorrection; // readonly
     private float _rotationSpeed; // readonly
     private bool _multiHit; // readonly
@@ -68,7 +69,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     private bool _hasHitPlayer;
     private bool _isOver;
 
-    public void Reset(ushort id, int dmg, float angle, Entity entity, ObjectProperties objDesc, ProjectileProperties projDesc, ProjectilePath path, Vector2 startPos, bool isServerShot = false) {
+    public void Reset(ushort id, int dmg, float angle, Entity entity, ObjectProperties objDesc, ProjectileProperties projDesc, ProjectilePath path, Vector2 startPos) {
         Path = path ?? projDesc.Path.Clone();
         Path.SetInfo(new ProjectileInfo() { LifetimeMs = Path.LifetimeMs, ProjId = id, ShootAngle = angle * MathHelper.DegToRad, StartPos = startPos});
         _position = _startPosition = startPos;
@@ -78,13 +79,14 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _key = new ProjectileKey(entity.ObjectId, id);
         _damage = dmg;
         _damagePlayers = entity is not Player;
-        _reportHits = entity == Map.LocalPlayer && !isServerShot;
+        _reportHits = entity == Map.LocalPlayer;
         _showDamage = entity == Map.LocalPlayer || Settings.AllyDamage;
         _texture = EntityTexture.CreateProjectile(GetTexture(objDesc.ObjectType));
         var color = ObjectLibrary.TypeToTextureData[objDesc.ObjectType].DominantColor;
         _color = (uint)(color.R << 16 | color.G << 8 | color.B);
         _size = (projDesc.Size >= 0 ? projDesc.Size : 100) / Entity.DefaultScale; // 0 is invisible
         _shadowSize = ShadowScale * Camera.EntityScale * (objDesc.ShadowSize / Entity.DefaultScale);
+        _shadowColor = Color.RGB(objDesc.ShadowColor);
         _angleCorrection = objDesc.AngleCorrection * MathHelper.PiOver4;
         _rotationSpeed = objDesc.Rotation;
         _multiHit = projDesc.MultiHit;
@@ -236,7 +238,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
     private void HitLocalPlayer() {
         _hasHitPlayer = true;
         _isOver = !_multiHit;
-        Map.AddParticleEffect(new HitEffect(Map.LocalPlayer, 0xFF0000));
+        Map.AddParticleEffect(HitEffect.Hit(Map.LocalPlayer, GetVelocity(_steps * StepMs)));
         PlayerTimeline.OnPlayerHit(_key.EntityId, (ushort)_key.Id); // the server sends the damage
     }
 
@@ -246,7 +248,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
             return;
         }
 
-        Map.AddParticleEffect(new HitEffect(ally, 0xFF0000));
+        Map.AddParticleEffect(HitEffect.Hit(ally, GetVelocity(_steps * StepMs)));
         if (Settings.AllyDamage) {
             NotificationLayer.AddDamage(ally, _damage, IsPierced(ally));
             ally.OnHit();
@@ -284,7 +286,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
         return new EntityVertexData(new Vector3(_position, _z), _texture.UV, _texture.Scale, new Vector4(s, c, _size, -1f), info, Color.Black);
     }
 
-    public ShadowData DrawShadow() => new (_position, _shadowSize, Color.Black);
+    public ShadowData DrawShadow() => new (_position, _shadowSize, _shadowColor);
     
     private static bool IsSameTile(Vector2 a, Vector2 b) => Vector2.Truncate(a) == Vector2.Truncate(b);
 
@@ -317,6 +319,8 @@ public sealed class Projectile : IResettable { // TODO: make struct
         return (!obj.IsEnemy || _damagePlayers) && (obj.EnemyOccupySquare || !_passesCover && obj.OccupySquare);
     }
     
+    private Vector2 GetVelocity(float elapsed) => (Path.PositionAt(elapsed + StepMs) - Path.PositionAt(elapsed)) / (StepMs / 1000f);
+
     private bool IsPierced(Entity target) => _armorPiercing || target.HasConditionEffect(ConditionEffect.ArmorBroken);
 
     // What's left after the target's defense and effects, same as the server
@@ -345,7 +349,7 @@ public sealed class Projectile : IResettable { // TODO: make struct
             return false;
         }
 
-        Map.AddParticleEffect(new HitEffect(enemy, 0xFF0000));
+        Map.AddParticleEffect(HitEffect.Hit(enemy, GetVelocity(_elapsed)));
         if (_showDamage) {
             if (GetDamageDealt(enemy) is > 0 and var damage) {
                 NotificationLayer.AddDamage(enemy, damage, IsPierced(enemy));

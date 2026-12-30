@@ -22,10 +22,8 @@ public static partial class Render {
 
     #region Render Tile
 
-    public static void UploadTileChunk(int slot, ReadOnlySpan<TileData> data) => _tileBuffer.SetData(data, slot * TileMap.ChunkRenderSize);
-
     // first and count are in vertices, 6 per tile
-    public static void DrawTileChunks(ReadOnlySpan<int> first, ReadOnlySpan<int> count, int tileCount) {
+    public static void DrawTileChunks(StorageBuffer<TileData> tiles, ReadOnlySpan<int> first, ReadOnlySpan<int> count, int tileCount) {
         LastDrawCountTiles = tileCount;
         if (first.Length == 0) {
             return;
@@ -33,7 +31,22 @@ public static partial class Render {
 
         _defaultVao.Bind();
         _shaderGround.Apply();
-        _tileBuffer.BindToIndex(0);
+        tiles.BindToIndex(0);
+        _shaderGround.SetValue("Height", 0f);
+
+        GL.MultiDrawArrays(PrimitiveType.Triangles, first, count, first.Length);
+    }
+
+    /// <summary> Same as <see cref="DrawTileChunks"/>, at the height of the walls </summary>
+    public static void DrawTopChunks(StorageBuffer<TileData> tiles, ReadOnlySpan<int> first, ReadOnlySpan<int> count) {
+        if (first.Length == 0) {
+            return;
+        }
+
+        _defaultVao.Bind();
+        _shaderGround.Apply();
+        tiles.BindToIndex(0);
+        _shaderGround.SetValue("Height", 1f);
 
         GL.MultiDrawArrays(PrimitiveType.Triangles, first, count, first.Length);
     }
@@ -86,6 +99,27 @@ public static partial class Render {
         
         _shaderModel.Apply();
         _modelVao.Bind();
+    }
+
+    /// <summary> See through, so they have to be drawn over everything else and can't hide anything behind them </summary>
+    public static bool IsTranslucent(ModelType model) => model is ModelType.LightShaft or ModelType.LightShaftQuad;
+
+    public static void StartDrawTranslucentModel() {
+        GL.Enable(EnableCap.CullFace);
+        GL.DepthMask(false);
+        GL.BlendFunc(BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha);
+
+        _shaderModel.SetValue("Translucent", 1);
+        _shaderModel.Apply();
+        _modelVao.Bind();
+    }
+
+    public static void EndDrawTranslucentModel() {
+        _shaderModel.SetValue("Translucent", 0);
+
+        GL.BlendFuncSeparate(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha, BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha); // same as in Main
+        GL.DepthMask(true);
+        GL.Disable(EnableCap.CullFace);
     }
 
     public static void SetEntityModel(ModelType model) => _entityModel = model;
@@ -160,6 +194,7 @@ public static partial class Render {
     /// the index just rides along (depth jitter already separates equal depths).
     /// </summary>
     private static ReadOnlySpan<ulong> SortDepthKeys(ReadOnlySpan<EntityVertexData> targets) {
+        using var _ = AlloyTrace.Measure(ClientEvents.SortSprites);
         var n = targets.Length;
         if (_depthKeys.Length < n) {
             var size = Math.Max(n, _depthKeys.Length * 2);
@@ -219,6 +254,8 @@ public static partial class Render {
 
         var span = CollectionsMarshal.AsSpan(targets);
         var keys = SortDepthKeys(span);
+
+        using var _ = AlloyTrace.Measure(ClientEvents.FlushSprites);
         var chunkSize = _entityData.Length;
         var chunks = (span.Length + chunkSize - 1) / chunkSize;
 

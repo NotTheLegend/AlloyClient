@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x0b01" id="Stone Guardian Support">
@@ -767,7 +767,7 @@
     </Object>
     <Object type="0x0d87" id="Oryx's Living Floor">
         <Group>Oryx's Minions</Group>
-        <Class>Character</Class>
+        <Class>GameObject</Class>
         <Enemy/>
         <HitSound>monster/stone_walls_hit</HitSound>
         <DeathSound>monster/stone_walls_death</DeathSound>
@@ -1161,7 +1161,7 @@
         <MaxHitPoints>3500</MaxHitPoints>
         <Defense>20</Defense>
         <Exp>800</Exp>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <SpawnProb>0.0</SpawnProb>
         <Projectile id="0">
             <ObjectId>pD Walker Shot</ObjectId>
@@ -1189,7 +1189,7 @@
         <MaxHitPoints>4000</MaxHitPoints>
         <Defense>20</Defense>
         <Exp>800</Exp>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <SpawnProb>0.0</SpawnProb>
         <Projectile id="0">
             <ObjectId>pD Maw Shot</ObjectId>
@@ -1240,7 +1240,7 @@
         <MaxHitPoints>3500</MaxHitPoints>
         <Defense>20</Defense>
         <Exp>800</Exp>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <SpawnProb>0.0</SpawnProb>
         <Projectile id="0">
             <ObjectId>pD Tongue Shot</ObjectId>
@@ -1300,7 +1300,7 @@
         <MaxHitPoints>2600</MaxHitPoints>
         <Defense>40</Defense>
         <Exp>400</Exp>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <SpawnProb>0.0</SpawnProb>
         <Projectile id="0">
             <ObjectId>pD Stalker Shot</ObjectId>

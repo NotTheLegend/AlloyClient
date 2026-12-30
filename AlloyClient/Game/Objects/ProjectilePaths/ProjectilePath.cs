@@ -101,6 +101,16 @@ public class ProjectilePath
         return new ProjectilePath(projectilePathSegments);
     }
 
+    /// <summary>
+    ///     Makes the projectile go further in the same time.
+    /// </summary>
+    public ProjectilePath MultiplySpeed(float multiplier)
+    {
+        foreach (var segment in projectilePathSegments)
+            segment.MultiplySpeed(multiplier);
+        return this;
+    }
+
     public void SetInfo(ProjectileInfo info) {
         Info = info;
         foreach (var segment in projectilePathSegments) {
@@ -132,5 +142,6 @@ public enum PathType : byte
     AcceleratePath,
     DeceleratePath,
     ChangeSpeedPath,
-    CombinedPath
+    CombinedPath,
+    ParametricPath
 }

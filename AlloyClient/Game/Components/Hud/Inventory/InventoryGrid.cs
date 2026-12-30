@@ -56,6 +56,8 @@ public sealed class InventoryGrid : Sprite {
     /// <summary> Counts what was just moved too, the server doesn't have to confirm it first. Returns null when it's full </summary>
     public ItemTile FindEmptyTile() => Array.Find(_tiles, tile => tile.IsEmpty);
 
+    public bool Has(ItemTile tile) => Array.IndexOf(_tiles, tile) != -1;
+
     public void Update() {
         foreach (var tile in _tiles)
             tile.Refresh();

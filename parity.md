@@ -36,14 +36,6 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 - **AS3 files:** `ui/panels/PartyPanel.as`, `ui/menu/PlayerMenu.as`, `ui/tooltip/PlayerToolTip.as`, `objects/Party.as`
 - **Files:** `AlloyClient/Game/Components/Hud/Panels/PartyPanel.cs`, `AlloyClient/Game/PartyData.cs`, `AlloyClient/Ui/Components/Menus/PlayerGroupMenu.cs`
 
-## Quests and arrows
-
-- **In:** both.
-- **Missing:** the current quest enemy, the arrow pointing to it with its tooltips, the "Quest Complete!" text, and the arrows at the screen edge for players that are out of view.
-- **Already here:** the `QuestObjId` packet, with an empty handler.
-- **AS3 files:** `map/Quest.as`, `map/partyoverlay/`, `ui/tooltip/QuestToolTip.as`, `PortraitToolTip.as`
-- **Files:** `AlloyClient/Networking/Packets/Incoming/QuestObjId.cs`
-
 ## Abilities
 
 - **In:** both, everything that's missing only in Astrum.
@@ -55,7 +47,7 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 ## Using items
 
 - **In:** both.
-- **Missing:** double click to unequip items, ctrl click to move between inventory and backpack, dropping an item on the inventory's background or the potion slots, and putting dropped items into the open bag.
+- **Missing:** double click to unequip items, dropping an item on the potion slots, and putting dropped items into the open bag.
 - **Already here:** dragging to swap or drop, double click to equip, use or take out of a bag, shift click to use, and the keys for the slots, potions and tabs. The slot keys equip like in Astrum, in Raccoon they only use items. Buying potions is left out on purpose.
 - **AS3 files:** `ui/panels/itemgrids/ItemGrid.as`, `itemtiles/InteractiveItemTile.as`, `game/MapUserInput.as`
 - **Files:** `AlloyClient/Game/Components/Hud/Inventory/ItemTile.cs`, `ItemUse.cs`, `AlloyClient/Game/Components/UserInput.cs`
@@ -65,93 +57,56 @@ AS3 paths are inside `com/company/assembleegameclient/`, unless they start with 
 - **In:** both.
 - **Missing:**
   - Damage: defense, armor piercing and the server's random numbers aren't used, so the damage text is only a guess. The `Damage` packet is ignored.
-  - Weapon shots from other players (`AllyShoot`), and shots from allies.
+  - Shots from allies that aren't players.
   - Area damage from enemies (`Aoe`, also needs `AoeAck`).
-  - Damage from the ground, and tiles that push the player.
   - Astrum only: more projectile paths (`CirclePath2`, `CirclePath3`, `LinePath2`, `OrbitPath`) and removing an enemy's shots when the server says so.
-- **Already here:** the player's and enemies' own shots with hit detection, shots from abilities, and the packets with empty handlers.
+- **Already here:** the player's, other players' (`AllyShoot`) and enemies' shots with hit detection, shots from abilities, and the packets with empty handlers.
 - **AS3 files:** `objects/Projectile.as`, `objects/GameObject.as` (`damage`), `kabam/rotmg/messaging/impl/GameServerConnection.as`
-- **Files:** `AlloyClient/Game/Objects/Projectile.cs`, `Player.cs`, `AlloyClient/Networking/Packets/Incoming/Damage.cs`, `AllyShoot.cs`, `Aoe.cs`
+- **Files:** `AlloyClient/Game/Objects/Projectile.cs`, `Player.cs`, `AlloyClient/Networking/Packets/Incoming/Damage.cs`, `Aoe.cs`
 
 ## Condition effects
 
 - **In:** both, the timers only in Astrum.
 - **Missing:**
-  - Looks: hallucinating, cursed, drunk (blurry screen), blind (gray screen) and darkness.
   - Astrum only: a list of the active effects with the time left.
-- **Already here:** the effects on shooting and movement, the icons, and the looks of hexed, invisible, stasis, paused and petrify.
+- **Already here:** the effects on shooting and movement, the icons, and the looks of all of them. Darkness is our own, the AS3 clients only have its icon.
 - **AS3 files:** `util/ConditionEffect.as`, `objects/GameObject.as`, `objects/Player.as`, `ui/effects/ActiveEffectsDisplay.as` (Astrum)
 - **Files:** `AlloyClient/Game/ConditionEffect.cs`, `AlloyClient/Game/Objects/Player.cs`, `Entity.cs`
-
-## Boosts
-
-- **In:** both.
-- **Missing:** the time left on XP, loot drop and loot tier boosts. The server doesn't send it yet, it only says it in the chat.
-- **Already here:** `Player.XpBoostTime`, `LdBoosted` and `LdBoostAmount`, but nothing sets them.
-- **Files:** `AlloyClient/Game/Objects/Player.cs`, `AlloyClient/Networking/Enums/StatsType.cs`
 
 ## Particles and world effects
 
 - **In:** both.
-- **Missing:** inspired and fade to black from `ShowEffect`, throwing the sprite of an object instead of particles, effects from the XMLs other than the fountain and custom particles (gas, vents, bubbles), blood colors, and the death and level up effects.
-- **Already here:** fountain and hit effects, and everything else that's sent with `ShowEffect`.
+- **Missing:** inspired and fade to black from `ShowEffect`, and throwing the sprite of an object instead of particles.
+- **Already here:** the effects from the XMLs, hits and deaths with blood colors, level ups, and everything else that's sent with `ShowEffect`.
 - **AS3 files:** `objects/particles/`, `kabam/rotmg/messaging/impl/GameServerConnection.as` (`onShowEffect`)
 - **Files:** `AlloyClient/ParticleEffects/`, `AlloyClient/Networking/Packets/Incoming/ShowEffect.cs`
-
-## Floating text and notifications
-
-- **In:** both.
-- **Missing:** "+XP", "+Fame", "Level Up!", and `GlobalNotification`.
-- **Already here:** damage, and the text above objects sent by the server (`Notification`), one after another so they don't overlap.
-- **AS3 files:** `map/mapoverlay/`, `objects/Player.as`
-- **Files:** `AlloyClient/Networking/Packets/Incoming/GlobalNotification.cs`, `AlloyClient/Ui/Character/NotificationLayer.cs`
 
 ## Music
 
 - **In:** both.
-- **Missing:** only one song plays everywhere. Astrum's server sends a song per map in `MapInfo`.
-- **Waiting for:** AlloyServer to send it too, it already has a name for most worlds (`World.Music`) but `MapInfo` leaves it out. There are no files for them yet either.
+- **Missing:** the songs. AlloyServer sends the name of one for every map, and it plays if there's a `Content/Sound/Music/<name>.ogg`. Without the file it's always the song from the menus.
 - **Already here:** the audio engine with volumes, fades and device selection, and all sound effects.
 - **AS3 files:** `sound/`
-- **Files:** `AlloyClient/Main.cs`, `AlloyClient/Networking/Packets/Incoming/MapInfo.cs`
+- **Files:** `AlloyClient/Audio.cs`, `AlloyClient/Networking/Packets/Incoming/MapInfo.cs`
 
 ## Object looks
 
 - **In:** both.
 - **Missing:**
   - Timed animations (`<Animation>`). About 800 objects in the XMLs have one and only show their first texture.
-  - Names above anything that isn't a player, like portals and gravestones (`ShowName`), and the star and guild color in player names.
-  - 3D models: `Four High Wall` (over 200 objects), `ThreeSideCube`, `Light Shaft`, `Light Shaft Quad`, `Oryx Door`, `Oryx Cage`, `Oryx Hung Cage`, `Column One and a Half` and `Pet Upgrader Obj`. `Ico`, `Octa`, `Dodec` and `Tetra` have a file, but under their long names, so they aren't found.
-  - XML options: `DrawUnder`, `ShadowColor`, `DontFaceAttacks` and `BloodColor`.
-  - Merchants popping in when their item changes, spider webs turning toward walls, and random textures picked by object id (so everyone sees the same one).
+  - 3D models: `Four High Wall` (over 200 objects), `ThreeSideCube`, `Light Shaft`, `Light Shaft Quad`, `Oryx Door`, `Oryx Cage`, `Oryx Hung Cage`, `Column One and a Half` and `Pet Upgrader Obj`.
+  - Merchants popping in when their item changes, and random textures picked by object id (so everyone sees the same one).
   - Astrum only: a flash when enemies take damage, and a glow for legendary players.
-- **Already here:** alternate textures are loaded but not shown yet, see also `bugs.md`.
+- **Already here:** alternate textures.
 - **AS3 files:** `objects/GameObject.as`, `objects/animation/`, `engine3d/Model3D.as`, `objects/SpiderWeb.as`
 - **Files:** `AlloyClient/Game/Objects/Entity.cs`, `ModelObject.cs`, `AlloyClient/Assets/AssetParser.cs`, `ModelData.cs`
-
-## Map backgrounds and screen overlays
-
-- **In:** both, the map loading screen only in Raccoon.
-- **Missing:** the star and nexus backgrounds behind maps, the breath bar with the red screen when drowning, the player flashing red at low HP, and Raccoon's loading screen with the map's name and difficulty.
-- **Already here:** `Map.Background` and `Player.OxygenBar` are read, but nothing uses them.
-- **AS3 files:** `background/`, `map/`, `kabam/rotmg/maploading/` (Raccoon)
-- **Files:** `AlloyClient/Game/Map.cs`, `AlloyClient/Game/Objects/Player.cs`
-
-## HUD displays
-
-- **In:** Raccoon.
-- **Missing:** the display for dungeon keys.
-- **Waiting for:** the server to say which ones you have. AlloyServer has nothing for it, and `GlobalNotification` has no packet id.
-- **Already here:** the pictures (`Content/Ui/KeysView`).
-- **AS3 files:** `kabam/rotmg/ui/view/KeysView.as`, `kabam/rotmg/messaging/impl/GameServerConnection.as` (`onGlobalNotification`)
-- **Files:** `AlloyClient/Networking/Packets/Incoming/GlobalNotification.cs`, `AlloyClient/Game/GameScreen.cs`
 
 ## Options
 
 - **In:** both, except where noted.
 - **Missing:**
-  - Options that are in the menu but do nothing: performance stats, center player (and its key), backpack swap, reset map scale, bag priority, show chat, chat scale and render distance.
-  - Options that aren't there: minimap zoom keys, quest portraits, shadows, text bubbles, trade and guild invite popups, and health bars.
+  - Options that are in the menu but do nothing: which players' messages to show, and render distance.
+  - Options that aren't there: quest portraits.
   - Astrum only: keys for the special ability, crouching, showing all stats and teleporting to places, lists for which players and allies to show, damage counter, tier tags, projectile outlines and quality.
 - **AS3 files:** `ui/options/`, `parameters/Parameters.as`
 - **Files:** `AlloyClient/Ui/Options/OptionTabs.cs`, `AlloyClient/Settings.cs`

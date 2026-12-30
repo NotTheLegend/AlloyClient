@@ -25,6 +25,17 @@ public static class AssetParser {
             var root = XElement.Parse(File.ReadAllText(xmlFile));
             Parallel.ForEach(root.Elements("Ground"), ParseGround);
 
+            foreach (var region in root.Elements("Region")) {
+                var props = new RegionProperties(region);
+                lock (RegionLibrary.TypeToRegion)
+                    RegionLibrary.TypeToRegion.TryAdd(props.Type, props);
+            }
+
+            foreach (var set in root.Elements("EquipmentSet")) {
+                lock (EquipmentSetLibrary.Sets)
+                    EquipmentSetLibrary.Sets.Add(new EquipmentSetProperties(set));
+            }
+
             var objectContainer = root.Elements("Object");
             Parallel.ForEach(objectContainer, gameObject => {
                 var props = new ObjectProperties(gameObject);
@@ -80,11 +91,14 @@ public sealed class TextureData {
     public bool HasMaskData = false;
     
     public AtlasData Texture;
+    public AtlasData Mask; // Where the color of dyes and cloths goes
     public TextureData TopTexture;
     public AnimationAtlasData AnimatedTextures;
     public AnimationAtlasData MaskTextures;
     public TextureData[] RandomTextures;
     public Dictionary<int, TextureData> AltTextures;
+    public FrameAnimation[] FrameAnimations; // null when it has none
+    public readonly EffectProperties Effect; // same
     public AtlasData? EditorTexture;
     public Color DominantColor = Color.Transparent;
 
@@ -96,6 +110,10 @@ public sealed class TextureData {
         if (xml.GetElement("Texture", out var elem)) {
             Texture = Main.Atlas.GetAtlasData(elem.GetValue<string>("File"), (int) elem.GetValue<uint>("Index"));
             DominantColor = Main.Atlas.GetDominantColor(Texture);
+        }
+
+        if (xml.GetElement("Mask", out elem)) {
+            Mask = Main.Atlas.GetAtlasData(elem.GetValue<string>("File"), (int) elem.GetValue<uint>("Index"));
         }
 
         if (xml.GetElement("Top", out elem)) {
@@ -139,6 +157,14 @@ public sealed class TextureData {
 
                 AltTextures[id] = new TextureData(e);
             }
+        }
+
+        if (xml.GetElements("Animation", out elems)) {
+            FrameAnimations = Array.ConvertAll(elems, e => new FrameAnimation(e));
+        }
+
+        if (xml.GetElement("Effect", out elem)) {
+            Effect = new EffectProperties(elem);
         }
 
         if (xml.GetElement("EditorTexture", out elem)) {

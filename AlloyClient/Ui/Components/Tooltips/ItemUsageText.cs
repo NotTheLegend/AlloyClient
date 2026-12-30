@@ -17,7 +17,7 @@ public static class ItemUsageText {
 
     private const string VaultChest = "Vault Chest";
 
-    /// <param name="player"> The local player, null outside of the game </param>
+    /// <param name="player"> The local player, null when the item isn't compared with them </param>
     /// <param name="owner"> Who has the item, null when it's only being shown </param>
     public static string Create(ItemDesc item, Player player, Entity owner, int slotId) {
         var lines = new List<string>();

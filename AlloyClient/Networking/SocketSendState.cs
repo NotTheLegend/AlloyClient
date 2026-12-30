@@ -32,11 +32,23 @@ public class SocketSendState : IDisposable
         _pending = false;
     }
 
+    private void EnsureSpace(int size)
+    {
+        if (_writeLength + size <= _writeBuffer.Length)
+            return;
+
+        var buffer = ArrayPool<byte>.Shared.Rent(_writeLength + size);
+        _writeBuffer.AsSpan(0, _writeLength).CopyTo(buffer);
+        ArrayPool<byte>.Shared.Return(_writeBuffer);
+        _writeBuffer = buffer;
+    }
+
     public void WritePacket(IOutgoingPacket pkt, byte pktId)
     {
         lock (this)
         {
             int start = _writeLength;
+            EnsureSpace(pkt.MaxSize);
 
             var span = _writeBuffer.AsSpan();
 

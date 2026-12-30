@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using System.Xml.Linq;
+using AlloyClient.Assets.XmlStructs;
 
 namespace AlloyClient.Data;
 
@@ -36,7 +37,14 @@ public sealed class SavedCharacter(XElement xml) {
 
     public readonly int CurrentFame = xml.GetValue("CurrentFame", 0);
 
-    public readonly int[] Equipment = xml.GetValue("Equipment", "").FromCommaSepString(",");
+    private readonly int[] _itemTypes = xml.GetValue("Equipment", "").FromCommaSepString(",");
+
+    private readonly byte[] _itemData = xml.GetValue("ItemDatas", "").FromCommaSepString(",").Select(value => (byte)value).ToArray();
+
+    private ItemDesc[] _items; // characters can be loaded before the items are
+
+    /// <summary> With everything that makes them different from the others of their type. Empty slots are null </summary>
+    public ItemDesc[] Items => _items ??= ItemData.ApplyAll(_itemTypes, _itemData);
 
     public readonly bool HasBackpack = xml.GetValue("HasBackpack", "") is "1" or "true";
 

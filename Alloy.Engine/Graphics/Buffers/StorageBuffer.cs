@@ -32,4 +32,6 @@ public sealed unsafe class StorageBuffer<T> where T : unmanaged, IBufferData<T> 
     }
 
     public void BindToIndex(uint index) => GL.BindBufferBase(BufferTarget.ShaderStorageBuffer, index, Handle);
+
+    public void Delete() => GL.DeleteBuffer(Handle);
 }

@@ -21,7 +21,7 @@ public sealed class ClassTooltip : Tooltip {
     public ClassTooltip(ushort classType) : base(0, 0) {
         var properties = ObjectLibrary.TypeToObjectProps[classType];
         var isUnlocked = ClassUtils.IsUnlocked(classType);
-        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 4));
+        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 4, Shadow));
 
         var portrait = AddChild(new ObjectRect(new ObjectRectConfig {
             Texture = TextureHelper.Create(ObjectLibrary.TypeToTextureData[classType].AnimatedTextures.FaceRight[0], TextureType.GameAtlas), X = Margin, Y = _y, Width = PortraitSize, Height = PortraitSize

@@ -3,6 +3,7 @@ using AlloyClient.Game.Components.Testing;
 using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Game.Components.Hud.Panels;
+using AlloyClient.Game.Objects;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;
 using Alloy.UiLib.Core;
@@ -100,6 +101,10 @@ public sealed class UserInput : DisplayObject {
     }
 
     public static void EscapeToNexus() {
+        if (GameScreen.GameSprite.LeaveTestMap()) {
+            return;
+        }
+
         if (Map.Name == Const.NexusName || Client.IsReconnecting) {
             return;
         }
@@ -260,8 +265,33 @@ public sealed class UserInput : DisplayObject {
             case true when key == Settings.ResetCameraAngle:
                 Settings.CameraAngle.Set(Settings.DefaultCameraAngle);
                 break;
+            case true when key == Settings.CenterPlayerKey:
+                Settings.CenterPlayer.Set(!Settings.CenterPlayer);
+                break;
+            case true when key == Settings.ResetMScale:
+                Settings.CameraZoom.ResetToDefault();
+                break;
+            case true when key == Settings.MinimapZoomIn:
+                Minimap.OnZoom.Dispatch(1);
+                break;
+            case true when key == Settings.MinimapZoomOut:
+                Minimap.OnZoom.Dispatch(-1);
+                break;
+            case true when key == Settings.PerformanceStats:
+                Settings.ShowPerformanceStats.Set(!Settings.ShowPerformanceStats);
+                break;
+            case true when key == Settings.ToggleBars:
+                Settings.ShownBars.Set(Settings.ShownBars.Value == BarFilter.None ? BarFilter.All : BarFilter.None);
+                break;
+            case true when key == Settings.SetBagPriority:
+                Settings.BagPriority.Set(!Settings.BagPriority);
+                Player.AddServerLine(Settings.BagPriority ? "Bags now go before anything else that's nearby." : "Bags no longer have priority.");
+                break;
             case true when key == Settings.Options:
                 OnOpenOverlay(new OptionsView());
+                break;
+            case true when key == Settings.CharacterStats:
+                OnOpenOverlay(new CharacterStatsView());
                 break;
             case true when key == Settings.ItemMenu && AccountData.HasCreativeRank:
                 OnOpenOverlay(new ItemMenuView());

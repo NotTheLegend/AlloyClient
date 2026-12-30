@@ -25,23 +25,26 @@ public sealed class EquipmentToolTip : Tooltip {
     private int _y = Padding;
 
     /// <param name="item"> The item to describe </param>
+    /// <param name="isCompared"> If it's compared with the class and equipment of our player, false for what others have </param>
     /// <param name="owner"> Who has the item, null when it's only being shown </param>
     /// <param name="slotId"> Where the owner has it </param>
-    public EquipmentToolTip(ItemDesc item, Entity owner = null, int slotId = 0) : base(0, 0) {
-        var player = Map.LocalPlayer;
+    public EquipmentToolTip(ItemDesc item, bool isCompared, Entity owner = null, int slotId = 0) : base(0, 0) {
+        var player = isCompared ? Map.LocalPlayer : null;
         var isUsable = player == null || ItemUse.IsUsableBy(player, item);
-        var background = AddChild(isUsable ? new CutEdgePanel(0x363636, 0x9B9B9B, 1, 4) : new CutEdgePanel(0x5C1D1D, UnusableColor, 1, 4));
+        var background = AddChild(new CutEdgePanel(isUsable ? 0x363636u : 0x5C1D1Du, isUsable ? 0x9B9B9Bu : UnusableColor, 1, 4, Shadow));
 
         AddHeader(item, isUsable);
         AddText(RichText.Escape(item.Description));
         AddSection(ItemStatsText.Create(new ItemComparison(item, player)));
-        AddSection(ItemUsageText.Create(item, player, owner, slotId));
+        AddSection(ItemSetText.Create(item, player));
+        AddSection(ItemUsageText.Create(item, player, isCompared ? owner : null, slotId));
 
         background.Resize(ContentWidth + Padding * 2, _y - Gap + Padding);
     }
 
     private void AddHeader(ItemDesc item, bool isUsable) {
         var icon = AddChild(new ObjectRect(new ObjectRectConfig { Texture = TextureHelper.FromGameAtlas(item.ObjectType), X = Padding, Width = IconSize, Height = IconSize }));
+        icon.SetItem(item);
         var tier = TierTag.IsShownFor(item) ? AddChild(new TierText(item)) : null;
 
         // Between the icon and the tier

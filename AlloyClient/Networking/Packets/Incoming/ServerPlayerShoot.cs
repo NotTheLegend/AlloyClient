@@ -38,7 +38,7 @@ public class ServerPlayerShoot : IncomingPacket<ServerPlayerShoot> {
         Damage = reader.ReadInt16();
     }
 
-    // Shots from abilities, the server checks what they hit
+    // Shots from abilities. We report what ours hit, like with the ones from weapons
     public override void Handle() {
         if (!Map.Players.TryGetValue(OwnerId, out var owner)) {
             return;
@@ -52,7 +52,7 @@ public class ServerPlayerShoot : IncomingPacket<ServerPlayerShoot> {
         }
 
         var proj = ObjectPools.Projectiles.Pop();
-        proj.Reset((ushort)(Player.MaxProjectiles + BulletId), Damage, Angle, owner, ObjectLibrary.TypeToObjectProps[projType], projProps, null, new Vector2(StartingPos.X, StartingPos.Y), true);
+        proj.Reset((ushort)(Player.MaxProjectiles + BulletId), Damage, Angle, owner, ObjectLibrary.TypeToObjectProps[projType], projProps, null, new Vector2(StartingPos.X, StartingPos.Y));
         Map.AddProjectile(proj);
     }
 

@@ -17,6 +17,9 @@ public interface IIncomingPacket : IPacket {
 }
 
 public interface IOutgoingPacket : IPacket {
+    /// <summary> At least as many bytes as it writes, only for the ones that can be really big </summary>
+    int MaxSize => 0;
+
     void Write(ref SpanWriter writer);
 }
 
@@ -55,6 +58,8 @@ public abstract class IncomingPacket<T> : BasePacket<T>, IIncomingPacket where T
 }
 
 public abstract class OutgoingPacket<T> : BasePacket<T>, IOutgoingPacket where T : OutgoingPacket<T>, new() {
+    public virtual int MaxSize => 0;
+
     public abstract void Write(ref SpanWriter writer);
 }
 
@@ -63,7 +68,7 @@ public static class PacketUtils {
     public static IIncomingPacket CreateIncomingPacket(PacketId packetId) {
         return packetId switch {
             PacketId.AccountList => AccountList.CreatePacket(),
-            //PacketId.AllyShoot => AllyShoot.CreatePacket(),
+            PacketId.AllyShoot => AllyShoot.CreatePacket(),
             PacketId.Aoe => Aoe.CreatePacket(),
             PacketId.BuyResult => BuyResult.CreatePacket(),
             //PacketId.ClientStat => ClientStat.CreatePacket(),
@@ -73,7 +78,8 @@ public static class PacketUtils {
             PacketId.EnemyShoot => EnemyShoot.CreatePacket(),
             PacketId.Failure => Failure.CreatePacket(),
             //PacketId.File => File.CreatePacket(),
-            //PacketId.GlobalNotification => GlobalNotification.CreatePacket(),
+            PacketId.CharStats => CharStats.CreatePacket(),
+            PacketId.GlobalNotification => GlobalNotification.CreatePacket(),
             PacketId.Goto => Goto.CreatePacket(),
             PacketId.GuildResult => GuildResult.CreatePacket(),
             PacketId.InvitedToGuild => InvitedToGuild.CreatePacket(),
@@ -84,11 +90,14 @@ public static class PacketUtils {
             PacketId.Notification => Notification.CreatePacket(),
             //PacketId.Pic => Pic.CreatePacket(),
             //PacketId.Ping => Ping.CreatePacket(),
+            PacketId.PartyInvite => PartyInvite.CreatePacket(),
             PacketId.PlaySound => PlaySound.CreatePacket(),
             //PacketId.QuestObjId => QuestObjId.CreatePacket(),
             PacketId.Reconnect => Reconnect.CreatePacket(),
             PacketId.ServerPlayerShoot => ServerPlayerShoot.CreatePacket(),
+            PacketId.SetFocus => SetFocus.CreatePacket(),
             PacketId.ShowEffect => ShowEffect.CreatePacket(),
+            PacketId.SwitchMusic => SwitchMusic.CreatePacket(),
             PacketId.Text => Text.CreatePacket(),
             PacketId.TradeAccepted => TradeAccepted.CreatePacket(),
             PacketId.TradeChanged => TradeChanged.CreatePacket(),

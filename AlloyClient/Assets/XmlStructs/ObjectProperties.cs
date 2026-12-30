@@ -20,7 +20,6 @@ public class ObjectProperties {
     public readonly string Class;
     public readonly string Group;
     public readonly string Model;
-    public readonly EffectProperties Effect;
     public readonly float Rotation;
     public readonly float AngleCorrection;
     public readonly int NumProjectiles;
@@ -46,6 +45,12 @@ public class ObjectProperties {
     public readonly int MaxSize;
     public readonly int SizeStep;
     public readonly int ShadowSize;
+    public readonly uint ShadowColor;
+
+    public readonly uint BloodColor;
+    public readonly float BloodProb; // for each particle, the rest have the color of its sprite
+    public readonly bool DontFaceAttacks;
+    public readonly bool DrawUnder; // everything else that's standing
     
     public readonly string Description;
     public readonly int Price;
@@ -57,6 +62,7 @@ public class ObjectProperties {
     public readonly bool Container;
     public readonly bool LockedPortal;
     public readonly bool RealmPortal;
+    public readonly bool ShowName; // the one from the server, below it
     
     public readonly bool Loot;
     public readonly string HitSound;
@@ -86,7 +92,6 @@ public class ObjectProperties {
         Class = e.GetValue<string>("Class");
         Group = e.GetValue<string>("Group");
         Model = e.GetValue<string>("Model");
-        Effect = e.GetElement("Effect", out var effect) ? new EffectProperties(effect) : null;
         Rotation = e.GetValue<float>("Rotation");
         AngleCorrection = e.GetValue<float>("AngleCorrection");
 
@@ -126,6 +131,11 @@ public class ObjectProperties {
         }
         SizeStep = e.GetValue("SizeStep", 5);
         ShadowSize = e.GetValue("ShadowSize", 100);
+        ShadowColor = e.GetValue<uint>("ShadowColor") & 0xFFFFFF;
+        BloodColor = e.GetValue("BloodColor", 0xFF0000u) & 0xFFFFFF;
+        BloodProb = e.GetValue<float>("BloodProb");
+        DontFaceAttacks = e.HasElement("DontFaceAttacks");
+        DrawUnder = e.HasElement("DrawUnder");
         
         Description = e.GetValue<string>("Description");
         Price = e.GetValue<int>("Price");
@@ -157,6 +167,7 @@ public class ObjectProperties {
         Container = e.HasElement("Container");
         LockedPortal = e.HasElement("LockedPortal");
         RealmPortal = e.HasElement("RealmPortal");
+        ShowName = RealmPortal || e.HasElement("ShowName") || e.HasElement("NexusPortal");
 
         Equipment = [];
         var equipment = e.GetValue<string>("Equipment");

@@ -5,11 +5,11 @@ using OpenTK.Graphics.OpenGL;
 namespace AlloyClient.Rendering.VertexData;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
-public struct VertexConnected(Vector3 position, Vector2 baseUV, AtlasData texture, Vector3 normal, float contrast, bool repeat, bool vary) : IVertexData<VertexConnected> {
+public struct VertexConnected(Vector3 position, Vector2 baseUV, AtlasData texture, Vector3 normal, float contrast, bool repeat, bool vary, bool isBlackedOut) : IVertexData<VertexConnected> {
     public Vector3 Position = position;
     public Vector2 BaseUV = baseUV; // goes past 0 to 1 where the texture repeats
     public Vector4 UV = texture.ToVector4();
-    public Vector2 Extra = new(contrast, vary ? 2f : repeat ? 1f : 0f);
+    public Vector2 Extra = new(contrast, isBlackedOut ? 3f : vary ? 2f : repeat ? 1f : 0f);
     public int UVLayer = texture.Index;
     public Vector3 Normal = normal;
 

@@ -14,11 +14,13 @@
         <MaxHitPoints>800</MaxHitPoints>
         <Defense>3</Defense>
         <Quest/>
+        <HealthBarBoss/>
         <StasisImmune/>
         <Level>1</Level>
-        <XpMult>0.8</XpMult>
+        <Exp>100</Exp>
         <NoArticle/>
-
+        <EventChestBoss/>
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Damage>17</Damage>
@@ -31,8 +33,7 @@
             <Speed>130</Speed>
             <LifetimeMS>1100</LifetimeMS>
         </Projectile>
-
-
+        <XpMult>0.8</XpMult>
     </Object>
 
 

@@ -44,6 +44,9 @@ It is built from scratch on top of OpenTK, with its own audio engine, content pi
 #### Special thanks to
 * [Slendergo](https://github.com/Slendergo/)
 * akseli
+#### Music
+By Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and converted to ogg:
+"8bit Dungeon Level", "Adventures in Adventureland", "Casa Bossa Nova", "Final Battle of the Dark Wizards", "Five Armies", "Folk Round", "Full On", "Ibn Al-Noor", "Lobby Time", "Medusa", "Mystic Force", "Perigrine Grandeur", "Stormfront"
 
 ## License
 AlloyClient code is released under the **MIT License**. See [`LICENSE`](./LICENSE) for the full text.

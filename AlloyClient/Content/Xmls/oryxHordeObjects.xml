@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x6428" id="Heart Chest">
@@ -28,8 +28,8 @@
         <Description>Open this gift!</Description>
         <Activate>MysteryDyes</Activate>
         <Consumable/>
-
-        <BagType>7</BagType>
+        <Soulbound/>
+        <BagType>8</BagType>
     </Object>
     <Object type="0x203a" id="Oryx Horde Shiny Orb">
         <Class>Projectile</Class>
@@ -629,7 +629,7 @@
         <Description>A key which opens an entrance to The Oryx Horde event.</Description>
         <Sound>use_key</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <Track/>
     </Object>
     <Object type="0x1fe4" id="oHorde Portal">
@@ -967,7 +967,7 @@
         <Exp>0</Exp>
         <Size>200</Size>
         <ShadowSize>100</ShadowSize>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <Quest/>
         <God/>
         <Level>20</Level>

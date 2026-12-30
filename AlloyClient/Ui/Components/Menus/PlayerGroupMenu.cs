@@ -11,15 +11,11 @@ namespace AlloyClient.Ui.Components.Menus;
 
 public sealed class PlayerGroupMenu : Menu {
 
-    private const int MinWidth = 154;
+    private const int MinWidth = MenuOption.OptionWidth;
 
     private readonly List<Player> _players;
 
-    private readonly Sprite _teleport;
-    private readonly ObjectRect _teleportIcon;
-    private readonly SimpleText _teleportText;
-
-    private bool _teleportHover;
+    private readonly MenuOption _teleport;
 
     public PlayerGroupMenu(List<Player> players) {
         _players = [..players];
@@ -27,24 +23,7 @@ public sealed class PlayerGroupMenu : Menu {
         var y = 0;
         var width = MinWidth;
         if (Map.AllowPlayerTeleport) {
-            _teleport = Content.AddChild(new Sprite());
-            _teleport.AddChild(new ColorRect(new ColorRectConfig { Width = MinWidth, Height = 28, Alpha = 0f })); // hit area
-            _teleportIcon = _teleport.AddChild(new ObjectRect(new ObjectRectConfig {
-                Texture = TextureHelper.FromGameAtlas("lofiInterface2", 3),
-                Width = 28,
-                Height = 28
-            }));
-            _teleportText = _teleport.AddChild(new SimpleText(new TextConfig {
-                Text = "Teleport",
-                FontSize = 18,
-                FontType = FontType.Bold,
-                GlowStyle = new GlowStyle(Color.Black, 0.5f),
-                X = 34,
-                Y = 4
-            }));
-            _teleport.AddEventListener(MouseEvent.MouseOver, OnTeleportOver);
-            _teleport.AddEventListener(MouseEvent.MouseOut, OnTeleportOut);
-            _teleport.AddEventListener(MouseEvent.LeftClick, OnTeleportClick);
+            _teleport = Content.AddChild(new MenuOption("lofiInterface2", 3, "Teleport", OnTeleportClick));
 
             Content.AddChild(new ColorRect(new ColorRectConfig { Y = 34, Width = MinWidth, Height = 1, Color = Color.RGB(0x1C1C1C), MouseEnabled = false }));
             y = 42;
@@ -70,20 +49,12 @@ public sealed class PlayerGroupMenu : Menu {
         RemoveEventListener(Event.EnterFrame, UpdateTeleport);
     }
 
-    // grey while on cooldown, brighter on hover
+    // grey while on cooldown
     private void UpdateTeleport() {
-        if (_teleport == null || Map.LocalPlayer == null) {
-            return;
+        if (_teleport != null) {
+            _teleport.IsDark = Map.LocalPlayer is { MsUntilTeleport: > 0 };
         }
-
-        var transform = Map.LocalPlayer.MsUntilTeleport > 0 ? Transforms.Dark : _teleportHover ? Transforms.Bright : Transforms.Default;
-        _teleportIcon.ColorTransformation = transform;
-        _teleportText.ColorTransformation = transform;
     }
-
-    private void OnTeleportOver() => _teleportHover = true;
-
-    private void OnTeleportOut() => _teleportHover = false;
 
     private void OnTeleportClick() {
         var self = Map.LocalPlayer;

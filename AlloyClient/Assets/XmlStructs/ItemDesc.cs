@@ -286,7 +286,7 @@ public class ActivateEffectDesc {
             Enum.TryParse(xml.GetAttribute<string>("checkExistingEffect"), out CheckExistingEffect);
 
         if (xml.HasAttribute("color")) {
-            Color = xml.GetAttribute<uint>("color");
+            Color = xml.GetAttribute<string>("color") == "-1" ? 0xFFFFFF : xml.GetAttribute<uint>("color"); // -1 is white
         }
 
         TotalDamage = xml.GetAttribute<int>("totalDamage");

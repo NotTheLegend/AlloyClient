@@ -1,4 +1,5 @@
-﻿using Alloy.Audio;
+﻿using System.IO;
+using Alloy.Audio;
 using Microsoft.Extensions.Logging;
 
 namespace AlloyClient;
@@ -10,9 +11,14 @@ public static class Audio {
     public static SfxChannel WeaponChannel { get; private set; }
     public static string[] Devices => _audioEngine.Devices;
 
+    private const string DefaultMusic = "sorc";
+
     private static AudioEngine _audioEngine;
+    private static string _localPath;
+    private static string _music;
 
     public static void Init(ILoggerFactory logFactory, string localPath) {
+        _localPath = localPath;
         _audioEngine = new AudioEngine(logFactory, localPath);
         MusicChannel = _audioEngine.CreateSingleTrackChannel();
         SfxChannel = _audioEngine.CreateSfxChannel();
@@ -28,6 +34,21 @@ public static class Audio {
     public static void SetMasterVolume(float volume) => _audioEngine.SetMasterVolume(volume);
 
     public static void ClearCache() => _audioEngine.ClearCache();
+
+    /// <summary> Fades to another song, without starting over if it's the same one </summary>
+    /// <param name="name"> The file in Sound/Music without its extension. The one from the menus if it isn't there </param>
+    public static void PlayMusic(string name = DefaultMusic) {
+        if (string.IsNullOrWhiteSpace(name) || !File.Exists(Path.Combine(_localPath, "Music", $"{name}.ogg"))) {
+            name = DefaultMusic;
+        }
+
+        if (name == _music) {
+            return;
+        }
+
+        _music = name;
+        MusicChannel.FadeTo($"Music/{name}.ogg", 2f);
+    }
 
     /// <param name="name"> The file in Sound/Effects without its extension, same as in the XMLs </param>
     public static void PlayEffect(string name) => Play(SfxChannel, name);

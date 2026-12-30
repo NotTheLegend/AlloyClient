@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Linq;
 using System.Xml.Linq;
+using AlloyClient.Assets.Libraries;
 using AlloyClient.Logging;
 using AlloyClient.Networking;
 using Microsoft.Extensions.Logging;
@@ -72,7 +73,8 @@ public static class ItemData {
 
         try {
             var xml = new XElement(item.Root);
-            ReadFields(xml, data);
+            var reader = new SpanReader(data.Split(',').Select(byte.Parse).ToArray());
+            ReadFields(xml, ref reader);
             return new ItemDesc(item.ObjectType, xml);
         } catch (Exception e) {
             Logger.Log(LogLevel.Error, $"Invalid data for {item.ObjectId}: {data}. {e.Message}");
@@ -80,14 +82,42 @@ public static class ItemData {
         }
     }
 
-    private static void ReadFields(XElement xml, string data) {
-        var reader = new SpanReader(data.Split(',').Select(byte.Parse).ToArray());
+    /// <summary> For saved characters, the data of all their items comes together. Empty slots are null </summary>
+    public static ItemDesc[] ApplyAll(int[] types, byte[] data) {
+        var items = Array.ConvertAll(types, type => type == -1 ? null : ObjectLibrary.GetItem((ushort)type));
+        var reader = new SpanReader(data);
+        try {
+            for (var i = 0; i < items.Length && reader.Position < data.Length; i++) {
+                if (data[reader.Position] == 0) { // nothing different about it
+                    reader.ReadByte();
+                    continue;
+                }
+
+                var xml = items[i] == null ? new XElement("Object") : new XElement(items[i].Root); // unknown items still have to be read
+                var isComplete = ReadFields(xml, ref reader);
+                if (items[i] != null) {
+                    items[i] = new ItemDesc(items[i].ObjectType, xml);
+                }
+
+                if (!isComplete) {
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            Logger.Log(LogLevel.Error, $"Invalid data for saved items: {e.Message}");
+        }
+
+        return items;
+    }
+
+    // Returns false if there was something that it couldn't read
+    private static bool ReadFields(XElement xml, ref SpanReader reader) {
         var count = reader.ReadByte();
         for (var i = 0; i < count; i++) {
             var id = reader.ReadByte();
             if (id >= Fields.Length) { // no way to know where the next one starts
                 Logger.Log(LogLevel.Warning, $"Unsupported item data field: {id}");
-                return;
+                return false;
             }
 
             var (element, type) = Fields[id];
@@ -98,6 +128,8 @@ public static class ItemData {
                 xml.SetElementValue(element, value); // null removes it
             }
         }
+
+        return true;
     }
 
     private static string ReadValue(ref SpanReader reader, FieldType type) {

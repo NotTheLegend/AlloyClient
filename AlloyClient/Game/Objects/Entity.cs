@@ -12,6 +12,7 @@ using AlloyClient.Utils;
 using AlloyClient.Game.Objects.Components;
 using AlloyClient.Logging;
 using AlloyClient.Rendering.VertexData;
+using AlloyClient.Ui.Character;
 using Microsoft.Extensions.Logging;
 
 namespace AlloyClient.Game.Objects;
@@ -21,12 +22,17 @@ public class Entity {
     public const float AttackPeriod = 300;
     public const float DefaultScale = 100f;
 
+    private const float UnderDepth = 0.95f; // farther than everything else, that ends at 0.9
     private const float InvisibleAlpha = 0.4f;
     private const float TickMs = 50; // between the server's ticks
     private const float LootSoundDistance = 10;
     private const float DeathSoundDistance = 15; // the server sends everything within 20
     private const double DeathSoundTime = 1000;
+    private const string HallucinationSprites = "lofiChar8x8";
+    private const int HallucinationCount = 239;
+    private const float MaxHallucinationScale = 1.5f; // for sprites bigger than those
     private static readonly uint FrozenColor = new Color((byte)0x80, (byte)0x80, (byte)0x80, (byte)0xA0).PackedValue;
+    private static readonly uint CursedColor = new Color((byte)0xC0, (byte)0x10, (byte)0x10, (byte)0x80).PackedValue;
     
     
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Entity));
@@ -44,6 +50,8 @@ public class Entity {
     public bool Flying;
 
     public Vector2 MovementVector;
+
+    public Vector2 CameraOffset; // only while the camera follows it, keeps it in place when the camera snaps to the nearest pixel
 
     // Our own player doesn't use these
     private Glide _glide;
@@ -69,6 +77,15 @@ public class Entity {
     public int Defense;
 
     public int Size = 100;
+    private float _normalSize = 100;
+
+    /// <summary> For the ones that aren't sprites, 1 unless something changed their size </summary>
+    protected float SizeRatio => Size / _normalSize;
+
+    /// <summary> Static ones that aren't where they were at first, they don't have to line up with the tiles anymore </summary>
+    protected bool HasMoved;
+
+    protected Vector2 TileCorner => HasMoved ? Position - new Vector2(0.5f) : new Vector2((int)X, (int)Y);
 
     public int Level;
 
@@ -91,8 +108,6 @@ public class Entity {
     public int QuestGlowColor;
 
     public int MinimumHp;
-
-    public bool DontFaceAttacks;
 
     public bool AllDebuffsImmune;
 
@@ -129,6 +144,9 @@ public class Entity {
 
     public AtlasData CurrentTexture;
 
+    private FrameAnimator _animator; // null when it has no animations
+    private int _altTexture;
+
 
     // render related stuff
     
@@ -147,8 +165,10 @@ public class Entity {
     protected HpBar HpBar;
     protected EffectIcons EffectIcons;
 
-    private NameTag _debugName; // only made once the debug option needs it
-    private string _debugNameText;
+    private NameTag _label; // only made once there's a name to show
+    private string _labelText;
+
+    private AtlasData _hallucination; // what it looks like while our player is hallucinating
     
     // functions
     
@@ -186,13 +206,20 @@ public class Entity {
         Properties = properties;
         
         DepthOffset = Random.Shared.NextSingle() * 0.00002f - 0.00001f;
-        Effect = ParticleEffect.FromProperties(Properties.Effect, this);
         Size = Properties.GetSize();
+        _normalSize = Math.Max(1, Size);
         Z = Properties.Z;
         Flying = Properties.Flying;
-        TextureData = ObjectLibrary.TypeToTextureData[type];
-        CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
+        SetTextureData(ObjectLibrary.TypeToTextureData[type]);
         InitRenderState();
+    }
+
+    private void SetTextureData(TextureData textureData) {
+        TextureData = textureData;
+        CurrentTexture = TextureData.HasAnimationData ? TextureData.AnimatedTextures.FaceRight[0] : TextureData.GetTexture();
+        _animator = TextureData.FrameAnimations == null ? null : new FrameAnimator(TextureData.FrameAnimations, CurrentTexture);
+        Effect = ParticleEffect.FromProperties(TextureData.Effect, this);
+        Effect?.SetEntityPosition(Position);
     }
 
     protected virtual void InitRenderState() {
@@ -205,6 +232,13 @@ public class Entity {
         EffectIcons = new EffectIcons(this);
     }
 
+    public void SetName(string name) {
+        if (Name != name) {
+            Name = string.Intern(name);
+            OnNameChanged(Name);
+        }
+    }
+
     protected virtual void OnNameChanged(string name) { }
 
     public virtual Color GetDominateColor() => TextureData.DominantColor;
@@ -215,16 +249,22 @@ public class Entity {
     }
 
     public void UpdateVisibility(in Matrix4 matrix) {
-        if (!(Visible = Map.IsChunkVisible(Position))) {
+        if (!(Visible = Map.IsChunkVisible(Position) && !CameraTarget.IsReplaced(this))) {
             return;
         }
         
         UpdateDepth(matrix);
     }
 
+    /// <summary> For when the ones that can't be seen don't exist in the first place, like in the map editor </summary>
+    public void Show(in Matrix4 matrix) {
+        Visible = true;
+        UpdateDepth(matrix);
+    }
+
     public virtual void UpdateDepth(in Matrix4 matrix) {
         Vector3.TransformPerspective(new Vector3(Position.X, Position.Y, 0), matrix, out var pos);
-        RenderInfo.SortId = 0.5f + 0.4f * pos.Y + DepthOffset;
+        RenderInfo.SortId = (Properties.DrawUnder ? UnderDepth + 0.05f * pos.Y : 0.5f + 0.4f * pos.Y) + DepthOffset;
     }
     
     public virtual void DrawShadow() {
@@ -235,10 +275,10 @@ public class Entity {
         const float scale = 1.0f; // base size of shadow compared to an 8 width sprite (does not scale with texture size)
         
         var width = scale * Camera.EntityScale * (Size / DefaultScale) * (Properties.ShadowSize / DefaultScale);
-        Render.DrawShadow(new ShadowData(RenderState.Position.Xy, width, Color.Black));
+        Render.DrawShadow(new ShadowData(RenderState.Position.Xy, width, Color.RGB(Properties.ShadowColor)));
     }
     
-    public virtual Vector3 GetScreenPosOffset() => Vector3.Zero;
+    public Vector3 GetScreenPosOffset() => new(CameraOffset, 0);
 
     protected virtual int GetSinkLevel() => 0;
     
@@ -275,11 +315,39 @@ public class Entity {
         RenderState.SetInfo(RenderInfo);
         RenderState.SetFlash(GetFlashColor(time));
         
-        targets.Add(RenderState);
+        targets.Add(Map.LocalPlayer?.HasConditionEffect(ConditionEffect.Hallucinating) == true ? GetHallucination() : RenderState);
     }
 
+    // Everything has a random look, each one keeps the same until it leaves
+    private EntityVertexData GetHallucination() {
+        if (!_hallucination.HasArea) {
+            _hallucination = Main.Atlas.GetAtlasData(HallucinationSprites, Random.Shared.Next(HallucinationCount));
+        }
+
+        if (!_hallucination.HasArea) {
+            return RenderState;
+        }
+
+        const float padding = SpriteAtlasData.Padding * 2;
+        var scale = Math.Min((CurrentTexture.RawH() - padding) / (_hallucination.RawH() - padding), MaxHallucinationScale);
+        var state = RenderState;
+        state.SetTexture(_hallucination);
+        state.SetScale(EntityTexture.Create(_hallucination, false).Scale * scale);
+        state.SetMask(new AtlasData());
+        return state;
+    }
+
+    protected bool AreBarsShown() => Settings.ShownBars.Value switch {
+        BarFilter.None => false,
+        BarFilter.Enemies => Properties.IsEnemy,
+        BarFilter.SelfAndEnemies => Properties.IsEnemy || this == Map.LocalPlayer,
+        BarFilter.Self => this == Map.LocalPlayer,
+        BarFilter.Players => Properties.IsPlayer,
+        _ => true
+    };
+
     private bool IsHpBarShown() {
-        if (MaxHp == 0 || Properties.NoMiniMap || Properties.IsInvincible || HasConditionEffect(ConditionEffect.Invincible)) {
+        if (!AreBarsShown() || MaxHp == 0 || Properties.IsInvincible || HasConditionEffect(ConditionEffect.Invincible)) {
             return false;
         }
 
@@ -300,8 +368,10 @@ public class Entity {
         DrawEntity(targets, time);
         
         var offset = SpriteBottom + BarOffset;
-        if (Settings.ShowEntityNames && AccountData.HasAdminRank) {
-            DrawDebugName(targets, time, ref offset);
+        if (Settings.ShowEntityNames && AccountData.HasAdminRank && !Map.IsEditing) {
+            DrawLabel(string.IsNullOrEmpty(Name) ? Properties.DisplayName : Name, targets, time, ref offset);
+        } else if (Properties.ShowName && !string.IsNullOrEmpty(Name) && Name != Properties.ObjectId) { // the id is what the server sends when it doesn't have one
+            DrawLabel(Name, targets, time, ref offset);
         }
 
         if (Properties.Static && !Properties.IsEnemy) {
@@ -311,17 +381,16 @@ public class Entity {
         DrawEntityComponents(targets, time, ref offset);
     }
 
-    private void DrawDebugName(List<EntityVertexData> targets, double time, ref float heightOffset) {
-        var name = string.IsNullOrEmpty(Name) ? Properties.DisplayName : Name;
-        if (_debugName == null) {
-            _debugName = new NameTag(name, 0xFFFFFF);
-        } else if (name != _debugNameText) {
-            _debugName.SetName(name);
+    private void DrawLabel(string text, List<EntityVertexData> targets, double time, ref float heightOffset) {
+        if (_label == null) {
+            _label = new NameTag(text, 0xFFFFFF);
+        } else if (text != _labelText) {
+            _label.SetName(text);
         }
 
-        _debugNameText = name;
-        _debugName.Draw(RenderState.Position, RenderInfo.SortIdAlpha, heightOffset, targets, time);
-        heightOffset += _debugName.Height;
+        _labelText = text;
+        _label.Draw(RenderState.Position, RenderInfo.SortIdAlpha, heightOffset, targets, time);
+        heightOffset += _label.Height;
     }
     
     
@@ -351,7 +420,7 @@ public class Entity {
     
     public void SetFlash(uint color, float periodSeconds, int repeats) => Flash = new FlashDescription(Main.GetTime(), color, periodSeconds, repeats);
     
-    public uint GetFlashColor(double time) {
+    protected virtual uint GetFlashColor(double time) {
         /*if (Flash is not { } flash) {
             return 0;
         }
@@ -361,27 +430,45 @@ public class Entity {
             return 0;
         }*/
 
-        return IsFrozen ? FrozenColor : Flash.Pack(time);
+        if (IsFrozen) {
+            return FrozenColor;
+        }
+
+        return HasConditionEffect(ConditionEffect.Curse) ? CursedColor : Flash.Pack(time);
+    }
+
+    /// <returns> Whether it's moving </returns>
+    private bool UpdatePosition() {
+        if (this == CameraTarget.Controlled) { // the server moves it to where our player is, there's no need to wait for that
+            HasMoved = Properties.Static;
+            MovementVector = Map.LocalPlayer.MovementVector;
+            MoveTo(Map.LocalPlayer.X, Map.LocalPlayer.Y);
+            return MovementVector != Vector2.Zero;
+        }
+
+        if (Vector2.DistanceSquared(Position, _glide.To) <= 0.0001f) {
+            MovementVector = Vector2.Zero;
+            return false;
+        }
+
+        var position = _glide.GetPosition(PlayerTimeline.Time);
+        MoveTo(position.X, position.Y);
+        return true;
     }
 
     public virtual bool Update(double time, double dt) {
-        var moving = Vector2.DistanceSquared(Position, _glide.To) > 0.0001f;
-        if (moving) {
-            var position = _glide.GetPosition(PlayerTimeline.Time);
-            MoveTo(position.X, position.Y);
-        } else {
-            MovementVector = Vector2.Zero;
-        }
-
+        var moving = UpdatePosition();
         var whileMoving = Properties.WhileMoving;
         if (whileMoving != null) {
             Z = moving ? whileMoving.Z : Properties.Z;
             Flying = moving ? whileMoving.Flying : Properties.Flying;
         }
 
-        // add wall support here at some point
         if (TextureData.HasAnimationData) {
             AnimateCharacter(time);
+        } else if (_animator != null && Visible && _animator.Update(time)) {
+            CurrentTexture = _animator.Texture;
+            SetTexture(CurrentTexture, false);
         }
 
         foreach (var (key, value) in MultiHitUsed) {
@@ -390,7 +477,9 @@ public class Entity {
             }
         }
 
-        Effect?.Update(time, dt);
+        if (Effect?.Update(time, dt) == false) { // some only happen once
+            Effect = null;
+        }
 
         //SetDrawPosition(Position.X, Position.Y, Z);
         return true;
@@ -419,11 +508,7 @@ public class Entity {
         Position.Y = y;
 
         if (Properties.Static) {
-            if (Tile != null) {
-                Tile.OccupiedObject = null;
-            }
-
-            tile.OccupiedObject = this;
+            UpdateOccupiedTile(tile);
         }
 
         Tile = tile;
@@ -431,10 +516,24 @@ public class Entity {
         return true;
     }
 
+    // Same as World.MoveStatic on the server. The one we control can't be in our own way
+    private void UpdateOccupiedTile(MapTile tile) {
+        var occupies = this != CameraTarget.Controlled && (!HasMoved || tile.OccupiedObject == null || tile.OccupiedObject == this);
+        if (Tile?.OccupiedObject == this && (tile != Tile || !occupies)) {
+            Tile.OccupiedObject = null;
+        }
+
+        if (occupies && tile.OccupiedObject != this) {
+            tile.OccupiedObject = this;
+        }
+    }
+
     public void OnTickPosition(Vector2 position) {
         if (this == Map.LocalPlayer) {
             return;
         }
+
+        HasMoved |= Properties.Static && Vector2.DistanceSquared(position, _glide.To) > 0.0001f;
 
         var time = PlayerTimeline.Now;
         if (time > _glide.StartTime) { // more than one tick can be handled at the same time
@@ -448,7 +547,7 @@ public class Entity {
     }
 
     /// <summary> Where it is at some point of the <see cref="PlayerTimeline"/>, <see cref="Position"/> is only from the last frame. It can't be older than the previous tick </summary>
-    public Vector2 GetShownPosition(int time) => time >= _glide.StartTime ? _glide.GetPosition(time) : _lastGlide.GetPosition(time);
+    public Vector2 GetShownPosition(int time) => this == CameraTarget.Controlled ? Map.LocalPlayer.Position : time >= _glide.StartTime ? _glide.GetPosition(time) : _lastGlide.GetPosition(time);
 
     private void SetItemType(int slot, int type) {
         if (type == (Equipment[slot]?.ObjectType ?? -1)) {
@@ -508,10 +607,7 @@ public class Entity {
                     ConnectType = stat.Value;
                     break;
                 case StatsType.Name:
-                    if (Name != stat.Text) {
-                        Name = string.Intern(stat.Text);
-                        OnNameChanged(Name);
-                    }
+                    SetName(stat.Text);
                     break;
                 case StatsType.Texture1:
                     if (stat.Value == Texture1Id) {
@@ -594,7 +690,9 @@ public class Entity {
                 attackFrame = true;
                 action = AnimationType.Attack;
                 idx = (time - AttackStart) % AttackPeriod / AttackPeriod;
-                FacingAngle = AttackAngle;
+                if (!Properties.DontFaceAttacks) {
+                    FacingAngle = AttackAngle;
+                }
             } else if (MovementVector != Vector2.Zero) {
                 var walkPer = 0.5f / (MovementVector.Length * 4);
                 walkPer = walkPer + (400 - walkPer % 400);
@@ -609,7 +707,8 @@ public class Entity {
                 idx = time % walkPer / walkPer;
             }
 
-            texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float)idx, out attackFrame, out flipped);
+            texture = TextureData.AnimatedTextures.TextureFromFacing(FacingAngle, action, (float)idx, out var frame, out flipped);
+            attackFrame = frame == TextureHelper.WideFrame;
         }
         return texture;
     }
@@ -620,7 +719,20 @@ public class Entity {
         SetTexture(CurrentTexture, attackFrame);
     }
 
+    // 0 = how it normally looks
     private void SetAltTexture(int index) {
+        if (index == _altTexture) {
+            return;
+        }
+
+        _altTexture = index;
+        var textureData = ObjectLibrary.TypeToTextureData[Type];
+        if (index != 0 && !textureData.GetAltTexture(index, out textureData)) {
+            return;
+        }
+
+        SetTextureData(textureData);
+        SetTexture(CurrentTexture, false);
     }
 
     public void OnHit() {
@@ -637,6 +749,13 @@ public class Entity {
 
         if (died && IsNearPlayer(DeathSoundDistance)) {
             Audio.PlayEffect(Properties.DeathSound);
+            if (Properties.IsEnemy || Properties.IsPlayer) {
+                Map.AddParticleEffect(HitEffect.Death(this));
+            }
+
+            if (this == Map.GetQuest()) { // the next one is only sent after this
+                NotificationLayer.AddQuestComplete(Map.LocalPlayer);
+            }
         }
     }
 

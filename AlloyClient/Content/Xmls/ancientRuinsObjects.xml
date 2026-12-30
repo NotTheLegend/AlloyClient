@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x25b1" id="Arcane Blade">
@@ -295,6 +295,8 @@
             <Damage>85</Damage>
             <Speed>70</Speed>
             <LifetimeMS>600</LifetimeMS>
+            <Size>100</Size>
+            <ConditionEffect duration="2">Exposed</ConditionEffect>
         </Projectile>
     </Object>
     <Object type="0x70bf" id="Ruins Warrior">
@@ -541,6 +543,7 @@
             <Speed>70</Speed>
             <LifetimeMS>1200</LifetimeMS>
             <Size>100</Size>
+            <ConditionEffect duration="2">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="2">
             <ObjectId>Golem Bash</ObjectId>
@@ -574,6 +577,7 @@
             <Speed>60</Speed>
             <LifetimeMS>1400</LifetimeMS>
             <Size>100</Size>
+            <ConditionEffect duration="1.5">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="6">
             <ObjectId>Golem Bash</ObjectId>
@@ -607,6 +611,7 @@
             <Speed>50</Speed>
             <LifetimeMS>1680</LifetimeMS>
             <Size>100</Size>
+            <ConditionEffect duration="1">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="10">
             <ObjectId>Golem Bash</ObjectId>

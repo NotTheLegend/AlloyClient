@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x1581" id="GC Brown Mushroom Spore">
@@ -2331,6 +2331,7 @@
             <MultiHit/>
             <Frequency>2</Frequency>
             <Amplitude>0.5</Amplitude>
+            <ConditionEffect duration="3">Exposed</ConditionEffect>
         </Projectile>
     </Object>
     <Object type="0x2745" id="Crystal Shrieker">
@@ -2627,6 +2628,7 @@
             <LifetimeMS>80</LifetimeMS>
             <MultiHit/>
             <FaceDir/>
+            <ConditionEffect duration="5">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="1">
             <ObjectId>White Shard Bolt</ObjectId>
@@ -2636,6 +2638,7 @@
             <LifetimeMS>1700</LifetimeMS>
             <MultiHit/>
             <FaceDir/>
+            <ConditionEffect duration="5">Exposed</ConditionEffect>
         </Projectile>
     </Object>
     <Object type="0x275d" id="Saphhire Slime">

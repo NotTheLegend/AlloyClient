@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x272f" id="White Shard Bolt">
@@ -1375,11 +1375,9 @@
             <Index>0x34</Index>
         </Texture>
         <SlotType>10</SlotType>
-        <Description>A key which opens an entrance to the Crystal Cavern. The deepest depths of the Abandoned Mineshaft
-            protect an enigmatic diety.
-        </Description>
+        <Description>A key which opens an entrance to the Crystal Cavern. The deepest depths of the Abandoned Mineshaft protect an enigmatic diety.</Description>
         <Sound>use_key</Sound>
-
+        <Soulbound/>
         <Track/>
         <BagType>8</BagType>
         <Consumable/>
@@ -1828,7 +1826,7 @@
         <SlotType>10</SlotType>
         <Description>GC encounter</Description>
         <Sound>use_key</Sound>
-
+        <Soulbound/>
         <Track/>
         <BagType>8</BagType>
         <feedPower>200</feedPower>

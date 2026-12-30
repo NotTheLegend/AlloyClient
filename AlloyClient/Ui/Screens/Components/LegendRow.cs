@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using AlloyClient.Assets.Libraries;
@@ -39,7 +38,7 @@ public sealed class LegendRow : Sprite {
         AddChild(new CharacterIcon(legend.Character, IconX, (RowHeight - IconSize) / 2 - 2, IconSize));
         AddText(legend.Name, NameX, color);
 
-        var items = Enumerable.Range(0, EquipmentSlots).Select(slot => ObjectLibrary.TypeToItem.GetValueOrDefault((ushort)legend.Character.Equipment.ElementAtOrDefault(slot))).ToArray();
+        var items = Enumerable.Range(0, EquipmentSlots).Select(slot => legend.Character.Items.ElementAtOrDefault(slot)).ToArray();
         var equipment = AddChild(new EquippedGrid(items, ObjectLibrary.TypeToObjectProps[legend.Character.ObjectType].SlotTypes));
         equipment.X = EquipmentX;
         equipment.Y = (RowHeight - equipment.Height) / 2;

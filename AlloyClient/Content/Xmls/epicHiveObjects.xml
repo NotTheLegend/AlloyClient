@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x10A3" id="The Epic Hive Portal">
@@ -505,6 +505,7 @@
             <Size>120</Size>
             <LifetimeMS>1300</LifetimeMS>
             <ArmorPiercing/>
+            <ConditionEffect duration="10">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="2">
             <ObjectId>EH Queen Yellow Stinger Small</ObjectId>
@@ -675,6 +676,7 @@
             <Size>120</Size>
             <LifetimeMS>3000</LifetimeMS>
             <ArmorPiercing/>
+            <ConditionEffect duration="10">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="21">
             <ObjectId>EH Queen Yellow Stinger Small</ObjectId>
@@ -691,6 +693,7 @@
             <Speed>50</Speed>
             <Size>120</Size>
             <LifetimeMS>2200</LifetimeMS>
+            <ConditionEffect duration="10">Exposed</ConditionEffect>
         </Projectile>
         <Projectile id="23">
             <ObjectId>EH Bee Shot</ObjectId>
@@ -3005,6 +3008,7 @@
             <Speed>40</Speed>
             <Size>100</Size>
             <LifetimeMS>5000</LifetimeMS>
+            <ConditionEffect duration="6">Exposed</ConditionEffect>
             <ArmorPiercing/>
         </Projectile>
         <Projectile id="1">
@@ -3103,6 +3107,7 @@
             <Speed>70</Speed>
             <Size>120</Size>
             <LifetimeMS>3500</LifetimeMS>
+            <ConditionEffect duration="6">Exposed</ConditionEffect>
             <ArmorPiercing/>
         </Projectile>
     </Object>
@@ -3261,7 +3266,6 @@
         <StasisImmune/>
         <DontFaceAttacks/>
         <God/>
-        <Hero/>
         <Quest/>
         <HealthBarBoss/>
         <Level>20</Level>
@@ -3425,7 +3429,6 @@
         <DisplayId>Destroyed Killer Bee Nest</DisplayId>
         <Enemy/>
         <Size>80</Size>
-        <MaxHitPoints>10000</MaxHitPoints>
         <NoMiniMap/>
         <Projectile id="0">
             <ObjectId>EH Red Ball</ObjectId>
@@ -3485,6 +3488,7 @@
             <MultiHit/>
         </Projectile>
         <Invincible/>
+        <MaxHitPoints>10000</MaxHitPoints>
     </Object>
     <Object type="0x10e8" id="EH Guardian Transitioner">
         <Class>GameObject</Class>

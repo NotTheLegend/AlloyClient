@@ -19,6 +19,16 @@ public enum ChatFilter {
     GPL
 }
 
+// Whose HP and MP bars are shown
+public enum BarFilter {
+    None,
+    All,
+    Enemies,
+    SelfAndEnemies,
+    Self,
+    Players
+}
+
 public enum SpeechColors {
     Default,
     Enemy,

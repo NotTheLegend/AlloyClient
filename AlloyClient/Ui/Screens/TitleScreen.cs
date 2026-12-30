@@ -21,7 +21,7 @@ public class TitleScreen : ScreenBase {
     public TitleScreen() : base(ScreenBaseType.Title) {
         Overlay.EnableManagement(true);
         
-        var editor = new MenuBarButton("editor", FontSize, () => { });
+        var editor = new MenuBarButton("editor", FontSize, () => ScreenManager.FadeTo(new EditorScreen()));
         editor.Y = TextY;
         _container.AddChild(editor);
         

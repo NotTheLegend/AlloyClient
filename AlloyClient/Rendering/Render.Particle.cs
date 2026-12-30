@@ -18,7 +18,8 @@ public static partial class Render {
 
     public static void DrawParticles(ParticleData[] particles, int count) {
         if (count < 1) return;
-        
+
+        using var _ = AlloyTrace.Measure(ClientEvents.Particles);
         LastDrawParticleCount= 0;
         
         _defaultVao.Bind();

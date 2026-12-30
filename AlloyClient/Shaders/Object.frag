@@ -9,7 +9,7 @@ in OBJECT_OUT {
     flat vec4 Flash;
     flat int UVLayer;
     float Zed;
-    flat float FaceShade;
+    flat float FaceShade; // walls only, 0 = blacked out
     flat vec4 Mask; // UV, zw = 0 if there's none
     flat vec4 MaskFills[3]; // what to put where the mask is red, green and blue: UV of a textile or a plain color, w = 0 if there's none
     flat ivec4 MaskLayers; // atlas layer of Mask and each fill, -1 = plain color
@@ -190,13 +190,20 @@ vec4 GetGameObject() {
 }
 
 vec4 GetWall() {
+    if (vsInput.FaceShade <= 0.0) { // before the texture, its holes are filled too
+        return vec4(0.0, 0.0, 0.0, 1.0);
+    }
+
     vec2 uv = map(vsInput.BaseUV, vsInput.UV.xy, vsInput.UV.xy + vsInput.UV.zw);
     vec4 color = texture(GameTexture, vec3(uv, vsInput.UVLayer));
 
-    color /= color.a;
+    if (color.a < 0.5) { // like the holes in spider webs
+        discard;
+    }
+
     color.rgb *= vsInput.FaceShade;
     color.rgb -= vsInput.Info.y * 0.241 * clamp(0.6 - vsInput.Zed, 0.0, 0.6);
-    return color;
+    return vec4(color.rgb, 1.0);
 }
 
 // Same way of picking texels as Ground.frag, so they line up with the tiles

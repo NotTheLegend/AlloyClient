@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Alloy.Common;
 using Alloy.Engine;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Extra;
@@ -119,7 +120,7 @@ public sealed class Stage : DisplayContainer {
     
     public bool IsFocusVisible { get; private set; }
 
-    internal TextInput ActiveInput => Focus as TextInput;
+    internal ITextInput ActiveInput => Focus as ITextInput;
 
     private readonly FocusOutline _focusOutline = new();
     private bool _isFocusPressed;
@@ -149,6 +150,7 @@ public sealed class Stage : DisplayContainer {
         Timer.Update(gameTime);
 
         if (CurrentHighestSprite != _lastHighestSprite) {
+            using var _ = AlloyTrace.Measure(UiLibEvents.Hover);
             _lastHighestSprite.DispatchEvent(new MouseEvent(MouseEvent.MouseOut, _mouse.GetMousePosition(), _mouse.GetScrollDelta(), _keyboard.IsShiftDown(), _keyboard.IsCtrlDown(), _keyboard.IsAltDown()));
             CurrentHighestSprite.DispatchEvent(new MouseEvent(MouseEvent.MouseOver, _mouse.GetMousePosition(), _mouse.GetScrollDelta(), _keyboard.IsShiftDown(), _keyboard.IsCtrlDown(), _keyboard.IsAltDown()));
             _lastHighestSprite = CurrentHighestSprite;
@@ -156,9 +158,15 @@ public sealed class Stage : DisplayContainer {
 
         CurrentHighestSprite = this;
 
-        BroadcastEvent(_cachedEnterFrame);
+        using (AlloyTrace.Measure(UiLibEvents.EnterFrame)) {
+            BroadcastEvent(_cachedEnterFrame);
+        }
+
         HandleFinishedTasks();
-        Update(false, ObjectState.Default, DisplayState.Default);
+
+        using (AlloyTrace.Measure(UiLibEvents.UpdateTree)) {
+            Update(false, ObjectState.Default, DisplayState.Default);
+        }
 
         _focusOutline.Visible = IsFocusVisible && Focus is { FocusRect: true, IsShown: true };
         if (_focusOutline.Visible) {
@@ -169,6 +177,7 @@ public sealed class Stage : DisplayContainer {
     protected override bool CustomHitbox(Vector2i pos) => true;
 
     public new void Draw() {
+        using var _ = AlloyTrace.Measure(UiLibEvents.DrawTree);
         SpriteRender.StartDraw();
         base.Draw();
         _focusOutline.Draw();

@@ -15,6 +15,7 @@ using Alloy.Engine;
 using Alloy.UiLib.Core;
 using AlloyClient.Game;
 using AlloyClient.Logging;
+using AlloyClient.Ui.MapEditor;
 using AlloyClient.Ui.Screens;
 using Microsoft.Extensions.Logging;
 using OpenTK.Graphics.OpenGL;
@@ -41,7 +42,11 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
     
     public static GameTime GameTime { get; private set; }
 
+    public static WindowHandle WindowHandle { get; private set; } // for dialogs of the system
+
     protected override void Initialize() {
+        WindowHandle = Window;
+
         #region Set Initial Window State
         if (Settings.LastWindowMode.Value is WindowMode.Minimized or WindowMode.Hidden) {
             Settings.LastWindowMode.Set(WindowMode.Normal);
@@ -126,6 +131,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         
         // Every family's glyphs are on the font atlas' texture (bound above), register the families the UI can use
         UiRender.RegisterFont(font, "myriad");
+        UiRender.RegisterFont(FontAtlas.GetFont("AurusenthialClassic"), EditorStyle.Font);
         
         // Render setup
         Render.FirstTimeInit(gameAtlasSampler, fontSampler, font);
@@ -135,7 +141,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         UiRender.RegisterTexture(TextureType.UiAtlasLinear, uiAtlasLinear);
         UiRender.RegisterTexture(TextureType.Minimap, mapTextureSampler);
         
-        Audio.MusicChannel.FadeTo("Music/sorc.ogg", 2f);
+        Audio.PlayMusic();
         
         //ScreenManager.FadeToScreen(new LoadingScreen(), Easing.SineInOut, 1000);
         //ScreenManager.SetScreen(new TestScreen());

@@ -88,8 +88,14 @@ public sealed class SellableObjectPanel : Panel {
     private void UpdateItem() {
         _soldType = _owner.SoldType;
 
-        _icon.SetTexture(TextureHelper.FromGameAtlas(_soldType));
-        _dosesText.SetText(ObjectLibrary.TypeToItem.TryGetValue(_soldType, out var item) && item.Doses > 0 ? $"{item.Doses}" : "");
+        var item = ObjectLibrary.GetItem(_soldType);
+        if (item == null) { // it can sell other things, like vault chests
+            _icon.SetTexture(TextureHelper.FromGameAtlas(_soldType));
+        } else {
+            _icon.SetItem(item);
+        }
+
+        _dosesText.SetText(item is { Doses: > 0 } ? $"{item.Doses}" : "");
         _nameText.SetText(_owner.SoldName);
         _nameText.Y = _nameText.Height switch {
             > 50 => 0, // three lines
@@ -112,7 +118,7 @@ public sealed class SellableObjectPanel : Panel {
     }
 
     private void ShowTooltip() {
-        _tooltip = ObjectLibrary.TypeToItem.TryGetValue(_soldType, out var item) ? new EquipmentToolTip(item) : new TextTooltip(_owner.SoldName, _owner.SoldDescription ?? "", 240);
+        _tooltip = ObjectLibrary.TypeToItem.TryGetValue(_soldType, out var item) ? new EquipmentToolTip(item, true) : new TextTooltip(_owner.SoldName, _owner.SoldDescription ?? "", 240);
         TooltipManager.AddTooltip(_tooltip);
     }
 

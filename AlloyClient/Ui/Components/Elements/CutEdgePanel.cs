@@ -1,4 +1,5 @@
-﻿using Alloy.UiLib.Core;
+﻿using Alloy.UiLib.BuiltIn;
+using Alloy.UiLib.Core;
 
 namespace AlloyClient.Ui.Components.Elements;
 
@@ -10,12 +11,12 @@ public sealed class CutEdgePanel : Shape {
     private int _width;
     private int _height;
 
-    public CutEdgePanel(uint fill, uint outline, float outlineWidth, float cut, float glowWidth = 0f) {
+    public CutEdgePanel(uint fill, uint outline, float outlineWidth, float cut, DropShadow shadow = default) {
         _fill = fill;
         _outlineWidth = outlineWidth;
         _cut = cut;
         Graphics.SetOutline(outlineWidth, outline);
-        Graphics.SetGlow(glowWidth, 0x000000, 0.5f);
+        Graphics.SetDropShadow(shadow);
     }
 
     public void SetColors(uint fill, uint outline) {
@@ -30,14 +31,7 @@ public sealed class CutEdgePanel : Shape {
         var g = Graphics;
         g.Clear();
         g.BeginFill(_fill);
-        g.MoveTo(_cut, 0);
-        g.LineTo(width - _cut, 0);
-        g.LineTo(width, _cut);
-        g.LineTo(width, height - _cut);
-        g.LineTo(width - _cut, height);
-        g.LineTo(_cut, height);
-        g.LineTo(0, height - _cut);
-        g.LineTo(0, _cut);
+        g.DrawCutRect(0, 0, width, height, _cut);
         g.EndFill();
     }
 }

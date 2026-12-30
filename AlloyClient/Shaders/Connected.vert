@@ -6,7 +6,7 @@ uniform vec3 LightDirection;
 layout (location = 0) in vec3 Position; // already in world space
 layout (location = 1) in vec2 BaseUV;
 layout (location = 2) in vec4 UV;
-layout (location = 3) in vec2 Extra; // x = light contrast, y = texture repeats (1), with random offsets (2)
+layout (location = 3) in vec2 Extra; // x = light contrast, y = texture repeats (1), with random offsets (2) or is blacked out (3)
 layout (location = 4) in int UVLayer;
 layout (location = 5) in vec3 Normal;
 

@@ -31,7 +31,7 @@ public sealed class ClassDetails : UiContainer {
     private EquippedGrid _equipment;
 
     public ClassDetails() {
-        AddChild(new CutEdgePanel(NewCharacterScreen.PanelColor, NewCharacterScreen.OutlineColor, 3, 20, 6)).Resize(PanelWidth, NewCharacterScreen.PanelHeight);
+        AddChild(new CutEdgePanel(NewCharacterScreen.PanelColor, NewCharacterScreen.OutlineColor, 3, 20, new DropShadow(8))).Resize(PanelWidth, NewCharacterScreen.PanelHeight);
         AddChild(new CutEdgeRect(new CutEdgeConfig { X = 16, Y = 16, Width = PanelWidth - 32, Height = 206, CutX = 14, CutY = 14, Cuts = CutEdges.Top, Color = Color.RGB(NewCharacterScreen.BoxColor) }));
 
         _character = AddChild(new ClassSprite(Const.DefaultClass, 120, 5, 150));

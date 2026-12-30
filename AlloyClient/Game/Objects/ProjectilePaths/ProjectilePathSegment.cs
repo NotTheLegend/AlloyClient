@@ -126,6 +126,7 @@ public class ProjectilePathSegment
             PathType.CombinedPath => new CombinedPath(),
             PathType.DeceleratePath => new DeceleratePath(),
             PathType.LinePath => new LinePath(),
+            PathType.ParametricPath => new ParametricPath(),
             PathType.WavyPath => new WavyPath(),
             _ => null
         };
@@ -144,6 +145,11 @@ public class ProjectilePathSegment
         return (ProjectilePathSegment)MemberwiseClone();
     }
     
+    public void MultiplySpeed(float multiplier)
+    {
+        Speed *= multiplier;
+    }
+
     public virtual void SetInfo(ProjectileInfo info)
     {
         Info = info;
@@ -203,13 +209,14 @@ public class ProjectilePathSegment
     {
         // No path defined, import path from old system
         ProjectilePathSegment path;
-        if (projDesc.Root.HasElement("Amplitude") || projDesc.Root.HasElement("Frequency"))
+        if (projDesc.Parametric) // Ignores the speed
+        {
+            path = new ParametricPath(projDesc.Magnitude, null, (int)projDesc.LifetimeMs);
+        }
+        else if (projDesc.Root.HasElement("Amplitude") || projDesc.Root.HasElement("Frequency"))
         {
             path = new AmplitudePath(projDesc.Speed, projDesc.Amplitude, projDesc.Frequency, null, (int)projDesc.LifetimeMs);
         }
-        // else if (projDesc.Parametric) {
-        //     path = new ParametricPath(projDesc.Speed);
-        // }
         else if (projDesc.Wavy)
         {
             path = new WavyPath(projDesc.Speed, null, (int)projDesc.LifetimeMs);

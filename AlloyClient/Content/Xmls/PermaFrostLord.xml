@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x1aa1" id="FR Test Portal">
@@ -64,7 +64,7 @@
         <Defense>20</Defense>
         <Exp>350</Exp>
         <God/>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <PerRealmMax>50</PerRealmMax>
         <Projectile id="0">
             <ObjectId>FR God Wave</ObjectId>
@@ -225,7 +225,7 @@
             <Index>0x46</Index>
         </Texture>
         <Size>140</Size>
-        <!--      <Terrain>Mountains</Terrain>-->
+        <Terrain>Mountains</Terrain>
         <Enemy/>
         <NoMiniMap/>
         <Invincible/>

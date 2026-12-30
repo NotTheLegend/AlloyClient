@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Alloy.Common;
 using Alloy.UiLib.Utils;
 using Microsoft.Extensions.Logging;
 
@@ -76,6 +77,11 @@ public class EventManager {
     private static readonly ConcurrentQueue<Action> CompletedTasks = [];
     
     internal static void HandleFinishedTasks() {
+        if (CompletedTasks.IsEmpty) {
+            return;
+        }
+
+        using var _ = AlloyTrace.Measure(UiLibEvents.FinishedTasks);
         while (CompletedTasks.TryDequeue(out var callback)) {
             callback();
         }

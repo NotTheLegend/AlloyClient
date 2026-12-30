@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using AlloyClient.Rendering.VertexData;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
@@ -17,9 +18,12 @@ public enum ModelType {
     CandyDoughnut3,
     CandyDoughnut4,
     CloningVat,
+    Column,
+    ColumnOneandaHalf,
     Crate,
     Cube,
     Dodecahedron,
+    FourHighWall,
     GasEmitter,
     Gate,
     GateEnd1,
@@ -32,6 +36,8 @@ public enum ModelType {
     LargeMonument1,
     LargeMonument2,
     LargeMonument3,
+    LightShaft,
+    LightShaftQuad,
     MonsterTank1,
     MonsterTank2,
     MonsterTank3,
@@ -41,6 +47,11 @@ public enum ModelType {
     Monument3,
     Obelisk,
     Octahedron,
+    OryxCage,
+    OryxDoor,
+    OryxHungCage,
+    OryxWall,
+    PetUpgraderObj,
     Pillar,
     Pyramid,
     Sign,
@@ -49,7 +60,9 @@ public enum ModelType {
     TableEdge,
     Tesla,
     Tetrahedron,
+    ThreeSideCube,
     Tower,
+    TwoHighWall,
     Web,
     PbTile,
     PbObject,
@@ -90,6 +103,10 @@ public static partial class ModelData {
             }
 
             var mesh = MeshData.Read(File.ReadAllBytes(file), type);
+            if (type == ModelType.Web) { // it's only a triangle, and has to be visible from both sides
+                mesh.IndexBuffer = [..mesh.IndexBuffer, ..Enumerable.Reverse(mesh.IndexBuffer)];
+            }
+
             ParseModel(mesh, true);
         }
 

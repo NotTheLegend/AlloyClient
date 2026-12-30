@@ -12,13 +12,10 @@ namespace AlloyClient.Rendering;
 public static partial class Render {
     
     private const int BufferSize = 10000;
-    public const int TileBufferSize = Map.VisibleChunks * TileMap.ChunkRenderSize;
     private const int ShadowBufferSize = 4096;
     
-    private static readonly (string, string)[] TileDefines = [("TileBuffer", $"{TileBufferSize}")];
     private static readonly (string, string)[] ShadowDefines = [("ShadowBuffer", $"{ShadowBufferSize}")];
     private static readonly (string, string)[] ObjectDefines = [
-        ("ObjectBuffer", $"{BufferSize}"),
         ("SpritePaddingSize", (SpriteAtlasData.Padding * Camera.EntityScale / 8).ToString(CultureInfo.InvariantCulture))
     ];
 
@@ -31,6 +28,9 @@ public static partial class Render {
     private static Shader _shaderConnected;
     private static Shader _shaderObject;
     private static Shader _shaderParticle;
+    private static Shader _shaderScreen;
+    private static Shader _shaderBackground;
+    private static Shader _shaderOverlay;
     
     // Vertex Objects
     private static VertexArrayObject _defaultVao;
@@ -40,8 +40,6 @@ public static partial class Render {
     // Buffers
     private static IndexBuffer _modelIndexBuffer;
     private static VertexBuffer<VertexBase> _modelVertexBuffer;
-    
-    private static StorageBuffer<TileData> _tileBuffer;
     
     private static ShadowData[] _shadowData;
     private static UniformBuffer _shadowBuffer;
@@ -57,7 +55,7 @@ public static partial class Render {
     
     public static void FirstTimeInit(Sampler atlas, Sampler fontAtlas, FontFamily font) {
         // Shaders
-        _shaderGround = Shader.FromSource(Shaders["ground"], TileDefines);
+        _shaderGround = Shader.FromSource(Shaders["ground"]);
         _shaderGround.SetValue("GameTexture", atlas);
 
         _shaderShadow = Shader.FromSource(Shaders["shadow"], ShadowDefines);
@@ -78,11 +76,15 @@ public static partial class Render {
         _shaderObject.SetValue("TextTexture", fontAtlas);
 
         _shaderParticle = Shader.FromSource(Shaders["particle"]);
+
+        _shaderScreen = Shader.FromSource(Shaders["screen"]);
+        _shaderBackground = Shader.FromSource(Shaders["background"]);
+
+        _shaderOverlay = Shader.FromSource(Shaders["overlay"]);
+        _shaderOverlay.SetValue("GameTexture", atlas);
         
         _defaultVao = new VertexArrayObject();
         
-        _tileBuffer = new StorageBuffer<TileData>(TileBufferSize);
-
         _shadowData = new ShadowData[ShadowBufferSize];
         _shadowBuffer = new UniformBuffer(_shadowData.Length * sizeof(ShadowData));
         
@@ -109,9 +111,11 @@ public static partial class Render {
         BuildParticleBuffers();
     }
     
-    public static void SetShaderParams(GameTime gameTime, Camera camera) {
+    /// <param name="zoom"> What the camera was made with, null for the one from the settings </param>
+    public static void SetShaderParams(GameTime gameTime, Camera camera, float? zoom = null) {
         _shaderGround.SetValue("FullMatrix", camera.Matrix);
         _shaderGround.SetValue("GameTime", (float)(gameTime.TotalMs / 1000.0f));
+        _shaderGround.SetValue("WallShade", Settings.AmbientOcclusion ? 1f : 0f);
         
         _shaderShadow.SetValue("FullMatrix", camera.Matrix);
         _shaderShadow.SetValue("BillMatrix", camera.BillboardMatrix);
@@ -125,7 +129,7 @@ public static partial class Render {
         _shaderObject.SetValue("FullMatrix", camera.Matrix);
         _shaderObject.SetValue("BillMatrix", camera.BillboardMatrix);
         _shaderObject.SetValue("LightDirection", camera.LightDirection);
-        _shaderObject.SetValue("Zoom", Settings.CameraZoom);
+        _shaderObject.SetValue("Zoom", zoom ?? Settings.CameraZoom);
         _shaderObject.SetValue("ScreenSize", (Vector2)Settings.ScreenSize);
         
         _shaderParticle.SetValue("FullMatrix", camera.Matrix);

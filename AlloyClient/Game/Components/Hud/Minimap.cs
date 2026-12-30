@@ -191,9 +191,10 @@ public sealed class Minimap : UiElement {
             return;
         }
 
-        _arrow.Rotation = Settings.CameraAngle;
+        using var _ = AlloyTrace.Measure(ClientEvents.Minimap);
+        _arrow.Rotation = Settings.CameraAngle * MathHelper.RadToDeg;
 
-        var pos = Map.LocalPlayer.Position;
+        var pos = CameraTarget.Entity.Position;
         var size = _size / _zoom / 2.0f;
 
         var x1 = pos.X - size;

@@ -101,8 +101,13 @@ public class ScrollableContainerV : UiContainer {
         }
 
         var bounds = ((DisplayObject)args.Target).GetBounds(Content);
-        var y = Math.Min(Content.Y, ViewHeight - FocusMargin - bounds.Max.Y);
-        UpdateScrollbar(Math.Max(y, FocusMargin - bounds.Min.Y));
+        ScrollTo(bounds.Min.Y, bounds.Max.Y);
+    }
+
+    /// <summary> Only as far as it's needed for this part of the content to be visible </summary>
+    public void ScrollTo(int top, int bottom) {
+        var y = Math.Min(Content.Y, ViewHeight - FocusMargin - bottom);
+        UpdateScrollbar(Math.Max(y, FocusMargin - top));
     }
 
     private void OnScroll() => Content.Y = (int)(_padding - ScrollRange * _scrollbar.Position);

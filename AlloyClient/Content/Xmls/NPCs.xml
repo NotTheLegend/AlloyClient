@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x01ff" id="Sheep">
@@ -244,52 +244,7 @@
         <Defense>30</Defense>
         <Exp>0</Exp>
     </Object>
-    <Object type="0x902c" id="DpsDummy0def">
-        <Class>GameObject</Class>
-        <DisplayId>Dps Dummy (0 def)</DisplayId>
-        <Texture>
-            <File>lofiEnvironment3</File>
-            <Index>0x96</Index>
-        </Texture>
-        <HitSound>monster/wooden_walls_hit</HitSound>
-        <DeathSound>monster/stone_walls_death</DeathSound>
-        <MaxHitPoints>10000000</MaxHitPoints>
-        <Defense>0</Defense>
-        <StasisImmune/>
-        <Enemy/>
-        <Exp>0</Exp>
-    </Object>
-    <Object type="0x902d" id="DpsDummy40def">
-        <Class>GameObject</Class>
-        <DisplayId>Dps Dummy (40 def)</DisplayId>
-        <Texture>
-            <File>lofiEnvironment3</File>
-            <Index>0x96</Index>
-        </Texture>
-        <HitSound>monster/wooden_walls_hit</HitSound>
-        <DeathSound>monster/stone_walls_death</DeathSound>
-        <MaxHitPoints>10000000</MaxHitPoints>
-        <Defense>40</Defense>
-        <StasisImmune/>
-        <Enemy/>
-        <Exp>0</Exp>
-    </Object>
-    <Object type="0x902e" id="DpsDummy100def">
-        <Class>GameObject</Class>
-        <DisplayId>Dps Dummy (100 def)</DisplayId>
-        <Texture>
-            <File>lofiEnvironment3</File>
-            <Index>0x96</Index>
-        </Texture>
-        <HitSound>monster/wooden_walls_hit</HitSound>
-        <DeathSound>monster/stone_walls_death</DeathSound>
-        <MaxHitPoints>10000000</MaxHitPoints>
-        <Defense>100</Defense>
-        <StasisImmune/>
-        <Enemy/>
-        <Exp>0</Exp>
-    </Object>
-</Objects>
 
+</Objects>
 
 

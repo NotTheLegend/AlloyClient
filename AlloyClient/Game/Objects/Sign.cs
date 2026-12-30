@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using AlloyClient.Game.Objects.Components;
+using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.Rendering.VertexData;
 
 namespace AlloyClient.Game.Objects;
@@ -13,6 +14,14 @@ public sealed class Sign : Entity {
     private NameTag[] _lines = [];
 
     protected override void OnNameChanged(string name) => _lines = name.Split('|').Select(CreateLine).ToArray();
+
+    public override void UpdateStats(StatData[] statData, int offset, int count) {
+        var size = Size;
+        base.UpdateStats(statData, offset, count);
+        if (Size != size && Name != null) {
+            OnNameChanged(Name);
+        }
+    }
 
     private NameTag CreateLine(string text) => new(text == "" ? " " : text, 0xFFFFFF, FontSize * Size); // it shows "Default" for an empty one
 

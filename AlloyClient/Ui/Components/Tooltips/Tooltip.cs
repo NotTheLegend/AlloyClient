@@ -5,6 +5,9 @@ namespace AlloyClient.Ui.Components.Tooltips;
 
 public abstract class Tooltip : UiElement {
 
+    /// <summary> For the background of every tooltip </summary>
+    protected static readonly DropShadow Shadow = new(16);
+
     private NineSliceRect TooltipSprite;
     private NineSliceConfig TooltipConfig;
 

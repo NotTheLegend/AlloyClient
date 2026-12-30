@@ -99,6 +99,39 @@ public static class AppRequests {
         return new AppResponse { Success = true };
     }
     
+    // Never retried either, see ChangeAccount
+    public static async Task<AppResponse> ChangeName(string newName) {
+        var login = GlobalData.Get<LoginData>();
+
+        if (login is null) {
+            return new AppResponse { Success = false, Message = "Not logged in" };
+        }
+
+        var data = BuildAccountRequestData(login.Username, login.Password);
+        data.Add("newName", newName);
+        var response = await AppEngineClient.SendRequest("/account/changeName", data);
+
+        if (response == null) {
+            return ServerOfflineResponse;
+        }
+
+        if (response == string.Empty) {
+            return new AppResponse { Success = false, Message = "The server doesn't support this yet." };
+        }
+
+        var xml = XElement.Parse(response);
+
+        if (xml.Name == "Error") {
+            return new AppResponse { Success = false, Message = xml.Value };
+        }
+
+        GlobalData.Add(new LoginData(newName, login.Password)); // it's also what we log in with
+        Settings.SaveLocalAccount();
+        await GetCharList();
+
+        return new AppResponse { Success = true };
+    }
+    
     public static Task<AppResponse> PurchaseSkin(ushort skinType) => ChangeAccount("/account/purchaseSkin", ("skinType", skinType));
 
     public static Task<AppResponse> PurchaseClass(ushort classType) => ChangeAccount("/char/purchaseClassUnlock", ("classType", classType));
@@ -151,6 +184,36 @@ public static class AppRequests {
     public static async Task<FameData> GetFame(int accountId, int charId) {
         var (xml, error) = await GetXml("/char/fame", new Dictionary<string, string> {{"accountId", $"{accountId}"}, {"charId", $"{charId}"}});
         return error == "" ? new FameData(xml) : new FameData(error);
+    }
+
+    public static async Task<GuildData> GetGuild() {
+        var login = GlobalData.Get<LoginData>() ?? LoginData.Default;
+        var (xml, error) = await GetXml("/guild/listMembers", BuildAccountRequestData(login.Username, login.Password));
+        return error == "" ? new GuildData(xml) : new GuildData(error);
+    }
+
+    /// <summary> When it works, the message is what's in the board </summary>
+    public static Task<AppResponse> GetGuildBoard() => SendBoardRequest("/guild/getBoard");
+
+    /// <inheritdoc cref="GetGuildBoard"/>
+    public static Task<AppResponse> SetGuildBoard(string text) => SendBoardRequest("/guild/setBoard", text);
+
+    private static async Task<AppResponse> SendBoardRequest(string endpoint, string text = null) {
+        var login = GlobalData.Get<LoginData>() ?? LoginData.Default;
+        var data = BuildAccountRequestData(login.Username, login.Password);
+        if (text != null) {
+            data.Add("board", text);
+        }
+
+        var response = await AppEngineClient.SendRequest(endpoint, data);
+
+        if (response == null) {
+            return ServerOfflineResponse;
+        }
+
+        return response.StartsWith("<Error>") // the board itself isn't xml
+            ? new AppResponse { Success = false, Message = XElement.Parse(response).Value }
+            : new AppResponse { Success = true, Message = response };
     }
 
     private static async Task<(XElement Xml, string Error)> GetXml(string endpoint, Dictionary<string, string> data) {

@@ -96,7 +96,7 @@ public abstract class Frame : Overlay {
         });
     }
 
-    private void SetEnabled(bool enabled) {
+    protected void SetEnabled(bool enabled) {
         MouseChildren = enabled;
         LeftButton.SetState(enabled);
         RightButton.SetState(enabled);

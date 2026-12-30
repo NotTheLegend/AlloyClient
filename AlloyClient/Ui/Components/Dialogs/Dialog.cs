@@ -23,7 +23,7 @@ public class Dialog : UiElement {
     public Dialog(string title, string message, DialogOption confirm, DialogOption cancel = null) {
         Anchor = UiAnchor.Middle;
         IsModal = true;
-        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, 12));
+        var background = AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, new DropShadow(16)));
 
         var titleText = AddText(title, 9, 24, FontType.Bold, 0x57AD62);
         var messageText = AddText(message, Math.Max(51, titleText.Y + titleText.Height + 14), 19, FontType.Normal, 0xB3B3B3);

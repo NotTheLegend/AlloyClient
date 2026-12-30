@@ -1,4 +1,6 @@
-﻿namespace AlloyClient.Networking.Packets.Incoming;
+﻿using AlloyClient.Game.Components.Hud.Panels;
+
+namespace AlloyClient.Networking.Packets.Incoming;
 
 public class TradeChanged : IncomingPacket<TradeChanged> {
     public bool[] Offer;
@@ -19,6 +21,7 @@ public class TradeChanged : IncomingPacket<TradeChanged> {
 
 
     public override void Handle() {
+        TradePanel.Current?.SetYourOffer(Offer);
     }
 
     public override string ToString() {

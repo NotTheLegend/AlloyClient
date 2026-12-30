@@ -1,63 +1,56 @@
 <Objects>
+    <Object type="0x1731" id="Stheno Summoner">
+        <Class>GameObject</Class>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <Size>0</Size>
+    </Object>
     <Object type="0x0e28" id="Snakepit Guard Spawner">
-        <Class>Character</Class>
-        <Enemy/>
-        <NoMiniMap/>
+        <Class>GameObject</Class>
         <AnimatedTexture>
             <File>chars16x16dEncounters2</File>
             <Index>39</Index>
         </AnimatedTexture>
-
-        <XpMult>0.0</XpMult>
         <Size>0</Size>
+        <XpMult>0.0</XpMult>
         <MaxHitPoints>100</MaxHitPoints>
-        <StasisImmune/>
-
     </Object>
 
     <Object type="0x0e27" id="Snakepit Button">
         <Class>Character</Class>
-        <Enemy/>
         <NoMiniMap/>
         <DrawOnGround/>
-        <StasisImmune/>
-
         <Texture>
             <File>lofiObj3</File>
             <Index>0x08</Index>
         </Texture>
-
         <AltTexture id="1">
             <Texture>
                 <File>lofiObj3</File>
                 <Index>0x09</Index>
             </Texture>
         </AltTexture>
-
-        <MaxHitPoints>10</MaxHitPoints>
-        <XpMult>0.0</XpMult>
         <Size>100</Size>
         <ShadowSize>0</ShadowSize>
-
+        <XpMult>0.0</XpMult>
+        <MaxHitPoints>10</MaxHitPoints>
     </Object>
 
     <Object type="0x0e26" id="Snakepit Guard">
         <Class>Character</Class>
         <Enemy/>
-        <NoMiniMap/>
         <AnimatedTexture>
             <File>chars16x16dEncounters2</File>
             <Index>39</Index>
         </AnimatedTexture>
-
         <HitSound>monster/greater_pit_snakes_death</HitSound>
         <DeathSound>monster/scorpions_death</DeathSound>
-
-        <XpMult>1.0</XpMult>
         <Size>0</Size>
-        <MaxHitPoints>5500</MaxHitPoints>
-        <Defense>50</Defense>
-
+        <MaxHitPoints>7500</MaxHitPoints>
+        <Defense>20</Defense>
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Snake Spit</ObjectId>
             <Speed>45</Speed>
@@ -65,7 +58,6 @@
             <LifetimeMS>2000</LifetimeMS>
             <Size>100</Size>
         </Projectile>
-
         <Projectile id="1">
             <ObjectId>Snake Spinner</ObjectId>
             <Speed>45</Speed>
@@ -74,7 +66,6 @@
             <Size>100</Size>
             <ConditionEffect duration="2">Dazed</ConditionEffect>
         </Projectile>
-
         <Projectile id="2">
             <ObjectId>Snake Ball Spinner</ObjectId>
             <Speed>30</Speed>
@@ -83,8 +74,7 @@
             <Size>150</Size>
             <ConditionEffect duration="4">Dazed</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>1.0</XpMult>
     </Object>
 
 
@@ -96,13 +86,10 @@
             <File>lofiObj3</File>
             <Index>0x0a</Index>
         </Texture>
-
-        <MaxHitPoints>10</MaxHitPoints>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <Size>0</Size>
         <ShadowSize>0</ShadowSize>
-        <StasisImmune/>
-
+        <Invincible/>
         <Projectile>
             <ObjectId>Snakepit Dart</ObjectId>
             <Speed>50</Speed>
@@ -111,8 +98,8 @@
             <Size>100</Size>
             <ConditionEffect duration="4">Bleeding</ConditionEffect>
         </Projectile>
-
-
+        <XpMult>0.0</XpMult>
+        <MaxHitPoints>10</MaxHitPoints>
     </Object>
 
 
@@ -125,16 +112,18 @@
         <HitSound>monster/snake_queen_hit</HitSound>
         <DeathSound>monster/snake_queen_death</DeathSound>
         <Size>100</Size>
-        <MaxHitPoints>7500</MaxHitPoints>
+        <MaxHitPoints>9000</MaxHitPoints>
         <Defense>19</Defense>
         <Enemy/>
         <God/>
         <StasisImmune/>
         <Quest/>
+        <HealthBarBoss/>
         <Level>1</Level>
-        <XpMult>0.7</XpMult>
+        <Exp>1500</Exp>
         <NoArticle/>
-
+        <EventChestBoss/>
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Blade</ObjectId>
             <Speed>70</Speed>
@@ -152,8 +141,7 @@
             <ConditionEffect duration="1.4">Blind</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
-
+        <XpMult>0.7</XpMult>
     </Object>
 
 
@@ -166,12 +154,12 @@
         <HitSound>monster/snakes_hit</HitSound>
         <DeathSound>monster/snakes_death</DeathSound>
         <Size>70</Size>
-        <MaxHitPoints>5000</MaxHitPoints>
+        <MaxHitPoints>2000</MaxHitPoints>
         <Defense>7</Defense>
         <Enemy/>
         <Level>1</Level>
-        <XpMult>0.1</XpMult>
-
+        <Exp>0</Exp>
+        <TrackLoot/>
         <Projectile id="0">
             <ObjectId>Aqua Missile</ObjectId>
             <Speed>60</Speed>
@@ -181,8 +169,7 @@
             <ConditionEffect duration="2">Slowed</ConditionEffect>
             <MultiHit/>
         </Projectile>
-
-
+        <XpMult>0.1</XpMult>
     </Object>
 
 
@@ -199,8 +186,7 @@
         <Defense>4</Defense>
         <Enemy/>
         <Level>1</Level>
-        <XpMult>0.1</XpMult>
-
+        <Exp>0</Exp>
         <Projectile id="0">
             <ObjectId>Aqua Missile</ObjectId>
             <Speed>60</Speed>
@@ -209,8 +195,7 @@
             <LifetimeMS>1000</LifetimeMS>
             <MultiHit/>
         </Projectile>
-
-
+        <XpMult>0.1</XpMult>
     </Object>
 
 
@@ -227,13 +212,14 @@
         <Size>80</Size>
         <MaxHitPoints>5</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <Projectile>
             <ObjectId>Green Magic</ObjectId>
             <Speed>60</Speed>
             <Damage>10</Damage>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0224" id="Pit Viper">
@@ -249,13 +235,14 @@
         <Size>80</Size>
         <MaxHitPoints>5</MaxHitPoints>
         <Defense>0</Defense>
-        <XpMult>0.0</XpMult>
+        <Exp>0</Exp>
         <Projectile>
             <ObjectId>Purple Magic</ObjectId>
             <Speed>60</Speed>
             <Damage>20</Damage>
             <LifetimeMS>2000</LifetimeMS>
         </Projectile>
+        <XpMult>0.0</XpMult>
     </Object>
 
     <Object type="0x0225" id="Fire Python">

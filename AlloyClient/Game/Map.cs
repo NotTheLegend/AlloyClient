@@ -15,7 +15,8 @@ using OpenTK.Graphics.OpenGL;
 
 namespace AlloyClient.Game;
 
-public class TileMap {
+/// <param name="createChunks"> Whether looking at a tile is enough to load its chunk. Without it, only the ones from <see cref="AddChunk"/> have tiles </param>
+public class TileMap(bool createChunks = true) {
     
     public const int ChunkSize = 16;
     public const int ChunkArea = ChunkSize * ChunkSize;
@@ -30,6 +31,8 @@ public class TileMap {
     private int _height;
     
     private readonly Dictionary<Vector2i, TileChunk> _chunks = [];
+
+    public bool HasBlends = true; // the ones that can't be seen without it always have them
 
     public MapTile this[Vector2i coords] => Get(coords);
 
@@ -50,6 +53,10 @@ public class TileMap {
 
     public bool TryGetChunk(Vector2i chunkCoords, out TileChunk chunk) => _chunks.TryGetValue(chunkCoords, out chunk);
     
+    public void AddChunk(Vector2i chunkCoords) => _chunks[chunkCoords] = new TileChunk();
+
+    public void RemoveChunk(Vector2i chunkCoords) => _chunks.Remove(chunkCoords);
+
     public void Clear() => _chunks.Clear();
     
     private MapTile Get(Vector2i coords) {
@@ -60,6 +67,10 @@ public class TileMap {
         var chunkId = new Vector2i(coords.X / ChunkSize, coords.Y / ChunkSize);
 
         if (!_chunks.TryGetValue(chunkId, out var chunk)) {
+            if (!createChunks) {
+                return null;
+            }
+
             chunk = _chunks[chunkId] = new TileChunk();
         }
 
@@ -70,12 +81,17 @@ public class TileMap {
         
         // Shared, it's only needed until the data is uploaded. One for each chunk takes a lot of memory
         private static readonly TileData[] Buffer = new TileData[ChunkDataSize];
+        private static readonly TileData[] TopBuffer = new TileData[ChunkArea];
         
         private readonly MapTile[] _tiles = new MapTile[ChunkArea];
 
         public int Version { get; private set; } = ++_nextVersion; // changes whenever the tiles do
 
         public int RenderCount { get; private set; } // from the last BuildData
+        public int TopCount { get; private set; } // same
+
+        /// <summary> What goes over the entities. Only valid after BuildData, until the next chunk is built </summary>
+        public ReadOnlySpan<TileData> Tops => TopBuffer.AsSpan(0, TopCount);
 
         public MapTile Get(Vector2i coords) {
             var index = (coords.Y % ChunkSize) * ChunkSize + (coords.X % ChunkSize);
@@ -87,12 +103,16 @@ public class TileMap {
         /// <summary> Only valid until the next chunk is built </summary>
         public ReadOnlySpan<TileData> BuildData() {
             var count = 0;
+            TopCount = 0;
             foreach (var tile in _tiles) {
                 if (tile is null || tile.Type == Const.DefaultTile) {
                     continue;
                 }
 
                 count += tile.CopyTileData(Buffer.AsSpan(count));
+                if (tile.HasTop) {
+                    TopBuffer[TopCount++] = tile.GetTop();
+                }
             }
 
             // this should never trigger
@@ -134,7 +154,8 @@ public static class Map {
     public static bool AllowPlayerTeleport;
     public static bool ShowDisplays;
     
-    private static readonly TileMap Tiles = new ();
+    private static readonly TileMap GameTiles = new ();
+    private static TileMap Tiles = GameTiles;
     public static readonly RenderStorage EntityStorage = new();
     public static readonly Dictionary<int, Player> Players = new();
     public static readonly Dictionary<int, Entity> Entities = new(); // todo: add players to separate dic for minimap prio
@@ -194,40 +215,53 @@ public static class Map {
 
         _cameraChunk = GetChunk(camera.Position);
 
-        foreach (var (objectId, entity) in Entities) {
-            if (entity != LocalPlayer && !entity.Update(time, dt)) {
-                RemoveEntity(objectId);
-                //Entities.Remove(objectId);
-            }
+        using (AlloyTrace.Measure(ClientEvents.Entities)) {
+            foreach (var (objectId, entity) in Entities) {
+                if (entity != LocalPlayer && entity != CameraTarget.Entity && !entity.Update(time, dt)) { // those are already up to date
+                    RemoveEntity(objectId);
+                    //Entities.Remove(objectId);
+                }
 
-            entity.UpdateVisibility(in camera.Matrix);
+                entity.UpdateVisibility(in camera.Matrix);
+            }
         }
 
-        for (var i = ParticleGenCount - 1; i >= 0; i--) {
-            var gen = ParticleGenerators[i];
-            if (gen.Update(time, dt)) {
-                continue;
-            }
+        if (ParticleGenCount > 0) {
+            using var _ = AlloyTrace.Measure(ClientEvents.Effects);
+            for (var i = ParticleGenCount - 1; i >= 0; i--) {
+                var gen = ParticleGenerators[i];
+                if (gen.Update(time, dt)) {
+                    continue;
+                }
 
-            ParticleGenCount--;
-            ParticleGenerators[i] = ParticleGenerators[ParticleGenCount];
-            ParticleGenerators[ParticleGenCount] = null;
+                ParticleGenCount--;
+                ParticleGenerators[i] = ParticleGenerators[ParticleGenCount];
+                ParticleGenerators[ParticleGenCount] = null;
+            }
         }
 
-        for (var i = Projectiles.Count - 1; i >= 0; i--) {
-            var proj = Projectiles[i];
-            if (proj.Update(gameTime))
-                continue;
+        if (Projectiles.Count > 0) {
+            using var _ = AlloyTrace.Measure(ClientEvents.MoveShots);
+            for (var i = Projectiles.Count - 1; i >= 0; i--) {
+                var proj = Projectiles[i];
+                if (proj.Update(gameTime))
+                    continue;
             
-            ObjectPools.Projectiles.Push(proj);
+                ObjectPools.Projectiles.Push(proj);
 
-            var idx = Projectiles.Count - 1;
-            Projectiles[i] = Projectiles[idx];
-            Projectiles.RemoveAt(idx);
+                var idx = Projectiles.Count - 1;
+                Projectiles[i] = Projectiles[idx];
+                Projectiles.RemoveAt(idx);
+            }
         }
     }
 
     public static void AdvanceProjectiles(TimedPosition from, TimedPosition to) {
+        if (Projectiles.Count == 0) {
+            return;
+        }
+
+        using var _ = AlloyTrace.Measure(ClientEvents.EnemyShots);
         foreach (var projectile in Projectiles) {
             projectile.Advance(from, to);
         }
@@ -240,14 +274,17 @@ public static class Map {
     }
 
     public static void FixedUpdate(in GameTime gameTime) {
+        if (Projectiles.Count == 0) {
+            return;
+        }
+
+        using var _ = AlloyTrace.Measure(ClientEvents.OwnShots);
         foreach (var projectile in Projectiles) {
             projectile.FixedUpdate(in gameTime);
         }
     }
     
-    private static readonly int[] SlotVersions = new int[VisibleChunks];
-    private static readonly int[] DrawFirst = new int[VisibleChunks];
-    private static readonly int[] DrawCount = new int[VisibleChunks];
+    private static TileChunkRenderer _chunkRenderer; // needs the window, so it's made for the first frame
 
     private static Vector2i _cameraChunk;
 
@@ -258,83 +295,64 @@ public static class Map {
         return Math.Abs(offset.X) <= ViewRadiusX && Math.Abs(offset.Y) <= ViewRadiusY;
     }
 
-    private static int ChunkToSlot(Vector2i coords) {
-        return ChunkMod(coords.X, ViewDiameterX) + ChunkMod(coords.Y, ViewDiameterY) * ViewDiameterX;
-        static int ChunkMod(int value, int size) => (value % size + size) % size;
+    public static bool IsEditing => Tiles != GameTiles;
+
+    /// <summary> Everything that looks at the tiles uses these from now on, null for the ones of the game </summary>
+    public static void UseTiles(TileMap tiles) {
+        Tiles = tiles ?? GameTiles;
+        ConnectedObjectsChanged = true;
     }
 
     public static void Draw(in GameTime gameTime, in Camera camera) {
+        _chunkRenderer ??= new TileChunkRenderer(ViewDiameterX, ViewDiameterY);
+        Draw(gameTime, camera, _chunkRenderer, _cameraChunk - new Vector2i(ViewRadiusX, ViewRadiusY), EntityStorage);
+    }
+
+    /// <param name="firstChunk"> The one at the top left, the renderer knows how many are after it </param>
+    public static void Draw(in GameTime gameTime, in Camera camera, TileChunkRenderer chunks, Vector2i firstChunk, RenderStorage storage) {
         GL.Disable(EnableCap.DepthTest);
         GL.Disable(EnableCap.CullFace);
 
         LastGameTime = gameTime;
 
-        #region Tile
-        
-        var firstChunk = _cameraChunk - new Vector2i(ViewRadiusX, ViewRadiusY);
-        var draws = 0;
-        var tileCount = 0;
-
-        for (var i = 0; i < VisibleChunks; i++) {
-            var coords = firstChunk + new Vector2i(i % ViewDiameterX, i / ViewDiameterX);
-            if (!Tiles.TryGetChunk(coords, out var chunk)) {
-                continue;
-            }
-
-            var slot = ChunkToSlot(coords);
-            if (SlotVersions[slot] != chunk.Version) {
-                var data = chunk.BuildData();
-                if (data.Length > 0) {
-                    Render.UploadTileChunk(slot, data);
-                }
-
-                SlotVersions[slot] = chunk.Version;
-            }
-
-            if (chunk.RenderCount == 0) {
-                continue;
-            }
-
-            DrawFirst[draws] = slot * TileMap.ChunkRenderSize * 6;
-            DrawCount[draws] = chunk.RenderCount * 6;
-            draws++;
-            tileCount += chunk.RenderCount;
-        }
-
-        Render.DrawTileChunks(DrawFirst.AsSpan(0, draws), DrawCount.AsSpan(0, draws), tileCount);
-        
-        #endregion
+        chunks.Draw(Tiles, firstChunk);
 
         #region Ground objects
 
         // Part of the floor: over the tiles, under everything else. There's no depth test yet, so they never cover anything
-        RenderTargets.Clear();
-        foreach (var entity in EntityStorage[ModelType.PbTile]) {
-            if (entity.Visible) {
-                entity.Draw(RenderTargets, gameTime.TotalMs);
+        using (AlloyTrace.Measure(ClientEvents.GroundObjects)) {
+            RenderTargets.Clear();
+            foreach (var entity in storage[ModelType.PbTile]) {
+                if (entity.Visible) {
+                    entity.Draw(RenderTargets, gameTime.TotalMs);
+                }
             }
-        }
 
-        Render.StartDrawEntity();
-        Render.FlushBufferEntity(RenderTargets);
+            Render.StartDrawEntity();
+            Render.FlushBufferEntity(RenderTargets);
+        }
 
         #endregion
 
         #region Shadows
 
-        Render.StartDrawShadow();
+        using (AlloyTrace.Measure(ClientEvents.Shadows)) {
+            Render.StartDrawShadow();
 
-        foreach (var entity in EntityStorage[ModelType.PbObject]) {
-            if (entity.Visible) {
-                entity.DrawShadow();
+            if (Settings.Shadows) {
+                foreach (var entity in storage[ModelType.PbObject]) {
+                    if (entity.Visible) {
+                        entity.DrawShadow();
+                    }
+                }
+
+                foreach (var projectile in Projectiles) {
+                    Render.DrawShadow(projectile.DrawShadow());
+                }
             }
-        }
 
-        foreach (var projectile in Projectiles) {
-            Render.DrawShadow(projectile.DrawShadow());
+            Render.EndShadowDraw();
         }
-
-        Render.EndShadowDraw();
 
         #endregion
 
@@ -353,57 +371,97 @@ public static class Map {
         
         RenderTargets.Clear();
         
-        Render.StartDrawModel();
+        using (AlloyTrace.Measure(ClientEvents.Models)) {
+            Render.StartDrawModel();
 
-        for (var i = 0; i < EntityStorage.Types.Length; i++) {
-            var type = (ModelType)i;
-            var list = EntityStorage.Types[i];
-            if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected) continue;
+            for (var i = 0; i < storage.Types.Length; i++) {
+                var type = (ModelType)i;
+                var list = storage.Types[i];
+                if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected || Render.IsTranslucent(type)) continue;
 
-            Render.SetEntityModel(type);
+                Render.SetEntityModel(type);
 
-            foreach (var entity in list) {
-                if (entity.Visible) {
-                    entity.Draw(RenderTargets, gameTime.TotalMs);
-                    Render.LastDrawCountEntities++;
+                foreach (var entity in list) {
+                    if (entity.Visible) {
+                        entity.Draw(RenderTargets, gameTime.TotalMs);
+                        Render.LastDrawCountEntities++;
+                    }
+
                 }
 
+                Render.FlushBufferModel();
             }
 
-            Render.FlushBufferModel();
-        }
+            if (ConnectedObjectsChanged) {
+                UpdateConnectedObjects(storage);
+            }
 
-        if (ConnectedObjectsChanged) {
-            UpdateConnectedObjects();
+            Render.DrawConnected();
         }
-
-        Render.DrawConnected();
         
         GL.Disable(EnableCap.CullFace);
         
         Render.StartDrawEntity();
         
-        foreach (var entity in EntityStorage[ModelType.PbObject]) {
-            if (entity.Visible) {
-                entity.Draw(RenderTargets, gameTime.TotalMs);
+        using (AlloyTrace.Measure(ClientEvents.Sprites)) {
+            foreach (var entity in storage[ModelType.PbObject]) {
+                if (entity.Visible) {
+                    entity.Draw(RenderTargets, gameTime.TotalMs);
+                    entity.Effect?.Draw(RenderTargets, in camera.DepthMatrix);
+                }
             }
-        }
 
-        foreach (var projectile in Projectiles) {
-            RenderTargets.Add(projectile.Draw(in camera.DepthMatrix));
+            foreach (var projectile in Projectiles) {
+                RenderTargets.Add(projectile.Draw(in camera.DepthMatrix));
+            }
+
+            for (var i = 0; i < ParticleGenCount; i++) {
+                ParticleGenerators[i].Draw(RenderTargets, in camera.DepthMatrix);
+            }
         }
 
         Render.FlushBufferEntity(RenderTargets);
         Render.LastDrawCountEntities += RenderTargets.Count;
 
+        DrawTranslucentModels(gameTime, storage);
+
         #endregion
+
+        // Like ceilings, players can't see themselves under one
+        GL.Disable(EnableCap.DepthTest);
+        chunks.DrawTops();
     }
 
-    private static void UpdateConnectedObjects() {
+    private static void DrawTranslucentModels(in GameTime gameTime, RenderStorage storage) {
+        Render.StartDrawTranslucentModel();
+
+        for (var i = 0; i < storage.Types.Length; i++) {
+            var type = (ModelType)i;
+            if (!Render.IsTranslucent(type)) {
+                continue;
+            }
+
+            Render.SetEntityModel(type);
+
+            foreach (var entity in storage.Types[i]) {
+                if (entity.Visible) {
+                    entity.Draw(RenderTargets, gameTime.TotalMs);
+                    Render.LastDrawCountEntities++;
+                }
+            }
+
+            Render.FlushBufferModel();
+        }
+
+        Render.EndDrawTranslucentModel();
+    }
+
+    private static void UpdateConnectedObjects(RenderStorage storage) {
+        using var _ = AlloyTrace.Measure(ClientEvents.UploadConnected);
         ConnectedObjectsChanged = false;
         ConnectedVertices.Clear();
 
-        foreach (var entity in EntityStorage[ModelType.Connected]) {
+        foreach (var entity in storage[ModelType.Connected]) {
             ((ConnectedObject)entity).AddVertices(ConnectedVertices);
         }
 
@@ -450,8 +508,49 @@ public static class Map {
             }
         }
         
-        tile.Rebuild(RebuildData);
+        if (Tiles.HasBlends || tile.IsComposite) {
+            tile.Rebuild(RebuildData);
+        }
+
+        ConnectedObjectsChanged |= tile.OccupiedObject is ConnectedObject; // sides next to unknown tiles are black
         Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
+    }
+
+    /// <summary> For maps that are loaded in parts. The chunk has all of its tiles and entities, but they and the ones around it don't know about each other yet </summary>
+    public static void OnChunkLoaded(Vector2i chunk) {
+        var start = chunk * TileMap.ChunkSize;
+        for (var y = start.Y - 1; y <= start.Y + TileMap.ChunkSize; y++) {
+            for (var x = start.X - 1; x <= start.X + TileMap.ChunkSize; x++) {
+                if (!LookupTile(x, y, out var tile)) {
+                    continue;
+                }
+
+                RebuildTile(tile);
+                tile.FindWalls(RebuildData);
+                (tile.OccupiedObject as Wall)?.ResetNeighbors();
+            }
+        }
+
+        Array.Clear(RebuildData);
+    }
+
+    /// <summary> The tiles around walls are darker, and composite ones don't continue the ground under them </summary>
+    public static void OnWallChanged(int x, int y, bool isWall) {
+        for (var offsetY = -1; offsetY <= 1; offsetY++) {
+            for (var offsetX = -1; offsetX <= 1; offsetX++) {
+                if (LookupTile(x + offsetX, y + offsetY, out var tile)) {
+                    tile.SetWall(-offsetX, -offsetY, isWall);
+                    ConnectedObjectsChanged |= tile.OccupiedObject is ConnectedObject; // and sides next to walls
+                    Tiles.SetTileChange(new Vector2i(tile.X, tile.Y));
+
+                    if (tile.IsComposite || offsetX == 0 && offsetY == 0) { // its own tile could have stopped being one
+                        RebuildTile(tile);
+                    }
+                }
+            }
+        }
+
+        Array.Clear(RebuildData);
     }
 
     public static void AddParticleEffect(ParticleEffect effect) {
@@ -481,6 +580,9 @@ public static class Map {
 
         en.OnAddedToMap(position);
     }
+
+    /// <summary> The enemy our player should go after, the server always tells us where it is. Null if there isn't any </summary>
+    public static Entity GetQuest() => LocalPlayer == null ? null : Entities.GetValueOrDefault(LocalPlayer.QuestId);
 
     public static void RemoveEntity(int id) {
         if (!Entities.Remove(id, out var en)) 
@@ -529,6 +631,7 @@ public static class Map {
 
         PartyData.Clear();
         Camera.StopShake();
+        CameraTarget.Reset();
         
         Entities.Clear();
         Players.Clear();
@@ -558,7 +661,6 @@ public static class Map {
         }
 
         LocalPlayer = player;
-        MinimapLayer.SetFocus(player);
         GameScreen.GameSprite.CreatePlayerDependentAssets();
     }
 }

@@ -23,10 +23,23 @@ public abstract class ConnectedObject : Entity {
 
     private const float LightContrast = 0.25f;
 
+    // Where a face looks at, clockwise from north. Diagonals are the odd ones
+    protected const int FacingNorth = 0;
+    protected const int FacingEast = 2;
+    protected const int FacingSouth = 4;
+    protected const int FacingWest = 6;
+    protected const int FacingUp = -1; // never blacked out
+
+    protected static readonly Vector2i[] Facings = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
+
+    // The tiles around the one that's being checked, in the order of Facings. Shared, it's only needed for a moment
+    private static readonly MapTile[] Neighbors = new MapTile[Facings.Length];
+
     private static readonly (ConnectedShape Shape, int Rotation)[] Shapes = BuildShapes();
 
     private readonly List<VertexConnected> _vertices = [];
     private int _builtConnections = -1;
+    private int _hiddenSides; // one bit for each of Facings
 
     protected ConnectedShape Shape;
     protected int QuarterTurns; // clockwise
@@ -61,11 +74,31 @@ public abstract class ConnectedObject : Entity {
 
     public override void UpdateStats(StatData[] statData, int offset, int count) {
         var connectType = ConnectType;
+        var size = Size;
         base.UpdateStats(statData, offset, count);
 
         if (ConnectType != connectType) {
             Map.ConnectedObjectsChanged = true;
         }
+
+        if (Size != size) {
+            ResetVertices();
+        }
+    }
+
+    public override bool Update(double time, double dt) {
+        var position = Position;
+        var exists = base.Update(time, dt);
+        if (Position != position) {
+            ResetVertices();
+        }
+
+        return exists;
+    }
+
+    private void ResetVertices() {
+        _builtConnections = -1;
+        Map.ConnectedObjectsChanged = true;
     }
 
     public override void Draw(List<EntityVertexData> targets, double time) { }
@@ -82,11 +115,11 @@ public abstract class ConnectedObject : Entity {
         return GetNeighborSides();
     }
 
-    private int GetNeighborSides() => HasNeighbor(0, -1, North) | HasNeighbor(1, 0, East) | HasNeighbor(0, 1, South) | HasNeighbor(-1, 0, West);
+    private int GetNeighborSides() => HasNeighbor(FacingNorth, North) | HasNeighbor(FacingEast, East) | HasNeighbor(FacingSouth, South) | HasNeighbor(FacingWest, West);
     
     private int GetEnclosedCorners() {
         var sides = GetNeighborSides();
-        var diagonals = HasNeighbor(1, -1, 1) | HasNeighbor(1, 1, 2) | HasNeighbor(-1, 1, 4) | HasNeighbor(-1, -1, 8);
+        var diagonals = HasNeighbor(1, 1) | HasNeighbor(3, 2) | HasNeighbor(5, 4) | HasNeighbor(7, 8);
         return sides & (sides >> 1 | sides << 3) & diagonals;
     }
     
@@ -94,18 +127,49 @@ public abstract class ConnectedObject : Entity {
 
     private int IsConnected(int shift, int side) => (ConnectType >> shift & 15) == 1 ? side : 0;
 
-    private int HasNeighbor(int x, int y, int side) =>
-        Map.LookupTile((int)X + x, (int)Y + y, out var tile) && tile.OccupiedObject is ConnectedObject other && other.Type == Type ? side : 0;
+    private int HasNeighbor(int facing, int side) => Neighbors[facing]?.OccupiedObject is ConnectedObject other && other.Type == Type ? side : 0;
+
+    private void FindNeighbors() {
+        var position = new Vector2i((int)X, (int)Y);
+        for (var i = 0; i < Facings.Length; i++) {
+            Neighbors[i] = Map.LookupTile(position + Facings[i]);
+        }
+    }
+
+    /// <summary> Fills its tile up to the height of a <see cref="Wall"/>, unlike fences and benches </summary>
+    public abstract bool IsFullWall { get; }
+
+    /// <summary> Same as the sides of a <see cref="Wall"/>: black against other walls and tiles we haven't seen </summary>
+    private int GetHiddenSides() {
+        if (!IsFullWall || HasMoved) {
+            return 0;
+        }
+
+        var hidden = 0;
+        for (var i = 0; i < Facings.Length; i++) {
+            var tile = Neighbors[i];
+            var isUnknown = tile == null || tile.Type == Const.DefaultTile;
+            var isDiagonal = i % 2 != 0; // walls there only touch a corner, they don't cover anything
+            if (isUnknown || !isDiagonal && tile.OccupiedObject is Wall { IsSeeThrough: false } or ConnectedObject { IsFullWall: true }) {
+                hidden |= 1 << i;
+            }
+        }
+
+        return hidden;
+    }
 
     #endregion
 
     #region Building
 
     public void AddVertices(List<VertexConnected> targets) {
+        FindNeighbors();
         var sides = GetConnectedSides();
-        var connections = sides | GetEnclosedCorners() << 4;
+        var hidden = GetHiddenSides();
+        var connections = sides | GetEnclosedCorners() << 4 | hidden << 8;
         if (connections != _builtConnections) {
             _builtConnections = connections;
+            _hiddenSides = hidden;
             (Shape, QuarterTurns) = Shapes[sides];
             _vertices.Clear();
             Build();
@@ -124,11 +188,12 @@ public abstract class ConnectedObject : Entity {
             _ => p.Xy
         };
         
-        var center = new Vector2((int)X + 0.5f, (int)Y + 0.5f);
-        return new Vector3(turned + center, p.Z + Z);
+        var center = TileCorner + new Vector2(0.5f);
+        return new Vector3(turned * SizeRatio + center, p.Z * SizeRatio + Z);
     }
     
-    protected void AddTriangle(Vector3 p0, Vector3 p1, Vector3 p2, Vector2 uv0, Vector2 uv1, Vector2 uv2, AtlasData texture, bool repeat, bool vary = false, float contrast = LightContrast) {
+    /// <param name="facing"> Before turning it, like the points </param>
+    protected void AddTriangle(Vector3 p0, Vector3 p1, Vector3 p2, Vector2 uv0, Vector2 uv1, Vector2 uv2, AtlasData texture, bool repeat, int facing, bool vary = false, float contrast = LightContrast) {
         p0 = ToWorld(p0);
         p1 = ToWorld(p1);
         p2 = ToWorld(p2);
@@ -139,12 +204,13 @@ public abstract class ConnectedObject : Entity {
         }
 
         normal.Normalize();
-        _vertices.Add(new VertexConnected(p0, uv0, texture, normal, contrast, repeat, vary));
-        _vertices.Add(new VertexConnected(p1, uv1, texture, normal, contrast, repeat, vary));
-        _vertices.Add(new VertexConnected(p2, uv2, texture, normal, contrast, repeat, vary));
+        var isBlackedOut = facing != FacingUp && (_hiddenSides >> (facing + QuarterTurns * 2) % 8 & 1) != 0;
+        _vertices.Add(new VertexConnected(p0, uv0, texture, normal, contrast, repeat, vary, isBlackedOut));
+        _vertices.Add(new VertexConnected(p1, uv1, texture, normal, contrast, repeat, vary, isBlackedOut));
+        _vertices.Add(new VertexConnected(p2, uv2, texture, normal, contrast, repeat, vary, isBlackedOut));
     }
     
-    protected void AddFace(ReadOnlySpan<Vector3> points, Vector3 center, Vector2 uv0, Vector2 uv1, Vector2 uvLast, AtlasData texture, bool repeat) {
+    protected void AddFace(ReadOnlySpan<Vector3> points, Vector3 center, Vector2 uv0, Vector2 uv1, Vector2 uvLast, AtlasData texture, bool repeat, int facing) {
         var origin = points[0];
         var u = points[1] - origin;
         var v = points[^1] - origin;
@@ -158,7 +224,7 @@ public abstract class ConnectedObject : Entity {
 
         for (var i = 0; i < points.Length; i++) {
             var next = points[(i + 1) % points.Length];
-            AddTriangle(center, points[i], next, GetUV(center), GetUV(points[i]), GetUV(next), texture, repeat);
+            AddTriangle(center, points[i], next, GetUV(center), GetUV(points[i]), GetUV(next), texture, repeat, facing);
         }
 
         return;

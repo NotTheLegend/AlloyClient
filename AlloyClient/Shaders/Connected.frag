@@ -21,6 +21,11 @@ vec2 randomOffset(vec2 cell) {
 }
 
 void main() {
+    if (vsInput.Extra.y > 2.5) { // against another wall or a tile we haven't seen, same as walls in Object.frag
+        FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        return;
+    }
+
     vec2 base = clamp(vsInput.Extra.y > 0.5 ? fract(vsInput.BaseUV) : vsInput.BaseUV, 0.0, 0.999);
 
     if (vsInput.Extra.y > 1.5) { // in whole pixels, so none get cut off

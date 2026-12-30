@@ -23,7 +23,7 @@ public sealed class WardrobeView : Overlay {
     private readonly CutEdgeButton _selectButton;
 
     public WardrobeView() {
-        AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, 12)).Resize(ViewWidth, ViewHeight);
+        AddChild(new CutEdgePanel(0x363636, 0xFFFFFF, 1, 5, new DropShadow(16))).Resize(ViewWidth, ViewHeight);
         AddChild(new SimpleText(new TextConfig {
             Text = "Select a Skin", Y = 5, FontSize = 22, FontType = FontType.Bold, Color = Color.RGB(0xB6B6B6), MaxWidth = ViewWidth, Layout = new TextLayout(TextAlign.Center)
         }));

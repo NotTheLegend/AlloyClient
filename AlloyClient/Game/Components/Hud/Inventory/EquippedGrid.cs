@@ -14,18 +14,22 @@ public sealed class EquippedGrid : Sprite {
 
     private static readonly CutEdges[] Cuts = [CutEdges.Left, CutEdges.None, CutEdges.None, CutEdges.Right];
     private readonly ItemTile[] _tileSlots = new ItemTile[4];
-    private readonly CooldownOverlay _cooldown;
+    private readonly CooldownOverlay _cooldown; // only for our player
 
     public EquippedGrid(Player owner) {
         var bg = new CutEdgeRect(new CutEdgeConfig { Width = GridWidth, Height = 56, CutX = 6, CutY = 6, Cuts = CutEdges.All, Color = Color.RGB(0x676767) });
         AddChild(bg);
         
         for (byte i = 0; i < NumSlots; i++) {
-            var slot = new ItemTile(owner, i, true, Cuts[i], false, (byte)owner.Properties.SlotTypes[i], tileSize: 49, bgcolor: 0x454545);
+            var slot = new ItemTile(owner, i, owner == Map.LocalPlayer, Cuts[i], false, (byte)owner.Properties.SlotTypes[i], tileSize: 49, bgcolor: 0x454545);
             slot.X = i % 4 * (49 + 4) + 4;
             slot.Y = i / 4 * (49 + 4) + 3;
             AddChild(slot);
             _tileSlots[i] = slot;
+        }
+
+        if (owner != Map.LocalPlayer) {
+            return;
         }
 
         AddChild(_cooldown = new CooldownOverlay(49));
@@ -51,7 +55,9 @@ public sealed class EquippedGrid : Sprite {
         foreach (var tile in _tileSlots)
             tile.Refresh();
 
-        UpdateAbilitySlot();
+        if (_cooldown != null) {
+            UpdateAbilitySlot();
+        }
     }
 
     private void UpdateAbilitySlot() {

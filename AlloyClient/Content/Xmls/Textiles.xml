@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Objects>
     <Object type="0x1200" id="Large Purple Pinstripe Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Purple_Pinstripe_Cloth}</DisplayId>
+        <DisplayId>Large Purple Pinstripe Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -19,12 +19,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1300" id="Small Purple Pinstripe Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Purple_Pinstripe_Cloth}</DisplayId>
+        <DisplayId>Small Purple Pinstripe Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -40,12 +40,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1201" id="Large Brown Lined Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Brown_Lined_Cloth}</DisplayId>
+        <DisplayId>Large Brown Lined Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -61,12 +61,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1301" id="Small Brown Lined Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Brown_Lined_Cloth}</DisplayId>
+        <DisplayId>Small Brown Lined Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -82,12 +82,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1202" id="Large Blue Striped Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_Striped_Cloth}</DisplayId>
+        <DisplayId>Large Blue Striped Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -103,12 +103,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1302" id="Small Blue Striped Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_Striped_Cloth}</DisplayId>
+        <DisplayId>Small Blue Striped Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -124,12 +124,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1203" id="Large Black Striped Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Black_Striped_Cloth}</DisplayId>
+        <DisplayId>Large Black Striped Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -145,12 +145,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1303" id="Small Black Striped Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Black_Striped_Cloth}</DisplayId>
+        <DisplayId>Small Black Striped Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -166,12 +166,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1204" id="Large Rainbow Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Rainbow_Cloth}</DisplayId>
+        <DisplayId>Large Rainbow Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -187,12 +187,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1304" id="Small Rainbow Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Rainbow_Cloth}</DisplayId>
+        <DisplayId>Small Rainbow Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -208,12 +208,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1205" id="Large Starry Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Starry_Cloth}</DisplayId>
+        <DisplayId>Large Starry Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -229,12 +229,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1305" id="Small Starry Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Starry_Cloth}</DisplayId>
+        <DisplayId>Small Starry Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -250,12 +250,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1206" id="Large Brown Stitch Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Brown_Stitch_Cloth}</DisplayId>
+        <DisplayId>Large Brown Stitch Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -271,12 +271,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1306" id="Small Brown Stitch Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Brown_Stitch_Cloth}</DisplayId>
+        <DisplayId>Small Brown Stitch Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -292,12 +292,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1207" id="Large Tan Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Tan_Diamond_Cloth}</DisplayId>
+        <DisplayId>Large Tan Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -313,12 +313,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1307" id="Small Tan Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Tan_Diamond_Cloth}</DisplayId>
+        <DisplayId>Small Tan Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -334,12 +334,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1208" id="Large Green Weave Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Green_Weave_Cloth}</DisplayId>
+        <DisplayId>Large Green Weave Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -355,12 +355,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1308" id="Small Green Weave Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Green_Weave_Cloth}</DisplayId>
+        <DisplayId>Small Green Weave Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -376,12 +376,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1209" id="Large Blue Wave Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_Wave_Cloth}</DisplayId>
+        <DisplayId>Large Blue Wave Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -397,12 +397,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1309" id="Small Blue Wave Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_Wave_Cloth}</DisplayId>
+        <DisplayId>Small Blue Wave Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -418,12 +418,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x120a" id="Large Yellow Wire Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Yellow_Wire_Cloth}</DisplayId>
+        <DisplayId>Large Yellow Wire Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -439,12 +439,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x130a" id="Small Yellow Wire Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Yellow_Wire_Cloth}</DisplayId>
+        <DisplayId>Small Yellow Wire Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -460,12 +460,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x120b" id="Large Futuristic Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Futuristic_Cloth}</DisplayId>
+        <DisplayId>Large Futuristic Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -481,12 +481,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x130b" id="Small Futuristic Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Futuristic_Cloth}</DisplayId>
+        <DisplayId>Small Futuristic Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -502,12 +502,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x120c" id="Large Stony Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Stony_Cloth}</DisplayId>
+        <DisplayId>Large Stony Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -523,12 +523,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x130c" id="Small Stony Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Stony_Cloth}</DisplayId>
+        <DisplayId>Small Stony Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -544,12 +544,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x120d" id="Large Heart Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Heart_Cloth}</DisplayId>
+        <DisplayId>Large Heart Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -565,12 +565,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x130d" id="Small Heart Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Heart_Cloth}</DisplayId>
+        <DisplayId>Small Heart Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -586,12 +586,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x120e" id="Large Skull Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Skull_Cloth}</DisplayId>
+        <DisplayId>Large Skull Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -607,12 +607,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x130e" id="Small Skull Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Skull_Cloth}</DisplayId>
+        <DisplayId>Small Skull Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -628,12 +628,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x120f" id="Large Red Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Red_Diamond_Cloth}</DisplayId>
+        <DisplayId>Large Red Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -649,12 +649,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x130f" id="Small Red Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Red_Diamond_Cloth}</DisplayId>
+        <DisplayId>Small Red Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -670,12 +670,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1210" id="Large Jester Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Jester_Cloth}</DisplayId>
+        <DisplayId>Large Jester Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -691,12 +691,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1310" id="Small Jester Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Jester_Cloth}</DisplayId>
+        <DisplayId>Small Jester Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -712,12 +712,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1211" id="Large Crossbox Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Crossbox_Cloth}</DisplayId>
+        <DisplayId>Large Crossbox Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -733,12 +733,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1311" id="Small Crossbox Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Crossbox_Cloth}</DisplayId>
+        <DisplayId>Small Crossbox Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -754,12 +754,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1212" id="Large White Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_White_Diamond_Cloth}</DisplayId>
+        <DisplayId>Large White Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -775,12 +775,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1312" id="Small White Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_White_Diamond_Cloth}</DisplayId>
+        <DisplayId>Small White Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -796,12 +796,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1213" id="Large Grey Scaly Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Grey_Scaly_Cloth}</DisplayId>
+        <DisplayId>Large Grey Scaly Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -817,12 +817,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1313" id="Small Grey Scaly Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Grey_Scaly_Cloth}</DisplayId>
+        <DisplayId>Small Grey Scaly Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -838,12 +838,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1214" id="Large Red Spotted Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Red_Spotted_Cloth}</DisplayId>
+        <DisplayId>Large Red Spotted Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -859,12 +859,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1314" id="Small Red Spotted Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Red_Spotted_Cloth}</DisplayId>
+        <DisplayId>Small Red Spotted Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -880,12 +880,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1215" id="Large Smiley Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Smiley_Cloth}</DisplayId>
+        <DisplayId>Large Smiley Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -901,12 +901,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1315" id="Small Smiley Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Smiley_Cloth}</DisplayId>
+        <DisplayId>Small Smiley Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -922,12 +922,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1216" id="Large Bold Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Bold_Diamond_Cloth}</DisplayId>
+        <DisplayId>Large Bold Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -943,12 +943,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1316" id="Small Bold Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Bold_Diamond_Cloth}</DisplayId>
+        <DisplayId>Small Bold Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -964,12 +964,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1217" id="Large Blue Lace Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_Lace_Cloth}</DisplayId>
+        <DisplayId>Large Blue Lace Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -985,12 +985,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1317" id="Small Blue Lace Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_Lace_Cloth}</DisplayId>
+        <DisplayId>Small Blue Lace Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1006,12 +1006,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1218" id="Large Loud Spotted Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Loud_Spotted_Cloth}</DisplayId>
+        <DisplayId>Large Loud Spotted Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1027,12 +1027,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1318" id="Small Loud Spotted Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Loud_Spotted_Cloth}</DisplayId>
+        <DisplayId>Small Loud Spotted Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1048,12 +1048,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1219" id="Large Red Weft Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Red_Weft_Cloth}</DisplayId>
+        <DisplayId>Large Red Weft Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1069,12 +1069,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1319" id="Small Red Weft Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Red_Weft_Cloth}</DisplayId>
+        <DisplayId>Small Red Weft Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1090,12 +1090,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x121a" id="Large Pink Sparkly Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Pink_Sparkly_Cloth}</DisplayId>
+        <DisplayId>Large Pink Sparkly Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1111,12 +1111,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x131a" id="Small Pink Sparkly Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Pink_Sparkly_Cloth}</DisplayId>
+        <DisplayId>Small Pink Sparkly Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1132,12 +1132,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x121b" id="Large Red Lace Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Red_Lace_Cloth}</DisplayId>
+        <DisplayId>Large Red Lace Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1153,12 +1153,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x131b" id="Small Red Lace Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Red_Lace_Cloth}</DisplayId>
+        <DisplayId>Small Red Lace Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1174,12 +1174,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x121c" id="Large Pink Maze Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Pink_Maze_Cloth}</DisplayId>
+        <DisplayId>Large Pink Maze Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1195,12 +1195,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x131c" id="Small Pink Maze Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Pink_Maze_Cloth}</DisplayId>
+        <DisplayId>Small Pink Maze Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1216,12 +1216,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x121d" id="Large Yellow Dot Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Yellow_Dot_Cloth}</DisplayId>
+        <DisplayId>Large Yellow Dot Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1237,12 +1237,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x131d" id="Small Yellow Dot Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Yellow_Dot_Cloth}</DisplayId>
+        <DisplayId>Small Yellow Dot Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1258,12 +1258,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x121e" id="Large Cloud Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Cloud_Cloth}</DisplayId>
+        <DisplayId>Large Cloud Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1279,12 +1279,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x131e" id="Small Cloud Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Cloud_Cloth}</DisplayId>
+        <DisplayId>Small Cloud Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1300,12 +1300,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x121f" id="Large Glowthread Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Glowthread_Cloth}</DisplayId>
+        <DisplayId>Large Glowthread Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1321,12 +1321,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x131f" id="Small Glowthread Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Glowthread_Cloth}</DisplayId>
+        <DisplayId>Small Glowthread Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1342,12 +1342,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1220" id="Large Sweater Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Sweater_Cloth}</DisplayId>
+        <DisplayId>Large Sweater Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1363,12 +1363,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1320" id="Small Sweater Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Sweater_Cloth}</DisplayId>
+        <DisplayId>Small Sweater Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1384,12 +1384,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1221" id="Large Bee Stripe Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Bee_Stripe_Cloth}</DisplayId>
+        <DisplayId>Large Bee Stripe Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1405,12 +1405,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1321" id="Small Bee Stripe Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Bee_Stripe_Cloth}</DisplayId>
+        <DisplayId>Small Bee Stripe Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1426,12 +1426,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1222" id="Large Western Stripe Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Western_Stripe_Cloth}</DisplayId>
+        <DisplayId>Large Western Stripe Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1447,12 +1447,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1322" id="Small Western Stripe Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Western_Stripe_Cloth}</DisplayId>
+        <DisplayId>Small Western Stripe Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1468,12 +1468,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1223" id="Large Blue Point Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_Point_Cloth}</DisplayId>
+        <DisplayId>Large Blue Point Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1489,12 +1489,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1323" id="Small Blue Point Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_Point_Cloth}</DisplayId>
+        <DisplayId>Small Blue Point Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1510,12 +1510,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1224" id="Large Robber Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Robber_Cloth}</DisplayId>
+        <DisplayId>Large Robber Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1531,12 +1531,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1324" id="Small Robber Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Robber_Cloth}</DisplayId>
+        <DisplayId>Small Robber Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1552,12 +1552,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1225" id="Large Chainmail Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Chainmail_Cloth}</DisplayId>
+        <DisplayId>Large Chainmail Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1573,12 +1573,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1325" id="Small Chainmail Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Chainmail_Cloth}</DisplayId>
+        <DisplayId>Small Chainmail Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1594,12 +1594,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1226" id="Large Dark Blue Stripe Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Dark_Blue_Stripe_Cloth}</DisplayId>
+        <DisplayId>Large Dark Blue Stripe Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1615,12 +1615,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1326" id="Small Dark Blue Stripe Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Dark_Blue_Stripe_Cloth}</DisplayId>
+        <DisplayId>Small Dark Blue Stripe Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1636,12 +1636,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1227" id="Large Vine Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Vine_Cloth}</DisplayId>
+        <DisplayId>Large Vine Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1657,12 +1657,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1327" id="Small Vine Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Vine_Cloth}</DisplayId>
+        <DisplayId>Small Vine Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1678,12 +1678,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1228" id="Large Party Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Party_Cloth}</DisplayId>
+        <DisplayId>Large Party Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1699,12 +1699,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1328" id="Small Party Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Party_Cloth}</DisplayId>
+        <DisplayId>Small Party Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1720,12 +1720,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1229" id="Large Viva Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Viva_Cloth}</DisplayId>
+        <DisplayId>Large Viva Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1741,12 +1741,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1329" id="Small Viva Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Viva_Cloth}</DisplayId>
+        <DisplayId>Small Viva Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1762,12 +1762,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x122a" id="Large Nautical Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Nautical_Cloth}</DisplayId>
+        <DisplayId>Large Nautical Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1783,12 +1783,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x132a" id="Small Nautical Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Nautical_Cloth}</DisplayId>
+        <DisplayId>Small Nautical Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1804,12 +1804,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x122b" id="Large Cactus Zag Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Cactus_Zag_Cloth}</DisplayId>
+        <DisplayId>Large Cactus Zag Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1825,12 +1825,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x132b" id="Small Cactus Zag Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Cactus_Zag_Cloth}</DisplayId>
+        <DisplayId>Small Cactus Zag Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1846,12 +1846,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x122c" id="Large Big-Stripe Blue Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Big-Stripe_Blue_Cloth}</DisplayId>
+        <DisplayId>Large Big-Stripe Blue Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1867,12 +1867,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x132c" id="Small Big-Stripe Blue Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Big-Stripe_Blue_Cloth}</DisplayId>
+        <DisplayId>Small Big-Stripe Blue Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1888,12 +1888,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x122d" id="Large Big-Stripe Red Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Big-Stripe_Red_Cloth}</DisplayId>
+        <DisplayId>Large Big-Stripe Red Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1909,12 +1909,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x132d" id="Small Big-Stripe Red Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Big-Stripe_Red_Cloth}</DisplayId>
+        <DisplayId>Small Big-Stripe Red Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1930,12 +1930,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x122e" id="Large Starry Night Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Starry_Night_Cloth}</DisplayId>
+        <DisplayId>Large Starry Night Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1951,12 +1951,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x132e" id="Small Starry Night Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Starry_Night_Cloth}</DisplayId>
+        <DisplayId>Small Starry Night Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1972,12 +1972,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x122f" id="Large Lemon-Lime Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Lemon-Lime_Cloth}</DisplayId>
+        <DisplayId>Large Lemon-Lime Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -1993,12 +1993,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x132f" id="Small Lemon-Lime Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Lemon-Lime_Cloth}</DisplayId>
+        <DisplayId>Small Lemon-Lime Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2014,12 +2014,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1230" id="Large Floral Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Floral_Cloth}</DisplayId>
+        <DisplayId>Large Floral Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2035,12 +2035,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1330" id="Small Floral Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Floral_Cloth}</DisplayId>
+        <DisplayId>Small Floral Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2056,12 +2056,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1231" id="Large Pink Dot Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Pink_Dot_Cloth}</DisplayId>
+        <DisplayId>Large Pink Dot Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2077,12 +2077,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1331" id="Small Pink Dot Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Pink_Dot_Cloth}</DisplayId>
+        <DisplayId>Small Pink Dot Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2098,12 +2098,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1232" id="Large Dark Eyes Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Dark_Eyes_Cloth}</DisplayId>
+        <DisplayId>Large Dark Eyes Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2119,12 +2119,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1332" id="Small Dark Eyes Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Dark_Eyes_Cloth}</DisplayId>
+        <DisplayId>Small Dark Eyes Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2140,12 +2140,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1233" id="Large Wind Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Wind_Cloth}</DisplayId>
+        <DisplayId>Large Wind Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2161,12 +2161,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1333" id="Small Wind Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Wind_Cloth}</DisplayId>
+        <DisplayId>Small Wind Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2182,12 +2182,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1234" id="Large Shamrock Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Shamrock_Cloth}</DisplayId>
+        <DisplayId>Large Shamrock Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2203,12 +2203,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1334" id="Small Shamrock Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Shamrock_Cloth}</DisplayId>
+        <DisplayId>Small Shamrock Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2224,12 +2224,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1235" id="Large Bright Stripes Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Bright_Stripes_Cloth}</DisplayId>
+        <DisplayId>Large Bright Stripes Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2245,12 +2245,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1335" id="Small Bright Stripes Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Bright_Stripes_Cloth}</DisplayId>
+        <DisplayId>Small Bright Stripes Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2266,12 +2266,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1236" id="Large USA Flag Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_USA_Flag_Cloth}</DisplayId>
+        <DisplayId>Large USA Flag Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2287,12 +2287,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1336" id="Small USA Flag Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_USA_Flag_Cloth}</DisplayId>
+        <DisplayId>Small USA Flag Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2308,12 +2308,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1237" id="Large Flannel Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Flannel_Cloth}</DisplayId>
+        <DisplayId>Large Flannel Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2329,12 +2329,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1337" id="Small Flannel Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Flannel_Cloth}</DisplayId>
+        <DisplayId>Small Flannel Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2350,12 +2350,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1238" id="Large Cow Print Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Cow_Print_Cloth}</DisplayId>
+        <DisplayId>Large Cow Print Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2371,12 +2371,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1338" id="Small Cow Print Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Cow_Print_Cloth}</DisplayId>
+        <DisplayId>Small Cow Print Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2392,12 +2392,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1239" id="Large Lush Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Lush_Camo_Cloth}</DisplayId>
+        <DisplayId>Large Lush Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2413,12 +2413,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1339" id="Small Lush Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Lush_Camo_Cloth}</DisplayId>
+        <DisplayId>Small Lush Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2434,12 +2434,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x123a" id="Large Dark Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Dark_Camo_Cloth}</DisplayId>
+        <DisplayId>Large Dark Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2455,12 +2455,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x133a" id="Small Dark Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Dark_Camo_Cloth}</DisplayId>
+        <DisplayId>Small Dark Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2476,12 +2476,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x123b" id="Large Teal Crystal Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Teal_Crystal_Cloth}</DisplayId>
+        <DisplayId>Large Teal Crystal Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2497,12 +2497,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x133b" id="Small Teal Crystal Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Teal_Crystal_Cloth}</DisplayId>
+        <DisplayId>Small Teal Crystal Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2518,12 +2518,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x123c" id="Large Blue Fireworks Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_Fireworks_Cloth}</DisplayId>
+        <DisplayId>Large Blue Fireworks Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2539,12 +2539,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x133c" id="Small Blue Fireworks Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_Fireworks_Cloth}</DisplayId>
+        <DisplayId>Small Blue Fireworks Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2560,12 +2560,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x123d" id="Large Crisscross Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Crisscross_Cloth}</DisplayId>
+        <DisplayId>Large Crisscross Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2581,12 +2581,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x133d" id="Small Crisscross Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Crisscross_Cloth}</DisplayId>
+        <DisplayId>Small Crisscross Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2602,12 +2602,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x123e" id="Large Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Diamond_Cloth}</DisplayId>
+        <DisplayId>Large Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2623,12 +2623,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x133e" id="Small Diamond Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Diamond_Cloth}</DisplayId>
+        <DisplayId>Small Diamond Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2644,12 +2644,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x123f" id="Large Egyptian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Egyptian_Cloth}</DisplayId>
+        <DisplayId>Large Egyptian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2665,12 +2665,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x133f" id="Small Egyptian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Egyptian_Cloth}</DisplayId>
+        <DisplayId>Small Egyptian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2686,12 +2686,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1240" id="Large Purple Bones Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Purple_Bones_Cloth}</DisplayId>
+        <DisplayId>Large Purple Bones Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2707,12 +2707,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1340" id="Small Purple Bones Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Purple_Bones_Cloth}</DisplayId>
+        <DisplayId>Small Purple Bones Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2728,12 +2728,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1241" id="Large Plaid Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Plaid_Cloth}</DisplayId>
+        <DisplayId>Large Plaid Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2749,12 +2749,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1341" id="Small Plaid Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Plaid_Cloth}</DisplayId>
+        <DisplayId>Small Plaid Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2770,12 +2770,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1242" id="Large Red USA Star Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Red_USA_Star_Cloth}</DisplayId>
+        <DisplayId>Large Red USA Star Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2791,12 +2791,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1342" id="Small Red USA Star Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Red_USA_Star_Cloth}</DisplayId>
+        <DisplayId>Small Red USA Star Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2812,12 +2812,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1243" id="Large Blue USA Star Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_USA_Star_Cloth}</DisplayId>
+        <DisplayId>Large Blue USA Star Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2833,12 +2833,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1343" id="Small Blue USA Star Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_USA_Star_Cloth}</DisplayId>
+        <DisplayId>Small Blue USA Star Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2854,12 +2854,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1244" id="Large USA Star Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_USA_Star_Cloth}</DisplayId>
+        <DisplayId>Large USA Star Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2875,12 +2875,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1344" id="Small USA Star Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_USA_Star_Cloth}</DisplayId>
+        <DisplayId>Small USA Star Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2896,12 +2896,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1245" id="Large Purple Stripes Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Purple_Stripes_Cloth}</DisplayId>
+        <DisplayId>Large Purple Stripes Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2917,12 +2917,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1345" id="Small Purple Stripes Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Purple_Stripes_Cloth}</DisplayId>
+        <DisplayId>Small Purple Stripes Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2938,12 +2938,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1246" id="Large Bright Floral Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Bright_Floral_Cloth}</DisplayId>
+        <DisplayId>Large Bright Floral Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2959,12 +2959,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1346" id="Small Bright Floral Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Bright_Floral_Cloth}</DisplayId>
+        <DisplayId>Small Bright Floral Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -2980,12 +2980,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1247" id="Large Clanranald Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Clanranald_Cloth}</DisplayId>
+        <DisplayId>Large Clanranald Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3001,12 +3001,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1347" id="Small Clanranald Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Clanranald_Cloth}</DisplayId>
+        <DisplayId>Small Clanranald Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3022,12 +3022,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1248" id="Large American Flag Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_American_Flag_Cloth}</DisplayId>
+        <DisplayId>Large American Flag Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3043,12 +3043,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1348" id="Small American Flag Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_American_Flag_Cloth}</DisplayId>
+        <DisplayId>Small American Flag Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3064,12 +3064,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1249" id="Large Relief Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Relief_Cloth}</DisplayId>
+        <DisplayId>Large Relief Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3085,12 +3085,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1349" id="Small Relief Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Relief_Cloth}</DisplayId>
+        <DisplayId>Small Relief Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3106,12 +3106,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x124a" id="Large Intense Clovers Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Intense_Clovers_Cloth}</DisplayId>
+        <DisplayId>Large Intense Clovers Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3127,12 +3127,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x134a" id="Small Intense Clovers Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Intense_Clovers_Cloth}</DisplayId>
+        <DisplayId>Small Intense Clovers Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3148,12 +3148,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x124b" id="Large Celtic Knot Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Celtic_Knot_Cloth}</DisplayId>
+        <DisplayId>Large Celtic Knot Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3169,12 +3169,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x134b" id="Small Celtic Knot Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Celtic_Knot_Cloth}</DisplayId>
+        <DisplayId>Small Celtic Knot Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3190,12 +3190,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x124c" id="Large Flame Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Flame_Cloth}</DisplayId>
+        <DisplayId>Large Flame Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3211,12 +3211,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x134c" id="Small Flame Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Flame_Cloth}</DisplayId>
+        <DisplayId>Small Flame Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3232,12 +3232,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x124d" id="Large Heavy Chainmail Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Heavy_Chainmail_Cloth}</DisplayId>
+        <DisplayId>Large Heavy Chainmail Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3253,12 +3253,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x134d" id="Small Heavy Chainmail Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Heavy_Chainmail_Cloth}</DisplayId>
+        <DisplayId>Small Heavy Chainmail Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3274,12 +3274,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x124e" id="Large Leopard Print Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Leopard_Print_Cloth}</DisplayId>
+        <DisplayId>Large Leopard Print Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3295,12 +3295,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x134e" id="Small Leopard Print Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Leopard_Print_Cloth}</DisplayId>
+        <DisplayId>Small Leopard Print Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3316,12 +3316,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x124f" id="Large Zebra Print Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Zebra_Print_Cloth}</DisplayId>
+        <DisplayId>Large Zebra Print Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3337,12 +3337,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x134f" id="Small Zebra Print Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Zebra_Print_Cloth}</DisplayId>
+        <DisplayId>Small Zebra Print Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3358,12 +3358,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1250" id="Large Colored Egg Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Colored_Egg_Cloth}</DisplayId>
+        <DisplayId>Large Colored Egg Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3379,12 +3379,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1350" id="Small Colored Egg Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Colored_Egg_Cloth}</DisplayId>
+        <DisplayId>Small Colored Egg Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3400,12 +3400,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1251" id="Large Spring Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Spring_Cloth}</DisplayId>
+        <DisplayId>Large Spring Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3421,12 +3421,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1351" id="Small Spring Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Spring_Cloth}</DisplayId>
+        <DisplayId>Small Spring Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3442,12 +3442,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1252" id="Large Hibiscus Beach Wrap Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Hibiscus_Beach_Wrap_Cloth}</DisplayId>
+        <DisplayId>Large Hibiscus Beach Wrap Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3463,12 +3463,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1352" id="Small Hibiscus Beach Wrap Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Hibiscus_Beach_Wrap_Cloth}</DisplayId>
+        <DisplayId>Small Hibiscus Beach Wrap Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3484,12 +3484,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1253" id="Large Blue Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_Camo_Cloth}</DisplayId>
+        <DisplayId>Large Blue Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3505,12 +3505,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1353" id="Small Blue Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_Camo_Cloth}</DisplayId>
+        <DisplayId>Small Blue Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3526,12 +3526,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1254" id="Large Sunburst Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Sunburst_Cloth}</DisplayId>
+        <DisplayId>Large Sunburst Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3547,12 +3547,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1354" id="Small Sunburst Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Sunburst_Cloth}</DisplayId>
+        <DisplayId>Small Sunburst Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3568,12 +3568,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1255" id="Large Ivory Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Ivory_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Large Ivory Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3589,12 +3589,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1355" id="Small Ivory Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Ivory_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Small Ivory Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3610,12 +3610,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1256" id="Large Green Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Green_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Large Green Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3631,12 +3631,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1356" id="Small Green Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Green_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Small Green Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3652,12 +3652,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1257" id="Large Midnight Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Midnight_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Large Midnight Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3673,12 +3673,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1357" id="Small Midnight Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Midnight_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Small Midnight Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3694,12 +3694,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1258" id="Large Blue Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Large Blue Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3715,12 +3715,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1358" id="Small Blue Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Small Blue Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3736,12 +3736,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1259" id="Large Red Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Red_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Large Red Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3757,12 +3757,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1359" id="Small Red Dragon Scale Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Red_Dragon_Scale_Cloth}</DisplayId>
+        <DisplayId>Small Red Dragon Scale Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3778,12 +3778,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x125a" id="Large Jester Argyle Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Jester_Argyle_Cloth}</DisplayId>
+        <DisplayId>Large Jester Argyle Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3799,12 +3799,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x135a" id="Small Jester Argyle Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Jester_Argyle_Cloth}</DisplayId>
+        <DisplayId>Small Jester Argyle Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3820,12 +3820,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x125b" id="Large Alchemist Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Alchemist_Cloth}</DisplayId>
+        <DisplayId>Large Alchemist Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3841,12 +3841,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x135b" id="Small Alchemist Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Alchemist_Cloth}</DisplayId>
+        <DisplayId>Small Alchemist Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3862,12 +3862,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x125c" id="Large Spooky Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Spooky_Cloth}</DisplayId>
+        <DisplayId>Large Spooky Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3883,12 +3883,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x135c" id="Small Spooky Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Spooky_Cloth}</DisplayId>
+        <DisplayId>Small Spooky Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3904,12 +3904,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x125d" id="Large Mosaic Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Mosaic_Cloth}</DisplayId>
+        <DisplayId>Large Mosaic Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3925,12 +3925,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x135d" id="Small Mosaic Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Mosaic_Cloth}</DisplayId>
+        <DisplayId>Small Mosaic Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3946,12 +3946,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x125e" id="Large Blue Bee Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Blue_Bee_Cloth}</DisplayId>
+        <DisplayId>Large Blue Bee Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3967,12 +3967,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x135e" id="Small Blue Bee Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Blue_Bee_Cloth}</DisplayId>
+        <DisplayId>Small Blue Bee Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -3988,12 +3988,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x125f" id="Large Yellow Bee Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Yellow_Bee_Cloth}</DisplayId>
+        <DisplayId>Large Yellow Bee Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4009,12 +4009,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x135f" id="Small Yellow Bee Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Yellow_Bee_Cloth}</DisplayId>
+        <DisplayId>Small Yellow Bee Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4030,12 +4030,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1260" id="Large Red Bee Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Red_Bee_Cloth}</DisplayId>
+        <DisplayId>Large Red Bee Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4051,12 +4051,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1360" id="Small Red Bee Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Red_Bee_Cloth}</DisplayId>
+        <DisplayId>Small Red Bee Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4072,12 +4072,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1261" id="Large Stormy Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Stormy_Cloth}</DisplayId>
+        <DisplayId>Large Stormy Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4093,12 +4093,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1361" id="Small Stormy Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Stormy_Cloth}</DisplayId>
+        <DisplayId>Small Stormy Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4114,12 +4114,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1262" id="Large Musical Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Musical_Cloth}</DisplayId>
+        <DisplayId>Large Musical Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4135,12 +4135,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1362" id="Small Musical Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Musical_Cloth}</DisplayId>
+        <DisplayId>Small Musical Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4156,12 +4156,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1263" id="Large Digital Navy Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Digital_Navy_Camo_Cloth}</DisplayId>
+        <DisplayId>Large Digital Navy Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4177,12 +4177,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1363" id="Small Digital Navy Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Digital_Navy_Camo_Cloth}</DisplayId>
+        <DisplayId>Small Digital Navy Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4198,12 +4198,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1264" id="Large Digital Fall Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Digital_Fall_Camo_Cloth}</DisplayId>
+        <DisplayId>Large Digital Fall Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4219,12 +4219,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1364" id="Small Digital Fall Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Digital_Fall_Camo_Cloth}</DisplayId>
+        <DisplayId>Small Digital Fall Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4240,12 +4240,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1265" id="Large Digital Woods Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Digital_Woods_Camo_Cloth}</DisplayId>
+        <DisplayId>Large Digital Woods Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4261,12 +4261,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1365" id="Small Digital Woods Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Digital_Woods_Camo_Cloth}</DisplayId>
+        <DisplayId>Small Digital Woods Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4282,12 +4282,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1266" id="Large Digital Arctic Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Digital_Arctic_Camo_Cloth}</DisplayId>
+        <DisplayId>Large Digital Arctic Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4303,12 +4303,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1366" id="Small Digital Arctic Camo Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Digital_Arctic_Camo_Cloth}</DisplayId>
+        <DisplayId>Small Digital Arctic Camo Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4324,12 +4324,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1267" id="Large UFO Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_UFO_Cloth}</DisplayId>
+        <DisplayId>Large UFO Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4345,12 +4345,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1367" id="Small UFO Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_UFO_Cloth}</DisplayId>
+        <DisplayId>Small UFO Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4366,12 +4366,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1268" id="Large Foraxian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Foraxian_Cloth}</DisplayId>
+        <DisplayId>Large Foraxian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4387,12 +4387,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1368" id="Small Foraxian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Foraxian_Cloth}</DisplayId>
+        <DisplayId>Small Foraxian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4408,12 +4408,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1269" id="Large Katalonian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Katalonian_Cloth}</DisplayId>
+        <DisplayId>Large Katalonian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4429,12 +4429,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1369" id="Small Katalonian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Katalonian_Cloth}</DisplayId>
+        <DisplayId>Small Katalonian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4450,12 +4450,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x126a" id="Large Untarian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Untarian_Cloth}</DisplayId>
+        <DisplayId>Large Untarian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4471,12 +4471,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x136a" id="Small Untarian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Untarian_Cloth}</DisplayId>
+        <DisplayId>Small Untarian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4492,12 +4492,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x126b" id="Large Malogian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Malogian_Cloth}</DisplayId>
+        <DisplayId>Large Malogian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4513,12 +4513,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x136b" id="Small Malogian Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Malogian_Cloth}</DisplayId>
+        <DisplayId>Small Malogian Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4534,12 +4534,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x126c" id="Large Magma Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Magma_Cloth}</DisplayId>
+        <DisplayId>Large Magma Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4555,12 +4555,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x136c" id="Small Magma Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Magma_Cloth}</DisplayId>
+        <DisplayId>Small Magma Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4576,12 +4576,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x126d" id="Large Mixed Lights Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Mixed_Lights_Cloth}</DisplayId>
+        <DisplayId>Large Mixed Lights Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4597,12 +4597,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x136d" id="Small Mixed Lights Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Mixed_Lights_Cloth}</DisplayId>
+        <DisplayId>Small Mixed Lights Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4618,12 +4618,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x126e" id="Large Peppermint Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Peppermint_Cloth}</DisplayId>
+        <DisplayId>Large Peppermint Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4639,12 +4639,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x136e" id="Small Peppermint Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Peppermint_Cloth}</DisplayId>
+        <DisplayId>Small Peppermint Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4660,12 +4660,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x126f" id="Large Holiday Lights Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Holiday_Lights_Cloth}</DisplayId>
+        <DisplayId>Large Holiday Lights Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4681,12 +4681,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x136f" id="Small Holiday Lights Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Holiday_Lights_Cloth}</DisplayId>
+        <DisplayId>Small Holiday Lights Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4702,12 +4702,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1270" id="Large Snowy Night Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Snowy_Night_Cloth}</DisplayId>
+        <DisplayId>Large Snowy Night Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4723,12 +4723,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1370" id="Small Snowy Night Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Snowy_Night_Cloth}</DisplayId>
+        <DisplayId>Small Snowy Night Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4744,12 +4744,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1271" id="Large Snowflake Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Snowflake_Cloth}</DisplayId>
+        <DisplayId>Large Snowflake Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4765,12 +4765,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1371" id="Small Snowflake Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Snowflake_Cloth}</DisplayId>
+        <DisplayId>Small Snowflake Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4786,12 +4786,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1272" id="Large Candy Cane Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Candy_Cane_Cloth}</DisplayId>
+        <DisplayId>Large Candy Cane Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4807,12 +4807,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1372" id="Small Candy Cane Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Candy_Cane_Cloth}</DisplayId>
+        <DisplayId>Small Candy Cane Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4828,12 +4828,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1273" id="Large Gemsbok Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Gemsbok_Cloth}</DisplayId>
+        <DisplayId>Large Gemsbok Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4849,12 +4849,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1373" id="Small Gemsbok Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Gemsbok_Cloth}</DisplayId>
+        <DisplayId>Small Gemsbok Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4870,12 +4870,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1274" id="Large Dammah Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Dammah_Cloth}</DisplayId>
+        <DisplayId>Large Dammah Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4891,12 +4891,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1374" id="Small Dammah Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Dammah_Cloth}</DisplayId>
+        <DisplayId>Small Dammah Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4912,12 +4912,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1275" id="Large Leucoryx Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Leucoryx_Cloth}</DisplayId>
+        <DisplayId>Large Leucoryx Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4933,12 +4933,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1375" id="Small Leucoryx Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Leucoryx_Cloth}</DisplayId>
+        <DisplayId>Small Leucoryx Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4954,12 +4954,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1276" id="Large Exalted Oryx Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Exalted_Oryx_Cloth}</DisplayId>
+        <DisplayId>Large Exalted Oryx Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4975,12 +4975,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1376" id="Small Exalted Oryx Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Exalted_Oryx_Cloth}</DisplayId>
+        <DisplayId>Small Exalted Oryx Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -4996,12 +4996,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1277" id="Large Beisa Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Beisa_Symbol_Cloth}</DisplayId>
+        <DisplayId>Large Beisa Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5017,12 +5017,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1377" id="Small Beisa Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Beisa_Symbol_Cloth}</DisplayId>
+        <DisplayId>Small Beisa Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5038,12 +5038,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1278" id="Large Dammah Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Dammah_Symbol_Cloth}</DisplayId>
+        <DisplayId>Large Dammah Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5059,12 +5059,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1378" id="Small Dammah Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Dammah_Symbol_Cloth}</DisplayId>
+        <DisplayId>Small Dammah Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5080,12 +5080,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1279" id="Large Leucoryx Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Leucoryx_Symbol_Cloth}</DisplayId>
+        <DisplayId>Large Leucoryx Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5101,12 +5101,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x1379" id="Small Leucoryx Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Leucoryx_Symbol_Cloth}</DisplayId>
+        <DisplayId>Small Leucoryx Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5122,12 +5122,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x127a" id="Large Gemsbok Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Gemsbok_Symbol_Cloth}</DisplayId>
+        <DisplayId>Large Gemsbok Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5143,12 +5143,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x137a" id="Small Gemsbok Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Gemsbok_Symbol_Cloth}</DisplayId>
+        <DisplayId>Small Gemsbok Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5164,12 +5164,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x127b" id="Large Exalted Oryx Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Exalted_Oryx_Symbol_Cloth}</DisplayId>
+        <DisplayId>Large Exalted Oryx Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5185,12 +5185,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x137b" id="Small Exalted Oryx Symbol Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Exalted_Oryx_Symbol_Cloth}</DisplayId>
+        <DisplayId>Small Exalted Oryx Symbol Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5206,12 +5206,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x127c" id="Large Beisa Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Beisa_Cloth}</DisplayId>
+        <DisplayId>Large Beisa Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5227,12 +5227,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x137c" id="Small Beisa Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Beisa_Cloth}</DisplayId>
+        <DisplayId>Small Beisa Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5248,12 +5248,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x127d" id="Large Sanctuary Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Sanctuary_Cloth}</DisplayId>
+        <DisplayId>Large Sanctuary Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5269,12 +5269,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x137d" id="Small Sanctuary Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Sanctuary_Cloth}</DisplayId>
+        <DisplayId>Small Sanctuary Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5290,12 +5290,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x127e" id="Large Steel Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Steel_Cloth}</DisplayId>
+        <DisplayId>Large Steel Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5311,12 +5311,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x137e" id="Small Steel Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Steel_Cloth}</DisplayId>
+        <DisplayId>Small Steel Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5332,12 +5332,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x127f" id="Large Plate Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Large_Plate_Cloth}</DisplayId>
+        <DisplayId>Large Plate Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5353,12 +5353,12 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
     <Object type="0x137f" id="Small Plate Cloth">
         <Class>Dye</Class>
-        <DisplayId>{textiles.Small_Plate_Cloth}</DisplayId>
+        <DisplayId>Small Plate Cloth</DisplayId>
         <Item/>
         <Texture>
             <File>lofiObj3</File>
@@ -5374,7 +5374,7 @@
         <Activate>Dye</Activate>
         <Sound>use_potion</Sound>
         <Consumable/>
-
+        <Soulbound/>
         <BagType>2</BagType>
     </Object>
 </Objects>

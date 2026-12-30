@@ -1,0 +1,728 @@
+<!-- What Alloy has on top of the original data, the original types are all left free -->
+<Objects>
+    <Ground type="0x5001" id="RedQuadLava">
+        <Texture>
+            <File>lofiEnvironment</File>
+            <Index>0x70</Index>
+        </Texture>
+        <MinDamage>40</MinDamage>
+        <MaxDamage>40</MaxDamage>
+        <Animate dx=".33" dy=".33">Flow</Animate>
+        <Sink/>
+        <Speed>.666</Speed>
+    </Ground>
+
+    <Ground type="0x5002" id="RedCheckerBoardLava">
+        <Texture>
+            <File>lofiEnvironment</File>
+            <Index>0x70</Index>
+        </Texture>
+        <MinDamage>40</MinDamage>
+        <MaxDamage>40</MaxDamage>
+        <Animate dx=".33" dy=".33">Flow</Animate>
+        <Sink/>
+        <Speed>.666</Speed>
+    </Ground>
+
+    <Ground type="0x5003" id="TempRed Quad">
+        <Texture>
+            <File>lofiEnvironment</File>
+            <Index>0x36</Index>
+        </Texture>
+        <BlendPriority>11</BlendPriority>
+    </Ground>
+
+    <Ground type="0x5004" id="TempRed Checker Board">
+        <Texture>
+            <File>lofiEnvironment2</File>
+            <Index>0x11</Index>
+        </Texture>
+        <BlendPriority>11</BlendPriority>
+    </Ground>
+
+    <Object type="0x9061" id="LabTransition">
+        <Class>Character</Class>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <ShadowSize>0</ShadowSize>
+        <StasisImmune/>
+        <XpMult>0.0</XpMult>
+    </Object>
+
+    <Object type="0x9062" id="LabTurret">
+        <Enemy/>
+        <Model>Tower</Model>
+        <Class>Character</Class>
+        <Group>Mad Lab</Group>
+        <Texture>
+            <File>lofiObj3</File>
+            <Index>0x1a9</Index>
+        </Texture>
+
+        <HitSound>monster/eggs_hit</HitSound>
+        <DeathSound>monster/eggs_death</DeathSound>
+        <Size>100</Size>
+        <ShadowSize>50</ShadowSize>
+        <MaxHitPoints>2000</MaxHitPoints>
+        <Defense>10</Defense>
+        <StasisImmune/>
+        <XpMult>0.0</XpMult>
+
+        <Projectile id="0">
+            <ObjectId>Science Fire Ball</ObjectId>
+            <Damage>150</Damage>
+            <Speed>50</Speed>
+            <Size>75</Size>
+            <LifetimeMS>2000</LifetimeMS>
+        </Projectile>
+    </Object>
+
+    <Object type="0x902f" id="MadLabT">
+        <Class>Character</Class>
+        <Enemy/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <StasisImmune/>
+        <XpMult>0.0</XpMult>
+    </Object>
+
+    <Object type="0x902c" id="DpsDummy0def">
+        <Class>GameObject</Class>
+        <DisplayId>Dps Dummy (0 def)</DisplayId>
+        <Texture>
+            <File>lofiEnvironment3</File>
+            <Index>0x96</Index>
+        </Texture>
+        <HitSound>monster/wooden_walls_hit</HitSound>
+        <DeathSound>monster/stone_walls_death</DeathSound>
+        <MaxHitPoints>10000000</MaxHitPoints>
+        <Defense>0</Defense>
+        <StasisImmune/>
+        <Enemy/>
+        <Exp>0</Exp>
+    </Object>
+
+    <Object type="0x902d" id="DpsDummy40def">
+        <Class>GameObject</Class>
+        <DisplayId>Dps Dummy (40 def)</DisplayId>
+        <Texture>
+            <File>lofiEnvironment3</File>
+            <Index>0x96</Index>
+        </Texture>
+        <HitSound>monster/wooden_walls_hit</HitSound>
+        <DeathSound>monster/stone_walls_death</DeathSound>
+        <MaxHitPoints>10000000</MaxHitPoints>
+        <Defense>40</Defense>
+        <StasisImmune/>
+        <Enemy/>
+        <Exp>0</Exp>
+    </Object>
+
+    <Object type="0x902e" id="DpsDummy100def">
+        <Class>GameObject</Class>
+        <DisplayId>Dps Dummy (100 def)</DisplayId>
+        <Texture>
+            <File>lofiEnvironment3</File>
+            <Index>0x96</Index>
+        </Texture>
+        <HitSound>monster/wooden_walls_hit</HitSound>
+        <DeathSound>monster/stone_walls_death</DeathSound>
+        <MaxHitPoints>10000000</MaxHitPoints>
+        <Defense>100</Defense>
+        <StasisImmune/>
+        <Enemy/>
+        <Exp>0</Exp>
+    </Object>
+
+    <Object type="0x4978" id="invisible Spawner">
+        <Class>Character</Class>
+        <Enemy/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+    </Object>
+
+    <Object type="0x5290" id="LH Yellow">
+        <Class>Projectile</Class>
+        <Texture>
+            <File>lostHallsObjects8x8</File>
+            <Index>0xa0</Index>
+        </Texture>
+        <AngleCorrection>1</AngleCorrection>
+    </Object>
+
+    <Object type="0x6810" id="shtrs obelisk controller">
+        <DisplayId>shtrs obelisk controller</DisplayId>
+        <Enemy/>
+        <MaxHitPoints>10000</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <Class>Character</Class>
+        <NoMiniMap/>
+        <ShadowSize>0</ShadowSize>
+    </Object>
+
+    <Object type="0x6811" id="shtrs obelisk timer">
+        <DisplayId>shtrs obelisk timer</DisplayId>
+        <Enemy/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <Class>Character</Class>
+        <MaxHitPoints>5000</MaxHitPoints>
+        <NoMiniMap/>
+        <ShadowSize>0</ShadowSize>
+    </Object>
+
+    <Object type="0x69f4" id="Tooky Shatters Master">
+        <DisplayId>Tooky Shatters Master</DisplayId>
+        <Enemy/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <Class>Character</Class>
+        <HitSound>monster/skeletons_hit</HitSound>
+        <DeathSound>monster/skeletons_death</DeathSound>
+        <Size>110</Size>
+        <MaxHitPoints>999999</MaxHitPoints>
+        <Defense>50</Defense>
+        <NoMiniMap/>
+        <Level>1</Level>
+        <XpMult>100</XpMult>
+        <NoArticle/>
+        <ShadowSize>0</ShadowSize>
+    </Object>
+
+    <Object type="0xc402" id="shtrs Bridge Closer2">
+        <Class>Character</Class>
+        <Enemy/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs bridge closer 2</DisplayId>
+    </Object>
+
+    <Object type="0xc403" id="shtrs Bridge Closer3">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs bridge closer 3</DisplayId>
+    </Object>
+
+    <Object type="0xc404" id="shtrs Bridge Closer4">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs bridge closer 4</DisplayId>
+    </Object>
+
+    <Object type="0xc405" id="shtrs Spawn Bridge 2">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs spawn bridge 2</DisplayId>
+    </Object>
+
+    <Object type="0xc406" id="shtrs Spawn Bridge 3">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs spawn bridge 3</DisplayId>
+    </Object>
+
+    <Object type="0xc408" id="shtrs Spawn Bridge 5">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs spawn bridge 5</DisplayId>
+    </Object>
+
+    <Object type="0x678c" id="shtrs Crystal Tracker">
+        <Class>Character</Class>
+        <StasisImmune/>
+        <NoMiniMap/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <HitSound>monster/skeletons_hit</HitSound>
+        <DeathSound>monster/dwarves_death</DeathSound>
+        <MaxHitPoints>99999</MaxHitPoints>
+        <Size>0</Size>
+        <Defense>0</Defense>
+        <XpMult>0.0</XpMult>
+        <ShadowSize>0</ShadowSize>
+        <DisplayId>shtrs Crystal Tracker</DisplayId>
+    </Object>
+
+    <Object type="0x678d" id="shtrs king timer">
+        <DisplayId>shtrs king timer</DisplayId>
+        <Enemy/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <Class>Character</Class>
+        <NoMiniMap/>
+        <MaxHitPoints>99999</MaxHitPoints>
+        <ShadowSize>0</ShadowSize>
+    </Object>
+
+    <Object type="0x678e" id="shtrs king lava1">
+        <Group>Trap</Group>
+        <Enemy/>
+        <Class>Character</Class>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <HitSound>monster/traps_hit</HitSound>
+        <DeathSound>monster/traps_death</DeathSound>
+        <Size>100</Size>
+        <MaxHitPoints>99999</MaxHitPoints>
+        <Defense>0</Defense>
+        <DrawOnGround/>
+        <NoMiniMap/>
+        <DisplayId>shtrs king lava1</DisplayId>
+    </Object>
+
+    <Object type="0x678f" id="shtrs king lava2">
+        <Group>Trap</Group>
+        <Enemy/>
+        <Class>Character</Class>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <HitSound>monster/traps_hit</HitSound>
+        <DeathSound>monster/traps_death</DeathSound>
+        <Size>100</Size>
+        <MaxHitPoints>99999</MaxHitPoints>
+        <Defense>0</Defense>
+        <DrawOnGround/>
+        <NoMiniMap/>
+        <DisplayId>shtrs king lava2</DisplayId>
+    </Object>
+
+    <Object type="0x6812" id="shtrs Lava Souls maker">
+        <DisplayId>shtrs Lava Souls maker</DisplayId>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <Class>Character</Class>
+        <NoMiniMap/>
+        <ShadowSize>0</ShadowSize>
+    </Object>
+
+    <Object type="0xc412" id="shtrs Chest Spawner 1">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs Chest Spawner 1</DisplayId>
+    </Object>
+
+    <Object type="0xc413" id="shtrs Chest Spawner 2">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs Chest Spawner 2</DisplayId>
+    </Object>
+
+    <Object type="0xc414" id="shtrs Chest Spawner 3">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>9999</MaxHitPoints>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+        <DisplayId>shtrs Chest Spawner 3</DisplayId>
+    </Object>
+
+    <Object type="0xc400" id="shtrs Wooden Gate 2">
+        <Class>Wall</Class>
+        <RandomTexture>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x44f</Index>
+            </Texture>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x450</Index>
+            </Texture>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x451</Index>
+            </Texture>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x452</Index>
+            </Texture>
+        </RandomTexture>
+        <Top>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x453</Index>
+            </Texture>
+        </Top>
+        <HitSound>monster/wooden_walls_hit</HitSound>
+        <DeathSound>monster/wooden_walls_death</DeathSound>
+        <Static/>
+        <FullOccupy/>
+        <OccupySquare/>
+        <EnemyOccupySquare/>
+        <BlocksSight/>
+        <DisplayId>shtrs Wooden Gate 2</DisplayId>
+    </Object>
+
+    <Object type="0xc401" id="shtrs Wooden Gate 3">
+        <Class>Wall</Class>
+        <RandomTexture>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x44f</Index>
+            </Texture>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x450</Index>
+            </Texture>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x451</Index>
+            </Texture>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x452</Index>
+            </Texture>
+        </RandomTexture>
+        <Top>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x574</Index>
+            </Texture>
+        </Top>
+        <Static/>
+        <HitSound>monster/wooden_walls_hit</HitSound>
+        <DeathSound>monster/wooden_walls_death</DeathSound>
+        <FullOccupy/>
+        <OccupySquare/>
+        <EnemyOccupySquare/>
+        <BlocksSight/>
+        <Static/>
+        <DisplayId>shtrs Wooden Gate 3</DisplayId>
+    </Object>
+
+    <Object type="0x9063" id="shtrs Wooden Gate 4">
+        <Class>Wall</Class>
+        <Texture>
+            <File>lofiObj3</File>
+            <Index>0x44f</Index>
+        </Texture>
+        <Top>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x453</Index>
+            </Texture>
+        </Top>
+        <Static/>
+        <FullOccupy/>
+        <OccupySquare/>
+        <EnemyOccupySquare/>
+        <BlocksSight/>
+    </Object>
+
+    <Object type="0x9064" id="shtrs Wooden Gate 5">
+        <Class>Wall</Class>
+        <Texture>
+            <File>lofiObj3</File>
+            <Index>0x44f</Index>
+        </Texture>
+        <Top>
+            <Texture>
+                <File>lofiObj3</File>
+                <Index>0x453</Index>
+            </Texture>
+        </Top>
+        <Static/>
+        <FullOccupy/>
+        <OccupySquare/>
+        <EnemyOccupySquare/>
+        <BlocksSight/>
+    </Object>
+
+    <Object type="0x6670" id="shtrs Wooden Gate Spawn">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>500000</MaxHitPoints>
+        <Texture>
+            <File>lofiObj3</File>
+            <Index>0x453</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+    </Object>
+
+    <Object type="0x6671" id="shtrs Wooden Gate Spawn 2">
+        <Class>Character</Class>
+        <Enemy/>
+        <MaxHitPoints>500000</MaxHitPoints>
+        <Texture>
+            <File>lofiObj3</File>
+            <Index>0x453</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <XpMult>0.0</XpMult>
+        <StasisImmune/>
+    </Object>
+
+    <Object type="0x9065" id="AbyssTemporaryLava">
+        <Class>Character</Class>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <Size>0</Size>
+        <NoMiniMap/>
+        <XpMult>0.0</XpMult>
+    </Object>
+
+    <Object type="0x9029" id="AbyssAnchor">
+        <Class>Character</Class>
+        <Enemy/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <StasisImmune/>
+        <XpMult>0.0</XpMult>
+    </Object>
+
+    <Object type="0x902a" id="AbyssTransition">
+        <Class>Character</Class>
+        <Enemy/>
+        <Texture>
+            <File>invisible</File>
+            <Index>0</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>0</Size>
+        <StasisImmune/>
+        <XpMult>0.0</XpMult>
+    </Object>
+
+    <Object type="0x902b" id="MalphasPortal">
+        <Class>Character</Class>
+        <Enemy/>
+        <Texture>
+            <File>mountainTempleObjects8x8</File>
+            <Index>0xc9</Index>
+        </Texture>
+        <NoMiniMap/>
+        <Size>100</Size>
+        <StasisImmune/>
+        <XpMult>0.0</XpMult>
+        <MaxHitPoints>2000</MaxHitPoints>
+        <Defense>20</Defense>
+    </Object>
+
+    <Object type="0xa003" id="Dev Sword">
+        <Class>Equipment</Class>
+        <Item/>
+        <Texture>
+            <File>lofiObj5</File>
+            <Index>0x30</Index>
+        </Texture>
+        <SlotType>1</SlotType>
+        <Tier>0</Tier>
+        <Description>A steel short sword.</Description>
+        <RateOfFire>1</RateOfFire>
+        <Sound>weapon/blunt_sword</Sound>
+        <Projectile>
+            <ObjectId>Blade</ObjectId>
+            <Speed>100</Speed>
+            <MinDamage>100</MinDamage>
+            <MaxDamage>100</MaxDamage>
+            <LifetimeMS>350</LifetimeMS>
+        </Projectile>
+        <BagType>1</BagType>
+        <OldSound>bladeSwing</OldSound>
+        <feedPower>5</feedPower>
+        <DropTradable/>
+    </Object>
+
+    <Object type="0xa001" id="Evil's Katana">
+        <Class>Equipment</Class>
+        <Item/>
+        <Texture>
+            <File>lofiObj3</File>
+            <Index>0x61c</Index>
+        </Texture>
+        <SlotType>24</SlotType>
+        <Description>A rusty old katana.</Description>
+        <RateOfFire>1</RateOfFire>
+        <Sound>weapon/blunt_sword</Sound>
+        <Projectile>
+            <ObjectId>Evil's Katana Slash</ObjectId>
+            <Speed>20</Speed>
+            <LifetimeMS>4000</LifetimeMS>
+            <MinDamage>100</MinDamage>
+            <MaxDamage>200</MaxDamage>
+            <MultiHit/>
+        </Projectile>
+        <BagType>1</BagType>
+        <OldSound>bladeSwing</OldSound>
+        <feedPower>5</feedPower>
+        <Soulbound/>
+        <Animation prob="1" period="0">
+            <Frame time="0.2">
+                <Texture>
+                    <File>lofiObj3</File>
+                    <Index>0x60c</Index>
+                </Texture>
+            </Frame>
+            <Frame time="0.2">
+                <Texture>
+                    <File>lofiObj3</File>
+                    <Index>0x60d</Index>
+                </Texture>
+            </Frame>
+            <Frame time="0.2">
+                <Texture>
+                    <File>lofiObj3</File>
+                    <Index>0x60e</Index>
+                </Texture>
+            </Frame>
+            <Frame time="0.2">
+                <Texture>
+                    <File>lofiObj3</File>
+                    <Index>0x60f</Index>
+                </Texture>
+            </Frame>
+        </Animation>
+    </Object>
+
+    <Object type="0xa002" id="Evil's Katana Slash">
+        <Class>Projectile</Class>
+        <Texture>
+            <File>lofiObj3</File>
+            <Index>0x61d</Index>
+        </Texture>
+        <AngleCorrection>1</AngleCorrection>
+        <Animation prob="1" period="0">
+            <Frame time="0.2">
+                <Texture>
+                    <File>lofiObj3</File>
+                    <Index>0x61d</Index>
+                </Texture>
+            </Frame>
+            <Frame time="0.2">
+                <Texture>
+                    <File>lofiObj3</File>
+                    <Index>0x61e</Index>
+                </Texture>
+            </Frame>
+            <Frame time="0.2">
+                <Texture>
+                    <File>lofiObj3</File>
+                    <Index>0x61f</Index>
+                </Texture>
+            </Frame>
+            <Frame time="0.2">
+                <Texture>
+                    <File>lofiObj3</File>
+                    <Index>0x61e</Index>
+                </Texture>
+            </Frame>
+        </Animation>
+    </Object>
+</Objects>

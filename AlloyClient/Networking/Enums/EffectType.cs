@@ -17,6 +17,6 @@ public enum EffectType {
     Earthquake = 14, // oryx shake. TODO: add params
     Flashing = 15, // target, color, period, cycles
     ObjectToss = 16, //sprite=targetObjId, rotate,
-    Vortex = 17, // target, radius, color
+    Inspired = 17, // target, color, radius
     FadeToBlack = 18 // fades screen to black over the course of x milliseconds
 }
