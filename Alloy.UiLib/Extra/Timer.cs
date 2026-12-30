@@ -53,7 +53,12 @@ public sealed class Timer {
         while (Queue.TryDequeue(out var timer)) {
             Timers.Add(timer);
         }
-        
+
+        if (Timers.Count == 0) {
+            return;
+        }
+
+        using var _ = AlloyTrace.Measure(UiLibEvents.Timers);
         foreach (var timer in Timers) {
             timer.Tick(gameTime);
         }

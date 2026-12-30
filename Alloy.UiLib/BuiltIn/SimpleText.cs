@@ -176,6 +176,7 @@ public sealed class SimpleText : Shape {
     #endregion
 
     private void FillData() {
+        using var _ = AlloyTrace.Measure(UiLibEvents.BuildText);
         BreakLines();
 
         var data = GetGraphicsBuffer(_vertexCount);

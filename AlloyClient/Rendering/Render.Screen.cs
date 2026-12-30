@@ -42,6 +42,7 @@ public static partial class Render {
             return;
         }
 
+        using var _ = AlloyTrace.Measure(ClientEvents.ScreenEffects);
         RenderTarget.Unbind();
 
         var screen = Settings.ScreenSize;

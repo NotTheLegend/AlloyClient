@@ -1,4 +1,5 @@
 ﻿using System;
+using Alloy.Common;
 using Alloy.Engine.Graphics;
 using Alloy.Engine.Graphics.Buffers;
 using OpenTK.Graphics.OpenGL;
@@ -89,8 +90,9 @@ public static class SpriteRender {
             return;
         }
 
-        _instanceBuffer.SetData(_instanceData.AsSpan());
-        _vertexBuffer.SetData(_vertices.AsSpan());
+        using var _ = AlloyTrace.Measure(UiLibEvents.Flush);
+        _instanceBuffer.SetData(_instanceData.AsSpan(0, _instanceCount));
+        _vertexBuffer.SetData(_vertices.AsSpan(0, _vertexCount));
         
         GL.DrawArrays(PrimitiveType.Triangles, 0, _vertexCount);
         

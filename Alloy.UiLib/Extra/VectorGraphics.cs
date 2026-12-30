@@ -420,6 +420,7 @@ public sealed class VectorGraphics {
     /// Rebuilds all items into the owner's buffer and measures its bounds
     /// </summary>
     private void Commit() {
+        using var _ = AlloyTrace.Measure(UiLibEvents.BuildVector);
         _vertices.Clear();
         _boundsMin = _boundsMax = Vector2.Zero; // always includes the origin, like RenderData.UpdateBounds
 

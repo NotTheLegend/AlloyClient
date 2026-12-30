@@ -47,6 +47,7 @@ public sealed class TileChunkRenderer {
 
     /// <param name="firstChunk"> The one at the top left </param>
     public void Draw(TileMap tiles, Vector2i firstChunk) {
+        using var _ = AlloyTrace.Measure(ClientEvents.Tiles);
         _topDraws = 0;
         var draws = 0;
         var tileCount = 0;
@@ -82,6 +83,7 @@ public sealed class TileChunkRenderer {
     }
 
     private void Upload(int slot, TileMap.TileChunk chunk) {
+        using var _ = AlloyTrace.Measure(ClientEvents.UploadTiles);
         var data = chunk.BuildData();
         if (data.Length > 0) {
             _buffer.SetData(data, slot * TileMap.ChunkRenderSize);

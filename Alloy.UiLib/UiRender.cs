@@ -97,6 +97,7 @@ public static class UiRender {
         if (screen == Screen)
             return;
 
+        using var _ = AlloyTrace.Measure(UiLibEvents.Resize);
         Screen = screen;
         
         var ratio = MathF.Min((float)Screen.X / DefaultScreen.X, (float)Screen.Y / DefaultScreen.Y);
@@ -122,6 +123,7 @@ public static class UiRender {
     }
     
     private static void HandleEvents(EventArgs args) {
+        using var _ = AlloyTrace.Measure(UiLibEvents.Input);
         if (args is FocusEventArgs focus) {
             SetFocus(focus.GotFocus);
         }

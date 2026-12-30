@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Alloy.Common;
 using Alloy.Engine;
 using Alloy.UiLib.Core;
 
@@ -29,6 +30,11 @@ public static class GTween {
 
     internal static void Update(GameTime gameTime) {
         var count = Tweens.Count; // the ones started by listeners begin next frame
+        if (count == 0) {
+            return;
+        }
+
+        using var _ = AlloyTrace.Measure(UiLibEvents.Tweens);
         for (var i = 0; i < count; i++) {
             Tweens[i].Update(gameTime.ElapsedMs);
         }

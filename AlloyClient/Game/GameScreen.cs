@@ -147,23 +147,27 @@ public sealed class GameScreen : Screen {
 
     private void UpdateGame(GameTime gameTime) {
         var player = Map.LocalPlayer; // player needs ticked before camera update
-        player.Update(gameTime.TotalMs, gameTime.ElapsedMs);
-        PlayerTimeline.Update();
-        CameraTarget.Update(gameTime.TotalMs, gameTime.ElapsedMs);
+        using (AlloyTrace.Measure(ClientEvents.Player)) {
+            player.Update(gameTime.TotalMs, gameTime.ElapsedMs);
+            PlayerTimeline.Update();
+            CameraTarget.Update(gameTime.TotalMs, gameTime.ElapsedMs);
+        }
         
         var target = CameraTarget.Entity;
         var shake = Camera.GetShake();
         _camera = Camera.Update(target.Position + shake, new Vector3i(Stage.StageWidth, Stage.StageHeight, _hud.ScaledHudWidth), Settings.CameraAngle, Settings.CameraZoom, player.Rotate == 0, Settings.CenterPlayer ? 0 : Camera.OffCenter);
         target.CameraOffset = _camera.Position - shake - target.Position;
         
-        _userInput.Update(gameTime, _camera);
-        _chatLayer.Update(gameTime, _camera);
-        _notificationLayer.Update(gameTime, _camera);
-        _playerArrows.Update(_camera, _hud.ScaledHudWidth);
-        _questArrow.Update(_camera, _hud.ScaledHudWidth);
-        _hud.Update();
-        UpdateDisplays(player);
-        _debugStats.Update(gameTime);
+        using (AlloyTrace.Measure(ClientEvents.Hud)) {
+            _userInput.Update(gameTime, _camera);
+            _chatLayer.Update(gameTime, _camera);
+            _notificationLayer.Update(gameTime, _camera);
+            _playerArrows.Update(_camera, _hud.ScaledHudWidth);
+            _questArrow.Update(_camera, _hud.ScaledHudWidth);
+            _hud.Update();
+            UpdateDisplays(player);
+            _debugStats.Update(gameTime);
+        }
 
         _fixedUpdateElapsed += gameTime.ElapsedMs;
 

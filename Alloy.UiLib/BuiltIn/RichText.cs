@@ -153,6 +153,7 @@ public sealed class RichText : CompositeShape {
     }
 
     private void SetMarkup(string markup) {
+        using var _ = AlloyTrace.Measure(UiLibEvents.BuildText);
         Text = markup;
         RichTextParser.Parse(markup, _defaultStyle, _chars, _symbolNames);
         RebuildSymbols();

@@ -215,40 +215,53 @@ public static class Map {
 
         _cameraChunk = GetChunk(camera.Position);
 
-        foreach (var (objectId, entity) in Entities) {
-            if (entity != LocalPlayer && entity != CameraTarget.Entity && !entity.Update(time, dt)) { // those are already up to date
-                RemoveEntity(objectId);
-                //Entities.Remove(objectId);
-            }
+        using (AlloyTrace.Measure(ClientEvents.Entities)) {
+            foreach (var (objectId, entity) in Entities) {
+                if (entity != LocalPlayer && entity != CameraTarget.Entity && !entity.Update(time, dt)) { // those are already up to date
+                    RemoveEntity(objectId);
+                    //Entities.Remove(objectId);
+                }
 
-            entity.UpdateVisibility(in camera.Matrix);
+                entity.UpdateVisibility(in camera.Matrix);
+            }
         }
 
-        for (var i = ParticleGenCount - 1; i >= 0; i--) {
-            var gen = ParticleGenerators[i];
-            if (gen.Update(time, dt)) {
-                continue;
-            }
+        if (ParticleGenCount > 0) {
+            using var _ = AlloyTrace.Measure(ClientEvents.Effects);
+            for (var i = ParticleGenCount - 1; i >= 0; i--) {
+                var gen = ParticleGenerators[i];
+                if (gen.Update(time, dt)) {
+                    continue;
+                }
 
-            ParticleGenCount--;
-            ParticleGenerators[i] = ParticleGenerators[ParticleGenCount];
-            ParticleGenerators[ParticleGenCount] = null;
+                ParticleGenCount--;
+                ParticleGenerators[i] = ParticleGenerators[ParticleGenCount];
+                ParticleGenerators[ParticleGenCount] = null;
+            }
         }
 
-        for (var i = Projectiles.Count - 1; i >= 0; i--) {
-            var proj = Projectiles[i];
-            if (proj.Update(gameTime))
-                continue;
+        if (Projectiles.Count > 0) {
+            using var _ = AlloyTrace.Measure(ClientEvents.MoveShots);
+            for (var i = Projectiles.Count - 1; i >= 0; i--) {
+                var proj = Projectiles[i];
+                if (proj.Update(gameTime))
+                    continue;
             
-            ObjectPools.Projectiles.Push(proj);
+                ObjectPools.Projectiles.Push(proj);
 
-            var idx = Projectiles.Count - 1;
-            Projectiles[i] = Projectiles[idx];
-            Projectiles.RemoveAt(idx);
+                var idx = Projectiles.Count - 1;
+                Projectiles[i] = Projectiles[idx];
+                Projectiles.RemoveAt(idx);
+            }
         }
     }
 
     public static void AdvanceProjectiles(TimedPosition from, TimedPosition to) {
+        if (Projectiles.Count == 0) {
+            return;
+        }
+
+        using var _ = AlloyTrace.Measure(ClientEvents.EnemyShots);
         foreach (var projectile in Projectiles) {
             projectile.Advance(from, to);
         }
@@ -261,6 +274,11 @@ public static class Map {
     }
 
     public static void FixedUpdate(in GameTime gameTime) {
+        if (Projectiles.Count == 0) {
+            return;
+        }
+
+        using var _ = AlloyTrace.Measure(ClientEvents.OwnShots);
         foreach (var projectile in Projectiles) {
             projectile.FixedUpdate(in gameTime);
         }
@@ -302,35 +320,39 @@ public static class Map {
         #region Ground objects
 
         // Part of the floor: over the tiles, under everything else. There's no depth test yet, so they never cover anything
-        RenderTargets.Clear();
-        foreach (var entity in storage[ModelType.PbTile]) {
-            if (entity.Visible) {
-                entity.Draw(RenderTargets, gameTime.TotalMs);
+        using (AlloyTrace.Measure(ClientEvents.GroundObjects)) {
+            RenderTargets.Clear();
+            foreach (var entity in storage[ModelType.PbTile]) {
+                if (entity.Visible) {
+                    entity.Draw(RenderTargets, gameTime.TotalMs);
+                }
             }
-        }
 
-        Render.StartDrawEntity();
-        Render.FlushBufferEntity(RenderTargets);
+            Render.StartDrawEntity();
+            Render.FlushBufferEntity(RenderTargets);
+        }
 
         #endregion
 
         #region Shadows
 
-        Render.StartDrawShadow();
+        using (AlloyTrace.Measure(ClientEvents.Shadows)) {
+            Render.StartDrawShadow();
 
-        if (Settings.Shadows) {
-            foreach (var entity in storage[ModelType.PbObject]) {
-                if (entity.Visible) {
-                    entity.DrawShadow();
+            if (Settings.Shadows) {
+                foreach (var entity in storage[ModelType.PbObject]) {
+                    if (entity.Visible) {
+                        entity.DrawShadow();
+                    }
+                }
+
+                foreach (var projectile in Projectiles) {
+                    Render.DrawShadow(projectile.DrawShadow());
                 }
             }
 
-            foreach (var projectile in Projectiles) {
-                Render.DrawShadow(projectile.DrawShadow());
-            }
+            Render.EndShadowDraw();
         }
-
-        Render.EndShadowDraw();
 
         #endregion
 
@@ -349,49 +371,53 @@ public static class Map {
         
         RenderTargets.Clear();
         
-        Render.StartDrawModel();
+        using (AlloyTrace.Measure(ClientEvents.Models)) {
+            Render.StartDrawModel();
 
-        for (var i = 0; i < storage.Types.Length; i++) {
-            var type = (ModelType)i;
-            var list = storage.Types[i];
-            if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected || Render.IsTranslucent(type)) continue;
+            for (var i = 0; i < storage.Types.Length; i++) {
+                var type = (ModelType)i;
+                var list = storage.Types[i];
+                if (type is ModelType.Null or ModelType.PbObject or ModelType.PbTile or ModelType.Connected || Render.IsTranslucent(type)) continue;
 
-            Render.SetEntityModel(type);
+                Render.SetEntityModel(type);
 
-            foreach (var entity in list) {
-                if (entity.Visible) {
-                    entity.Draw(RenderTargets, gameTime.TotalMs);
-                    Render.LastDrawCountEntities++;
+                foreach (var entity in list) {
+                    if (entity.Visible) {
+                        entity.Draw(RenderTargets, gameTime.TotalMs);
+                        Render.LastDrawCountEntities++;
+                    }
+
                 }
 
+                Render.FlushBufferModel();
             }
 
-            Render.FlushBufferModel();
-        }
+            if (ConnectedObjectsChanged) {
+                UpdateConnectedObjects(storage);
+            }
 
-        if (ConnectedObjectsChanged) {
-            UpdateConnectedObjects(storage);
+            Render.DrawConnected();
         }
-
-        Render.DrawConnected();
         
         GL.Disable(EnableCap.CullFace);
         
         Render.StartDrawEntity();
         
-        foreach (var entity in storage[ModelType.PbObject]) {
-            if (entity.Visible) {
-                entity.Draw(RenderTargets, gameTime.TotalMs);
-                entity.Effect?.Draw(RenderTargets, in camera.DepthMatrix);
+        using (AlloyTrace.Measure(ClientEvents.Sprites)) {
+            foreach (var entity in storage[ModelType.PbObject]) {
+                if (entity.Visible) {
+                    entity.Draw(RenderTargets, gameTime.TotalMs);
+                    entity.Effect?.Draw(RenderTargets, in camera.DepthMatrix);
+                }
             }
-        }
 
-        foreach (var projectile in Projectiles) {
-            RenderTargets.Add(projectile.Draw(in camera.DepthMatrix));
-        }
+            foreach (var projectile in Projectiles) {
+                RenderTargets.Add(projectile.Draw(in camera.DepthMatrix));
+            }
 
-        for (var i = 0; i < ParticleGenCount; i++) {
-            ParticleGenerators[i].Draw(RenderTargets, in camera.DepthMatrix);
+            for (var i = 0; i < ParticleGenCount; i++) {
+                ParticleGenerators[i].Draw(RenderTargets, in camera.DepthMatrix);
+            }
         }
 
         Render.FlushBufferEntity(RenderTargets);
@@ -431,6 +457,7 @@ public static class Map {
     }
 
     private static void UpdateConnectedObjects(RenderStorage storage) {
+        using var _ = AlloyTrace.Measure(ClientEvents.UploadConnected);
         ConnectedObjectsChanged = false;
         ConnectedVertices.Clear();
 

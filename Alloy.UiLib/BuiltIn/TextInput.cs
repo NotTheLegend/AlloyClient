@@ -203,6 +203,7 @@ public sealed class TextInput : CompositeShape, ITextInput {
     }
 
     private void FillData() {
+        using var _ = AlloyTrace.Measure(UiLibEvents.BuildText);
         var data = GetGraphicsBuffer(_maxVertexCount);
         var startX = CutX * 3;
         var startY = _font.Ascender * _fontScale + CutY * 3;

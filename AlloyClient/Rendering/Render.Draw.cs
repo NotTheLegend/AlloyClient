@@ -194,6 +194,7 @@ public static partial class Render {
     /// the index just rides along (depth jitter already separates equal depths).
     /// </summary>
     private static ReadOnlySpan<ulong> SortDepthKeys(ReadOnlySpan<EntityVertexData> targets) {
+        using var _ = AlloyTrace.Measure(ClientEvents.SortSprites);
         var n = targets.Length;
         if (_depthKeys.Length < n) {
             var size = Math.Max(n, _depthKeys.Length * 2);
@@ -253,6 +254,8 @@ public static partial class Render {
 
         var span = CollectionsMarshal.AsSpan(targets);
         var keys = SortDepthKeys(span);
+
+        using var _ = AlloyTrace.Measure(ClientEvents.FlushSprites);
         var chunkSize = _entityData.Length;
         var chunks = (span.Length + chunkSize - 1) / chunkSize;
 

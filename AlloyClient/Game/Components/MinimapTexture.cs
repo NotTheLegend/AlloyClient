@@ -95,6 +95,7 @@ public static class MinimapTexture {
     }
 
     private static void Upload(Vector2i chunkId) {
+        using var _ = AlloyTrace.Measure(ClientEvents.UploadMinimap);
         var slot = SlotIndex(chunkId);
         SlotChunk[slot] = chunkId;
 

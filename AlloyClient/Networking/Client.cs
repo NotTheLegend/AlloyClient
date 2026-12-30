@@ -183,6 +183,11 @@ public static class Client {
     }
 
     public static void HandleIncomingPackets() {
+        if (IncomingQueue.IsEmpty) {
+            return;
+        }
+
+        using var _ = AlloyTrace.Measure(ClientEvents.ReceivePackets);
         while (IncomingQueue.TryDequeue(out var packet)) {
             PacketLogger.LogPacket(packet);
 
@@ -199,6 +204,7 @@ public static class Client {
         if (!_sendState.TryBeginSend(_sendSAEA))
             return;
 
+        using var _ = AlloyTrace.Measure(ClientEvents.SendPackets);
         if (!_socket.SendAsync(_sendSAEA))
             ProcessSend(null, _sendSAEA);
     }
