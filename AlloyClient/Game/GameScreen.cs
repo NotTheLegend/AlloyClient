@@ -12,6 +12,7 @@ using AlloyClient.Game.Objects;
 using AlloyClient.Rendering;
 using AlloyClient.Ui.Character;
 using AlloyClient.Ui.Chat;
+using AlloyClient.Ui.Components.Dialogs;
 using AlloyClient.Ui.Components.Elements;
 using AlloyClient.Ui.Screens;
 using AlloyClient.Ui.Screens.Components;
@@ -124,8 +125,13 @@ public sealed class GameScreen : Screen {
         var isDisconnected = Client.IsDisconnected; // checked first, so the packets before it still get handled
         Client.HandleIncomingPackets();
 
-        if (isDisconnected || _isTestOver || _deathScreen != null || _idleWatcher.Update(gameTime.ElapsedMs)) {
-            Leave();
+        if (isDisconnected || _isTestOver || _deathScreen != null) {
+            Leave(Client.DisconnectReason);
+            return;
+        }
+
+        if (_idleWatcher.Update(gameTime.ElapsedMs)) {
+            Leave("You were idle for too long.");
             return;
         }
 
@@ -136,8 +142,12 @@ public sealed class GameScreen : Screen {
         Client.SendPendingPackets();
     }
 
-    private void Leave() {
+    private void Leave(string reason) {
         _isLeaving = true;
+        if (reason != null && _deathScreen == null && !_isTestOver) {
+            DialogManager.Enqueue(new Dialog("Disconnected", reason, new DialogOption("Ok")));
+        }
+
         Audio.PlayMusic();
         Client.Disconnect();
         Map.Reset();

@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
 using Alloy.Audio;
 using Microsoft.Extensions.Logging;
 
@@ -12,10 +13,12 @@ public static class Audio {
     public static string[] Devices => _audioEngine.Devices;
 
     private const string DefaultMusic = "sorc";
+    private const double EffectGap = 50; // between two of the same, in milliseconds
 
     private static AudioEngine _audioEngine;
     private static string _localPath;
     private static string _music;
+    private static readonly Dictionary<string, double> LastEffects = [];
 
     public static void Init(ILoggerFactory logFactory, string localPath) {
         _localPath = localPath;
@@ -51,7 +54,20 @@ public static class Audio {
     }
 
     /// <param name="name"> The file in Sound/Effects without its extension, same as in the XMLs </param>
-    public static void PlayEffect(string name) => Play(SfxChannel, name);
+    public static void PlayEffect(string name) {
+        if (string.IsNullOrWhiteSpace(name)) {
+            return;
+        }
+
+        // Poisons and other area damage hit a lot of enemies at once, together they're just louder
+        var now = Main.GetTime();
+        if (LastEffects.TryGetValue(name, out var last) && now - last < EffectGap) {
+            return;
+        }
+
+        LastEffects[name] = now;
+        Play(SfxChannel, name);
+    }
 
     /// <summary> These have their own volume </summary>
     public static void PlayWeaponEffect(string name) => Play(WeaponChannel, name);

@@ -36,6 +36,8 @@ public static class Client {
 
     public static bool IsDisconnected { get; private set; }
 
+    public static string DisconnectReason { get; set; } // to show to the player, null if it was on purpose
+
     private static readonly SocketAsyncEventArgs _receiveSAEA;
     private static readonly SocketReceiveState _receiveState;
     private static readonly SocketAsyncEventArgs _sendSAEA;
@@ -63,6 +65,7 @@ public static class Client {
     /// <param name="testMap"> A .jm map from the editor, to enter it instead of the usual world. Null for that one </param>
     public static async void Connect(string ip, ushort port, string testMap = null) {
         IsDisconnected = false;
+        DisconnectReason = null;
         Reset();
 
         while (IncomingQueue.TryDequeue(out var pkt)) {
@@ -91,6 +94,7 @@ public static class Client {
                 }
 
                 Logger.Log(LogLevel.Error, e.ToString());
+                DisconnectReason = $"Unable to connect to the server: {e.Message}";
                 IsDisconnected = true;
                 return;
             }
@@ -113,7 +117,7 @@ public static class Client {
     private static void ReceiveLoop() {
         while (true) {
             if (State == ConnectionState.Disconnected || !_socket.Connected) {
-                Disconnect("Unknown");
+                Disconnect("The connection to the server was lost.");
                 return;
             }
 
@@ -134,24 +138,19 @@ public static class Client {
 
     private static bool HandleReceive(SocketAsyncEventArgs args) {
         if (State == ConnectionState.Disconnected || !_socket.Connected) {
-            Disconnect("Unknown");
+            Disconnect("The connection to the server was lost.");
             return false;
         }
 
         // Check for any errors during the operation
         var error = args.SocketError;
         if (error != SocketError.Success && error != SocketError.IOPending) {
-            string msg = null;
-            if (error != SocketError.ConnectionReset) {
-                msg = $"Receive SocketError.{error}";
-            }
-
-            Disconnect(msg);
+            Disconnect($"The connection to the server was lost ({error}).");
             return false;
         }
 
         if (args.BytesTransferred == 0) {
-            Disconnect("Remote host closed connection.");
+            Disconnect("The server closed the connection.");
             return false;
         }
 
@@ -212,12 +211,12 @@ public static class Client {
     private static void ProcessSend(object sender, SocketAsyncEventArgs args) {
         while (true) {
             if (State == ConnectionState.Disconnected) {
-                Disconnect("Unknown");
+                Disconnect("The connection to the server was lost.");
                 break;
             }
 
             if (args.SocketError != SocketError.Success) {
-                Disconnect($"Send Error: {args.SocketError}");
+                Disconnect($"The connection to the server was lost ({args.SocketError}).");
                 break;
             }
 
@@ -243,6 +242,7 @@ public static class Client {
 
     public static void Disconnect(string message = null) {
         if (State != ConnectionState.Disconnected) {
+            DisconnectReason = message; // only the first one, closing the socket causes more
             State = ConnectionState.Disconnected;
 
             _tcp?.Close();

@@ -28,6 +28,7 @@ public static class Program {
     }
 
     private static void OnUnhandledException(object sender, UnhandledExceptionEventArgs e) {
+        CrashLog.Show(e.ExceptionObject);
         Settings.SaveSettings();
     }
 }

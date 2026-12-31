@@ -174,7 +174,15 @@ public class Player : Entity {
         _oxygenBar = new StatBar(Color.RGB(0x26CAFF));
     }
 
-    protected override void OnNameChanged(string name) => _nameTag.SetName(name);
+    protected override void OnNameChanged(string name) {
+        _nameTag.SetName(name);
+
+        // Renamed while playing. It's also what we log in with
+        if (this == Map.LocalPlayer && GlobalData.TryGet<LoginData>(out var login) && login.Username != name) {
+            GlobalData.Add(new LoginData(name, login.Password));
+            Settings.SaveLocalAccount();
+        }
+    }
     
     protected override int GetSinkLevel() => SinkLevel;
 

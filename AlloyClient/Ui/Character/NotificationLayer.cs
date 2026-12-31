@@ -22,6 +22,10 @@ public class NotificationLayer : Sprite {
 
     private static readonly Queue<StatusData> TextQueue = new();
     private readonly List<CharacterStatusText> _list = [];
+
+    public NotificationLayer() {
+        TracksBounds = false; // there can be hundreds of texts, and all of them move on every frame
+    }
     
     private static void AddStatusText(Entity en, string text, uint color, int lifetime, int offsetTime = 0, bool scattered = false) {
         TextQueue.Enqueue(new StatusData(en, text, color, lifetime, offsetTime, scattered));

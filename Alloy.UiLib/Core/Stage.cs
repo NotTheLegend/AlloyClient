@@ -125,6 +125,7 @@ public sealed class Stage : DisplayContainer {
     private readonly FocusOutline _focusOutline = new();
     private bool _isFocusPressed;
     private bool _isKeyDefaultPrevented;
+    private Scancode? _ignoredTextKey; // its text comes after the key press
 
     private readonly DisplayObject[] _clickTargets = new DisplayObject[5]; // one for each button, OpenTK only reports 5 on Windows and Linux
 
@@ -267,6 +268,7 @@ public sealed class Stage : DisplayContainer {
         if (!active) {
             // Releases are never reported without focus. No KeyUp for them, an option waiting for a key would take it
             _keyboard = default;
+            _ignoredTextKey = null;
             _isFocusPressed = false;
         }
 
@@ -275,8 +277,10 @@ public sealed class Stage : DisplayContainer {
 
     internal void SetKeyDown(Key key, Scancode scancode) {
         if (_keyboard.SetKeyDown(scancode)) {
+            var previousInput = ActiveInput;
             var args = new KeyboardEvent(KeyboardEvent.KeyDown, key, scancode, _keyboard.IsCtrlDown(), _keyboard.IsShiftDown(), _keyboard.IsAltDown());
             DispatchEvent(args);
+            _ignoredTextKey = ActiveInput != previousInput ? scancode : null; // a hotkey that opens a text box isn't meant for it
 
             _isKeyDefaultPrevented = args.IsDefaultPrevented;
             if (!_isKeyDefaultPrevented && IsPressKey(key)) {
@@ -292,7 +296,17 @@ public sealed class Stage : DisplayContainer {
         }
     }
 
+    internal void SetTextInput(System.ReadOnlySpan<char> text) {
+        if (_ignoredTextKey == null) {
+            ActiveInput?.OnTextInput(text);
+        }
+    }
+
     internal void SetKeyUp(Key key, Scancode scancode) {
+        if (scancode == _ignoredTextKey) {
+            _ignoredTextKey = null;
+        }
+
         if (_keyboard.SetKeyUp(scancode)) {
             DispatchEvent(new KeyboardEvent(KeyboardEvent.KeyUp, key, scancode, _keyboard.IsCtrlDown(), _keyboard.IsShiftDown(), _keyboard.IsAltDown()));
         }

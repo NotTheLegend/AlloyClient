@@ -140,7 +140,7 @@ public static class UiRender {
                 Stage.SetKeyUp(e.Key, e.Scancode);
                 break;
             case TextInputEventArgs e:
-                Stage.ActiveInput?.OnTextInput(e.Text.AsSpan());
+                Stage.SetTextInput(e.Text.AsSpan());
                 break;
             case WindowResizeEventArgs e:
                 OnResize(e.NewClientSize);

@@ -8,7 +8,6 @@ namespace AlloyClient.Networking.Packets.Incoming;
 
 public class Failure : IncomingPacket<Failure> {
     private const int IncorrectVersion = 1;
-    private const int ForceCloseGame = 2;
     private const int InvalidTeleportTarget = 3;
 
     public int ErrorId;
@@ -32,18 +31,17 @@ public class Failure : IncomingPacket<Failure> {
         switch (ErrorId) {
             case IncorrectVersion:
                 DialogManager.Enqueue(new Dialog("Client Update Needed", $"Client version: {Settings.BuildVersion}\nServer version: {ErrorDescription}", new DialogOption("Ok")));
-                Client.Disconnect(ErrorDescription);
-                break;
-            case ForceCloseGame:
-                Player.AddErrorLine(ErrorDescription);
-                Client.Disconnect(ErrorDescription);
+                Client.Disconnect();
+                Client.DisconnectReason = null; // already explained
                 break;
             case InvalidTeleportTarget:
                 Player.AddErrorLine(ErrorDescription);
                 Map.LocalPlayer?.ResetTeleportCooldown();
                 break;
-            default:
+            default: // the server closes the connection after any of the others
                 Player.AddErrorLine(ErrorDescription);
+                Client.Disconnect(ErrorDescription);
+                Client.DisconnectReason = ErrorDescription; // it could have been closed before getting to handle this
                 break;
         }
     }

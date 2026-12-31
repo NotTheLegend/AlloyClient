@@ -18,7 +18,7 @@ namespace AlloyClient;
 public static class Settings {
     private static readonly ILogger Logger = ILogger.CreateLogger(nameof(Settings));
 
-    private const string LocalFolderName = "AlloyClient";
+    public const string LocalFolderName = "AlloyClient";
     private const string AccountFileName = "account.xml";
     private const string SettingsFileName = "settings.xml";
 

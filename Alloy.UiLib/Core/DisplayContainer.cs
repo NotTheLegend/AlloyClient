@@ -11,6 +11,12 @@ public abstract class DisplayContainer : DisplayObject {
 
     protected bool MouseChildren { get; set; } = true;
 
+    /// <summary>
+    /// Goes through every child each time that one of them moves. Layers with a lot of moving children should turn it off
+    /// before adding any, as long as nothing needs their size
+    /// </summary>
+    protected bool TracksBounds { get; init; } = true;
+
     protected int NumChildren => _children.Count;
 
     protected T AddChild<T>(T child) where T : DisplayObject => AddChildAt(child, _children.Count);
@@ -165,6 +171,10 @@ public abstract class DisplayContainer : DisplayObject {
     }
 
     private protected sealed override void DoBoundsUpdate() {
+        if (!TracksBounds) {
+            return;
+        }
+
         var bounds = GetSelfBounds();
 
         foreach (var child in _children) {

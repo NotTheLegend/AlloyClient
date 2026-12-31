@@ -16,6 +16,7 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
     
     private const float MaxShake = 0.5f; // in tiles
     private const double ShakeBuildup = 10000;
+    private const double ShakeDuration = 12000; // the server never says when to stop
 
     private static double _shakeStart = -1;
 
@@ -29,7 +30,7 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
     public readonly Vector3 LightDirection = Settings.DynamicLighting ? Vector3.TransformVector(DefaultLight, billboard) : DefaultLight; // dynamic turns with the camera
     public readonly Vector2 VisibleTileRadius = visibleTiles;
     
-    // Gets stronger over time, only stops when the map changes
+    // Gets stronger over time, also stops when the map changes
     public static void StartShake() => _shakeStart = Main.GetTime();
 
     public static void StopShake() => _shakeStart = -1;
@@ -39,7 +40,13 @@ public readonly struct Camera(Vector2 pos, Matrix4 matrix, Matrix4 billboard, Ve
             return Vector2.Zero;
         }
 
-        var strength = (float)Math.Min((Main.GetTime() - _shakeStart) / ShakeBuildup, 1) * MaxShake;
+        var elapsed = Main.GetTime() - _shakeStart;
+        if (elapsed > ShakeDuration) {
+            StopShake();
+            return Vector2.Zero;
+        }
+
+        var strength = (float)Math.Min(elapsed / ShakeBuildup, 1) * MaxShake;
         return new Vector2(Random.Shared.PlusMinus(strength), Random.Shared.PlusMinus(strength));
     }
 
