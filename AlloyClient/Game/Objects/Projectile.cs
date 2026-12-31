@@ -239,7 +239,11 @@ public sealed class Projectile : IResettable { // TODO: make struct
         _hasHitPlayer = true;
         _isOver = !_multiHit;
         Map.AddParticleEffect(HitEffect.Hit(Map.LocalPlayer, GetVelocity(_steps * StepMs)));
-        PlayerTimeline.OnPlayerHit(_key.EntityId, (ushort)_key.Id); // the server sends the damage
+        PlayerTimeline.OnPlayerHit(_key.EntityId, (ushort)_key.Id);
+        if (GetDamageDealt(Map.LocalPlayer) is > 0 and var damage) { // the server only sends the damage of everything else
+            NotificationLayer.AddDamage(Map.LocalPlayer, damage, IsPierced(Map.LocalPlayer));
+            Map.LocalPlayer.OnHit();
+        }
     }
 
     private void HitAlly(Vector2 position, int time) {
