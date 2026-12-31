@@ -14,7 +14,7 @@ public static class Program {
         
         AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
-        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture; // the other threads too
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
 
         Settings.LoadSettings();

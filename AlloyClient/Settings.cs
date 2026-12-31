@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -27,13 +28,13 @@ public static class Settings {
     public const string BuildVersion = "0.3.4";
     public const string BuildLabel = $"Alloy v{BuildVersion}";
 
-    public const string AppEngineAddress = "127.0.0.1";
+    public const string AppEngineAddress = "100.79.23.90";
     public const string AppEnginePort = "8080";
     public const string AppEngineUrl = $"http://{AppEngineAddress}:{AppEnginePort}";
 
     public const int AppEngineTimeout = 10000;
 
-    public const string GameServerAddress = "127.0.0.1";
+    public const string GameServerAddress = "100.79.23.90";
     public const ushort GameServerPort = 2050;
 
     public const bool ShowAllSkins = true; // also the ones with NoSkinSelect
@@ -128,7 +129,7 @@ public static class Settings {
     public static readonly ValueSetting<float> DefaultCameraAngle = new(0f);
     public static readonly ValueSetting<float> CameraZoom = new(1f);
     public static readonly ValueSetting<bool> AllowRotation = new(true);
-    public static readonly ValueSetting<float> RotateSpeed = new(0.003f);
+    public const float RotateSpeed = 0.003f; // radians per ms
 
     // Screen
     public static readonly ValueSetting<int> FpsCap = new(-1);
@@ -472,18 +473,20 @@ public class ValueSetting<T>(T def = default) : ISettingType {
         if (!IsNumericType<T>() && !typeof(T).IsEnum && typeof(T) != typeof(string) && typeof(T) != typeof(char)) {
             throw new NotSupportedException($"Type '{typeof(T).Name}' not supported");
         }
-        return $"{Value}";
+        return string.Create(CultureInfo.InvariantCulture, $"{Value}");
     }
 
     public void Deserialize(string str) {
-        if (typeof(T).IsEnum) {
+        if (typeof(T) == typeof(float)) { // a comma would be ignored without the style, 0,5 isn't 5
+            Value = (T) (object) float.Parse(str, NumberStyles.Float, CultureInfo.InvariantCulture);
+        } else if (typeof(T).IsEnum) {
             Value = (T) Enum.Parse(typeof(T), str);
         } else if (typeof(T) == typeof(string)) {
             Value = (T) (object) str;
         } else if (typeof(T) == typeof(char)) {
             Value = (T) (object) str[0];
         } else if (IsNumericType<T>()) {
-            Value = (T) Convert.ChangeType(str, typeof(T));
+            Value = (T) Convert.ChangeType(str, typeof(T), CultureInfo.InvariantCulture);
         } else {
             throw new NotSupportedException($"Type '{typeof(T).Name}' not supported");
         }

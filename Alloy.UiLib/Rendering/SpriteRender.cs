@@ -55,6 +55,11 @@ public static class SpriteRender {
     }
 
     internal static void Draw(in SpriteInstanceData data, ReadOnlySpan<VertexUi> vertices) {
+        while (vertices.Length > VertexBufferSize) { // very long texts don't fit in one batch
+            Draw(data, vertices[..VertexBufferSize]);
+            vertices = vertices[VertexBufferSize..];
+        }
+
         if (_instanceCount + 1 > InstanceBufferSize ||  _vertexCount + vertices.Length > VertexBufferSize) {
             Flush();
         }

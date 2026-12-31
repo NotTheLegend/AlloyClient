@@ -26,7 +26,8 @@ internal static class InternalUtils {
             throw new NotSupportedException($"The library name couldn't be resolved for the given platform ('{RuntimeInformation.OSDescription}').");
         }
 
-        return Path.CombineAlt(AppDomain.CurrentDomain.BaseDirectory, $"runtimes/{platform}/native/{file}");
+        var path = Path.CombineAlt(AppDomain.CurrentDomain.BaseDirectory, $"runtimes/{platform}/native/{file}");
+        return File.Exists(path) ? path : Path.CombineAlt(AppDomain.CurrentDomain.BaseDirectory, file); // builds for a single platform have it next to the exe
     }
 
     internal static Format GetChannelFormat(int channels) {

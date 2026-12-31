@@ -53,11 +53,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         }
 
         if (Settings.LastWindowMode == WindowMode.Normal) {
-            var displayArea = Toolkit.Display.GetWorkArea(Toolkit.Window.GetDisplay(Window));
-            Settings.LastWindowWidth.Set(Math.Max(Math.Min(Settings.LastWindowWidth, displayArea.Width), 800));
-            Settings.LastWindowHeight.Set(Math.Max(Math.Min(Settings.LastWindowHeight, displayArea.Height), 600));
-            Settings.LastWindowPositionX.Set(Math.Min(Math.Max(Settings.LastWindowPositionX, displayArea.Min.X), displayArea.Max.X - Settings.LastWindowWidth));
-            Settings.LastWindowPositionY.Set(Math.Min(Math.Max(Settings.LastWindowPositionY, displayArea.Min.Y), displayArea.Max.Y - Settings.LastWindowHeight));
+            FitWindowToDisplay();
         }
         
         Toolkit.Window.SetPosition(Window, new Vector2i(Settings.LastWindowPositionX, Settings.LastWindowPositionY));
@@ -102,6 +98,21 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         OnCursorChange.Add(ApplyCursor);
     }
     
+    private void FitWindowToDisplay() {
+        Box2i displayArea;
+        try {
+            displayArea = Toolkit.Display.GetWorkArea(Toolkit.Window.GetDisplay(Window));
+        } catch (PalException e) { // OpenTK can't find the monitor on some PCs, the game still works without it
+            Logger.Log(LogLevel.Warning, $"Failed to get the size of the monitor: {e.Message}");
+            return;
+        }
+
+        Settings.LastWindowWidth.Set(Math.Max(Math.Min(Settings.LastWindowWidth, displayArea.Width), 800));
+        Settings.LastWindowHeight.Set(Math.Max(Math.Min(Settings.LastWindowHeight, displayArea.Height), 600));
+        Settings.LastWindowPositionX.Set(Math.Min(Math.Max(Settings.LastWindowPositionX, displayArea.Min.X), displayArea.Max.X - Settings.LastWindowWidth));
+        Settings.LastWindowPositionY.Set(Math.Min(Math.Max(Settings.LastWindowPositionY, displayArea.Min.Y), displayArea.Max.Y - Settings.LastWindowHeight));
+    }
+
     [SuppressMessage("ReSharper.DPA", "DPA0003: Excessive memory allocations in LOH")]
     protected override void LoadContent() {
         // Load content/textures
