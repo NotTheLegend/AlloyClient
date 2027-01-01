@@ -25,8 +25,8 @@ public static class Settings {
     private static readonly string AccountFilePath;
     private static readonly string SettingsFilePath;
 
-    public const string BuildVersion = "0.3.4";
-    public const string BuildLabel = $"Alloy v{BuildVersion}";
+    public static readonly string BuildVersion = typeof(Settings).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion; // see Version.targets
+    public static readonly string BuildLabel = $"Alloy v{BuildVersion}";
 
     public const string AppEngineAddress = "127.0.0.1";
     public const string AppEnginePort = "8080";

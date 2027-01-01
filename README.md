@@ -52,6 +52,13 @@ cd AlloyClient/bin/Debug/net10.0
 Building also converts the fonts, models and images that the client loads. That's the step that needs Wine on Linux.
 
 # Credits
+### Versions
+`VERSION.txt` has MAJOR.MINOR, change it by hand. PATCH is the number of commits since that file last changed, the build counts them.
+The server only lets in clients with its same MAJOR.MINOR.
+
+The addresses in `AlloyClient/Settings.cs` are for development.
+If you're making your own game, change `LocalFolderName` there too, it's where accounts and settings are saved. Games with the same one share them.
+
 #### Lead Developers
 - [Link](https://github.com/NotTheLegend)
 #### With help from

@@ -13,7 +13,9 @@
 		<DisableFastUpToDateCheck>True</DisableFastUpToDateCheck>
 		<ApplicationIcon>alloy.ico</ApplicationIcon>
     </PropertyGroup>
-    
+
+    <Import Project="..\Version.targets" />
+
     <ItemGroup>
         <None Remove="AlloyClient.csproj.DotSettings" />
         <None Include="..\README.md" />

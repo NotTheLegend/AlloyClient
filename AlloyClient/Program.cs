@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.IO;
 using System.Runtime;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
@@ -10,6 +11,8 @@ public static class Program {
     private static readonly ILogger Log = ILogger.CreateLogger(nameof(Program));
 
     public static void Main() {
+        Directory.SetCurrentDirectory(AppContext.BaseDirectory); // the content is loaded from there, and shortcuts can start it from anywhere
+
         Log.Log(LogLevel.Information, "Starting Game...");
         
         AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
