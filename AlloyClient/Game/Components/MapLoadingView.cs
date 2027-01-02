@@ -2,8 +2,8 @@
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Extra;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Assets;
-using AlloyClient.Assets.Libraries;
 using AlloyClient.Data;
 using AlloyClient.Ui.Components;
 using AlloyClient.Utils;

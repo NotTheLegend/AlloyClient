@@ -1,5 +1,5 @@
 using System.Linq;
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Game.Objects.Util;
 
 namespace AlloyClient.Ui.Components.Tooltips;

@@ -1,4 +1,4 @@
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Game.Objects;
 

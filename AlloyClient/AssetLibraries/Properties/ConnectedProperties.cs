@@ -2,7 +2,7 @@
 using System.Xml.Linq;
 using AlloyClient.Game.Objects;
 
-namespace AlloyClient.Assets.XmlStructs;
+namespace AlloyClient.AssetLibraries.Properties;
 
 /// <summary> Size and textures of a <see cref="ConnectedWall"/> </summary>
 public class ConnectedProperties {

@@ -1,6 +1,4 @@
-﻿using AlloyClient.Assets.Libraries;
-using AlloyClient.Assets.XmlStructs;
-using AlloyClient.Game.Objects.ProjectilePaths;
+﻿using AlloyClient.Game.Objects.ProjectilePaths;
 using AlloyClient.Game.Objects.Util;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;
@@ -11,6 +9,8 @@ using AlloyClient.Rendering;
 using AlloyClient.Ui.Character;
 using AlloyClient.Utils;
 using Alloy.Engine;
+using AlloyClient.AssetLibraries;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Rendering.VertexData;
 
 namespace AlloyClient.Game.Objects;

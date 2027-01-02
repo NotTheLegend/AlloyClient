@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using System.Text;
-using AlloyClient.Assets.Libraries;
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Game.Objects;
 using AlloyClient.Game.Objects.Util;
 

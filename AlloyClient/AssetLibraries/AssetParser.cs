@@ -2,8 +2,8 @@
 using System.IO;
 using System.Threading.Tasks;
 using System.Xml.Linq;
-using AlloyClient.Assets.Libraries;
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Logging;
 using Microsoft.Extensions.Logging;
 
@@ -64,8 +64,19 @@ public static class AssetParser {
                 }
 
                 if (gameObject.HasElement("Item")) {
-                    lock (ObjectLibrary.TypeToItem)
+                    lock (ObjectLibrary.TypeToItem) {
+
+                        if (props.Class == "Dye") {
+                            var dye = new DyeProperties(props.ObjectType, gameObject);
+                            ItemLibrary.TypeToDye.TryAdd(props.ObjectType, dye);
+                            ItemLibrary.IdToDyeTexture.TryAdd(dye.TextureId, dye);
+                        }
+                        
                         ObjectLibrary.TypeToItem.TryAdd(props.ObjectType, new ItemDesc(props.ObjectType, gameObject));
+                        
+                        
+                        
+                    }
                 }
             });
         });
@@ -97,7 +108,7 @@ public sealed class TextureData {
     public AnimationAtlasData MaskTextures;
     public TextureData[] RandomTextures;
     public Dictionary<int, TextureData> AltTextures;
-    public FrameAnimation[] FrameAnimations; // null when it has none
+    public AnimationProperties[] FrameAnimations; // null when it has none
     public readonly EffectProperties Effect; // same
     public AtlasData? EditorTexture;
     public Color DominantColor = Color.Transparent;
@@ -160,7 +171,7 @@ public sealed class TextureData {
         }
 
         if (xml.GetElements("Animation", out elems)) {
-            FrameAnimations = Array.ConvertAll(elems, e => new FrameAnimation(e));
+            FrameAnimations = Array.ConvertAll(elems, e => new AnimationProperties(e));
         }
 
         if (xml.GetElement("Effect", out elem)) {

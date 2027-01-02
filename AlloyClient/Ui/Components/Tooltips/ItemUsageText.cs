@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using AlloyClient.Assets.Libraries;
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Game.Objects;
 using KeyNames = AlloyClient.Ui.Options.Components.KeyNames;

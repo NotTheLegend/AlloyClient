@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace AlloyClient.Assets.XmlStructs;
+namespace AlloyClient.AssetLibraries.Properties;
 
 public class GroundProperties {
     public readonly ushort ObjectType;

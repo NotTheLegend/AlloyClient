@@ -8,6 +8,7 @@ using AlloyClient.ParticleEffects;
 using AlloyClient.Rendering;
 using AlloyClient.Rendering.VertexData;
 using Alloy.Engine;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Logging;
 using AlloyClient.Utils;
 using Microsoft.Extensions.Logging;

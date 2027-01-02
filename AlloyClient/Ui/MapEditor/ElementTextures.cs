@@ -2,7 +2,7 @@ using System.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Data;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.MapEditor;

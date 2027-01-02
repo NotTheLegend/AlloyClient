@@ -1,5 +1,5 @@
 using System.Xml.Linq;
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Networking;
 
 namespace AlloyClient.Game.Objects.ProjectilePaths;

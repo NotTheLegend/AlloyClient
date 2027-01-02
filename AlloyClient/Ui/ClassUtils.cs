@@ -1,5 +1,5 @@
 ﻿using System.Linq;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Data;
 
 namespace AlloyClient.Ui;

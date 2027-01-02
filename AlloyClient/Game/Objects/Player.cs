@@ -1,6 +1,4 @@
-﻿using AlloyClient.Assets.Libraries;
-using AlloyClient.Assets.XmlStructs;
-using AlloyClient.Game.Objects.Enums;
+﻿using AlloyClient.Game.Objects.Enums;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Packets.Outgoing;
@@ -17,6 +15,8 @@ using AlloyClient.Rendering.VertexData;
 using AlloyClient.Utils;
 using Alloy.Engine;
 using Alloy.UiLib.Signals;
+using AlloyClient.AssetLibraries;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Game.Components.Hud.Chat;
 using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Logging;
@@ -163,8 +163,6 @@ public class Player : Entity {
     public AtlasData DyeTextureB { get; private set; }
 
     private ItemDesc _previewedDye; // sold by the merchant next to us
-
-    private double _nextRandomDyes;
     
     protected override void InitRenderState() {
         base.InitRenderState();
@@ -300,9 +298,6 @@ public class Player : Entity {
         if (ObjectId == Map.LocalPlayerId) {
             HandleRelativeMovement(time, dt);
             UpdateDyePreview();
-            if (Settings.RandomizeDyes && Main.GetTime() >= _nextRandomDyes) {
-                RandomizeDyes();
-            }
         } else if (!base.Update(time, dt)) {
             return false;
         }
@@ -323,18 +318,10 @@ public class Player : Entity {
     }
 
     private void ApplyDyes() {
-        var red = _previewedDye is { Texture1: not 0 } ? ObjectLibrary.GetDye(_previewedDye.Texture1) : DyeTextureR;
-        var green = _previewedDye is { Texture2: not 0 } ? ObjectLibrary.GetDye(_previewedDye.Texture2) : DyeTextureG;
-        RenderState.SetDyes(red, green, DyeTextureB);
-    }
-
-    private void RandomizeDyes() {
-        _nextRandomDyes = Main.GetTime() + 1000;
-
-        var dyes = ObjectLibrary.TypeToItem.Values.Where(item => item.Texture1 != 0).ToArray(); // dyes and cloths
-        DyeTextureR = ObjectLibrary.GetDye(dyes[Random.Shared.Next(dyes.Length)].Texture1);
-        DyeTextureG = ObjectLibrary.GetDye(dyes[Random.Shared.Next(dyes.Length)].Texture1);
-        ApplyDyes();
+        var red = _previewedDye is { Texture1: not 0 } ? ItemLibrary.LookupDye(_previewedDye.Texture1) : DyeTextureR;
+        var green = _previewedDye is { Texture2: not 0 } ? ItemLibrary.LookupDye(_previewedDye.Texture2) : DyeTextureG;
+        var blue = _previewedDye is { Texture3: not 0 } ? ItemLibrary.LookupDye(_previewedDye.Texture3) : DyeTextureB;
+        RenderState.SetDyes(red, green, blue);
     }
 
     public override void UpdateStats(StatData[] statData, int offset, int count) {
@@ -448,11 +435,15 @@ public class Player : Entity {
                     SetSkin((ushort)stat.Value);
                     break;
                 case StatsType.Texture1:
-                    DyeTextureR = ObjectLibrary.GetDye(stat.Value);
+                    DyeTextureR = ItemLibrary.LookupDye(stat.Value);
                     ApplyDyes();
                     break;
                 case StatsType.Texture2:
-                    DyeTextureG = ObjectLibrary.GetDye(stat.Value);
+                    DyeTextureG = ItemLibrary.LookupDye(stat.Value);
+                    ApplyDyes();
+                    break;
+                case StatsType.Texture3:
+                    DyeTextureB = ItemLibrary.LookupDye(stat.Value);
                     ApplyDyes();
                     break;
                 case StatsType.LootDropBoostTime:

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Assets;
 using AlloyClient.Rendering;
 using AlloyClient.Rendering.VertexData;

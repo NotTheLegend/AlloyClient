@@ -1,5 +1,4 @@
-﻿using AlloyClient.Assets.Libraries;
-using AlloyClient.Display;
+﻿using AlloyClient.Display;
 using AlloyClient.Game.Objects;
 using AlloyClient.Game.Objects.Enums;
 using AlloyClient.Networking;
@@ -10,6 +9,7 @@ using AlloyClient.Ui.Components.Tooltips;
 using AlloyClient.Utils;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using AlloyClient.AssetLibraries;
 
 namespace AlloyClient.Game.Components.Hud.Panels;
 

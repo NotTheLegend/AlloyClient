@@ -1,4 +1,3 @@
-using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game;
 using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Game.Objects;
@@ -6,6 +5,7 @@ using AlloyClient.Ui.Components.Elements;
 using AlloyClient.Utils;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using AlloyClient.AssetLibraries.Properties;
 
 namespace AlloyClient.Ui.Components.Tooltips;
 

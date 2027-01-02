@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Ui.Components;
 using AlloyClient.Ui.Components.Elements;

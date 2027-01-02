@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Xml.Linq;
 
-namespace AlloyClient.Assets.XmlStructs;
+namespace AlloyClient.AssetLibraries.Properties;
 
 /// <summary> Items that give more stats when they're equipped together. The server is who adds them </summary>
 public sealed class EquipmentSetProperties {

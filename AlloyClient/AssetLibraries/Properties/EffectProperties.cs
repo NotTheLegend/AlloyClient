@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace AlloyClient.Assets.XmlStructs;
+namespace AlloyClient.AssetLibraries.Properties;
 
 /// <summary> Particles that an object always has around it </summary>
 public class EffectProperties {

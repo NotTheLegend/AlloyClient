@@ -1,12 +1,11 @@
 using System.Globalization;
 using System.Linq;
 using System.Xml.Linq;
-using AlloyClient.Assets.Libraries;
 using AlloyClient.Logging;
 using AlloyClient.Networking;
 using Microsoft.Extensions.Logging;
 
-namespace AlloyClient.Assets.XmlStructs;
+namespace AlloyClient.AssetLibraries.Properties;
 
 /// <summary>
 /// What makes an item different from the others of its type. The server sends it as a list of bytes separated by commas:

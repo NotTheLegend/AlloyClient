@@ -1,6 +1,6 @@
 ﻿using System.Linq;
 using System.Xml.Linq;
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries.Properties;
 
 namespace AlloyClient.Data;
 
@@ -30,6 +30,8 @@ public sealed class SavedCharacter(XElement xml) {
     public readonly int Dye1 = xml.GetValue("Tex1", 0);
 
     public readonly int Dye2 = xml.GetValue("Tex2", 0);
+    
+    public readonly int Dye3 = xml.GetValue("Tex3", 0);
 
     public readonly int Level = xml.GetValue("Level", 0);
 

@@ -136,6 +136,9 @@ public enum StatsType : byte {
     LootDropBoostTime,
     LootTierBoostTime,
     XpBoostTime,
+    
+    // TODO: add 3rd dye slot to server
+    Texture3,
 
     StatTypeCount, // Don't remove this
     None = byte.MaxValue

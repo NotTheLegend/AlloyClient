@@ -6,7 +6,7 @@ using AlloyClient.Logging;
 using AlloyClient.Ui.MapEditor;
 using Microsoft.Extensions.Logging;
 
-namespace AlloyClient.Assets.Libraries;
+namespace AlloyClient.AssetLibraries;
 
 /// <summary> The whole xml of everything that can be on a map. The game doesn't keep it, so it's only loaded for the editor </summary>
 public static class EditorLibrary {

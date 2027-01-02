@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
+using AlloyClient.AssetLibraries;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Assets;
-using AlloyClient.Assets.Libraries;
-using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game.Objects.Enums;
 using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Structs.DataObjects;

@@ -13,6 +13,7 @@ using Alloy.UiLib.Signals;
 using Alloy.ContentReader;
 using Alloy.Engine;
 using Alloy.UiLib.Core;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Game;
 using AlloyClient.Logging;
 using AlloyClient.Ui.MapEditor;
@@ -127,7 +128,7 @@ public sealed class Main() : GameWindow(new Version(4, 6), ILogger.Factory) {
         UiAtlas.RegisterLogger(ILogger.CreateLogger("UiAtlas"));
         
         // Init content that depends on any atlas
-        ModelData.Load();
+        ModelLibrary.Load();
         SliceLibrary.Load();
         ConditionEffects.Init();
         CustomCursor.Load();

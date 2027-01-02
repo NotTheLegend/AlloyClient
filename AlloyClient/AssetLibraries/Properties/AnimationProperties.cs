@@ -1,10 +1,11 @@
 using System.Linq;
 using System.Xml.Linq;
+using AlloyClient.Assets;
 
-namespace AlloyClient.Assets;
+namespace AlloyClient.AssetLibraries.Properties;
 
 /// <summary> Textures an object goes through, from its Animation elements. Not the same as AnimatedTexture, which is for characters </summary>
-public sealed class FrameAnimation {
+public sealed class AnimationProperties {
     private const int MaxStartDelay = 200; // so the ones that aren't synced don't all do the same
 
     public readonly struct Frame(XElement xml) {
@@ -20,7 +21,7 @@ public sealed class FrameAnimation {
     private readonly double _periodJitter;
     private readonly bool _isSynced; // every object with it shows the same frame
 
-    public FrameAnimation(XElement xml) {
+    public AnimationProperties(XElement xml) {
         Frames = xml.Elements("Frame").Select(frame => new Frame(frame)).ToArray();
         Duration = Frames.Sum(frame => frame.Duration);
         Chance = xml.GetAttribute("prob", 1f);

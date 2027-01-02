@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Game;
 using AlloyClient.Game.Objects;
 using AlloyClient.Rendering;

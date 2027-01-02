@@ -1,10 +1,9 @@
-﻿using System.Globalization;
-using System.Linq;
+﻿using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using AlloyClient.Game;
 
-namespace AlloyClient.Assets.XmlStructs;
+namespace AlloyClient.AssetLibraries.Properties;
 
 public class ItemDesc {
     public readonly XElement Root;
@@ -15,6 +14,7 @@ public class ItemDesc {
     public readonly string DisplayName;
     public readonly int Texture1;
     public readonly int Texture2;
+    public readonly int Texture3;
     public readonly int SlotType;
     public readonly string Description;
     public readonly bool Consumable;
@@ -71,6 +71,7 @@ public class ItemDesc {
         DisplayName = string.IsNullOrWhiteSpace(DisplayId) || DisplayId.StartsWith('{') ? ObjectId : DisplayId;
         Texture1 = xml.GetValue<int>("Tex1");
         Texture2 = xml.GetValue<int>("Tex2");
+        Texture3 = xml.GetValue<int>("Tex3");
         SlotType = xml.GetValue<int>("SlotType");
         Description = CleanText(xml.GetValue<string>("Description", ""));
         Consumable = xml.HasElement("Consumable");

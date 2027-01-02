@@ -1,10 +1,10 @@
-﻿using AlloyClient.Assets.Libraries;
-using AlloyClient.Assets.XmlStructs;
-using AlloyClient.Game;
+﻿using AlloyClient.Game;
 using AlloyClient.Game.Objects.Enums;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Data;
 using Alloy.UiLib.Core;
+using AlloyClient.AssetLibraries;
+using AlloyClient.AssetLibraries.Properties;
 
 namespace AlloyClient.Utils;
 
@@ -54,7 +54,7 @@ public static class TextureHelper {
             var mask = ObjectLibrary.TypeToTextureData.TryGetValue(item.ObjectType, out var data) ? data.Mask : new AtlasData();
             rect.SetTexture(FromGameAtlas(item.ObjectType), mask);
             if (mask.HasArea) {
-                rect.SetDyes(ObjectLibrary.GetDye(item.Texture1), ObjectLibrary.GetDye(item.Texture2), new AtlasData());
+                rect.SetDyes(ItemLibrary.LookupDye(item.Texture1), ItemLibrary.LookupDye(item.Texture2), ItemLibrary.LookupDye(item.Texture3));
             }
         }
     }

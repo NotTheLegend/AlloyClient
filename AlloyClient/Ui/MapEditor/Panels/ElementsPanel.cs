@@ -3,7 +3,7 @@ using System.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Utils;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Display;
 
 namespace AlloyClient.Ui.MapEditor.Panels;

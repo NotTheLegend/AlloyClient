@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Ui.Components.Elements;
 
 namespace AlloyClient.Ui.Screens.Components;

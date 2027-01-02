@@ -3,7 +3,7 @@ using System.Xml.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
 using Alloy.UiLib.Signals;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Data;
 using AlloyClient.Networking;
 using AlloyClient.Networking.Packets.Outgoing;

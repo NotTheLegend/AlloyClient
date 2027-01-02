@@ -1,6 +1,6 @@
 ﻿using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Utils;
 
 namespace AlloyClient.Ui.Screens.Components;

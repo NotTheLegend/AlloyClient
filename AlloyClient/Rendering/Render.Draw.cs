@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Alloy.Engine.Graphics.Buffers;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Assets;
 using AlloyClient.Game;
 using AlloyClient.Rendering.VertexData;
@@ -140,7 +141,7 @@ public static partial class Render {
         
         _modelDataBuffer.SetData(_modelData.AsSpan(0, _modelCount));
 
-        var info = ModelData.ModelRenderInfo[_entityModel];
+        var info = ModelLibrary.ModelRenderInfo[_entityModel];
         GL.DrawElementsInstanced(PrimitiveType.Triangles, info.PrimitiveCount * 3, DrawElementsType.UnsignedShort, info.IndexOffset * 2, _modelCount);
         _modelCount = 0;
     }

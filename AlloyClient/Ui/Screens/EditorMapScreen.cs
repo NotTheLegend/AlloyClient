@@ -4,7 +4,7 @@ using System.Text;
 using Alloy.Engine;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Data;
 using AlloyClient.Display;
 using AlloyClient.Game;

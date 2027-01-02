@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
 using Alloy.UiLib.BuiltIn;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Ui.Components.Elements;
 using AlloyClient.Ui.Components.Tooltips;
 

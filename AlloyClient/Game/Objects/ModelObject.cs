@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Assets;
 using AlloyClient.Logging;
 using AlloyClient.Rendering;
@@ -37,7 +38,7 @@ public sealed class ModelObject : Entity {
         
         RenderInfo = new EntityVertexInfo(EntityVertexType.Model, true);
         
-        HeightOffset = ModelData.ModelRenderInfo.TryGetValue(_modelType, out var model) ? -model.Height : 0; // text shows up on top
+        HeightOffset = ModelLibrary.ModelRenderInfo.TryGetValue(_modelType, out var model) ? -model.Height : 0; // text shows up on top
         _modelRotation = MathHelper.DegreesToRadians(Properties.Rotation);
         _needsWall = Properties.Class == "SpiderWeb";
         

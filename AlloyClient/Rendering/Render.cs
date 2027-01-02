@@ -6,6 +6,7 @@ using AlloyClient.Game;
 using AlloyClient.Rendering.VertexData;
 using Alloy.Engine;
 using Alloy.UiLib.Data;
+using AlloyClient.AssetLibraries;
 
 namespace AlloyClient.Rendering;
 
@@ -87,11 +88,14 @@ public static partial class Render {
         
         _shadowData = new ShadowData[ShadowBufferSize];
         _shadowBuffer = new UniformBuffer(_shadowData.Length * sizeof(ShadowData));
-        
-        _modelIndexBuffer = new IndexBuffer(ModelData.Indices.Length);
-        _modelIndexBuffer.SetData(ModelData.Indices);
-        _modelVertexBuffer = new VertexBuffer<VertexBase>(VertexBase.VertexStride, ModelData.Vertices.Length);
-        _modelVertexBuffer.SetData(ModelData.Vertices);
+
+        var indices = ModelLibrary.Indices;
+        _modelIndexBuffer = new IndexBuffer(indices.Length);
+        _modelIndexBuffer.SetData(indices);
+
+        var vertices = ModelLibrary.Vertices;
+        _modelVertexBuffer = new VertexBuffer<VertexBase>(VertexBase.VertexStride, vertices.Length);
+        _modelVertexBuffer.SetData(vertices);
 
         _modelVao = new VertexArrayObject();
         

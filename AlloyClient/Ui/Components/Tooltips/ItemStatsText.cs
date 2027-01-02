@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game.Objects.Util;
 using Alloy.UiLib.BuiltIn;
+using AlloyClient.AssetLibraries.Properties;
 
 namespace AlloyClient.Ui.Components.Tooltips;
 

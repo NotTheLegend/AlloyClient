@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Extra;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Logging;
 using AlloyClient.Ui.Components.Elements;
 using Microsoft.Extensions.Logging;

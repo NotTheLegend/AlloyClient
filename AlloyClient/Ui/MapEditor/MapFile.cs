@@ -5,7 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 
 namespace AlloyClient.Ui.MapEditor;
 

@@ -1,4 +1,4 @@
-using AlloyClient.Assets.XmlStructs;
+using AlloyClient.AssetLibraries.Properties;
 
 namespace AlloyClient.Ui;
 

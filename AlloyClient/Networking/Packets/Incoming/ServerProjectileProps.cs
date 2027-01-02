@@ -1,7 +1,7 @@
 ﻿using System.Threading;
+using AlloyClient.AssetLibraries;
+using AlloyClient.AssetLibraries.Properties;
 using Microsoft.Extensions.Logging;
-using AlloyClient.Assets.Libraries;
-using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game;
 
 namespace AlloyClient.Networking.Packets.Incoming;

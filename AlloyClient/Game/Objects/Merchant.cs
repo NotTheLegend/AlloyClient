@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using AlloyClient.Assets.Libraries;
+using AlloyClient.AssetLibraries;
 using AlloyClient.Networking.Enums;
 using AlloyClient.Networking.Structs.DataObjects;
 using AlloyClient.Ui.Chat;
@@ -64,7 +64,7 @@ public sealed class Merchant(ushort type) : SellableObject(type) {
         CurrentTexture = textures.GetTexture();
         SetTexture(CurrentTexture, false);
         RenderState.SetMask(textures.Mask);
-        RenderState.SetDyes(ObjectLibrary.GetDye(item.Texture1), ObjectLibrary.GetDye(item.Texture2), new AtlasData());
+        RenderState.SetDyes(ItemLibrary.LookupDye(item.Texture1), ItemLibrary.LookupDye(item.Texture2), ItemLibrary.LookupDye(item.Texture3));
     }
 
     private void ShowNextMessage() {

@@ -1,4 +1,4 @@
-﻿using AlloyClient.Assets.Libraries;
+﻿using AlloyClient.AssetLibraries;
 using AlloyClient.Game;
 using AlloyClient.Game.Objects;
 using AlloyClient.Game.Objects.ProjectilePaths;

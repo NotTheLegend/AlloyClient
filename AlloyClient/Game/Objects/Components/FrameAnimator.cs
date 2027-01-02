@@ -1,14 +1,15 @@
+using AlloyClient.AssetLibraries.Properties;
 using AlloyClient.Assets;
 
 namespace AlloyClient.Game.Objects.Components;
 
-/// <summary> Plays the <see cref="FrameAnimation"/>s of an object, one at a time </summary>
-public sealed class FrameAnimator(FrameAnimation[] animations, AtlasData defaultTexture) {
+/// <summary> Plays the <see cref="AnimationProperties"/>s of an object, one at a time </summary>
+public sealed class FrameAnimator(AnimationProperties[] animations, AtlasData defaultTexture) {
 
     private readonly AtlasData _defaultTexture = defaultTexture;
     private double[] _nextStarts; // of each animation, null until the first update
 
-    private FrameAnimation _running;
+    private AnimationProperties _running;
     private int _frame;
     private double _frameStart;
 

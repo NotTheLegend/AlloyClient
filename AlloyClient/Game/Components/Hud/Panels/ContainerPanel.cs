@@ -1,7 +1,7 @@
-﻿using AlloyClient.Assets.XmlStructs;
-using AlloyClient.Game.Components.Hud.Inventory;
+﻿using AlloyClient.Game.Components.Hud.Inventory;
 using AlloyClient.Game.Objects;
 using Alloy.UiLib.Core;
+using AlloyClient.AssetLibraries.Properties;
 
 namespace AlloyClient.Game.Components.Hud.Panels;
 

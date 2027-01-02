@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
-using AlloyClient.Assets.XmlStructs;
 using AlloyClient.Game.Objects;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using AlloyClient.AssetLibraries.Properties;
 
 namespace AlloyClient.Game.Components.Hud.Inventory;
 

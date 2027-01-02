@@ -1,6 +1,6 @@
-using AlloyClient.Assets.XmlStructs;
 using Alloy.UiLib.BuiltIn;
 using Alloy.UiLib.Core;
+using AlloyClient.AssetLibraries.Properties;
 
 namespace AlloyClient.Ui.Components.Elements;
 

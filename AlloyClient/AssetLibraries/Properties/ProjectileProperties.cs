@@ -1,10 +1,10 @@
 using System.Linq;
 using System.Xml.Linq;
+using AlloyClient.Game;
 using AlloyClient.Game.Objects.ProjectilePaths;
 using AlloyClient.Networking.Packets.Incoming;
-using AlloyClient.Game;
 
-namespace AlloyClient.Assets.XmlStructs;
+namespace AlloyClient.AssetLibraries.Properties;
 
 public sealed class ProjectileProperties {
 

@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Xml.Linq;
 
-namespace AlloyClient.Assets.XmlStructs;
+namespace AlloyClient.AssetLibraries.Properties;
 
 public class PlayerProperties {
     public readonly int Hp;
@@ -31,46 +31,46 @@ public class PlayerProperties {
     public readonly UnlockLevel[] UnlockLevels;
     public readonly int UnlockCost;
 
-    public PlayerProperties(XElement e) {
-        Hp = e.GetValue<int>("MaxHitPoints");
-        var maxHitPointsElement = e.Element("MaxHitPoints");
+    public PlayerProperties(XElement xml) {
+        Hp = xml.GetValue<int>("MaxHitPoints");
+        var maxHitPointsElement = xml.Element("MaxHitPoints");
         MaxHp = maxHitPointsElement.GetAttribute<int>("max");
         
-        Mp = e.GetValue<int>("MaxMagicPoints");
-        var maxMagicPointsElement = e.Element("MaxMagicPoints");
+        Mp = xml.GetValue<int>("MaxMagicPoints");
+        var maxMagicPointsElement = xml.Element("MaxMagicPoints");
         MaxMp = maxMagicPointsElement.GetAttribute<int>("max");
         
-        Attack = e.GetValue<int>("Attack");
-        var attackElement = e.Element("Attack");
+        Attack = xml.GetValue<int>("Attack");
+        var attackElement = xml.Element("Attack");
         MaxAttack = attackElement.GetAttribute<int>("max");
         
-        Defense = e.GetValue<int>("Defense");
-        var defenseElement = e.Element("Defense");
+        Defense = xml.GetValue<int>("Defense");
+        var defenseElement = xml.Element("Defense");
         MaxDefense = defenseElement.GetAttribute<int>("max");
         
-        Speed = e.GetValue<int>("Speed");
-        var speedElement = e.Element("Speed");
+        Speed = xml.GetValue<int>("Speed");
+        var speedElement = xml.Element("Speed");
         MaxSpeed = speedElement.GetAttribute<int>("max");
         
-        Dexterity = e.GetValue<int>("Dexterity");
-        var dexterityElement = e.Element("Dexterity");
+        Dexterity = xml.GetValue<int>("Dexterity");
+        var dexterityElement = xml.Element("Dexterity");
         MaxDexterity = dexterityElement.GetAttribute<int>("max");
         
-        Vitality = e.GetValue<int>("HpRegen");
-        var hpRegenElement = e.Element("HpRegen");
+        Vitality = xml.GetValue<int>("HpRegen");
+        var hpRegenElement = xml.Element("HpRegen");
         MaxVitality = hpRegenElement.GetAttribute<int>("max");
         
-        Wisdom = e.GetValue<int>("MpRegen");
-        var mpRegenElement = e.Element("MpRegen");
+        Wisdom = xml.GetValue<int>("MpRegen");
+        var mpRegenElement = xml.Element("MpRegen");
         MaxWisdom = mpRegenElement.GetAttribute<int>("max");
 
-        UnlockLevels = e.Elements("UnlockLevel").Select(level => new UnlockLevel(level)).ToArray();
-        UnlockCost = e.GetValue<int>("UnlockCost");
+        UnlockLevels = xml.Elements("UnlockLevel").Select(level => new UnlockLevel(level)).ToArray();
+        UnlockCost = xml.GetValue<int>("UnlockCost");
     }
     
 }
 
-public class UnlockLevel(XElement e) {
-    public readonly ushort ClassType = e.GetAttribute<ushort>("type");
-    public readonly int Level = e.GetAttribute<int>("level");
+public class UnlockLevel(XElement xml) {
+    public readonly ushort ClassType = xml.GetAttribute<ushort>("type");
+    public readonly int Level = xml.GetAttribute<int>("level");
 }
