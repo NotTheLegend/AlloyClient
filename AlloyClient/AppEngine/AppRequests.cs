@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
+using System.Xml;
 using System.Xml.Linq;
 using AlloyClient.Data;
 
@@ -8,250 +10,304 @@ namespace AlloyClient.AppEngine;
 public struct AppResponse {
     public bool Success;
     public string Message;
+
+    public static AppResponse CreateSuccess(string message = null) => new() {Success = true, Message = message};
+    
+    public static AppResponse CreateFailure(string message = null) => new() {Success = false, Message = message};
 }
 
 public static class AppRequests {
-    
+
     public const int MaxUsernameLength = 10;
     public const int MinPasswordLength = 9;
-    
-    private static readonly AppResponse ServerOfflineResponse = new AppResponse { Success = false, Message = "Failed to contact server." };
+
+    private struct GenericResponse<T> {
+        public bool Success;
+        public T Data;
+        public bool WasErrorXml;
+        public string FailureMessage;
+
+        public AppResponse AsAppFailure() => new() {Success = Success, Message = FailureMessage};
+
+        public static GenericResponse<T> CreateGenericFailure(string message) => new() {Success = false, Data = default, FailureMessage = message};
+        public static GenericResponse<T> CreateXmlFailure(string message) => new() {Success = false, Data = default, WasErrorXml = true, FailureMessage = message};
+
+        public static GenericResponse<T> CreateSuccess(T data) => new() {Success = false, Data = data};
+    }
 
     public static async Task Startup() {
         await VerifyAsync();
         await GetCharList();
     }
-    
-    public static async Task<AppResponse> VerifyAsync() {
-        var login = GlobalData.Get<LoginData>() ?? LoginData.Default;
-        return await VerifyAsync(login.Username, login.Password);
-    }
 
-    public static async Task<AppResponse> VerifyAsync(string username, string password, bool saveInfo = false) {
-        var response = await AppEngineClient.SendRequest("/account/verify", BuildAccountRequestData(username, password), 3);
-        
-        if (response == null) {
-            return ServerOfflineResponse;
+    public static async Task<AppResponse> VerifyAsync(string username, string password, bool saveInfo = false) => await VerifyAsync(new LoginData(username, password), saveInfo);
+
+    public static async Task<AppResponse> VerifyAsync(LoginData login = null, bool saveInfo = false) {
+        login ??= GlobalData.Get<LoginData>() ?? LoginData.Default;
+        var data = CreateRequestData();
+        AddAccountData(data, login);
+
+        var response = await DoGenericRequestXml("/account/verify", data);
+
+        if (!response.Success) {
+            if (response.WasErrorXml) {
+                GlobalData.Remove<LoginData>();
+            }
+
+            return response.AsAppFailure();
         }
 
-        var xml = XElement.Parse(response);
+        GlobalData.Add(new AccountData(response.Data));
+        GlobalData.Add(login);
 
-        if (xml.Name == "Error") {
-            GlobalData.Remove<LoginData>();
-            return new AppResponse { Success = false, Message = xml.Value };
-        }
-
-        GlobalData.Add(new AccountData(xml));
-        GlobalData.Add(new LoginData(username, password));
-        
         if (saveInfo) {
             Settings.SaveLocalAccount();
         }
 
-        return new AppResponse { Success = true };
-    }
-    
-    public static async Task<AppResponse> Register(string username, string password) {
-        var data = new Dictionary<string, string> {{"newUsername", username}, {"newPassword", password}};
-        var response = await AppEngineClient.SendRequest("/account/register", data, 3);
-        
-        if (response == null) {
-            return ServerOfflineResponse;
-        }
-
-        var result = XElement.Parse(response).Value;
-
-        if (result != string.Empty) {
-            return new AppResponse { Success = false, Message = result };
-        }
-
-        return await VerifyAsync(username, password, true);
-    }
-    
-    public static async Task<AppResponse> ChangePassword(string password, string newPassword) {
-        var login = GlobalData.Get<LoginData>();
-
-        if (login is null) {
-            return new AppResponse { Success = false, Message = "Not logged in" };
-        }
-
-        var data = BuildAccountRequestData(login.Username, password);
-        data.Add("newPassword", newPassword);
-        var response = await AppEngineClient.SendRequest("/account/changePassword", data);
-
-        if (response == null) {
-            return ServerOfflineResponse;
-        }
-
-        if (response == string.Empty) {
-            return new AppResponse { Success = false, Message = "The server doesn't support this yet." };
-        }
-
-        var xml = XElement.Parse(response);
-
-        if (xml.Name == "Error") {
-            return new AppResponse { Success = false, Message = xml.Value };
-        }
-
-        GlobalData.Add(new LoginData(login.Username, newPassword));
-        Settings.SaveLocalAccount();
-
-        return new AppResponse { Success = true };
-    }
-    
-    // Never retried either, see ChangeAccount
-    public static async Task<AppResponse> ChangeName(string newName) {
-        var login = GlobalData.Get<LoginData>();
-
-        if (login is null) {
-            return new AppResponse { Success = false, Message = "Not logged in" };
-        }
-
-        var data = BuildAccountRequestData(login.Username, login.Password);
-        data.Add("newName", newName);
-        var response = await AppEngineClient.SendRequest("/account/changeName", data);
-
-        if (response == null) {
-            return ServerOfflineResponse;
-        }
-
-        if (response == string.Empty) {
-            return new AppResponse { Success = false, Message = "The server doesn't support this yet." };
-        }
-
-        var xml = XElement.Parse(response);
-
-        if (xml.Name == "Error") {
-            return new AppResponse { Success = false, Message = xml.Value };
-        }
-
-        GlobalData.Add(new LoginData(newName, login.Password)); // it's also what we log in with
-        Settings.SaveLocalAccount();
-        await GetCharList();
-
-        return new AppResponse { Success = true };
-    }
-    
-    public static Task<AppResponse> PurchaseSkin(ushort skinType) => ChangeAccount("/account/purchaseSkin", ("skinType", skinType));
-
-    public static Task<AppResponse> PurchaseClass(ushort classType) => ChangeAccount("/char/purchaseClassUnlock", ("classType", classType));
-
-    public static Task<AppResponse> PurchaseCharSlot() => ChangeAccount("/account/purchaseCharSlot");
-
-    public static Task<AppResponse> DeleteCharacter(int charId) => ChangeAccount("/char/delete", ("charId", charId));
-
-    // Never retried, the first try could have worked without us getting the answer
-    private static async Task<AppResponse> ChangeAccount(string request, params (string Key, int Value)[] values) {
-        var login = GlobalData.Get<LoginData>();
-
-        if (login is null) {
-            return new AppResponse { Success = false, Message = "Not logged in" };
-        }
-
-        var data = BuildAccountRequestData(login.Username, login.Password);
-        foreach (var (key, value) in values) {
-            data.Add(key, $"{value}");
-        }
-
-        var response = await AppEngineClient.SendRequest(request, data);
-
-        if (response == null) {
-            return ServerOfflineResponse;
-        }
-
-        if (response == string.Empty) {
-            return new AppResponse { Success = false, Message = "The server doesn't support this yet." };
-        }
-
-        if (!response.StartsWith('<')) {
-            return new AppResponse { Success = false, Message = response };
-        }
-
-        var xml = XElement.Parse(response);
-
-        if (xml.Name == "Error") {
-            return new AppResponse { Success = false, Message = xml.Value };
-        }
-
-        return await GetCharList();
-    }
-    
-    public static async Task<LegendsData> GetLegends(LegendsTimespan timespan) {
-        var (xml, error) = await GetXml("/fame/list", new Dictionary<string, string> {{"timespan", $"{timespan}".ToLowerInvariant()}});
-        return error == "" ? new LegendsData(xml) : new LegendsData(error);
-    }
-
-    public static async Task<FameData> GetFame(int accountId, int charId) {
-        var (xml, error) = await GetXml("/char/fame", new Dictionary<string, string> {{"accountId", $"{accountId}"}, {"charId", $"{charId}"}});
-        return error == "" ? new FameData(xml) : new FameData(error);
-    }
-
-    public static async Task<GuildData> GetGuild() {
-        var login = GlobalData.Get<LoginData>() ?? LoginData.Default;
-        var (xml, error) = await GetXml("/guild/listMembers", BuildAccountRequestData(login.Username, login.Password));
-        return error == "" ? new GuildData(xml) : new GuildData(error);
-    }
-
-    /// <summary> When it works, the message is what's in the board </summary>
-    public static Task<AppResponse> GetGuildBoard() => SendBoardRequest("/guild/getBoard");
-
-    /// <inheritdoc cref="GetGuildBoard"/>
-    public static Task<AppResponse> SetGuildBoard(string text) => SendBoardRequest("/guild/setBoard", text);
-
-    private static async Task<AppResponse> SendBoardRequest(string endpoint, string text = null) {
-        var login = GlobalData.Get<LoginData>() ?? LoginData.Default;
-        var data = BuildAccountRequestData(login.Username, login.Password);
-        if (text != null) {
-            data.Add("board", text);
-        }
-
-        var response = await AppEngineClient.SendRequest(endpoint, data);
-
-        if (response == null) {
-            return ServerOfflineResponse;
-        }
-
-        return response.StartsWith("<Error>") // the board itself isn't xml
-            ? new AppResponse { Success = false, Message = XElement.Parse(response).Value }
-            : new AppResponse { Success = true, Message = response };
-    }
-
-    private static async Task<(XElement Xml, string Error)> GetXml(string endpoint, Dictionary<string, string> data) {
-        var response = await AppEngineClient.SendRequest(endpoint, data, 3);
-
-        if (response == null) {
-            return (null, ServerOfflineResponse.Message);
-        }
-
-        if (response == string.Empty) {
-            return (null, "The server doesn't support this yet.");
-        }
-
-        var xml = XElement.Parse(response);
-        return xml.Name == "Error" ? (null, xml.Value) : (xml, "");
+        return AppResponse.CreateSuccess();
     }
 
     public static async Task<AppResponse> GetCharList() {
         var login = GlobalData.Get<LoginData>() ?? LoginData.Default;
-        var response = await AppEngineClient.SendRequest("/char/list", BuildAccountRequestData(login.Username, login.Password), 3);
-        
-        if (response == null) {
-            return ServerOfflineResponse;
-        }
-        
-        var xml = XElement.Parse(response);
-        
-        if (xml.Name == "Error") {
-            return new AppResponse { Success = false, Message = xml.Value };
+        var data = CreateRequestData();
+        AddAccountData(data, login);
+
+        var response = await DoGenericRequestXml("/char/list", data);
+
+        if (!response.Success) {
+            return response.AsAppFailure();
         }
 
-        GlobalData.Add(new AccountData(xml.Element("Account")));
-        GlobalData.Add(new CharacterListData(xml));
-        GlobalData.Add(new NewsData(xml.Elements("NewsItem")));
-        GlobalData.Add(new ServerListData(xml.Element("Servers")));
-        
-        return new AppResponse{ Success = true };
+        GlobalData.Add(new AccountData(response.Data.Element("Account")));
+        GlobalData.Add(new CharacterListData(response.Data));
+        GlobalData.Add(new NewsData(response.Data.Elements("NewsItem")));
+        GlobalData.Add(new ServerListData(response.Data.Element("Servers")));
+
+        return AppResponse.CreateSuccess();
     }
-    
-    private static Dictionary<string, string> BuildAccountRequestData(string username, string password) => new() {{"username", username}, {"password", password}};
+
+    public static async Task<AppResponse> Register(string username, string password) {
+        var data = new Dictionary<string, string> {{"newUsername", username}, {"newPassword", password}};
+        var response = await DoGenericRequestXml("/account/register", data);
+
+        if (!response.Success) {
+            return response.AsAppFailure();
+        }
+
+        return await VerifyAsync(username, password, true);
+    }
+
+    public static async Task<AppResponse> ChangePassword(string password, string newPassword) {
+        var data = CreateRequestData();
+        data.Add("newPassword", newPassword);
+
+        var response = await DoAccountRequestXml("/account/changePassword", data, 0);
+
+        if (!response.Success) {
+            return response.AsAppFailure();
+        }
+
+        var login = GlobalData.Get<LoginData>();
+        GlobalData.Add(new LoginData(login.Username, newPassword));
+        Settings.SaveLocalAccount();
+
+        return AppResponse.CreateSuccess();
+    }
+
+    public static async Task<AppResponse> ChangeName(string newName) {
+        var data = CreateRequestData();
+        data.Add("newName", newName);
+
+        var response = await DoAccountRequestXml("/account/changeName", data, 0);
+
+        if (!response.Success) {
+            return response.AsAppFailure();
+        }
+
+        var login = GlobalData.Get<LoginData>();
+        GlobalData.Add(new LoginData(newName, login.Password));
+        Settings.SaveLocalAccount();
+        await GetCharList();
+
+        return AppResponse.CreateSuccess();
+    }
+
+    public static Task<AppResponse> PurchaseSkin(ushort skinType) => DoAccountModification("/account/purchaseSkin", "skinType", skinType);
+
+    public static Task<AppResponse> PurchaseClass(ushort classType) => DoAccountModification("/char/purchaseClassUnlock", "classType", classType);
+
+    public static Task<AppResponse> PurchaseCharSlot() => DoAccountModification("/account/purchaseCharSlot");
+
+    public static Task<AppResponse> DeleteCharacter(int charId) => DoAccountModification("/char/delete", "charId", charId);
+
+
+
+    public static async Task<LegendsData> GetLegends(LegendsTimespan timespan) {
+        var data = CreateRequestData();
+        data.Add("timespan", $"{timespan}".ToLowerInvariant());
+
+        var response = await DoGenericRequestXml("/fame/list", data);
+
+        if (!response.Success) {
+            return new LegendsData(response.FailureMessage);
+        }
+
+        return new LegendsData(response.Data);
+    }
+
+    public static async Task<FameData> GetFame(int accountId, int charId) {
+        var data = CreateRequestData();
+        data.Add("accountId", $"{accountId}");
+        data.Add("charId", $"{charId}");
+
+        var response = await DoGenericRequestXml("/char/fame", data);
+
+        if (!response.Success) {
+            return new FameData(response.FailureMessage);
+        }
+
+        return new FameData(response.Data);
+    }
+
+    public static async Task<GuildData> GetGuild() {
+        var response = await DoAccountRequestXml("/guild/listMembers", CreateRequestData());
+
+        if (!response.Success) {
+            return new GuildData(response.FailureMessage);
+        }
+
+        return new GuildData(response.Data);
+    }
+
+    public static async Task<AppResponse> GetGuildBoard() {
+        var response = await DoAccountRequest("/guild/getBoard", CreateRequestData());
+
+        if (response.Success) {
+            return AppResponse.CreateSuccess(response.Data);
+        }
+
+        if (TryParseXml(response.Data, out var xml) && xml.Name.LocalName == "Error") {
+            return AppResponse.CreateFailure(xml.Value);
+        }
+
+        return AppResponse.CreateFailure(response.Data);
+
+    }
+
+    public static async Task<AppResponse> SetGuildBoard(string text) {
+        var data = CreateRequestData();
+        data.Add("board", text);
+
+        var response = await DoAccountRequest("/guild/setBoard", data, 0);
+
+        if (response.Success) {
+            return AppResponse.CreateSuccess(response.Data);
+        }
+
+        if (TryParseXml(response.Data, out var xml) && xml.Name.LocalName == "Error") {
+            return AppResponse.CreateFailure(xml.Value);
+        }
+
+        return AppResponse.CreateFailure(response.Data);
+
+    }
+
+    #region RequestHelpers
+
+    private static async Task<AppResponse> DoAccountModification(string request, string key, int value) => await DoAccountModification(request, key, $"{value}");
+
+    private static async Task<AppResponse> DoAccountModification(string request, string key = null, string value = null) {
+        var data = CreateRequestData();
+
+        if (!string.IsNullOrWhiteSpace(key) && !string.IsNullOrWhiteSpace(value)) {
+            data.Add(key, value);
+        }
+
+        var response = await DoAccountRequestXml(request, data, 0);
+
+        if (!response.Success) {
+            return response.AsAppFailure();
+        }
+
+        return await GetCharList();
+    }
+
+    private static async Task<GenericResponse<XElement>> DoAccountRequestXml(string endpoint, Dictionary<string, string> data, uint retries = 3) {
+        var login = GlobalData.Get<LoginData>();
+
+        if (login is null) {
+            return GenericResponse<XElement>.CreateGenericFailure("Not logged in.");
+        }
+
+        AddAccountData(data, login);
+
+        return await DoGenericRequestXml(endpoint, data, retries);
+    }
+
+    private static async Task<GenericResponse<string>> DoAccountRequest(string endpoint, Dictionary<string, string> data, uint retries = 3) {
+        var login = GlobalData.Get<LoginData>();
+
+        if (login is null) {
+            return GenericResponse<string>.CreateGenericFailure("Not logged in.");
+        }
+
+        AddAccountData(data, login);
+
+        return await DoGenericRequest(endpoint, data, retries);
+    }
+
+    private static async Task<GenericResponse<XElement>> DoGenericRequestXml(string endpoint, Dictionary<string, string> data, uint retries = 3) {
+        var response = await DoGenericRequest(endpoint, data, retries);
+
+        if (!response.Success) {
+            return GenericResponse<XElement>.CreateGenericFailure(response.FailureMessage);
+        }
+
+        if (!TryParseXml(response.Data, out var xml)) {
+            return GenericResponse<XElement>.CreateGenericFailure("Server returned malformed xml.");
+        }
+
+        if (xml.Name.LocalName == "Error") {
+            return GenericResponse<XElement>.CreateXmlFailure(xml.Value);
+        }
+
+        return GenericResponse<XElement>.CreateSuccess(xml);
+    }
+
+    private static async Task<GenericResponse<string>> DoGenericRequest(string endpoint, Dictionary<string, string> data, uint retries = 3) {
+        var response = await AppEngineClient.SendRequest(endpoint, data, retries);
+
+        if (response is null) {
+            return GenericResponse<string>.CreateGenericFailure("Failed to contact server.");
+        }
+
+        if (response == string.Empty) {
+            return GenericResponse<string>.CreateGenericFailure("The server doesn't support this yet.");
+        }
+
+        return GenericResponse<string>.CreateSuccess(response);
+    }
+
+    private static bool TryParseXml(string input, [NotNullWhen(true)] out XElement element) {
+        element = null;
+
+        if (string.IsNullOrWhiteSpace(input))
+            return false;
+
+        try {
+            element = XElement.Parse(input);
+            return true;
+        } catch (XmlException) {
+            return false;
+        }
+    }
+
+    private static Dictionary<string, string> CreateRequestData() => new(); // im too lazy
+
+    private static void AddAccountData(Dictionary<string, string> data, LoginData login) {
+        data["username"] = login.Username;
+        data["password"] = login.Password;
+    }
+
+    #endregion
 }
